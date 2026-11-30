@@ -16,6 +16,7 @@ export const PDF_ADVIES_VOORPAGINA = sectie({
     naam: "voornaam of naam van de klant (alleen in de aanhef)",
     letter: "letter van het silhouet, bijv. A (alleen onder de silhouettekening)",
     silhouet: "naam van het silhouet, bijv. Peer / driehoek (alleen onder de silhouettekening)",
+    alias: "de bijnaam van het silhouet met een hoofdletter, bijv. De Appel (Beheer → Lichaamstypes; leeg = O-silhouet) (alleen onder de silhouettekening)",
     bedrijf: "de bedrijfsnaam (alleen onderaan de pagina's)",
     type: "de code van het figuurtype, bijv. 10A (alleen onderaan de pagina's)",
     titel: "de naam van het figuurtype, bijv. Lang – plus – O-silhouet (alleen onderaan de pagina's)",
@@ -34,7 +35,7 @@ export const PDF_ADVIES_VOORPAGINA = sectie({
       label: "Onderschrift bij de silhouettekening",
       uitleg: "Vet onder de eerste afbeelding van het onderdeel ‘Je silhouet’.",
       max: 60,
-      standaard: "{letter}-silhouet",
+      standaard: "{alias}",
     },
     koptekst: {
       soort: "tekst",

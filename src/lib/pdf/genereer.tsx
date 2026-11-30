@@ -102,7 +102,7 @@ export async function genereerVoorbeeldPdf(sleutel: string): Promise<Buffer | nu
       sleutel={inhoud.sleutel}
       titel={inhoud.titel}
       secties={secties}
-      silhouet={optie ? { letter: optie.letter, naam: optie.naam } : null}
+      silhouet={optie ? { letter: optie.letter, naam: optie.naam, alias: optie.alias } : null}
       merk={merk}
       teksten={teksten}
     />,
@@ -144,7 +144,7 @@ export async function genereerAdviesPdf(orderId: string): Promise<string | null>
       sleutel={inhoud.sleutel}
       titel={inhoud.titel}
       secties={secties}
-      silhouet={optie ? { letter: optie.letter, naam: optie.naam } : null}
+      silhouet={optie ? { letter: optie.letter, naam: optie.naam, alias: optie.alias } : null}
       merk={await leesMerk()}
       teksten={await leesPdfTeksten(false)}
     />,
