@@ -11,7 +11,7 @@ export const PDF_ADVIES_VOORPAGINA = sectie({
   sleutel: "pdf-advies.voorpagina",
   titel: "Voorpagina en vaste teksten",
   uitleg:
-    "De voorpagina van het advies, de aanhef en de regels onderaan elke pagina. Nieuwe teksten gelden voor adviezen die vanaf nu worden gemaakt; bekijk het resultaat met de voorbeeld-PDF bij een type in Beheer → Adviestypes.",
+    "De voorpagina van het advies, de aanhef en de regels onderaan elke pagina. Nieuwe teksten gelden voor adviezen die vanaf nu worden gemaakt; bekijk het resultaat met de voorbeeld-PDF bij een type in Beheer → Advies → Hand-outs.",
   variabelen: {
     naam: "voornaam of naam van de klant (alleen in de aanhef)",
     letter: "letter van het silhouet, bijv. A (alleen onder de silhouettekening)",
@@ -105,7 +105,7 @@ export const PDF_ADVIES: Groep = {
   sleutel: "pdf-advies",
   titel: "PDF-advies",
   omschrijving:
-    "Het persoonlijke advies als PDF: de voorpagina en vaste teksten, en een optionele introductie- en slotpagina. De adviezen zelf beheer je bij Adviestypes.",
+    "Het persoonlijke advies als PDF: de voorpagina en vaste teksten, en een optionele introductie- en slotpagina. De adviezen zelf beheer je bij Hand-outs.",
   secties: [PDF_ADVIES_VOORPAGINA, PDF_ADVIES_INTRO, PDF_ADVIES_SLOT],
 };
 

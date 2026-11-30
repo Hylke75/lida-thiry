@@ -1,5 +1,6 @@
 import path from "node:path";
 import { blokken, inlineDelen, zonderOpmaak, type Blok } from "./opmaak";
+import { BREDE_VELDEN, NIEUWE_PAGINA } from "./indeling";
 import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
 import { BEDRIJFSNAAM_STANDAARD } from "@/lib/site";
@@ -403,10 +404,6 @@ function Rand({ kop, voet }: { kop: string; voet: string }) {
   );
 }
 
-/** Onderdelen over de hele breedte (vanaf de kleuren); de rest staat met beelden links. */
-const BREDE_VELDEN = new Set(["kleuren", "sjaals", "sieraden", "riemen", "schoenen", "tassen", "broeken", "rokken", "tops", "jasjes", "jurken"]);
-/** Deze onderdelen beginnen op een nieuwe pagina. */
-const NIEUWE_PAGINA = new Set(["kleuren", "broeken", "rokken", "tops", "jasjes", "jurken"]);
 
 /** Deel 1 (lichaam, met beelden links) en deel 2 (kleding, over de hele breedte). */
 export function splitsDelen(secties: PdfSectie[]): { lichaam: PdfSectie[]; kleding: PdfSectie[] } {

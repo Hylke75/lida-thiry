@@ -45,6 +45,11 @@ export function ActieFormulier({
   const gewijzigd = bewaakWijzigingen && teller > (uitkomst?.ok ? ingediend : 0);
 
   useEffect(() => {
+    // Laat het PDF-voorbeeld naast de editor verversen (zie PdfVoorbeeld).
+    if (uitkomst?.ok) window.dispatchEvent(new Event("hand-out-opgeslagen"));
+  }, [uitkomst]);
+
+  useEffect(() => {
     if (uitkomst?.anker) {
       document.getElementById(uitkomst.anker)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
