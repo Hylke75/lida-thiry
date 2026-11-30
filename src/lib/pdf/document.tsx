@@ -30,7 +30,7 @@ export interface PdfSectie {
 
 export interface AdviesPdfProps {
   klantnaam: string;
-  /** Datum van het advies, bijv. "7 oktober 2026"; bovenaan de pagina's staan maand en jaar. */
+  /** Datum van het advies, bijv. "7 oktober 2026" (niet meer op de pagina's; Lida's hand-outs tonen geen datum). */
   datum: string;
   sleutel: string;
   titel: string;
@@ -62,6 +62,7 @@ const kleur = {
   olijf: "#94AD1B",
   magenta: "#CE026E",
   tip: "#FF4F79",
+  doen: "#0433FF",
 };
 
 /** De voorpagina zonder titel (baan, logo en krullen), zoals in het origineel. */
@@ -92,7 +93,7 @@ const REGEL = 12;
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 76,
+    paddingTop: 56,
     paddingBottom: 72,
     paddingLeft: LINKS,
     paddingRight: RECHTS,
@@ -116,19 +117,18 @@ const styles = StyleSheet.create({
     color: kleur.olijf,
     textTransform: "uppercase",
   },
-  // Kop- en voetregel: los geplaatst (geen rij met paginanummers; daar liep react-pdf op vast).
-  kopLinks: { position: "absolute", top: 38, left: LINKS, fontFamily: SANS, fontSize: 9, color: kleur.grijs },
-  kopRechts: {
+  // Voetregel links en rechts, los geplaatst (geen rij met paginanummers; daar liep react-pdf op vast).
+  voetLinks: { position: "absolute", top: 800, left: LINKS, fontFamily: SANS, fontSize: 8.5, color: kleur.grijs },
+  voetRechts: {
     position: "absolute",
-    top: 38,
+    top: 800,
     left: LINKS,
     right: RECHTS,
     textAlign: "right",
     fontFamily: SANS,
-    fontSize: 9,
+    fontSize: 8.5,
     color: kleur.grijs,
   },
-  voet: { position: "absolute", top: 796, left: LINKS, right: RECHTS, fontFamily: SANS, fontSize: 9, color: kleur.grijs },
   aanhef: { marginLeft: BEELDKOLOM + TUSSENRUIMTE, marginBottom: 12 },
   groep: { flexDirection: "row", marginBottom: 6 },
   beeldkolom: { width: BEELDKOLOM, marginRight: TUSSENRUIMTE, alignItems: "center" },
@@ -147,6 +147,21 @@ const styles = StyleSheet.create({
   tegel: { width: TEGEL.breedte, marginBottom: 12, alignItems: "center" },
   tegelBeeld: { width: TEGEL.breedte, height: TEGEL.hoogte, objectFit: "contain" },
   breedKader: { width: BREEDTE, alignItems: "center", marginTop: 6, marginBottom: 8 },
+  // Kleding en accessoires (vanaf "Je kleuren en dessins"): over de hele breedte, zoals in Lida's hand-outs.
+  hoofdKop: { fontWeight: 700, textTransform: "uppercase", marginBottom: 8 },
+  breedSectie: { marginBottom: 14 },
+  breedTips: { marginTop: 4, marginBottom: 14, paddingLeft: 4 },
+  breedTip: { flexDirection: "row", fontStyle: "italic", color: kleur.tip, marginBottom: 2 },
+  beeldenRij: { flexDirection: "row", justifyContent: "center", width: BREEDTE, marginTop: 10, marginBottom: 6 },
+  doenKader: {
+    borderWidth: 1,
+    borderColor: kleur.doen,
+    paddingVertical: 10,
+    paddingHorizontal: 22,
+    marginTop: 16,
+    color: kleur.doen,
+    fontStyle: "italic",
+  },
   // Optionele introductie- en slotpagina (Beheer → Teksten → PDF-advies).
   losTitel: { fontWeight: 700, fontSize: 16, marginBottom: 14, lineHeight: 1.2 },
   accent: { fontStyle: "italic", color: kleur.magenta },
@@ -364,26 +379,144 @@ function Beeld({ beeld, stijl }: { beeld: GroepBeeld; stijl: Style }) {
   return <Image src={beeld.src} style={stijl} />;
 }
 
-/** Datum en bedrijfsnaam boven, de code van het type onder elke pagina. */
-function Rand({ maand, kop, voet }: { maand: string; kop: string; voet: string }) {
+/** Onder elke pagina: links het type, rechts de bedrijfsnaam (zoals in Lida's hand-outs). */
+function Rand({ kop, voet }: { kop: string; voet: string }) {
   return (
     <>
-      <Text style={styles.kopLinks} fixed>
-        {maand}
-      </Text>
-      <Text style={styles.kopRechts} fixed>
-        {kop}
-      </Text>
-      <Text style={styles.voet} fixed>
+      <Text style={styles.voetLinks} fixed>
         {voet}
+      </Text>
+      <Text style={styles.voetRechts} fixed>
+        {kop}
       </Text>
     </>
   );
 }
 
+/** Onderdelen over de hele breedte (vanaf de kleuren); de rest staat met beelden links. */
+const BREDE_VELDEN = new Set(["kleuren", "sjaals", "sieraden", "riemen", "schoenen", "tassen", "broeken", "rokken", "tops", "jasjes", "jurken"]);
+/** Deze onderdelen beginnen op een nieuwe pagina. */
+const NIEUWE_PAGINA = new Set(["kleuren", "broeken", "rokken", "tops", "jasjes", "jurken"]);
+
+/** Deel 1 (lichaam, met beelden links) en deel 2 (kleding, over de hele breedte). */
+export function splitsDelen(secties: PdfSectie[]): { lichaam: PdfSectie[]; kleding: PdfSectie[] } {
+  const i = secties.findIndex((s) => s.soort && BREDE_VELDEN.has(s.soort));
+  return i < 0 ? { lichaam: secties, kleding: [] } : { lichaam: secties.slice(0, i), kleding: secties.slice(i) };
+}
+
+export interface PaginaGroep {
+  secties: { sectie: PdfSectie; tekst: Blok[] }[];
+  tips: string[];
+  beelden: PdfBeeld[];
+  /** "Doen" / "Niet doen" (blauw kader), als die in de tekst staan. */
+  doen: Blok[];
+}
+
+const isDoenKop = (b: Blok) => b.type === "para" && /^(niet\s+)?doen\s*:?$/i.test(zonderOpmaak(b.tekst).trim());
+
+/**
+ * Deel 2 in pagina's: kleuren t/m tassen samen, daarna broeken, rokken, tops,
+ * jasjes en jurken elk op een eigen pagina. Per pagina: de teksten, de tips in
+ * roze, de beelden in een rij eronder en eventueel het Doen/Niet doen-kader.
+ */
+export function maakPaginaGroepen(secties: PdfSectie[]): PaginaGroep[] {
+  const groepen: PaginaGroep[] = [];
+  for (const s of secties) {
+    if (!groepen.length || (s.soort && NIEUWE_PAGINA.has(s.soort))) groepen.push({ secties: [], tips: [], beelden: [], doen: [] });
+    const g = groepen[groepen.length - 1];
+    const alles = blokken(linksAlsTekst(s.tekst));
+    const d = alles.findIndex(isDoenKop);
+    const tekst = d < 0 ? alles : alles.slice(0, d);
+    if (d >= 0) g.doen.push(...alles.slice(d));
+    g.secties.push({ sectie: s, tekst: tekst.filter((b) => !isTip(b)) });
+    g.tips.push(...tekst.filter(isTip).map((b) => inlineDelen(b.tekst)[0].tekst));
+    g.beelden.push(...(s.beelden ?? []));
+  }
+  return groepen;
+}
+
+const RIJ_TUSSEN = 14;
+/**
+ * Beelden in rijen, gecentreerd, alle beelden in een rij even hoog (hooguit
+ * maxHoogte). Een nieuw beeld gaat naar de volgende rij als de rij anders lager
+ * dan minHoogte zou worden. Beelden zonder verhouding zijn 2:3.
+ */
+export function beeldRijen(
+  beelden: PdfBeeld[],
+  breedte = BREEDTE,
+  maxHoogte = 210,
+  minHoogte = 150,
+): { beelden: { beeld: PdfBeeld; breedte: number }[]; hoogte: number }[] {
+  const r = (b: PdfBeeld) => (b.verhouding && b.verhouding > 0 ? b.verhouding : 2 / 3);
+  const hoogteVan = (rij: PdfBeeld[]) =>
+    Math.min(maxHoogte, (breedte - RIJ_TUSSEN * (rij.length - 1)) / rij.reduce((n, b) => n + r(b), 0));
+  const rijen: PdfBeeld[][] = [];
+  for (const b of beelden) {
+    const laatste = rijen[rijen.length - 1];
+    if (laatste && hoogteVan([...laatste, b]) >= minHoogte) laatste.push(b);
+    else rijen.push([b]);
+  }
+  return rijen.map((rij) => {
+    const hoogte = hoogteVan(rij);
+    return { hoogte, beelden: rij.map((beeld) => ({ beeld, breedte: hoogte * r(beeld) })) };
+  });
+}
+
+function KledingPagina({ g }: { g: PaginaGroep }) {
+  return (
+    <View break>
+      {g.secties.map(({ sectie, tekst }, k) => (
+        <View key={k} style={styles.breedSectie}>
+          {sectie.kop.trim() ? (
+            <Text style={styles.hoofdKop} minPresenceAhead={30}>
+              {zonderOpmaak(sectie.kop)}
+            </Text>
+          ) : null}
+          <Blokken items={tekst} onderstreept />
+        </View>
+      ))}
+      {g.tips.length > 0 && (
+        <View style={styles.breedTips}>
+          {g.tips.map((tip, k) => (
+            <View key={k} style={styles.breedTip} wrap={false}>
+              <Text style={{ width: 10 }}>•</Text>
+              <Text style={{ flex: 1 }}>{tip}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+      {beeldRijen(g.beelden).map((rij, r) => (
+        <View key={r} style={styles.beeldenRij} wrap={false}>
+          {rij.beelden.map(({ beeld, breedte }, k) => (
+            <View key={k} style={{ width: breedte, marginLeft: k ? RIJ_TUSSEN : 0, alignItems: "center" }}>
+              <Beeld beeld={beeld} stijl={{ width: breedte, height: rij.hoogte, objectFit: "contain" }} />
+              {beeld.bijschrift ? <Text style={[styles.bijschrift, { width: breedte }]}>{beeld.bijschrift}</Text> : null}
+            </View>
+          ))}
+        </View>
+      ))}
+      {g.doen.length > 0 && (
+        <View style={styles.doenKader} wrap={false}>
+          {g.doen.map((b, k) =>
+            isDoenKop(b) ? (
+              <Text key={k} style={{ fontWeight: 700, marginTop: k ? 10 : 0, marginBottom: 2 }}>
+                {zonderOpmaak(b.tekst)}
+              </Text>
+            ) : (
+              <View key={k} style={styles.bullet}>
+                <Text style={{ width: 12 }}>•</Text>
+                <Text style={{ flex: 1 }}>{zonderOpmaak(b.tekst)}</Text>
+              </View>
+            ),
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
 export function AdviesPdf({
   klantnaam,
-  datum,
   sleutel,
   titel,
   secties,
@@ -395,12 +528,12 @@ export function AdviesPdf({
   const bedrijfsnaam = merk.bedrijfsnaam?.trim() || BEDRIJFSNAAM_STANDAARD;
   const voornaam = klantnaam.trim().split(/\s+/)[0] ?? "";
   const rand = {
-    maand: datum.replace(/^\d{1,2}\s+/, ""),
-    kop: vulIn(t.koptekst, { bedrijf: bedrijfsnaam, type: sleutel }),
-    voet: vulIn(t.voettekst, { bedrijf: bedrijfsnaam, type: sleutel }),
+    kop: vulIn(t.koptekst, { bedrijf: bedrijfsnaam, type: sleutel, titel }),
+    voet: vulIn(t.voettekst, { bedrijf: bedrijfsnaam, type: sleutel, titel }),
   };
+  const { lichaam, kleding } = splitsDelen(secties);
   const metNaam = (tekst: string) => vulIn(tekst, { naam: klantnaam });
-  const groepen = maakGroepen(secties, silhouet ? vulIn(t.silhouet, { letter: silhouet.letter, silhouet: silhouet.naam }) : "");
+  const groepen = maakGroepen(lichaam, silhouet ? vulIn(t.silhouet, { letter: silhouet.letter, silhouet: silhouet.naam }) : "");
   const intro = teksten.intro;
   const toonIntro = intro.tekst.trim() !== "";
   const slot = teksten.slot;
@@ -492,6 +625,9 @@ export function AdviesPdf({
             </View>
           );
         })}
+        {maakPaginaGroepen(kleding).map((g, i) => (
+          <KledingPagina key={`k${i}`} g={g} />
+        ))}
       </Page>
 
       {/* Optionele slotpagina (Beheer → Teksten → PDF-advies) */}
