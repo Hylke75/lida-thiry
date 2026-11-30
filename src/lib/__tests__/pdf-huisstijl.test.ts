@@ -9,7 +9,7 @@ import { createElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { AdviesPdf, beeldenNaastTekst, breedMaat, maakGroepen, standaardAdviesPdfTeksten, type AdviesPdfProps } from "../pdf/document";
+import { AdviesPdf, beeldRijen, beeldenNaastTekst, breedMaat, maakGroepen, maakPaginaGroepen, splitsDelen, standaardAdviesPdfTeksten, type AdviesPdfProps } from "../pdf/document";
 import { maakCadeaubonPdf } from "../pdf/cadeaubon";
 import { maakFactuurPdf } from "../pdf/factuur";
 import { MERK_STANDAARD } from "../huisstijl";
@@ -83,6 +83,32 @@ describe("indeling advies-PDF", () => {
     // Hele breedte, tenzij het beeld dan te hoog wordt.
     expect(breedMaat(3).hoogte).toBeLessThan(200);
     expect(breedMaat(0.9).hoogte).toBe(230);
+  });
+
+  it("vanaf de kleuren over de hele breedte: kleuren t/m tassen samen, elk kledingstuk op een eigen pagina", () => {
+    const s = (soort: string, tekst = "Tekst.") => ({ kop: `Je ${soort}`, soort, tekst });
+    const { lichaam, kleding } = splitsDelen([s("silhouet"), s("onderlichaam"), s("kleuren"), s("tassen"), s("broeken"), s("jurken")]);
+    expect(lichaam.map((x) => x.soort)).toEqual(["silhouet", "onderlichaam"]);
+    const groepen = maakPaginaGroepen([
+      ...kleding.slice(0, 3),
+      s("jurken", "Kort.\n\n*Een tip.*\n\n**Doen:**\n\n- Iets\n\nNiet doen:\n\n- Iets anders"),
+    ]);
+    expect(groepen.map((g) => g.secties.map((x) => x.sectie.soort))).toEqual([["kleuren", "tassen"], ["broeken"], ["jurken"]]);
+    expect(groepen[2].tips).toEqual(["Een tip."]);
+    expect(groepen[2].doen).toHaveLength(4);
+    expect(groepen[2].secties[0].tekst).toEqual([{ type: "para", tekst: "Kort." }]);
+    // Zonder vaste onderdelen (eigen secties) blijft alles met beelden links.
+    expect(splitsDelen([{ kop: "Eigen", tekst: "" }]).kleding).toEqual([]);
+  });
+
+  it("beelden in rijen: even hoog, een brede strook en een staand beeld niet te klein samen", () => {
+    const strook = { src: "data:,", verhouding: 3.15 };
+    const staand = { src: "data:,", verhouding: 2 / 3 };
+    expect(beeldRijen([strook, staand]).map((r) => r.beelden.length)).toEqual([1, 1]);
+    const [rij] = beeldRijen([staand, staand, staand]);
+    expect(rij.beelden).toHaveLength(3);
+    expect(rij.hoogte).toBe(210);
+    expect(beeldRijen(Array.from({ length: 9 }, () => staand)).length).toBeGreaterThan(1);
   });
 });
 

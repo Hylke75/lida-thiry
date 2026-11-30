@@ -11,13 +11,14 @@ export const PDF_ADVIES_VOORPAGINA = sectie({
   sleutel: "pdf-advies.voorpagina",
   titel: "Voorpagina en vaste teksten",
   uitleg:
-    "De voorpagina van het advies, de aanhef en de regels boven- en onderaan elke pagina. Nieuwe teksten gelden voor adviezen die vanaf nu worden gemaakt; bekijk het resultaat met de voorbeeld-PDF bij een type in Beheer → Adviestypes.",
+    "De voorpagina van het advies, de aanhef en de regels onderaan elke pagina. Nieuwe teksten gelden voor adviezen die vanaf nu worden gemaakt; bekijk het resultaat met de voorbeeld-PDF bij een type in Beheer → Adviestypes.",
   variabelen: {
     naam: "voornaam of naam van de klant (alleen in de aanhef)",
     letter: "letter van het silhouet, bijv. A (alleen onder de silhouettekening)",
     silhouet: "naam van het silhouet, bijv. Peer / driehoek (alleen onder de silhouettekening)",
-    bedrijf: "de bedrijfsnaam (alleen bovenaan en onderaan de pagina's)",
-    type: "de code van het figuurtype, bijv. 10A (alleen bovenaan en onderaan de pagina's)",
+    bedrijf: "de bedrijfsnaam (alleen onderaan de pagina's)",
+    type: "de code van het figuurtype, bijv. 10A (alleen onderaan de pagina's)",
+    titel: "de naam van het figuurtype, bijv. Lang – plus – O-silhouet (alleen onderaan de pagina's)",
   },
   velden: {
     titel: {
@@ -37,12 +38,11 @@ export const PDF_ADVIES_VOORPAGINA = sectie({
     },
     koptekst: {
       soort: "tekst",
-      label: "Regel rechtsboven op elke pagina",
-      uitleg: "Links bovenaan staan de maand en het jaar van het advies.",
+      label: "Regel rechtsonder op elke pagina",
       max: 80,
       standaard: "{bedrijf}",
     },
-    voettekst: { soort: "tekst", label: "Regel linksonder op elke pagina", max: 80, standaard: "{type}" },
+    voettekst: { soort: "tekst", label: "Regel linksonder op elke pagina", max: 80, standaard: "{titel}" },
   },
 });
 
