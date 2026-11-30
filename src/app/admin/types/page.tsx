@@ -78,7 +78,7 @@ export default async function TypesPagina({
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6 sm:p-8">
       <AdminNav actief="/admin/types" />
       <AdminKop
-        titel="Adviestypes"
+        titel="Hand-outs"
         beschrijving={
           <>
             Hier beheer je de {types.length} hand-outs: per type de titel, de vaste velden met tekst en de beelden. Klik op een

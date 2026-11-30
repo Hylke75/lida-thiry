@@ -9,7 +9,7 @@ import { createElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { AdviesPdf, beeldRijen, beeldenNaastTekst, breedMaat, maakGroepen, maakPaginaGroepen, splitsDelen, standaardAdviesPdfTeksten, type AdviesPdfProps } from "../pdf/document";
+import { AdviesPdf, beeldRijen, beeldenNaastTekst, breedMaat, maakGroepen, maakPaginaGroepen, silhouetVariabelen, splitsDelen, standaardAdviesPdfTeksten, type AdviesPdfProps } from "../pdf/document";
 import { maakCadeaubonPdf } from "../pdf/cadeaubon";
 import { maakFactuurPdf } from "../pdf/factuur";
 import { MERK_STANDAARD } from "../huisstijl";
@@ -99,6 +99,11 @@ describe("indeling advies-PDF", () => {
     expect(groepen[2].secties[0].tekst).toEqual([{ type: "para", tekst: "Kort." }]);
     // Zonder vaste onderdelen (eigen secties) blijft alles met beelden links.
     expect(splitsDelen([{ kop: "Eigen", tekst: "" }]).kleding).toEqual([]);
+  });
+
+  it("onderschrift bij de silhouettekening: de bijnaam met hoofdletter, anders de letter", () => {
+    expect(silhouetVariabelen({ letter: "O", naam: "O-silhouet", alias: "de Appel" }).alias).toBe("De Appel");
+    expect(silhouetVariabelen({ letter: "A", naam: "Peer", alias: "  " }).alias).toBe("A-silhouet");
   });
 
   it("beelden in rijen: even hoog, een brede strook en een staand beeld niet te klein samen", () => {

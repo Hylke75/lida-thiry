@@ -1,5 +1,6 @@
 import path from "node:path";
 import { blokken, inlineDelen, zonderOpmaak, type Blok } from "./opmaak";
+import { BREDE_VELDEN, NIEUWE_PAGINA } from "./indeling";
 import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
 import { BEDRIJFSNAAM_STANDAARD } from "@/lib/site";
@@ -36,7 +37,7 @@ export interface AdviesPdfProps {
   titel: string;
   secties: PdfSectie[];
   /** Het silhouet (onder de silhouettekening), bijv. letter "A" en naam "Peer / driehoek". */
-  silhouet?: { letter: string; naam: string } | null;
+  silhouet?: { letter: string; naam: string; alias?: string | null } | null;
   /** Bedrijfsnaam bovenaan de pagina's (standaard: zoals op de website). */
   merk?: Merk;
   /** Beheerbare teksten (Beheer → Teksten → PDF-advies); standaard de standaardteksten. */
@@ -379,6 +380,16 @@ function Beeld({ beeld, stijl }: { beeld: GroepBeeld; stijl: Style }) {
   return <Image src={beeld.src} style={stijl} />;
 }
 
+/** Variabelen voor het onderschrift bij de silhouettekening. Bijnaam met hoofdletter, anders "O-silhouet". */
+export function silhouetVariabelen(s: { letter: string; naam: string; alias?: string | null }) {
+  const a = s.alias?.trim();
+  return {
+    letter: s.letter,
+    silhouet: s.naam,
+    alias: a ? a.charAt(0).toUpperCase() + a.slice(1) : `${s.letter}-silhouet`,
+  };
+}
+
 /** Onder elke pagina: links het type, rechts de bedrijfsnaam (zoals in Lida's hand-outs). */
 function Rand({ kop, voet }: { kop: string; voet: string }) {
   return (
@@ -393,10 +404,6 @@ function Rand({ kop, voet }: { kop: string; voet: string }) {
   );
 }
 
-/** Onderdelen over de hele breedte (vanaf de kleuren); de rest staat met beelden links. */
-const BREDE_VELDEN = new Set(["kleuren", "sjaals", "sieraden", "riemen", "schoenen", "tassen", "broeken", "rokken", "tops", "jasjes", "jurken"]);
-/** Deze onderdelen beginnen op een nieuwe pagina. */
-const NIEUWE_PAGINA = new Set(["kleuren", "broeken", "rokken", "tops", "jasjes", "jurken"]);
 
 /** Deel 1 (lichaam, met beelden links) en deel 2 (kleding, over de hele breedte). */
 export function splitsDelen(secties: PdfSectie[]): { lichaam: PdfSectie[]; kleding: PdfSectie[] } {
@@ -533,7 +540,7 @@ export function AdviesPdf({
   };
   const { lichaam, kleding } = splitsDelen(secties);
   const metNaam = (tekst: string) => vulIn(tekst, { naam: klantnaam });
-  const groepen = maakGroepen(lichaam, silhouet ? vulIn(t.silhouet, { letter: silhouet.letter, silhouet: silhouet.naam }) : "");
+  const groepen = maakGroepen(lichaam, silhouet ? vulIn(t.silhouet, silhouetVariabelen(silhouet)) : "");
   const intro = teksten.intro;
   const toonIntro = intro.tekst.trim() !== "";
   const slot = teksten.slot;

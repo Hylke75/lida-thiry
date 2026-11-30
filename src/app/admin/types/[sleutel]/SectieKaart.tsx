@@ -1,9 +1,10 @@
 import type { LetterKeuze } from "@/lib/adviestypes-beheer";
-import { ActieFormulier, GroeiendTekstvak } from "../ActieFormulier";
+import { ActieFormulier } from "../ActieFormulier";
+import { TekstMetVoorbeeld } from "./TekstMetVoorbeeld";
 import { BeeldKiezer } from "../BeeldKiezer";
 import { KopieerSectie, type TypeKeuze } from "../KopieerSectie";
 import { slaSectieOp, verwijderSectie, vulVeld } from "../acties";
-import { invoerBreed, kaartVlak, knop, knopKlein } from "@/components/admin/stijl";
+import { kaartVlak, knop, knopKlein } from "@/components/admin/stijl";
 import { BeeldTegel } from "./BeeldTegel";
 import { Verborgen } from "./onderdelen";
 import type { Sectie, Veld } from "./regels";
@@ -83,19 +84,7 @@ export function SectieKaart({
         className="flex flex-col gap-3"
       >
         <Verborgen waarden={{ sleutel, sectie_id: s.id }} />
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Tekst
-          <GroeiendTekstvak
-            name="tekst"
-            defaultValue={s.tekst}
-            rows={6}
-            className={`${invoerBreed} resize-y font-normal leading-relaxed`}
-          />
-        </label>
-        <p className="text-xs text-foreground/70">
-          Lege regel = nieuwe alinea · regel beginnen met &ldquo;-
-          &rdquo; = opsommingsteken · **vet** · *cursief*
-        </p>
+        <TekstMetVoorbeeld defaultValue={s.tekst} kop={s.kop} soort={s.veld_sleutel} beelden={s.beelden} />
         <div>
           <button className={knop}>Opslaan</button>
         </div>

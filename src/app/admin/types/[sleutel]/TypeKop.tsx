@@ -13,7 +13,7 @@ export function TypeNavigatie({ vorige, volgende }: { vorige: { sleutel: string 
         href="/admin/types"
         className="text-foreground/70 underline-offset-4 hover:underline"
       >
-        ← Alle adviestypes
+        ← Alle hand-outs
       </Link>
       <span className="flex gap-3 text-foreground/70">
         {vorige && (
@@ -80,9 +80,10 @@ export function TypeKop({
         </p>
         <p className="mt-1">
           Elk type heeft dezelfde vaste velden, in dezelfde volgorde als in de
-          PDF. Sla elk veld op met de knop <em>Opslaan</em> onder dat veld. Met{" "}
-          <em>Voorbeeld-PDF bekijken</em> zie je (in een nieuw tabblad) hoe de
-          hand-out eruitziet met de opgeslagen tekst.
+          PDF. Onder elk tekstvak zie je terwijl je typt hoe dat stuk in de
+          hand-out komt te staan. Sla elk veld op met de knop <em>Opslaan</em>
+          onder dat veld; op een breed scherm ververst de echte PDF ernaast dan
+          vanzelf. Met <em>Voorbeeld-PDF bekijken</em> open je hem groot.
         </p>
       </div>
     </>

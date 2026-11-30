@@ -8,6 +8,7 @@ import { GegevensKaart, InhoudKaart } from "./Overzicht";
 import { aantalBeelden, buren, verdeelSecties, veldGroepen } from "./regels";
 import { LeegVeld, SectieKaart } from "./SectieKaart";
 import { TypeKop, TypeNavigatie } from "./TypeKop";
+import { PdfVoorbeeld } from "./PdfVoorbeeld";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +32,10 @@ export default async function TypeEditor({
   const sectieProps = { sleutel, categorie: type.categorie, andereTypes, letters };
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6 sm:p-8">
+    <main className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col gap-6 p-6 sm:p-8">
       <AdminNav actief="/admin/types" />
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_520px]">
+      <div className="flex min-w-0 flex-col gap-6">
 
       <TypeNavigatie vorige={vorige} volgende={volgende} />
 
@@ -79,6 +82,13 @@ export default async function TypeEditor({
           ))}
         </div>
       )}
+      </div>
+      <aside className="hidden xl:block">
+        <div className="sticky top-4 h-[calc(100vh-2rem)]">
+          <PdfVoorbeeld sleutel={sleutel} />
+        </div>
+      </aside>
+      </div>
     </main>
   );
 }
