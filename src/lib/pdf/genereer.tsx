@@ -72,7 +72,8 @@ async function pdfSecties(
         await Promise.all(
           s.beelden.map(async (b) => {
             const src = await uris.get(b.pad)!;
-            return src ? { src, bijschrift: b.bijschrift } : null;
+            const verhouding = b.breedte && b.hoogte ? b.breedte / b.hoogte : null;
+            return src ? { src, bijschrift: b.bijschrift, verhouding } : null;
           }),
         )
       ).filter((b): b is NonNullable<typeof b> => b !== null),

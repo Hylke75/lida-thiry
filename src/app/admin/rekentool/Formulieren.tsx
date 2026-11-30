@@ -41,6 +41,11 @@ const GRENS_VELDEN: { sleutel: keyof LidaGrenzen; label: string; uitleg: string 
     label: "Peer: hoge heup hooguit … % van de lage heup",
     uitleg: "De ronde overgang van taille naar heup. Valt het tussen Peer en Lepel in, dan beslist de handentest (kort = Lepel, lang = Peer); anders kiest de klant zelf of vraagt een stijladvies op afstand aan.",
   },
+  {
+    sleutel: "appelTailleMin",
+    label: "Appel: taille minstens … % van de kleinste van borst en heup",
+    uitleg: "Jouw regel: bij de Appel is de taille even breed of breder dan de buste of heupen (100%). 97% laat wat ruimte voor meetverschil. Ook wie in de spiegel ‘taille’ als breedste punt kiest, wordt een Appel, tenzij de maten een duidelijk smallere taille laten zien. De Appel komt pas uit de test als het O-silhouet aan staat met alle 12 hand-outs.",
+  },
 ];
 
 const alsProcent = (f: number) => String(Math.round(f * 1000) / 10).replace(".", ",");
@@ -125,6 +130,7 @@ export function Proefberekening() {
             <option value="schouders">Schouders</option>
             <option value="gelijk">Ongeveer gelijk</option>
             <option value="heupen">Heupen</option>
+            <option value="taille">Taille</option>
           </select>
         </label>
         <label className={label}>

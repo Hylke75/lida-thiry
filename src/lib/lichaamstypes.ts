@@ -7,7 +7,12 @@ import { EXTRA_FIGUURTYPES } from "@/rekenkern/config/verfijning";
 import { VERFIJNING_UIT, type VerfijningInstelling } from "@/rekenkern/verfijning";
 import { leesInstelling } from "./instellingen";
 import { alles } from "./supabase/alles";
-import { EXTRA_FIGUURTYPES_SLEUTEL, extraFiguurtypesAan, verfijningInstelling } from "./extra-figuurtypes";
+import {
+  EXTRA_FIGUURTYPES_SLEUTEL,
+  beschikbareExtraTypes,
+  extraFiguurtypesAan,
+  verfijningInstelling,
+} from "./extra-figuurtypes";
 import {
   LIDA_GRENZEN_SLEUTEL,
   REKENMODEL_FFIT,
@@ -123,7 +128,13 @@ export async function haalRekenmodel(): Promise<RekenmodelInstelling> {
       leesInstelling(REKENMODEL_SLEUTEL),
       leesInstelling(LIDA_GRENZEN_SLEUTEL),
     ]);
-    return { model: leesRekenmodel(model), grenzen: leesLidaGrenzen(grenzen) };
+    const uit: RekenmodelInstelling = { model: leesRekenmodel(model), grenzen: leesLidaGrenzen(grenzen) };
+    if (uit.model === "lida") {
+      // De Appel (O) alleen als dat type actief is en alle hand-outs heeft.
+      const [types, advies] = await Promise.all([haalLichaamstypes(), haalAdviesInhoud(EXTRA_FIGUURTYPES)]);
+      uit.beschikbaar = beschikbareExtraTypes(types, advies);
+    }
+    return uit;
   } catch (e) {
     console.error("Rekenmodel lezen mislukt; FFIT-methode", e);
     return REKENMODEL_FFIT;

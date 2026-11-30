@@ -110,7 +110,7 @@ beforeEach(() => {
   haalVerfijning.mockReset().mockResolvedValue({ aan: false, beschikbaar: [] });
   haalRekenmodel.mockReset().mockResolvedValue({
     model: "ffit",
-    grenzen: { zandloperTailleMax: 0.75, heupBredMin: 0.08, borstBredMin: 0.08, lepelHogeHeupMin: 0.95, peerHogeHeupMax: 0.9 },
+    grenzen: { zandloperTailleMax: 0.75, heupBredMin: 0.08, borstBredMin: 0.08, lepelHogeHeupMin: 0.95, peerHogeHeupMax: 0.9, appelTailleMin: 0.97 },
   });
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -282,7 +282,7 @@ describe("POST /api/test/[token]", () => {
   describe("rekenmethode van Lida", () => {
     const lida = {
       model: "lida",
-      grenzen: { zandloperTailleMax: 0.75, heupBredMin: 0.08, borstBredMin: 0.08, lepelHogeHeupMin: 0.95, peerHogeHeupMax: 0.9 },
+      grenzen: { zandloperTailleMax: 0.75, heupBredMin: 0.08, borstBredMin: 0.08, lepelHogeHeupMin: 0.95, peerHogeHeupMax: 0.9, appelTailleMin: 0.97 },
     };
     // Lida's voorbeeld c: rechte heup, heupen voller -> Lepel (8).
     const lepel = { borst: 95, taille: 81, hoge_heup: 103, heup: 103 };

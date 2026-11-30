@@ -267,6 +267,7 @@ function proportieRijen(a: Antwoorden, t: TestTeksten["proporties"], stap: numbe
     schouders: t.breedste_schouders,
     gelijk: t.breedste_gelijk,
     heupen: t.breedste_heupen,
+    taille: t.breedste_taille,
   };
   const boven: Record<string, string> = {
     kort: t.bovenlichaam_kort,

@@ -106,7 +106,7 @@ export function verwerkTest(
         bovenlichaam: invoer.proporties?.bovenlichaam,
       },
       rekenmodel.grenzen,
-      verfijning.aan ? verfijning.beschikbaar : [],
+      rekenmodel.beschikbaar ?? [],
     );
     if (lida.letter === null) {
       // Geen duidelijk silhouet: de klant kiest zelf (met uitleg over het gevolg)

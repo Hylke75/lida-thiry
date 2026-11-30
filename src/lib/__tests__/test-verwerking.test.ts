@@ -95,7 +95,7 @@ describe("verwerkTest: extra figuurtypes I en O (verfijning)", () => {
 describe("verwerkTest: rekenmethode van Lida", () => {
   const lida = {
     model: "lida" as const,
-    grenzen: { zandloperTailleMax: 0.75, heupBredMin: 0.08, borstBredMin: 0.08, lepelHogeHeupMin: 0.95, peerHogeHeupMax: 0.9 },
+    grenzen: { zandloperTailleMax: 0.75, heupBredMin: 0.08, borstBredMin: 0.08, lepelHogeHeupMin: 0.95, peerHogeHeupMax: 0.9, appelTailleMin: 0.97 },
   };
   // Lida's voorbeeld c: borst 95, taille 81, hoge heup 103, heup 103 -> Lepel (8).
   const lepel = { borst: 95, taille: 81, hogeHeup: 103, heup: 103 };

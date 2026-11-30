@@ -16,6 +16,8 @@ interface PdfBeeld {
   /** Data-URI van het beeld. */
   src: string;
   bijschrift?: string | null;
+  /** Breedte / hoogte van het beeld; vanaf BREED_VANAF over de hele breedte (zoals Lida's stroken). */
+  verhouding?: number | null;
 }
 
 export interface PdfSectie {
@@ -81,6 +83,10 @@ const BEELD = { breedte: 112, hoogte: 168 };
  */
 const BREEDTE = A4.breedte - LINKS - RECHTS;
 const PER_RIJ = 5;
+/** Beelden met deze verhouding (b/h) of breder: over de hele breedte onder de tekst. */
+export const BREED_VANAF = 0.85;
+/** Hoogste hoogte van een breed beeld (pt). */
+const BREED_MAX_HOOGTE = 230;
 const TEGEL = { breedte: 88, hoogte: 132, tussen: Math.floor((BREEDTE - PER_RIJ * 88) / (PER_RIJ - 1)) - 1 };
 const REGEL = 12;
 
@@ -140,6 +146,7 @@ const styles = StyleSheet.create({
   beeldRij: { flexDirection: "row", width: BREEDTE, marginTop: 4, marginBottom: 6 },
   tegel: { width: TEGEL.breedte, marginBottom: 12, alignItems: "center" },
   tegelBeeld: { width: TEGEL.breedte, height: TEGEL.hoogte, objectFit: "contain" },
+  breedKader: { width: BREEDTE, alignItems: "center", marginTop: 6, marginBottom: 8 },
   // Optionele introductie- en slotpagina (Beheer → Teksten → PDF-advies).
   losTitel: { fontWeight: 700, fontSize: 16, marginBottom: 14, lineHeight: 1.2 },
   accent: { fontStyle: "italic", color: kleur.magenta },
@@ -260,6 +267,8 @@ interface GroepBeeld extends PdfBeeld {
 interface Groep {
   secties: { sectie: PdfSectie; tekst: Blok[] }[];
   beelden: GroepBeeld[];
+  /** Brede beelden (stroken met meerdere items): over de hele breedte onder de tekst. */
+  breed: GroepBeeld[];
   tips: string[];
 }
 
@@ -277,16 +286,27 @@ export function maakGroepen(secties: PdfSectie[], silhouetLabel: string): Groep[
     // Kleine onderdelen met een paar beelden (schoenen, tassen) delen een groep.
     const klein = (g: Groep) => g.beelden.length + beelden.length <= 3 && tekstHoogte(g) < 250 && s.tekst.length < 600;
     const groep = !huidig || (beelden.length > 0 && huidig.beelden.length > 0 && !klein(huidig)) ? null : huidig;
-    const doel = groep ?? { secties: [], beelden: [], tips: [] };
+    const doel: Groep = groep ?? { secties: [], beelden: [], breed: [], tips: [] };
     if (!groep) groepen.push(doel);
     const alles = blokken(linksAlsTekst(s.tekst));
     doel.secties.push({ sectie: s, tekst: alles.filter((b) => !isTip(b)) });
     doel.tips.push(...alles.filter(isTip).map((b) => inlineDelen(b.tekst)[0].tekst));
-    beelden.forEach((b, i) =>
-      doel.beelden.push(s.soort === "silhouet" && i === 0 && silhouetLabel ? { ...b, label: silhouetLabel } : b),
-    );
+    beelden.forEach((b, i) => {
+      if (isBreed(b)) doel.breed.push(b);
+      else doel.beelden.push(s.soort === "silhouet" && i === 0 && silhouetLabel ? { ...b, label: silhouetLabel } : b);
+    });
   }
   return groepen;
+}
+
+export function isBreed(b: PdfBeeld): boolean {
+  return typeof b.verhouding === "number" && b.verhouding >= BREED_VANAF;
+}
+
+/** Afmetingen van een breed beeld: de hele breedte, tenzij het dan te hoog wordt. */
+export function breedMaat(verhouding: number): { breedte: number; hoogte: number } {
+  const breedte = Math.min(BREEDTE, BREED_MAX_HOOGTE * verhouding);
+  return { breedte, hoogte: breedte / verhouding };
 }
 
 /** Geschatte hoogte van een stuk tekst in de tekstkolom (Arial 10pt: ~62 tekens per regel). */
@@ -327,7 +347,8 @@ export function beeldenNaastTekst(groep: Groep): number {
 function groepHoogte(groep: Groep, naast: number): number {
   const kolom = groep.beelden.slice(0, naast).reduce((h, b) => h + BEELD.hoogte + 10 + (b.bijschrift ? 14 : 0), 0);
   const rijen = Math.ceil((groep.beelden.length - naast) / PER_RIJ);
-  return Math.max(tekstHoogte(groep), kolom) + rijen * (TEGEL.hoogte + 26);
+  const breed = groep.breed.reduce((h, b) => h + breedMaat(b.verhouding!).hoogte + 14 + (b.bijschrift ? 14 : 0), 0);
+  return Math.max(tekstHoogte(groep), kolom) + rijen * (TEGEL.hoogte + 26) + breed;
 }
 
 /** Beelden in rijen van PER_RIJ. */
@@ -459,6 +480,15 @@ export function AdviesPdf({
                   ))}
                 </View>
               ))}
+              {g.breed.map((b, k) => {
+                const maat = breedMaat(b.verhouding!);
+                return (
+                  <View key={`b${k}`} style={styles.breedKader} wrap={false}>
+                    <Beeld beeld={b} stijl={{ width: maat.breedte, height: maat.hoogte, objectFit: "contain" }} />
+                    {b.bijschrift ? <Text style={[styles.bijschrift, { width: maat.breedte }]}>{b.bijschrift}</Text> : null}
+                  </View>
+                );
+              })}
             </View>
           );
         })}
