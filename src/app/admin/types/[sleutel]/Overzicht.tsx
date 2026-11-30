@@ -2,7 +2,7 @@ import { ActieFormulier } from "../ActieFormulier";
 import { slaTypeOp } from "../acties";
 import { invoerBreed, kaart, knop } from "@/components/admin/stijl";
 import { OpmaakUitleg, Verborgen } from "./onderdelen";
-import type { Sectie, Type, Veld } from "./regels";
+import { isLeeg, veldSoort, type Sectie, type Type, type Veld } from "./regels";
 
 /** Kaart "Gegevens": titel en de labels voor lengte en maat. */
 export function GegevensKaart({ type }: { type: Type }) {
@@ -59,7 +59,7 @@ export function InhoudKaart({ velden, perVeld }: { velden: Veld[]; perVeld: Map<
           return (
             <li
               key={v.sleutel}
-              className={sec ? "" : "text-black/40 dark:text-white/40"}
+              className={sec && !isLeeg(sec) ? "" : "text-black/40 dark:text-white/40"}
             >
               <a
                 href={`#veld-${v.sleutel}`}
@@ -70,8 +70,10 @@ export function InhoudKaart({ velden, perVeld }: { velden: Veld[]; perVeld: Map<
               <span className="text-xs">
                 {" "}
                 ·{" "}
-                {sec
-                  ? `${sec.beelden.length} ${sec.beelden.length === 1 ? "beeld" : "beelden"}`
+                {sec && !isLeeg(sec)
+                  ? veldSoort(v.sleutel) === "beeld" || sec.beelden.length
+                    ? `${sec.beelden.length} ${sec.beelden.length === 1 ? "beeld" : "beelden"}`
+                    : "ingevuld"
                   : "leeg"}
               </span>
             </li>

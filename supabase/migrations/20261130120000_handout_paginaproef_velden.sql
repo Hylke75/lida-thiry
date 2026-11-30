@@ -58,7 +58,7 @@ on conflict (sleutel) do update
 
 -- 2. Elk type krijgt elk veld (leeg als het er nog niet is).
 insert into public.adviessecties (type_sleutel, veld_sleutel, volgorde, kop, tekst)
-select t.sleutel, v.sleutel, v.volgorde + 1000, v.kop, ''
+select t.sleutel, v.sleutel, v.volgorde + 2000, v.kop, ''
 from public.adviestypes t cross join public.advies_velden v
 where not exists (select 1 from public.adviessecties s where s.type_sleutel = t.sleutel and s.veld_sleutel = v.sleutel);
 

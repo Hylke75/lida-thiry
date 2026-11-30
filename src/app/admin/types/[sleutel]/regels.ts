@@ -108,3 +108,18 @@ export function buren<T extends { sleutel: string }>(alle: T[], sleutel: string)
 
 /** Het totale aantal gekoppelde beelden over alle secties. */
 export const aantalBeelden = (secties: Pick<Sectie, "beelden">[]) => secties.reduce((n, s) => n + s.beelden.length, 0);
+
+/**
+ * Soort veld (zie de schematische paginaproef): een fotovak (beelden met een
+ * bijschrift), een korte regel (profiel en subtitels) of een tekstvak.
+ */
+export type VeldSoort = "beeld" | "regel" | "tekst";
+export function veldSoort(sleutel: string | null): VeldSoort {
+  if (!sleutel) return "tekst";
+  if (/_beeld\d?$/.test(sleutel)) return "beeld";
+  if (sleutel === "profiel" || sleutel.endsWith("_subtitel")) return "regel";
+  return "tekst";
+}
+
+/** Een veld zonder tekst en zonder beelden komt niet in de PDF. */
+export const isLeeg = (s: Pick<Sectie, "tekst" | "beelden">) => s.tekst.trim() === "" && s.beelden.length === 0;

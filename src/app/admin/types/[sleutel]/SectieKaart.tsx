@@ -4,10 +4,10 @@ import { TekstMetVoorbeeld } from "./TekstMetVoorbeeld";
 import { BeeldKiezer } from "../BeeldKiezer";
 import { KopieerSectie, type TypeKeuze } from "../KopieerSectie";
 import { slaSectieOp, verwijderSectie, vulVeld } from "../acties";
-import { kaartVlak, knop, knopKlein } from "@/components/admin/stijl";
+import { invoerBreed, kaartVlak, knop, knopKlein } from "@/components/admin/stijl";
 import { BeeldTegel } from "./BeeldTegel";
 import { Verborgen } from "./onderdelen";
-import type { Sectie, Veld } from "./regels";
+import { isLeeg, veldSoort, type Sectie, type Veld } from "./regels";
 
 /** Een vast veld dat nog leeg is: komt niet in de PDF, met een knop om het te vullen. */
 export function LeegVeld({ veld, sleutel }: { veld: Veld; sleutel: string }) {
@@ -48,6 +48,10 @@ export function SectieKaart({
   andereTypes: TypeKeuze[];
   letters: LetterKeuze[];
 }) {
+  const soort = veldSoort(s.veld_sleutel);
+  // Beelden horen bij de fotovakken en de figuurillustratie; bij een gewoon
+  // tekstveld alleen tonen als er (uit het verleden) al beelden aan hangen.
+  const toonBeelden = soort === "beeld" || s.veld_sleutel === "silhouet" || s.beelden.length > 0;
   return (
     <section
       id={`sectie-${s.id}`}
@@ -55,7 +59,10 @@ export function SectieKaart({
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="font-serif text-xl">{s.kop}</h3>
+          <h3 className="font-serif text-xl">
+            {s.kop}
+            {isLeeg(s) && <span className="ml-2 align-middle text-xs font-normal text-foreground/60">· leeg, komt niet in de PDF</span>}
+          </h3>
           {hulp && (
             <p className="mt-0.5 text-xs text-foreground/70">
               {hulp}
@@ -84,15 +91,23 @@ export function SectieKaart({
         className="flex flex-col gap-3"
       >
         <Verborgen waarden={{ sleutel, sectie_id: s.id }} />
-        <TekstMetVoorbeeld defaultValue={s.tekst} kop={s.kop} soort={s.veld_sleutel} beelden={s.beelden} />
+        {soort === "tekst" ? (
+          <TekstMetVoorbeeld defaultValue={s.tekst} kop={s.kop} soort={s.veld_sleutel} beelden={s.beelden} />
+        ) : (
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            {soort === "beeld" ? "Bijschrift (onder de foto's)" : "Tekst"}
+            <input name="tekst" defaultValue={s.tekst} maxLength={300} className={`${invoerBreed} font-normal`} />
+          </label>
+        )}
         <div>
           <button className={knop}>Opslaan</button>
         </div>
       </ActieFormulier>
 
+      {toonBeelden && (
       <div className="flex flex-col gap-2 border-t border-black/10 pt-4 dark:border-white/15">
         <h3 className="text-sm font-medium">
-          Beelden bij dit veld ({s.beelden.length})
+          {soort === "beeld" ? "Foto's in dit vak" : s.veld_sleutel === "silhouet" ? "Figuurillustratie" : "Beelden bij dit veld"} ({s.beelden.length})
         </h3>
         <p className="text-xs leading-relaxed text-foreground/70">
           Beelden staan in de centrale beeldbank. Bewerk of
@@ -121,6 +136,7 @@ export function SectieKaart({
           />
         </div>
       </div>
+      )}
 
       <KopieerSectie
         sleutel={sleutel}

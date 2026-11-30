@@ -88,7 +88,7 @@ export interface TypeTelling {
 export function telPerType(
   types: readonly { sleutel: string; bijgewerkt_op: string | null }[],
   secties: readonly { id: string; type_sleutel: string; bijgewerkt_op: string | null }[],
-  koppelingen: readonly { sectie_id: string }[],
+  koppelingen: readonly { sectie_id: string; type_sleutel?: string }[],
 ): Record<string, TypeTelling> {
   const uit: Record<string, TypeTelling> = {};
   for (const t of types) uit[t.sleutel] = { secties: 0, beelden: 0, laatstBewerkt: t.bijgewerkt_op };
@@ -102,8 +102,8 @@ export function telPerType(
     t.laatstBewerkt = later(t.laatstBewerkt, s.bijgewerkt_op);
   }
   for (const k of koppelingen) {
-    const sleutel = typeVanSectie.get(k.sectie_id);
-    if (sleutel) uit[sleutel].beelden++;
+    const sleutel = k.type_sleutel ?? typeVanSectie.get(k.sectie_id);
+    if (sleutel && uit[sleutel]) uit[sleutel].beelden++;
   }
   return uit;
 }
