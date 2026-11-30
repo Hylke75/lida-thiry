@@ -23,6 +23,11 @@ export type Rekenmodel = "ffit" | "lida";
 export interface RekenmodelInstelling {
   model: Rekenmodel;
   grenzen: LidaGrenzen;
+  /**
+   * Extra types die Lida's methode mag geven (O): actief en met alle 12 hand-outs.
+   * Los van de oude schakelaar voor I en O bij de FFIT-methode.
+   */
+  beschikbaar?: readonly string[];
 }
 
 export const REKENMODEL_FFIT: RekenmodelInstelling = { model: "ffit", grenzen: LIDA_GRENZEN_STANDAARD };

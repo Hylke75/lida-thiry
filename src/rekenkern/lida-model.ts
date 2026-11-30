@@ -2,7 +2,9 @@
 // config/lida-model.ts (instelbaar in Beheer → Rekentool).
 //
 // Regels (eerste treffer wint):
-//   1. O (alleen als O beschikbaar is): taille >= 95% van de heup en borst > heup.
+//   1. O, de Appel (Lida, 30-11-2026): het breedste punt zit op taillehoogte, of de
+//      taille is even breed of breder dan de buste of de heupen. Alleen als O
+//      beschikbaar is (actief, met alle hand-outs); anders geen type.
 //   2. Tegenstrijdig (schouders het breedst maar heupen ruim voller, of andersom):
 //      geen type; de klant kiest zelf of vraagt een stijladvies op afstand aan.
 //   3. Schouders het breedst                                  -> V
@@ -16,7 +18,6 @@
 
 import type { Maten } from "./types";
 import type { Figuurletter } from "./config/ffit-naar-letter";
-import { VERFIJNING_GRENZEN } from "./config/verfijning";
 import {
   LIDA_GRENZEN_STANDAARD,
   type Bovenlichaam,
@@ -79,14 +80,24 @@ export function bepaalSilhouetLida(
   const duidelijkeTaille = k.tailleRatio <= g.zandloperTailleMax;
   const taille = `taille ${pct(1 - k.tailleRatio)} kleiner dan ${invoer.maten.heup >= invoer.maten.borst ? "de heup" : "de borst"}`;
 
-  // 1. O (de Appel): alleen als O actief is en alle hand-outs heeft.
-  if (
-    beschikbaar.includes("O") &&
-    invoer.maten.heup > 0 &&
-    invoer.maten.taille / invoer.maten.heup >= VERFIJNING_GRENZEN.oMinTailleHeupRatio &&
-    invoer.maten.borst - invoer.maten.heup > VERFIJNING_GRENZEN.oMinBorstMinHeup
-  ) {
-    return uit("O", "Volle taille (bijna even breed als de heup) en de borst voller dan de heup: het O-silhouet.");
+  // 1. O (de Appel): de taille is het breedst, of even breed als borst of heup.
+  const kleinste = Math.min(invoer.maten.borst, invoer.maten.heup);
+  const tailleTovKleinste = kleinste > 0 ? invoer.maten.taille / kleinste : 0;
+  const appelMaten = tailleTovKleinste >= g.appelTailleMin;
+  if (breedst === "taille" || appelMaten) {
+    const reden =
+      breedst === "taille"
+        ? appelMaten
+          ? `Het breedste punt zit op taillehoogte en de taille is ${pct(tailleTovKleinste)} van de kleinste van borst en heup`
+          : "Het breedste punt zit volgens de klant op taillehoogte"
+        : `De taille is ${pct(tailleTovKleinste)} van de kleinste van borst en heup (even breed of breder)`;
+    if (breedst === "taille" && !appelMaten && k.tailleRatio <= g.zandloperTailleMax) {
+      return uit(null, `${reden}, maar de taille is duidelijk smaller dan borst en heup. Dat spreekt elkaar tegen.`);
+    }
+    if (!beschikbaar.includes("O")) {
+      return uit(null, `${reden}: de Appel. Het O-silhouet staat (nog) niet aan, dus kiest de klant zelf.`);
+    }
+    return uit("O", `${reden}: de Appel.`);
   }
 
   // 2. Tegenstrijdig: de spiegel zegt iets anders dan de maten.

@@ -5,7 +5,7 @@ import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { logActie } from "@/lib/beheer-log";
 import { leesInstelling } from "@/lib/instellingen";
-import { haalFfitToewijzing, haalLichaamstypes, haalRekenmodel, haalVerfijning } from "@/lib/lichaamstypes";
+import { haalFfitToewijzing, haalLichaamstypes, haalRekenmodel } from "@/lib/lichaamstypes";
 import {
   LIDA_GRENZEN_SLEUTEL,
   REKENMODEL_SLEUTEL,
@@ -122,11 +122,10 @@ export async function proefBereken(
   }
   const maten = { borst: borst!, taille: taille!, hogeHeup: hogeHeup!, heup: heup! };
 
-  const [toewijzing, types, rekenmodel, verfijning, variantWaarde] = await Promise.all([
+  const [toewijzing, types, rekenmodel, variantWaarde] = await Promise.all([
     haalFfitToewijzing(),
     haalLichaamstypes(),
     haalRekenmodel(),
-    haalVerfijning(),
     leesInstelling("zandloper_variant"),
   ]);
   const naam = (code: string | null) => (code ? (types.find((t) => t.code === code)?.naam ?? code) : null);
@@ -138,7 +137,7 @@ export async function proefBereken(
   const lida = bepaalSilhouetLida(
     { maten, breedstePunt: alsBreedstePunt(tekst(fd, "breedste_punt")), bovenlichaam: alsBovenlichaam(tekst(fd, "bovenlichaam")) },
     rekenmodel.grenzen,
-    verfijning.aan ? verfijning.beschikbaar : [],
+    rekenmodel.beschikbaar ?? [],
   );
   return {
     ok: true,

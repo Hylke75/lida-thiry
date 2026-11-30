@@ -9,7 +9,7 @@ import { createElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { AdviesPdf, beeldenNaastTekst, maakGroepen, standaardAdviesPdfTeksten, type AdviesPdfProps } from "../pdf/document";
+import { AdviesPdf, beeldenNaastTekst, breedMaat, maakGroepen, standaardAdviesPdfTeksten, type AdviesPdfProps } from "../pdf/document";
 import { maakCadeaubonPdf } from "../pdf/cadeaubon";
 import { maakFactuurPdf } from "../pdf/factuur";
 import { MERK_STANDAARD } from "../huisstijl";
@@ -71,6 +71,18 @@ describe("indeling advies-PDF", () => {
     // Eén beeld over gaat ook in de kolom.
     const [twee] = maakGroepen([{ kop: "Je tassen", tekst: "Kort.", beelden: [beeld(), beeld()] }], "");
     expect(beeldenNaastTekst(twee)).toBe(2);
+  });
+
+  it("brede beelden (stroken) gaan over de hele breedte onder de tekst", () => {
+    const [groep] = maakGroepen(
+      [{ kop: "Je tassen", tekst: "Kort.", beelden: [{ ...beeld(), verhouding: 3 }, { ...beeld(), verhouding: 2 / 3 }] }],
+      "",
+    );
+    expect(groep.breed).toHaveLength(1);
+    expect(groep.beelden).toHaveLength(1);
+    // Hele breedte, tenzij het beeld dan te hoog wordt.
+    expect(breedMaat(3).hoogte).toBeLessThan(200);
+    expect(breedMaat(0.9).hoogte).toBe(230);
   });
 });
 

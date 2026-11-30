@@ -231,6 +231,12 @@ export const TEST_PROPORTIES = sectie({
       standaard: "Mijn schouders en heupen zijn ongeveer even breed",
     },
     breedste_heupen: { soort: "tekst", label: "Antwoord: heupen", max: 80, standaard: "Mijn heupen" },
+    breedste_taille: {
+      soort: "tekst",
+      label: "Antwoord: taille",
+      max: 80,
+      standaard: "Mijn taille: rond mijn middel ben ik het breedst",
+    },
     bovenlichaam_vraag: {
       soort: "tekstvak",
       label: "Vraag: lengte van je bovenlichaam (handentest)",

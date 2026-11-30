@@ -58,6 +58,35 @@ describe("F. Rekenmethode van Lida", () => {
     expect(bepaalSilhouetLida({ maten: m(112, 80, 92, 95), breedstePunt: "heupen" }).letter).toBeNull();
   });
 
+  describe("Appel (Lida, 30-11-2026)", () => {
+    it("taille even breed of breder dan borst of heup: O", () => {
+      expect(bepaalSilhouetLida({ maten: m(100, 102, 101, 99) }, LIDA_GRENZEN_STANDAARD, ["O"]).letter).toBe("O");
+      expect(bepaalSilhouetLida({ maten: m(104, 100, 99, 101) }, LIDA_GRENZEN_STANDAARD, ["O"]).letter).toBe("O");
+    });
+
+    it("breedste punt op taillehoogte: O, ook bij iets smallere taille", () => {
+      const u = bepaalSilhouetLida({ maten: m(104, 90, 97, 102), breedstePunt: "taille" }, LIDA_GRENZEN_STANDAARD, ["O"]);
+      expect(u.letter).toBe("O");
+      expect(u.uitleg).toMatch(/taillehoogte/);
+    });
+
+    it("taille het breedst maar duidelijk smaller gemeten: geen type", () => {
+      const u = bepaalSilhouetLida({ maten: m(96, 70, 90, 98), breedstePunt: "taille" }, LIDA_GRENZEN_STANDAARD, ["O"]);
+      expect(u.letter).toBeNull();
+      expect(u.uitleg).toMatch(/tegen/);
+    });
+
+    it("zonder O beschikbaar: geen type in plaats van een verkeerd type", () => {
+      const u = bepaalSilhouetLida({ maten: m(100, 102, 101, 99) });
+      expect(u.letter).toBeNull();
+      expect(u.uitleg).toMatch(/Appel/);
+    });
+
+    it("een taille net onder de grens is geen Appel", () => {
+      expect(bepaalSilhouetLida({ maten: m(100, 94, 96, 100) }, LIDA_GRENZEN_STANDAARD, ["O"]).letter).toBe("H");
+    });
+  });
+
   it("O alleen als O beschikbaar is", () => {
     const appel = m(104, 96, 97, 98);
     expect(bepaalSilhouetLida({ maten: appel }).letter).not.toBe("O");

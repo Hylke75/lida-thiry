@@ -1,8 +1,8 @@
 // Configuratie F: de rekenmethode van Lida Thiry (antwoorden van 26-10-2026).
 //
 // Naast de omtrekken kijkt deze methode naar wat de FFIT-methode mist:
-// - het breedste punt in de spiegel (schouders, gelijk of heupen): het verschil
-//   tussen V en H, en tussen X en de Lepel (8);
+// - het breedste punt in de spiegel (schouders, gelijk, heupen of taille): het
+//   verschil tussen V en H, tussen X en de Lepel (8), en de Appel (O) bij de taille;
 // - de vorm van de heup (hoge heup t.o.v. lage heup): het "plankje" van de
 //   Lepel (8) tegenover de ronde overgang van de Peer (A);
 // - de lengte van het bovenlichaam (Lida's handentest): kort bij de Lepel, H
@@ -12,7 +12,7 @@
 // De grenzen zijn instelbaar in Beheer → Rekentool. Van Lida: taille 25% kleiner
 // (zandloper). De rest is een VOORSTEL, door Lida te toetsen met de proefberekening.
 
-export const BREEDSTE_PUNTEN = ["schouders", "gelijk", "heupen"] as const;
+export const BREEDSTE_PUNTEN = ["schouders", "gelijk", "heupen", "taille"] as const;
 export type BreedstePunt = (typeof BREEDSTE_PUNTEN)[number];
 
 export const BOVENLICHAAM_LENGTES = ["kort", "gemiddeld", "lang"] as const;
@@ -29,6 +29,12 @@ export interface LidaGrenzen {
   lepelHogeHeupMin: number;
   /** Peer: hoge heup hooguit dit deel van de lage heup (ronde overgang). VOORSTEL. */
   peerHogeHeupMax: number;
+  /**
+   * Appel (O): taille minstens dit deel van de kleinste van borst en heup. Lida: "de
+   * taille is even breed of breder dan de buste of heupen", dus ongeveer 1,00; 0,97
+   * laat ruimte voor meetverschil. VOORSTEL.
+   */
+  appelTailleMin: number;
 }
 
 export const LIDA_GRENZEN_STANDAARD: LidaGrenzen = {
@@ -39,6 +45,7 @@ export const LIDA_GRENZEN_STANDAARD: LidaGrenzen = {
   borstBredMin: 0.08,
   lepelHogeHeupMin: 0.95,
   peerHogeHeupMax: 0.9,
+  appelTailleMin: 0.97,
 };
 
 /** Toegestane waarden per grens (als fractie), voor de invoer in het beheer. */
@@ -48,6 +55,7 @@ export const LIDA_GRENZEN_BEREIK: Record<keyof LidaGrenzen, { min: number; max: 
   borstBredMin: { min: 0, max: 0.4 },
   lepelHogeHeupMin: { min: 0.7, max: 1.05 },
   peerHogeHeupMax: { min: 0.6, max: 1 },
+  appelTailleMin: { min: 0.8, max: 1.2 },
 };
 
 /** Schouderbreedte (cm), gemeten op de rug van schouderpunt tot schouderpunt. */

@@ -8,6 +8,9 @@ interface InhoudBeeld {
   thumb_pad: string | null;
   bijschrift: string | null;
   naam: string | null;
+  /** Afmetingen in pixels (voor brede beelden in de PDF); null als onbekend. */
+  breedte: number | null;
+  hoogte: number | null;
 }
 
 interface InhoudSectie {
@@ -45,7 +48,7 @@ export async function haalAdviesInhoud(sleutel: string): Promise<AdviesInhoud | 
   const { data: secties, error: sectieFout } = await supabase
     .from("adviessecties")
     .select(
-      "id, volgorde, kop, tekst, veld_sleutel, sectie_beelden(volgorde, beelden(id, code, pad, thumb_pad, bijschrift, naam))",
+      "id, volgorde, kop, tekst, veld_sleutel, sectie_beelden(volgorde, beelden(id, code, pad, thumb_pad, bijschrift, naam, breedte, hoogte))",
     )
     .eq("type_sleutel", sleutel)
     .order("volgorde", { ascending: true });
@@ -66,6 +69,8 @@ export async function haalAdviesInhoud(sleutel: string): Promise<AdviesInhoud | 
         thumb_pad: string | null;
         bijschrift: string | null;
         naam: string | null;
+        breedte: number | null;
+        hoogte: number | null;
       };
     }[];
   };
@@ -87,6 +92,8 @@ export async function haalAdviesInhoud(sleutel: string): Promise<AdviesInhoud | 
           thumb_pad: sb.beelden.thumb_pad,
           bijschrift: sb.beelden.bijschrift,
           naam: sb.beelden.naam,
+          breedte: sb.beelden.breedte ?? null,
+          hoogte: sb.beelden.hoogte ?? null,
         })),
     })),
   };

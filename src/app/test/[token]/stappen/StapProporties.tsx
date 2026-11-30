@@ -99,6 +99,7 @@ export function StapProporties({
           { waarde: "schouders", label: t.breedste_schouders },
           { waarde: "gelijk", label: t.breedste_gelijk },
           { waarde: "heupen", label: t.breedste_heupen },
+          { waarde: "taille", label: t.breedste_taille },
         ]}
         waarde={a.breedstePunt}
         zet={zet("breedstePunt")}
