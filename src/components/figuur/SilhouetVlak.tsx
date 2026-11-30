@@ -10,7 +10,7 @@ import type { Lichaamsvorm } from "@/lib/test-config";
  * type. De andere namen blijven voor bestaande aanroepen, maar zijn allemaal
  * effen zand (geen pastelregenboog).
  */
-export const VLAK_KLEUREN = {
+const VLAK_KLEUREN = {
   coral: "bg-coral-soft",
   sage: "bg-sand",
   butter: "bg-sand",

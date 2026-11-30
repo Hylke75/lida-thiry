@@ -6,7 +6,7 @@ import { Font, Text, View } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
 import { KLEUR, STROOK, type Merk } from "@/lib/huisstijl";
 
-export { KLEUR, STROOK, MERK_STANDAARD, type Merk } from "@/lib/huisstijl";
+export { KLEUR, MERK_STANDAARD, type Merk } from "@/lib/huisstijl";
 
 /** Koppen (handboek §5). */
 export const SERIF = "DM Serif Display";
@@ -28,7 +28,7 @@ const MAP = path.join(process.cwd(), "src", "lib", "pdf", "fonts");
 
 /** Registreert de lettertypen (gebeurt bij het laden van deze module; daarna een no-op). */
 let geregistreerd = false;
-export function registreerLettertypen(): void {
+function registreerLettertypen(): void {
   if (geregistreerd) return;
   geregistreerd = true;
   Font.register({

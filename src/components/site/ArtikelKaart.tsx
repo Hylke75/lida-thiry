@@ -10,7 +10,7 @@ import { H3, KLEINE_LINK } from "./stijl";
 // metadata (handboek: "geen overmatige metadata").
 
 /** Categorie boven de titel (.article-card span). */
-export const CATEGORIE = "m-0 text-[12px] leading-[1.65] font-extrabold tracking-[0.12em] text-berry uppercase";
+const CATEGORIE = "m-0 text-[12px] leading-[1.65] font-extrabold tracking-[0.12em] text-berry uppercase";
 
 const HOVER_TITEL = "hover:text-berry hover:underline hover:decoration-1 hover:underline-offset-4";
 

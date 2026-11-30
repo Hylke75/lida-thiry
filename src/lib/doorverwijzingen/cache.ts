@@ -8,7 +8,10 @@ import { bouwIndex, MAX_DOORVERWIJZINGEN, type Doorverwijzing, type Index } from
 const CACHE_MS = 60_000;
 /** Na een fout korter wachten met opnieuw proberen, maar niet bij elk verzoek. */
 const FOUT_CACHE_MS = 15_000;
-const LAAD_TIMEOUT_MS = 1_500;
+/** Zo lang mag het laden van de tabel duren (bij een koude start soms meer dan een seconde). */
+const LAAD_TIMEOUT_MS = 5_000;
+/** Zo lang wacht een bezoeker hooguit op de eerste lading; daarna zonder doorverwijzingen verder. */
+const WACHT_MS = 1_500;
 const TEL_TIMEOUT_MS = 3_000;
 
 interface Staat {
@@ -77,17 +80,25 @@ async function laad(): Promise<Index> {
 
 /**
  * De opzoektabel. Verlopen maar aanwezig: direct de oude teruggeven en op de
- * achtergrond verversen. Nog niets geladen: wachten (maximaal LAAD_TIMEOUT_MS).
+ * achtergrond verversen. Nog niets geladen: hooguit WACHT_MS wachten; het laden
+ * loopt daarna door (tot LAAD_TIMEOUT_MS), zodat het volgende verzoek de tabel
+ * wel heeft. Zo breekt een trage koude start het laden niet meer af.
  */
-export async function haalIndex(): Promise<Index> {
+export async function haalIndex(wachtMs = WACHT_MS): Promise<Index> {
   const s = staat();
   if (s.index && Date.now() < s.geldigTot) return s.index;
   s.bezig ??= laad();
-  if (s.index) {
-    s.bezig.catch(() => {});
-    return s.index;
+  s.bezig.catch(() => {});
+  if (s.index) return s.index;
+  let klok: ReturnType<typeof setTimeout> | undefined;
+  const wacht = new Promise<Index>((klaar) => {
+    klok = setTimeout(() => klaar(LEEG), wachtMs);
+  });
+  try {
+    return await Promise.race([s.bezig, wacht]);
+  } finally {
+    clearTimeout(klok);
   }
-  return s.bezig;
 }
 
 /** Laat de volgende aanvraag de tabel opnieuw laden (na een wijziging in beheer). */

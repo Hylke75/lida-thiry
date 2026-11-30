@@ -46,7 +46,7 @@ export function knopHtml(url: string, tekst: string, soort: KnopSoort = "primair
 }
 
 /** Het woordmerk als tekst: de naam vet in kapitalen, de subregel klein en ruim gespatieerd. */
-export function woordmerkHtml(merk: Merk): string {
+function woordmerkHtml(merk: Merk): string {
   const naam = escapeHtml(merk.naam.toLocaleUpperCase("nl"));
   const sub = merk.subregel.trim()
     ? `<div style="padding-top:6px;font-family:${LETTER};font-size:9px;font-weight:700;line-height:1;letter-spacing:2px;text-transform:uppercase;color:${KLEUR.inkZacht}">${escapeHtml(merk.subregel.toLocaleUpperCase("nl"))}</div>`
@@ -55,7 +55,7 @@ export function woordmerkHtml(merk: Merk): string {
 }
 
 /** De kleurstrook: vijf even brede banen (coral, butter, sage, sky, lilac). */
-export function strookHtml(hoogte = 6): string {
+function strookHtml(hoogte = 6): string {
   const cellen = STROOK.map(
     (k) => `<td width="20%" height="${hoogte}" bgcolor="${k}" style="height:${hoogte}px;line-height:${hoogte}px;font-size:0;background:${k}">&nbsp;</td>`,
   ).join("");

@@ -48,34 +48,3 @@ export const TEKST = "text-[17px] leading-[1.65] text-ink-soft tablet:text-[18px
  */
 export const CITAAT =
   "m-0 border-l-2 border-coral pl-5 font-serif text-[26px] leading-[1.22] font-normal text-berry tablet:pl-6 tablet:text-[30px]";
-
-// De kaartkleuren hieronder blijven bestaan voor bestaande aanroepen, maar zijn
-// sinds de herziening (oktober 2026) neutraal: geen gekleurde vlakken meer.
-
-/** Achtergrond van een kaart (neutraal, voor alle accentkleuren gelijk). */
-export const KAART_ACHTERGROND = {
-  coral: "bg-white",
-  sage: "bg-white",
-  butter: "bg-white",
-} as const;
-
-/** Rand bovenaan (stappen): één dunne koraallijn. */
-export const KAART_RAND = {
-  coral: "border-t-coral",
-  sage: "border-t-coral",
-  butter: "border-t-coral",
-} as const;
-
-/** Tekstkleur van de grote stapnummers (koraal, donkere tint: ≥ 3:1, alleen als grote tekst). */
-export const KAART_NUMMER = {
-  coral: "text-coral-tekst",
-  sage: "text-coral-tekst",
-  butter: "text-coral-tekst",
-} as const;
-
-/** Vlak van een lege fotoplek: effen warm-neutraal. */
-export const KAART_VLAK = {
-  coral: "bg-sand-deep",
-  sage: "bg-sand-deep",
-  butter: "bg-sand-deep",
-} as const;

@@ -185,7 +185,7 @@ const REVIEW_STANDAARD_DAGEN = 7;
  * Standaard: bestellingen die langer geleden zijn afgerond, krijgen geen
  * automatische uitnodiging meer (instelling review_max_dagen).
  */
-export const REVIEW_MAX_DAGEN = 60;
+const REVIEW_MAX_DAGEN = 60;
 
 /** Het aantal dagen uit de instelling review_na_dagen (ongeldig of leeg = 7, hooguit 180). */
 export function leesReviewDagen(waarde: string | null | undefined): number {

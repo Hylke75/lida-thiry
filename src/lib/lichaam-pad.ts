@@ -4,8 +4,6 @@
 
 import type { Lichaamsvorm } from "./test-config";
 
-export const VIEWBOX = { breedte: 200, hoogte: 410 } as const;
-
 /** Horizontaal midden van de figuur. */
 export const CX = 100;
 
@@ -85,37 +83,4 @@ export function armPad(v: Lichaamsvorm, kant: -1 | 1): string {
   const xc = CX + kant * (v.schouder + 12);
   const x1 = CX + kant * (v.heup + 10);
   return `M${x0},${Y.schouder + 4} Q${xc},160 ${x1},240`;
-}
-
-export interface OmtrekMaten {
-  borst: number;
-  taille: number;
-  hogeHeup: number;
-  heup: number;
-  schouder?: number | null;
-}
-
-/**
- * Zet gemeten omtrekken (cm) om naar halve breedtes in de illustratie. De
- * verschillen rond het gemiddelde worden iets aangezet, zodat de eigen vorm
- * herkenbaar is; uitersten worden begrensd zodat de tekening netjes blijft.
- */
-export function vormUitMaten(m: OmtrekMaten): Lichaamsvorm {
-  const gemiddeld = (m.borst + m.taille + m.hogeHeup + m.heup) / 4;
-  const basis = gemiddeld * 0.37;
-  const half = (cm: number) =>
-    Math.round(Math.min(56, Math.max(14, basis + (cm - gemiddeld) * 0.55)));
-  const borst = half(m.borst);
-  // Schouderomvang (over de armen gemeten) is groter dan de borstomvang; zonder
-  // meting nemen we een schouder iets breder dan de borst.
-  const schouder = m.schouder
-    ? Math.round(Math.min(58, Math.max(borst, half(m.schouder * 0.88))))
-    : borst + 4;
-  return {
-    schouder,
-    borst,
-    taille: half(m.taille),
-    hogeHeup: half(m.hogeHeup),
-    heup: half(m.heup),
-  };
 }

@@ -61,7 +61,7 @@ export function metAanhalingstekens(tekst: string): string {
   return `“${t}”`;
 }
 
-export const KAART_KLEUREN = ["coral", "sage", "butter"] as const;
+const KAART_KLEUREN = ["coral", "sage", "butter"] as const;
 export type KaartKleur = (typeof KAART_KLEUREN)[number];
 
 const KLEUR_NAMEN: Readonly<Record<string, KaartKleur>> = {

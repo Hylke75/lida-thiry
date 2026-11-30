@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { knopKlein } from "@/components/admin/stijl";
 
 /** Gebeurtenis na elke opgeslagen wijziging in de hand-out-editor. */
-export const OPGESLAGEN = "hand-out-opgeslagen";
+const OPGESLAGEN = "hand-out-opgeslagen";
 
 /**
  * De echte PDF van deze hand-out naast de editor. Ververst vanzelf na elke
