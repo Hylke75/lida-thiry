@@ -93,7 +93,15 @@ export async function haalAdviesInhoud(codes: readonly string[]): Promise<{ sleu
   const sleutels = (data ?? []).map((r) => r.sleutel as string);
   if (!sleutels.length) return [];
   const secties = await alles<{ type_sleutel: string }>((van, tot) =>
-    supabase.from("adviessecties").select("type_sleutel").in("type_sleutel", sleutels).order("id").range(van, tot),
+    // Alleen secties met tekst tellen; het profiel (voorpagina) wordt automatisch gevuld.
+    supabase
+      .from("adviessecties")
+      .select("type_sleutel")
+      .in("type_sleutel", sleutels)
+      .neq("tekst", "")
+      .neq("veld_sleutel", "profiel")
+      .order("id")
+      .range(van, tot),
   );
   const per = new Map<string, number>();
   for (const s of secties) per.set(s.type_sleutel, (per.get(s.type_sleutel) ?? 0) + 1);

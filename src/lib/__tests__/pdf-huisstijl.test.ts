@@ -9,7 +9,17 @@ import { createElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { AdviesPdf, beeldRijen, beeldenNaastTekst, breedMaat, maakGroepen, maakPaginaGroepen, silhouetVariabelen, splitsDelen, standaardAdviesPdfTeksten, type AdviesPdfProps } from "../pdf/document";
+import {
+  AdviesPdf,
+  VELDEN_PER_PAGINA,
+  beeldRijen,
+  heeftInhoud,
+  paginasMetInhoud,
+  silhouetVariabelen,
+  standaardAdviesPdfTeksten,
+  tekstEnTips,
+  type AdviesPdfProps,
+} from "../pdf/document";
 import { maakCadeaubonPdf } from "../pdf/cadeaubon";
 import { maakFactuurPdf } from "../pdf/factuur";
 import { MERK_STANDAARD } from "../huisstijl";
@@ -38,70 +48,38 @@ async function voorbeeldBeeld(kleur: string): Promise<string> {
   return `data:image/png;base64,${png.toString("base64")}`;
 }
 
-describe("indeling advies-PDF", () => {
-  const beeld = (bijschrift: string | null = null) => ({ src: "data:,", bijschrift });
+describe("indeling advies-PDF (schematische paginaproef)", () => {
+  const s = (soort: string, tekst = "Tekst.", beelden: { src: string; verhouding?: number }[] = []) => ({
+    kop: `Je ${soort}`,
+    soort,
+    tekst,
+    beelden,
+  });
 
-  it("beelden staan links naast de secties zonder beelden die volgen; tips gaan naar links", () => {
-    const groepen = maakGroepen(
-      [
-        { kop: "Je hebt", tekst: "- een smalle taille" },
-        { kop: "Je silhouet", soort: "silhouet", tekst: "Je hebt het A-silhouet", beelden: [beeld(), beeld()] },
-        { kop: "Je kledingplan", tekst: "Kijk uit naar …" },
-        { kop: "Je schoenen", tekst: "Passend bij de kous.", beelden: [beeld(), beeld()] },
-        { kop: "Je tassen", tekst: "Een handtas.", beelden: [beeld()] },
-        { kop: "Je broeken", tekst: "Lang genoeg.\n\n*Draag kousen in dezelfde kleur.*", beelden: [beeld("rechte pijp")] },
-      ],
-      "A-silhouet",
-    );
-    expect(groepen.map((g) => g.secties.map((s) => s.sectie.kop))).toEqual([
-      ["Je hebt", "Je silhouet", "Je kledingplan"],
-      // Schoenen en tassen: klein, dus samen.
-      ["Je schoenen", "Je tassen"],
-      ["Je broeken"],
+  it("alleen pagina's met inhoud; het profiel alleen maakt geen pagina", () => {
+    const paginas = paginasMetInhoud([
+      s("profiel", "Appel, lang en vol postuur"),
+      s("kenmerken", "- smalle heupen"),
+      s("kleuren", ""),
+      s("broeken_subtitel", "Recht en eenvoudig"),
+      s("rokken_beeld1", "", [{ src: "data:," }]),
+      { kop: "Eigen", tekst: "Iets extra's" },
     ]);
-    expect(groepen[0].beelden[0].label).toBe("A-silhouet");
-    expect(groepen[0].beelden[1].label).toBeUndefined();
-    expect(groepen[2].tips).toEqual(["Draag kousen in dezelfde kleur."]);
-    expect(groepen[2].secties[0].tekst).toEqual([{ type: "para", tekst: "Lang genoeg." }]);
+    expect(paginas).toEqual(["figuur", "broeken", "rokkenBeeld", "overig"]);
   });
 
-  it("veel beelden bij weinig tekst: de rest komt in rijen onder de tekst", () => {
-    const [groep] = maakGroepen([{ kop: "Je rokken", tekst: "Kort.", beelden: Array.from({ length: 7 }, () => beeld()) }], "");
-    expect(beeldenNaastTekst(groep)).toBe(1);
-    // Eén beeld over gaat ook in de kolom.
-    const [twee] = maakGroepen([{ kop: "Je tassen", tekst: "Kort.", beelden: [beeld(), beeld()] }], "");
-    expect(beeldenNaastTekst(twee)).toBe(2);
+  it("lege velden tellen niet; een fotovak met alleen beelden wel", () => {
+    expect(heeftInhoud(s("tops", "  "))).toBe(false);
+    expect(heeftInhoud(s("tops_beeld1", "", [{ src: "data:," }]))).toBe(true);
   });
 
-  it("brede beelden (stroken) gaan over de hele breedte onder de tekst", () => {
-    const [groep] = maakGroepen(
-      [{ kop: "Je tassen", tekst: "Kort.", beelden: [{ ...beeld(), verhouding: 3 }, { ...beeld(), verhouding: 2 / 3 }] }],
-      "",
-    );
-    expect(groep.breed).toHaveLength(1);
-    expect(groep.beelden).toHaveLength(1);
-    // Hele breedte, tenzij het beeld dan te hoog wordt.
-    expect(breedMaat(3).hoogte).toBeLessThan(200);
-    expect(breedMaat(0.9).hoogte).toBe(230);
+  it("tips (cursieve alinea's) gaan naar een tipvak", () => {
+    const { tekst, tips } = tekstEnTips("Gewoon.\n\n*Een tip.*\n\n- punt");
+    expect(tekst.map((b) => b.type)).toEqual(["para", "bullet"]);
+    expect(tips).toHaveLength(1);
   });
 
-  it("vanaf de kleuren over de hele breedte: kleuren t/m tassen samen, elk kledingstuk op een eigen pagina", () => {
-    const s = (soort: string, tekst = "Tekst.") => ({ kop: `Je ${soort}`, soort, tekst });
-    const { lichaam, kleding } = splitsDelen([s("silhouet"), s("onderlichaam"), s("kleuren"), s("tassen"), s("broeken"), s("jurken")]);
-    expect(lichaam.map((x) => x.soort)).toEqual(["silhouet", "onderlichaam"]);
-    const groepen = maakPaginaGroepen([
-      ...kleding.slice(0, 3),
-      s("jurken", "Kort.\n\n*Een tip.*\n\n**Doen:**\n\n- Iets\n\nNiet doen:\n\n- Iets anders"),
-    ]);
-    expect(groepen.map((g) => g.secties.map((x) => x.sectie.soort))).toEqual([["kleuren", "tassen"], ["broeken"], ["jurken"]]);
-    expect(groepen[2].tips).toEqual(["Een tip."]);
-    expect(groepen[2].doen).toHaveLength(4);
-    expect(groepen[2].secties[0].tekst).toEqual([{ type: "para", tekst: "Kort." }]);
-    // Zonder vaste onderdelen (eigen secties) blijft alles met beelden links.
-    expect(splitsDelen([{ kop: "Eigen", tekst: "" }]).kleding).toEqual([]);
-  });
-
-  it("onderschrift bij de silhouettekening: de bijnaam met hoofdletter, anders de letter", () => {
+  it("titel van de figuurpagina: de bijnaam met hoofdletter, anders de letter", () => {
     expect(silhouetVariabelen({ letter: "O", naam: "O-silhouet", alias: "de Appel" }).alias).toBe("De Appel");
     expect(silhouetVariabelen({ letter: "A", naam: "Peer", alias: "  " }).alias).toBe("A-silhouet");
   });
@@ -114,6 +92,10 @@ describe("indeling advies-PDF", () => {
     expect(rij.beelden).toHaveLength(3);
     expect(rij.hoogte).toBe(210);
     expect(beeldRijen(Array.from({ length: 9 }, () => staand)).length).toBeGreaterThan(1);
+  });
+
+  it("alle vaste velden van de proef staan op een pagina", () => {
+    expect(Object.values(VELDEN_PER_PAGINA).flat()).toContain("jurken_beeld");
   });
 });
 

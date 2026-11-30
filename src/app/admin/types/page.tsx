@@ -24,17 +24,37 @@ async function laad() {
   const supabase = adminClient();
   const [typesRes, secties, koppelingen] = await Promise.all([
     supabase.from("adviestypes").select("sleutel, letter, categorie, titel, bijgewerkt_op"),
+    // Elke hand-out heeft alle vaste velden; alleen gevulde tellen als inhoud.
     alles<{ id: string; type_sleutel: string; bijgewerkt_op: string | null }>((van, tot) =>
-      supabase.from("adviessecties").select("id, type_sleutel, bijgewerkt_op").order("id").range(van, tot),
+      supabase
+        .from("adviessecties")
+        .select("id, type_sleutel, bijgewerkt_op")
+        .neq("tekst", "")
+        .neq("veld_sleutel", "profiel")
+        .order("id")
+        .range(van, tot),
     ),
     // ~1800 rijen: PostgREST geeft er maximaal 1000 per keer, dus pagineren.
-    alles<{ sectie_id: string }>((van, tot) =>
-      supabase.from("sectie_beelden").select("sectie_id").order("sectie_id").order("volgorde").range(van, tot),
+    // Met het type erbij: ook beelden in een fotovak zonder bijschrift tellen mee.
+    alles<{ sectie_id: string; adviessecties: { type_sleutel: string } | { type_sleutel: string }[] | null }>((van, tot) =>
+      supabase
+        .from("sectie_beelden")
+        .select("sectie_id, adviessecties(type_sleutel)")
+        .order("sectie_id")
+        .order("volgorde")
+        .range(van, tot),
     ),
   ]);
   if (typesRes.error) throw new Error(`adviestypes lezen: ${typesRes.error.message}`);
   const types = ((typesRes.data ?? []) as TypeRij[]).sort((a, b) => sorteerSleutel(a.sleutel) - sorteerSleutel(b.sleutel));
-  return { types, telling: telPerType(types, secties, koppelingen) };
+  return { types, telling: telPerType(
+      types,
+      secties,
+      koppelingen.map((k) => {
+        const s = Array.isArray(k.adviessecties) ? k.adviessecties[0] : k.adviessecties;
+        return { sectie_id: k.sectie_id, type_sleutel: s?.type_sleutel };
+      }),
+    ) };
 }
 
 export default async function TypesPagina({

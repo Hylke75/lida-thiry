@@ -1,8 +1,8 @@
 import path from "node:path";
 import { blokken, inlineDelen, zonderOpmaak, type Blok } from "./opmaak";
-import { BREDE_VELDEN, NIEUWE_PAGINA } from "./indeling";
 import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
+import type { ReactNode } from "react";
 import { BEDRIJFSNAAM_STANDAARD } from "@/lib/site";
 import { ARIAL, MERK_STANDAARD, SANS, type Merk } from "./huisstijl";
 import { standaardWaarden, vulIn } from "@/lib/inhoud/schema";
@@ -70,27 +70,16 @@ const kleur = {
 const VOORPAGINA = path.join(process.cwd(), "src", "lib", "pdf", "beelden", "advies-voorpagina.png");
 
 const A4 = { breedte: 595.28, hoogte: 841.89 };
-const LINKS = 72;
-const RECHTS = 48;
-/** Kolom met beelden links; de tekst staat ernaast. */
-const BEELDKOLOM = 124;
-const TUSSENRUIMTE = 17;
-const TEKSTKOLOM = A4.breedte - LINKS - RECHTS - BEELDKOLOM - TUSSENRUIMTE;
-/** Beelden zijn 2:3 (beeldbank-standaard). */
-const BEELD = { breedte: 112, hoogte: 168 };
-/**
- * Beelden die niet meer naast de tekst passen: in rijen van vijf onder de tekst,
- * over de hele breedte (zoals de lijntekeningen in het origineel). De tussenruimte
- * is naar beneden afgerond, anders loopt een rij net te vroeg door naar de volgende.
- */
+const LINKS = 56;
+const RECHTS = 56;
+/** Breedte van de inhoud. */
 const BREEDTE = A4.breedte - LINKS - RECHTS;
-const PER_RIJ = 5;
-/** Beelden met deze verhouding (b/h) of breder: over de hele breedte onder de tekst. */
-export const BREED_VANAF = 0.85;
-/** Hoogste hoogte van een breed beeld (pt). */
-const BREED_MAX_HOOGTE = 230;
-const TEGEL = { breedte: 88, hoogte: 132, tussen: Math.floor((BREEDTE - PER_RIJ * 88) / (PER_RIJ - 1)) - 1 };
-const REGEL = 12;
+/** Ruimte tussen twee kolommen of vakken naast elkaar. */
+const TUSSEN = 18;
+/** Halve breedte (twee vakken naast elkaar). */
+const HALF = (BREEDTE - TUSSEN) / 2;
+/** Linkerkolom op de figuurpagina (illustratie en kenmerken). */
+const FIGUURKOLOM = 150;
 
 const styles = StyleSheet.create({
   page: {
@@ -107,10 +96,6 @@ const styles = StyleSheet.create({
   voorpagina: { padding: 0, backgroundColor: "#FFFFFF" },
   voorpaginaBeeld: { position: "absolute", top: 0, left: 0, width: A4.breedte, height: A4.hoogte - 1 },
   voorpaginaTitel: {
-    position: "absolute",
-    top: 283,
-    left: 200,
-    right: RECHTS,
     fontFamily: ARIAL,
     fontWeight: 700,
     fontStyle: "italic",
@@ -130,39 +115,29 @@ const styles = StyleSheet.create({
     fontSize: 8.5,
     color: kleur.grijs,
   },
-  aanhef: { marginLeft: BEELDKOLOM + TUSSENRUIMTE, marginBottom: 12 },
-  groep: { flexDirection: "row", marginBottom: 6 },
-  beeldkolom: { width: BEELDKOLOM, marginRight: TUSSENRUIMTE, alignItems: "center" },
-  tekstkolom: { width: TEKSTKOLOM },
-  beeldKader: { width: BEELD.breedte, marginBottom: 10, alignItems: "center" },
-  beeld: { width: BEELD.breedte, height: BEELD.hoogte, objectFit: "contain" },
-  silhouetLabel: { fontWeight: 700, fontSize: 11, marginTop: 6, textAlign: "center" },
+  aanhef: { marginBottom: 8 },
   bijschrift: { fontStyle: "italic", fontSize: 8.5, marginTop: 4, textAlign: "center" },
-  tip: { width: BEELDKOLOM, fontStyle: "italic", color: kleur.tip, marginTop: 6, marginBottom: 10 },
-  sectie: { marginBottom: 12 },
-  sectieKop: { fontWeight: 700 },
   para: { marginBottom: 6 },
   bullet: { flexDirection: "row", marginBottom: 1 },
-  bulletTeken: { width: 24, paddingLeft: 10 },
-  beeldRij: { flexDirection: "row", width: BREEDTE, marginTop: 4, marginBottom: 6 },
-  tegel: { width: TEGEL.breedte, marginBottom: 12, alignItems: "center" },
-  tegelBeeld: { width: TEGEL.breedte, height: TEGEL.hoogte, objectFit: "contain" },
-  breedKader: { width: BREEDTE, alignItems: "center", marginTop: 6, marginBottom: 8 },
-  // Kleding en accessoires (vanaf "Je kleuren en dessins"): over de hele breedte, zoals in Lida's hand-outs.
-  hoofdKop: { fontWeight: 700, textTransform: "uppercase", marginBottom: 8 },
-  breedSectie: { marginBottom: 14 },
-  breedTips: { marginTop: 4, marginBottom: 14, paddingLeft: 4 },
-  breedTip: { flexDirection: "row", fontStyle: "italic", color: kleur.tip, marginBottom: 2 },
-  beeldenRij: { flexDirection: "row", justifyContent: "center", width: BREEDTE, marginTop: 10, marginBottom: 6 },
-  doenKader: {
-    borderWidth: 1,
-    borderColor: kleur.doen,
-    paddingVertical: 10,
-    paddingHorizontal: 22,
-    marginTop: 16,
-    color: kleur.doen,
-    fontStyle: "italic",
-  },
+  bulletTeken: { width: 18, paddingLeft: 4 },
+  // Opbouw volgens de schematische paginaproef.
+  paginaTitel: { marginBottom: 18 },
+  paginaTitelTekst: { fontWeight: 700, fontSize: 18, lineHeight: 1.2 },
+  titelStreep: { width: 44, height: 3, backgroundColor: kleur.lime, marginTop: 6 },
+  subtitel: { fontStyle: "italic", fontSize: 11, color: kleur.grijs, marginTop: 8 },
+  tekstVak: { marginBottom: 14 },
+  vakKop: { fontWeight: 700, marginBottom: 3 },
+  tipVak: { borderWidth: 1, borderColor: kleur.tip, borderRadius: 3, paddingVertical: 9, paddingHorizontal: 12, marginTop: 6, marginBottom: 12 },
+  tipTitel: { fontWeight: 700, color: kleur.tip, marginBottom: 4 },
+  fotoVak: { marginTop: 4, marginBottom: 16, alignItems: "center" },
+  fotoRij: { flexDirection: "row", justifyContent: "center", marginBottom: 6 },
+  fotoBijschrift: { fontStyle: "italic", fontSize: 9, color: kleur.grijs, textAlign: "center", marginTop: 2 },
+  naastElkaar: { flexDirection: "row", justifyContent: "space-between", width: BREEDTE },
+  figuurRij: { flexDirection: "row", justifyContent: "space-between", width: BREEDTE },
+  illustratie: { marginBottom: 14, alignItems: "center" },
+  omslagFoto: { position: "absolute", top: 160, right: RECHTS, width: 210, height: 420 },
+  voorpaginaTekst: { position: "absolute", top: 283, left: 170 },
+  voorpaginaProfiel: { fontSize: 13, marginTop: 10, color: kleur.tekst },
   // Optionele introductie- en slotpagina (Beheer → Teksten → PDF-advies).
   losTitel: { fontWeight: 700, fontSize: 16, marginBottom: 14, lineHeight: 1.2 },
   accent: { fontStyle: "italic", color: kleur.magenta },
@@ -275,177 +250,7 @@ function isTip(b: Blok): boolean {
   return delen.length === 1 && delen[0].cursief;
 }
 
-interface GroepBeeld extends PdfBeeld {
-  /** Vet onderschrift (het silhouet onder de silhouettekening). */
-  label?: string;
-}
-
-interface Groep {
-  secties: { sectie: PdfSectie; tekst: Blok[] }[];
-  beelden: GroepBeeld[];
-  /** Brede beelden (stroken met meerdere items): over de hele breedte onder de tekst. */
-  breed: GroepBeeld[];
-  tips: string[];
-}
-
-/**
- * Verdeelt de secties in groepen: een sectie met beelden plus de secties zonder
- * beelden die erop volgen. De beelden van een groep staan links naast al die
- * teksten, zoals in het origineel (bijv. schoenen en tas naast kleuren, sjaals,
- * riemen, schoenen en tassen). Secties vóór de eerste met beelden horen bij de eerste groep.
- */
-export function maakGroepen(secties: PdfSectie[], silhouetLabel: string): Groep[] {
-  const groepen: Groep[] = [];
-  for (const s of secties) {
-    const beelden = s.beelden ?? [];
-    const huidig = groepen.at(-1);
-    // Kleine onderdelen met een paar beelden (schoenen, tassen) delen een groep.
-    const klein = (g: Groep) => g.beelden.length + beelden.length <= 3 && tekstHoogte(g) < 250 && s.tekst.length < 600;
-    const groep = !huidig || (beelden.length > 0 && huidig.beelden.length > 0 && !klein(huidig)) ? null : huidig;
-    const doel: Groep = groep ?? { secties: [], beelden: [], breed: [], tips: [] };
-    if (!groep) groepen.push(doel);
-    const alles = blokken(linksAlsTekst(s.tekst));
-    doel.secties.push({ sectie: s, tekst: alles.filter((b) => !isTip(b)) });
-    doel.tips.push(...alles.filter(isTip).map((b) => inlineDelen(b.tekst)[0].tekst));
-    beelden.forEach((b, i) => {
-      if (isBreed(b)) doel.breed.push(b);
-      else doel.beelden.push(s.soort === "silhouet" && i === 0 && silhouetLabel ? { ...b, label: silhouetLabel } : b);
-    });
-  }
-  return groepen;
-}
-
-export function isBreed(b: PdfBeeld): boolean {
-  return typeof b.verhouding === "number" && b.verhouding >= BREED_VANAF;
-}
-
-/** Afmetingen van een breed beeld: de hele breedte, tenzij het dan te hoog wordt. */
-export function breedMaat(verhouding: number): { breedte: number; hoogte: number } {
-  const breedte = Math.min(BREEDTE, BREED_MAX_HOOGTE * verhouding);
-  return { breedte, hoogte: breedte / verhouding };
-}
-
-/** Geschatte hoogte van een stuk tekst in de tekstkolom (Arial 10pt: ~62 tekens per regel). */
-function regels(tekst: string, tekensPerRegel: number): number {
-  return Math.max(1, Math.ceil(zonderOpmaak(tekst).length / tekensPerRegel));
-}
-
-function tekstHoogte(groep: Groep): number {
-  let h = 0;
-  for (const { sectie, tekst } of groep.secties) {
-    h += REGEL + 12;
-    for (const b of tekst) h += b.type === "bullet" ? regels(b.tekst, 54) * REGEL + 1 : regels(b.tekst, 62) * REGEL + 6;
-    if (!sectie.kop) h -= REGEL;
-  }
-  return h;
-}
-
-/**
- * Hoeveel beelden links naast de tekst komen: zolang de kolom nog niet zo lang
- * is als de tekst. De rest komt in rijen onder de tekst.
- */
-export function beeldenNaastTekst(groep: Groep): number {
-  const tips = groep.tips.reduce((h, t) => h + regels(t, 24) * REGEL + 16, 0);
-  const ruimte = tekstHoogte(groep) - tips;
-  let gebruikt = 0;
-  let aantal = 0;
-  for (const b of groep.beelden) {
-    const hoogte = BEELD.hoogte + 10 + (b.bijschrift ? 14 : 0) + (b.label ? 18 : 0);
-    if (aantal > 0 && gebruikt + hoogte / 2 > ruimte) break;
-    gebruikt += hoogte;
-    aantal++;
-  }
-  // Eén beeld over: dat gaat ook in de kolom (geen rij met één beeld).
-  return groep.beelden.length - aantal <= 1 ? groep.beelden.length : aantal;
-}
-
-/** Geschatte hoogte van een hele groep: tekst of beeldkolom, plus de beelden eronder. */
-function groepHoogte(groep: Groep, naast: number): number {
-  const kolom = groep.beelden.slice(0, naast).reduce((h, b) => h + BEELD.hoogte + 10 + (b.bijschrift ? 14 : 0), 0);
-  const rijen = Math.ceil((groep.beelden.length - naast) / PER_RIJ);
-  const breed = groep.breed.reduce((h, b) => h + breedMaat(b.verhouding!).hoogte + 14 + (b.bijschrift ? 14 : 0), 0);
-  return Math.max(tekstHoogte(groep), kolom) + rijen * (TEGEL.hoogte + 26) + breed;
-}
-
-/** Beelden in rijen van PER_RIJ. */
-function rijenVan<T>(lijst: T[]): T[][] {
-  const rijen: T[][] = [];
-  for (let i = 0; i < lijst.length; i += PER_RIJ) rijen.push(lijst.slice(i, i + PER_RIJ));
-  return rijen;
-}
-
-function Beeld({ beeld, stijl }: { beeld: GroepBeeld; stijl: Style }) {
-  // react-pdf Image (geen HTML img); alt bestaat hier niet.
-  // eslint-disable-next-line jsx-a11y/alt-text
-  return <Image src={beeld.src} style={stijl} />;
-}
-
-/** Variabelen voor het onderschrift bij de silhouettekening. Bijnaam met hoofdletter, anders "O-silhouet". */
-export function silhouetVariabelen(s: { letter: string; naam: string; alias?: string | null }) {
-  const a = s.alias?.trim();
-  return {
-    letter: s.letter,
-    silhouet: s.naam,
-    alias: a ? a.charAt(0).toUpperCase() + a.slice(1) : `${s.letter}-silhouet`,
-  };
-}
-
-/** Bestemming in de PDF per vast onderdeel ("veld-broeken"), voor het voorbeeld in het beheer. */
-const ankerVan = (s: PdfSectie) => (s.soort ? `veld-${s.soort}` : undefined);
-
-/** Onder elke pagina: links het type, rechts de bedrijfsnaam (zoals in Lida's hand-outs). */
-function Rand({ kop, voet }: { kop: string; voet: string }) {
-  return (
-    <>
-      <Text style={styles.voetLinks} fixed>
-        {voet}
-      </Text>
-      <Text style={styles.voetRechts} fixed>
-        {kop}
-      </Text>
-    </>
-  );
-}
-
-
-/** Deel 1 (lichaam, met beelden links) en deel 2 (kleding, over de hele breedte). */
-export function splitsDelen(secties: PdfSectie[]): { lichaam: PdfSectie[]; kleding: PdfSectie[] } {
-  const i = secties.findIndex((s) => s.soort && BREDE_VELDEN.has(s.soort));
-  return i < 0 ? { lichaam: secties, kleding: [] } : { lichaam: secties.slice(0, i), kleding: secties.slice(i) };
-}
-
-export interface PaginaGroep {
-  secties: { sectie: PdfSectie; tekst: Blok[] }[];
-  tips: string[];
-  beelden: PdfBeeld[];
-  /** "Doen" / "Niet doen" (blauw kader), als die in de tekst staan. */
-  doen: Blok[];
-}
-
-const isDoenKop = (b: Blok) => b.type === "para" && /^(niet\s+)?doen\s*:?$/i.test(zonderOpmaak(b.tekst).trim());
-
-/**
- * Deel 2 in pagina's: kleuren t/m tassen samen, daarna broeken, rokken, tops,
- * jasjes en jurken elk op een eigen pagina. Per pagina: de teksten, de tips in
- * roze, de beelden in een rij eronder en eventueel het Doen/Niet doen-kader.
- */
-export function maakPaginaGroepen(secties: PdfSectie[]): PaginaGroep[] {
-  const groepen: PaginaGroep[] = [];
-  for (const s of secties) {
-    if (!groepen.length || (s.soort && NIEUWE_PAGINA.has(s.soort))) groepen.push({ secties: [], tips: [], beelden: [], doen: [] });
-    const g = groepen[groepen.length - 1];
-    const alles = blokken(linksAlsTekst(s.tekst));
-    const d = alles.findIndex(isDoenKop);
-    const tekst = d < 0 ? alles : alles.slice(0, d);
-    if (d >= 0) g.doen.push(...alles.slice(d));
-    g.secties.push({ sectie: s, tekst: tekst.filter((b) => !isTip(b)) });
-    g.tips.push(...tekst.filter(isTip).map((b) => inlineDelen(b.tekst)[0].tekst));
-    g.beelden.push(...(s.beelden ?? []));
-  }
-  return groepen;
-}
-
-const RIJ_TUSSEN = 14;
+const RIJ_TUSSEN = 12;
 /**
  * Beelden in rijen, gecentreerd, alle beelden in een rij even hoog (hooguit
  * maxHoogte). Een nieuw beeld gaat naar de volgende rij als de rij anders lager
@@ -472,56 +277,169 @@ export function beeldRijen(
   });
 }
 
-function KledingPagina({ g }: { g: PaginaGroep }) {
+function Beeld({ beeld, stijl }: { beeld: PdfBeeld; stijl: Style }) {
+  // react-pdf Image (geen HTML img); alt bestaat hier niet.
+  // eslint-disable-next-line jsx-a11y/alt-text
+  return <Image src={beeld.src} style={stijl} />;
+}
+
+/** Variabelen voor de titel van de figuurpagina. Bijnaam met hoofdletter, anders "O-silhouet". */
+export function silhouetVariabelen(s: { letter: string; naam: string; alias?: string | null }) {
+  const a = s.alias?.trim();
+  return {
+    letter: s.letter,
+    silhouet: s.naam,
+    alias: a ? a.charAt(0).toUpperCase() + a.slice(1) : `${s.letter}-silhouet`,
+  };
+}
+
+/** Bestemming in de PDF per vast onderdeel ("veld-broeken"), voor het voorbeeld in het beheer. */
+const ankerVan = (soort: string | null | undefined) => (soort ? `veld-${soort}` : undefined);
+
+/** Onder elke pagina: links het type, rechts de bedrijfsnaam en het paginanummer. */
+function Rand({ kop, voet }: { kop: string; voet: string }) {
   return (
-    <View break>
-      {g.secties.map(({ sectie, tekst }, k) => (
-        <View key={k} style={styles.breedSectie} id={ankerVan(sectie)}>
-          {sectie.kop.trim() ? (
-            <Text style={styles.hoofdKop} minPresenceAhead={30}>
-              {zonderOpmaak(sectie.kop)}
-            </Text>
-          ) : null}
-          <Blokken items={tekst} onderstreept />
-        </View>
-      ))}
-      {g.tips.length > 0 && (
-        <View style={styles.breedTips}>
-          {g.tips.map((tip, k) => (
-            <View key={k} style={styles.breedTip} wrap={false}>
-              <Text style={{ width: 10 }}>•</Text>
-              <Text style={{ flex: 1 }}>{tip}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-      {beeldRijen(g.beelden).map((rij, r) => (
-        <View key={r} style={styles.beeldenRij} wrap={false}>
-          {rij.beelden.map(({ beeld, breedte }, k) => (
-            <View key={k} style={{ width: breedte, marginLeft: k ? RIJ_TUSSEN : 0, alignItems: "center" }}>
-              <Beeld beeld={beeld} stijl={{ width: breedte, height: rij.hoogte, objectFit: "contain" }} />
-              {beeld.bijschrift ? <Text style={[styles.bijschrift, { width: breedte }]}>{beeld.bijschrift}</Text> : null}
-            </View>
-          ))}
-        </View>
-      ))}
-      {g.doen.length > 0 && (
-        <View style={styles.doenKader} wrap={false}>
-          {g.doen.map((b, k) =>
-            isDoenKop(b) ? (
-              <Text key={k} style={{ fontWeight: 700, marginTop: k ? 10 : 0, marginBottom: 2 }}>
-                {zonderOpmaak(b.tekst)}
-              </Text>
-            ) : (
-              <View key={k} style={styles.bullet}>
-                <Text style={{ width: 12 }}>•</Text>
-                <Text style={{ flex: 1 }}>{zonderOpmaak(b.tekst)}</Text>
-              </View>
-            ),
-          )}
-        </View>
-      )}
+    <>
+      <Text style={styles.voetLinks} fixed>
+        {voet}
+      </Text>
+      <Text
+        style={styles.voetRechts}
+        fixed
+        render={({ pageNumber, totalPages }) => `${kop}${kop ? "   " : ""}${pageNumber} / ${totalPages}`}
+      />
+    </>
+  );
+}
+
+/** Heeft een veld inhoud (tekst of beelden)? Lege velden komen niet in de PDF. */
+export const heeftInhoud = (s: PdfSectie | undefined): s is PdfSectie =>
+  Boolean(s && (s.tekst.trim() || (s.beelden?.length ?? 0) > 0));
+
+/** Paginatitel met (optioneel) een subtitel, zoals in de paginaproef. */
+function PaginaTitel({ titel, sub }: { titel: string; sub?: PdfSectie }) {
+  return (
+    <View style={styles.paginaTitel} id={sub?.soort ? ankerVan(sub.soort) : undefined} wrap={false}>
+      <Text style={styles.paginaTitelTekst}>{titel}</Text>
+      <View style={styles.titelStreep} />
+      {sub && sub.tekst.trim() ? <Text style={styles.subtitel}>{zonderOpmaak(sub.tekst.trim())}</Text> : null}
     </View>
+  );
+}
+
+/** Tipvak: een kader met een titel in roze (Tip, Doen, Liever vermijden). */
+function TipVak({ titel, items, breedte = BREEDTE }: { titel: string; items: Blok[]; breedte?: number }) {
+  return (
+    <View style={[styles.tipVak, { width: breedte }]} wrap={false}>
+      <Text style={styles.tipTitel}>{titel}</Text>
+      <Blokken items={items} />
+    </View>
+  );
+}
+
+/** Fotovak: de beelden van een veld, gecentreerd in rijen, met het bijschrift eronder. */
+function FotoVak({
+  sectie,
+  breedte = BREEDTE,
+  maxHoogte = 260,
+}: {
+  sectie: PdfSectie;
+  breedte?: number;
+  maxHoogte?: number;
+}) {
+  const beelden = sectie.beelden ?? [];
+  const bijschrift = sectie.tekst.trim();
+  return (
+    <View style={[styles.fotoVak, { width: breedte }]} id={ankerVan(sectie.soort)}>
+      {beeldRijen(beelden, breedte, maxHoogte, Math.min(120, maxHoogte * 0.55)).map((rij, r) => (
+        <View key={r} style={[styles.fotoRij, { width: breedte }]} wrap={false}>
+          {rij.beelden.map(({ beeld, breedte: b }, k) => (
+            <View key={k} style={{ width: b, marginLeft: k ? RIJ_TUSSEN : 0, alignItems: "center" }}>
+              <Beeld beeld={beeld} stijl={{ width: b, height: rij.hoogte, objectFit: "contain" }} />
+              {beeld.bijschrift ? <Text style={[styles.bijschrift, { width: b }]}>{beeld.bijschrift}</Text> : null}
+            </View>
+          ))}
+        </View>
+      ))}
+      {bijschrift ? <Text style={[styles.fotoBijschrift, { width: breedte }]}>{zonderOpmaak(bijschrift)}</Text> : null}
+    </View>
+  );
+}
+
+/** Splitst een tekst in gewone blokken en tips (alinea's die helemaal cursief zijn). */
+export function tekstEnTips(tekst: string): { tekst: Blok[]; tips: Blok[] } {
+  const alles = blokken(linksAlsTekst(tekst));
+  return { tekst: alles.filter((b) => !isTip(b)), tips: alles.filter(isTip) };
+}
+
+/** Tekstvak: kop (optioneel), tekst, tips in een tipvak en eventuele beelden eronder. */
+function TekstVak({ sectie, kop = true, breedte = BREEDTE }: { sectie: PdfSectie; kop?: boolean; breedte?: number }) {
+  const { tekst, tips } = tekstEnTips(sectie.tekst);
+  return (
+    <View style={[styles.tekstVak, { width: breedte }]} id={ankerVan(sectie.soort)}>
+      {kop && sectie.kop.trim() ? (
+        <Text style={styles.vakKop} minPresenceAhead={36}>
+          {zonderOpmaak(sectie.kop)}
+        </Text>
+      ) : null}
+      <Blokken items={tekst} onderstreept />
+      {tips.length > 0 ? <TipVak titel="Tip" items={tips} breedte={breedte} /> : null}
+      {(sectie.beelden?.length ?? 0) > 0 ? <FotoVak sectie={{ ...sectie, tekst: "" }} breedte={breedte} maxHoogte={180} /> : null}
+    </View>
+  );
+}
+
+/** Twee vakken naast elkaar; is er maar één, dan over de hele breedte. */
+function NaastElkaar({ links, rechts }: { links?: (b: number) => ReactNode; rechts?: (b: number) => ReactNode }) {
+  if (links && rechts) {
+    return (
+      <View style={styles.naastElkaar}>
+        <View style={{ width: HALF }}>{links(HALF)}</View>
+        <View style={{ width: HALF }}>{rechts(HALF)}</View>
+      </View>
+    );
+  }
+  const een = links ?? rechts;
+  return een ? <View>{een(BREEDTE)}</View> : null;
+}
+
+/** De vaste velden van de hand-out, per pagina van de schematische paginaproef. */
+export const VELDEN_PER_PAGINA = {
+  voorpagina: ["profiel", "voorpagina_beeld"],
+  figuur: ["figuur_subtitel", "silhouet", "kenmerken", "kledingplan", "schouders", "bovenlichaam", "taille", "onderlichaam"],
+  kleuren: ["kleuren", "sjaals", "sieraden", "riemen"],
+  schoenenTassen: ["schoenen_tassen_beeld", "schoenen", "tassen"],
+  broeken: ["broeken_subtitel", "broeken", "broeken_beeld1", "broeken_beeld2"],
+  rokken: ["rokken_subtitel", "rokken", "rokken_doen", "rokken_vermijden"],
+  rokkenBeeld: ["rokken_beeld1", "rokken_beeld2"],
+  tops: ["tops_subtitel", "tops", "tops_tip"],
+  topsBeeld: ["tops_beeld1", "tops_beeld2"],
+  jasjes: ["jasjes_subtitel", "jasjes", "jasjes_tip"],
+  jasjesBeeld: ["jasjes_beeld1", "jasjes_beeld2"],
+  jurken: ["jurken_subtitel", "jurken", "jurken_model1", "jurken_model2", "jurken_model3"],
+  jurkenBeeld: ["jurken_beeld"],
+} as const;
+
+const ALLE_VASTE = new Set<string>(Object.values(VELDEN_PER_PAGINA).flat());
+
+/** De pagina's van de hand-out die inhoud hebben (lege pagina's vallen weg). */
+export function paginasMetInhoud(secties: PdfSectie[]): (keyof typeof VELDEN_PER_PAGINA | "overig")[] {
+  const per = new Map(secties.filter((s) => s.soort).map((s) => [s.soort!, s]));
+  const uit = (Object.keys(VELDEN_PER_PAGINA) as (keyof typeof VELDEN_PER_PAGINA)[]).filter((p) =>
+    // Het profiel alleen maakt geen voorpagina; die is er altijd (zie AdviesPdf).
+    VELDEN_PER_PAGINA[p].some((v) => v !== "profiel" && heeftInhoud(per.get(v))),
+  );
+  const overig = secties.some((s) => (!s.soort || !ALLE_VASTE.has(s.soort)) && heeftInhoud(s));
+  return overig ? [...uit, "overig"] : uit;
+}
+
+/** Een gewone pagina met de voetregel. */
+function Pagina({ rand, children }: { rand: { kop: string; voet: string }; children: ReactNode }) {
+  return (
+    <Page size="A4" style={styles.page}>
+      <Rand {...rand} />
+      {children}
+    </Page>
   );
 }
 
@@ -541,104 +459,192 @@ export function AdviesPdf({
     kop: vulIn(t.koptekst, { bedrijf: bedrijfsnaam, type: sleutel, titel }),
     voet: vulIn(t.voettekst, { bedrijf: bedrijfsnaam, type: sleutel, titel }),
   };
-  const { lichaam, kleding } = splitsDelen(secties);
   const metNaam = (tekst: string) => vulIn(tekst, { naam: klantnaam });
-  const groepen = maakGroepen(lichaam, silhouet ? vulIn(t.silhouet, silhouetVariabelen(silhouet)) : "");
   const intro = teksten.intro;
   const toonIntro = intro.tekst.trim() !== "";
   const slot = teksten.slot;
   const slotBlokken = [slot.over, slot.contact].filter((b) => b.trim());
   const toonSlot = Boolean(slot.titel.trim() || slotBlokken.length || slot.oproep.trim() || slot.disclaimer.trim());
 
+  const per = new Map(secties.filter((s) => s.soort).map((s) => [s.soort!, s]));
+  const veld = (k: string) => {
+    const s = per.get(k);
+    return heeftInhoud(s) ? s : undefined;
+  };
+  const paginas = new Set(paginasMetInhoud(secties));
+  const figuurTitel = silhouet ? vulIn(t.silhouet, silhouetVariabelen(silhouet)) : titel;
+  const profiel = per.get("profiel")?.tekst.trim() ?? "";
+  const omslag = per.get("voorpagina_beeld")?.beelden?.[0];
+  const illustratie = per.get("silhouet")?.beelden?.[0];
+  const overige = secties.filter((s) => (!s.soort || !ALLE_VASTE.has(s.soort)) && heeftInhoud(s));
+
+  /** Tekstvakken van de gegeven velden onder elkaar. */
+  const tekstVakken = (sleutels: readonly string[], kop = true) =>
+    sleutels.map((k) => {
+      const s = veld(k);
+      return s ? <TekstVak key={k} sectie={s} kop={kop} /> : null;
+    });
+  /** Tipvak uit een tekstveld (opsomming of alinea's). */
+  const tip = (k: string, titelTip: string) => {
+    const s = veld(k);
+    return s ? (b: number) => <TipVak titel={titelTip} items={blokken(linksAlsTekst(s.tekst))} breedte={b} /> : undefined;
+  };
+  const foto = (k: string, maxHoogte: number) => {
+    const s = veld(k);
+    return s ? (b: number) => <FotoVak sectie={s} breedte={b} maxHoogte={maxHoogte} /> : undefined;
+  };
+  /** "In beeld"-pagina met twee fotovakken onder elkaar. */
+  const inBeeldOnder = (titelPagina: string, a: string, b: string) => (
+    <Pagina rand={rand}>
+      <PaginaTitel titel={titelPagina} />
+      {foto(a, 280)?.(BREEDTE)}
+      {foto(b, 280)?.(BREEDTE)}
+    </Pagina>
+  );
+
   return (
     <Document title={`${zonderOpmaak(t.titel)} – ${titel}`} author={bedrijfsnaam}>
-      {/* Voorpagina: groene baan, logo en krullen (beeld) met de titel erop. */}
+      {/* 1. Voorpagina: groene baan, logo en krullen (beeld), titel, profiel en een compleet kledingvoorbeeld. */}
       <Page size="A4" style={styles.voorpagina}>
         {/* eslint-disable-next-line jsx-a11y/alt-text */}
         <Image src={VOORPAGINA} style={styles.voorpaginaBeeld} />
-        <Text style={styles.voorpaginaTitel}>{zonderOpmaak(t.titel)}</Text>
+        {omslag ? (
+          <View style={styles.omslagFoto}>
+            <Beeld beeld={omslag} stijl={{ width: 210, height: 420, objectFit: "contain" }} />
+          </View>
+        ) : null}
+        <View style={[styles.voorpaginaTekst, { right: omslag ? 280 : RECHTS }]}>
+          <Text style={styles.voorpaginaTitel}>{zonderOpmaak(t.titel)}</Text>
+          {profiel ? (
+            <Text style={styles.voorpaginaProfiel} id={ankerVan("profiel")}>
+              {zonderOpmaak(profiel)}
+            </Text>
+          ) : null}
+        </View>
       </Page>
 
       {/* Optionele introductie (Beheer → Teksten → PDF-advies) */}
       {toonIntro && (
-        <Page size="A4" style={styles.page}>
-          <Rand {...rand} />
+        <Pagina rand={rand}>
           {intro.bovenschrift.trim() ? <Text style={{ color: kleur.grijs, marginBottom: 4 }}>{metNaam(intro.bovenschrift)}</Text> : null}
           {intro.titel.trim() ? <TitelMetAccent tekst={metNaam(intro.titel)} style={styles.losTitel} /> : null}
           <OpmaakTekst tekst={metNaam(intro.tekst)} />
-        </Page>
+        </Pagina>
       )}
 
-      {/* Advies */}
-      <Page size="A4" style={styles.page}>
-        <Rand {...rand} />
-        {t.aanhef.trim() ? <Text style={styles.aanhef}>{vulIn(t.aanhef, { naam: voornaam })}</Text> : null}
-        {groepen.map((g, i) => {
-          const naast = beeldenNaastTekst(g);
-          const onder = g.beelden.slice(naast);
-          // Zoals in het origineel: een groot onderdeel (broeken, rokken, tops …)
-          // begint op een nieuwe pagina; een kleine groep blijft bij elkaar.
-          const groot = groepHoogte(g, naast) > 420;
-          return (
-            <View key={i} break={i > 0 && groot} wrap={groot}>
-              <View style={styles.groep}>
-                <View style={styles.beeldkolom}>
-                  {g.beelden.slice(0, naast).map((b, k) => (
-                    <View key={k} style={styles.beeldKader} wrap={false}>
-                      <Beeld beeld={b} stijl={styles.beeld} />
-                      {b.label ? <Text style={styles.silhouetLabel}>{b.label}</Text> : null}
-                      {b.bijschrift ? <Text style={[styles.bijschrift, { width: BEELD.breedte }]}>{b.bijschrift}</Text> : null}
-                    </View>
-                  ))}
-                  {g.tips.map((tip, k) => (
-                    <Text key={k} style={styles.tip}>
-                      {tip}
-                    </Text>
-                  ))}
+      {/* 2. Het figuur: illustratie en kenmerken links, introductie en lichaamsdelen rechts. */}
+      {paginas.has("figuur") && (
+        <Pagina rand={rand}>
+          <PaginaTitel titel={figuurTitel} sub={veld("figuur_subtitel")} />
+          <View style={styles.figuurRij}>
+            <View style={{ width: FIGUURKOLOM }}>
+              {illustratie ? (
+                <View style={styles.illustratie} id={ankerVan("silhouet")}>
+                  <Beeld beeld={illustratie} stijl={{ width: FIGUURKOLOM, height: 225, objectFit: "contain" }} />
                 </View>
-                <View style={styles.tekstkolom}>
-                  {g.secties.map(({ sectie, tekst }, k) => (
-                    <View key={k} style={styles.sectie} id={ankerVan(sectie)}>
-                      {sectie.kop.trim() && sectie.soort !== "silhouet" ? (
-                        <Text style={styles.sectieKop} minPresenceAhead={30}>
-                          {zonderOpmaak(sectie.kop)}
-                          {sectie.soort === "kenmerken" && !/[:.?!]$/.test(sectie.kop.trim()) ? ":" : ""}
-                        </Text>
-                      ) : null}
-                      <Blokken items={tekst} onderstreept vet={sectie.soort === "silhouet"} />
-                    </View>
-                  ))}
-                </View>
-              </View>
-              {/* Vaste rijen (geen flexWrap): een rij die naar de volgende pagina
-                  gaat, verschoof anders bij react-pdf. */}
-              {rijenVan(onder).map((rij, r) => (
-                <View key={r} style={styles.beeldRij} wrap={false}>
-                  {rij.map((b, k) => (
-                    <View key={k} style={[styles.tegel, { marginRight: k === PER_RIJ - 1 ? 0 : TEGEL.tussen }]}>
-                      <Beeld beeld={b} stijl={styles.tegelBeeld} />
-                      {b.label ? <Text style={styles.silhouetLabel}>{b.label}</Text> : null}
-                      {b.bijschrift ? <Text style={[styles.bijschrift, { width: TEGEL.breedte }]}>{b.bijschrift}</Text> : null}
-                    </View>
-                  ))}
-                </View>
-              ))}
-              {g.breed.map((b, k) => {
-                const maat = breedMaat(b.verhouding!);
-                return (
-                  <View key={`b${k}`} style={styles.breedKader} wrap={false}>
-                    <Beeld beeld={b} stijl={{ width: maat.breedte, height: maat.hoogte, objectFit: "contain" }} />
-                    {b.bijschrift ? <Text style={[styles.bijschrift, { width: maat.breedte }]}>{b.bijschrift}</Text> : null}
-                  </View>
-                );
+              ) : null}
+              {veld("kenmerken") ? <TekstVak sectie={veld("kenmerken")!} breedte={FIGUURKOLOM} /> : null}
+            </View>
+            <View style={{ width: BREEDTE - FIGUURKOLOM - TUSSEN }}>
+              {t.aanhef.trim() ? <Text style={styles.aanhef}>{vulIn(t.aanhef, { naam: voornaam })}</Text> : null}
+              {veld("silhouet") ? (
+                <TekstVak sectie={{ ...veld("silhouet")!, beelden: [] }} kop={false} breedte={BREEDTE - FIGUURKOLOM - TUSSEN} />
+              ) : null}
+              {["kledingplan", "schouders", "bovenlichaam", "taille", "onderlichaam"].map((k) => {
+                const s = veld(k);
+                return s ? <TekstVak key={k} sectie={s} breedte={BREEDTE - FIGUURKOLOM - TUSSEN} /> : null;
               })}
             </View>
-          );
-        })}
-        {maakPaginaGroepen(kleding).map((g, i) => (
-          <KledingPagina key={`k${i}`} g={g} />
-        ))}
-      </Page>
+          </View>
+        </Pagina>
+      )}
+
+      {/* 3. Kleuren en accessoires */}
+      {paginas.has("kleuren") && (
+        <Pagina rand={rand}>
+          <PaginaTitel titel="Kleuren en accessoires" />
+          {tekstVakken(VELDEN_PER_PAGINA.kleuren)}
+        </Pagina>
+      )}
+
+      {/* 4. Schoenen en tassen: foto boven, twee teksten naast elkaar. */}
+      {paginas.has("schoenenTassen") && (
+        <Pagina rand={rand}>
+          <PaginaTitel titel="Schoenen en tassen" />
+          {foto("schoenen_tassen_beeld", 210)?.(BREEDTE)}
+          <NaastElkaar
+            links={veld("schoenen") ? (b) => <TekstVak sectie={veld("schoenen")!} breedte={b} /> : undefined}
+            rechts={veld("tassen") ? (b) => <TekstVak sectie={veld("tassen")!} breedte={b} /> : undefined}
+          />
+        </Pagina>
+      )}
+
+      {/* 5. Broeken: tekst, twee fotovakken naast elkaar. */}
+      {paginas.has("broeken") && (
+        <Pagina rand={rand}>
+          <PaginaTitel titel="Broeken" sub={veld("broeken_subtitel")} />
+          {tekstVakken(["broeken"], false)}
+          <NaastElkaar links={foto("broeken_beeld1", 300)} rechts={foto("broeken_beeld2", 300)} />
+        </Pagina>
+      )}
+
+      {/* 6. Rokken: tekst, tipvakken Doen en Liever vermijden. 7. Rokken in beeld. */}
+      {paginas.has("rokken") && (
+        <Pagina rand={rand}>
+          <PaginaTitel titel="Rokken" sub={veld("rokken_subtitel")} />
+          {tekstVakken(["rokken"], false)}
+          <NaastElkaar links={tip("rokken_doen", "Doen")} rechts={tip("rokken_vermijden", "Liever vermijden")} />
+        </Pagina>
+      )}
+      {paginas.has("rokkenBeeld") && inBeeldOnder("Rokken in beeld", "rokken_beeld1", "rokken_beeld2")}
+
+      {/* 8. Tops: tekst en tip. 9. Tops in beeld. */}
+      {paginas.has("tops") && (
+        <Pagina rand={rand}>
+          <PaginaTitel titel="Tops" sub={veld("tops_subtitel")} />
+          {tekstVakken(["tops"], false)}
+          {tip("tops_tip", "Tip")?.(BREEDTE)}
+        </Pagina>
+      )}
+      {paginas.has("topsBeeld") && inBeeldOnder("Tops in beeld", "tops_beeld1", "tops_beeld2")}
+
+      {/* 10. Jasjes en mantels: tekst en tip. 11. In beeld: twee fotovakken naast elkaar. */}
+      {paginas.has("jasjes") && (
+        <Pagina rand={rand}>
+          <PaginaTitel titel="Jasjes en mantels" sub={veld("jasjes_subtitel")} />
+          {tekstVakken(["jasjes"], false)}
+          {tip("jasjes_tip", "Tip")?.(BREEDTE)}
+        </Pagina>
+      )}
+      {paginas.has("jasjesBeeld") && (
+        <Pagina rand={rand}>
+          <PaginaTitel titel="Jasjes en mantels in beeld" />
+          <NaastElkaar links={foto("jasjes_beeld1", 420)} rechts={foto("jasjes_beeld2", 420)} />
+        </Pagina>
+      )}
+
+      {/* 12. Jurken: algemeen en per model. 13. Jurken in beeld. */}
+      {paginas.has("jurken") && (
+        <Pagina rand={rand}>
+          <PaginaTitel titel="Jurken" sub={veld("jurken_subtitel")} />
+          {tekstVakken(["jurken", "jurken_model1", "jurken_model2", "jurken_model3"], false)}
+        </Pagina>
+      )}
+      {paginas.has("jurkenBeeld") && (
+        <Pagina rand={rand}>
+          <PaginaTitel titel="Jurken in beeld" />
+          {foto("jurken_beeld", 440)?.(BREEDTE)}
+        </Pagina>
+      )}
+
+      {/* Eigen secties die bij geen vast veld horen. */}
+      {overige.length > 0 && (
+        <Pagina rand={rand}>
+          {overige.map((s, i) => (
+            <TekstVak key={i} sectie={s} />
+          ))}
+        </Pagina>
+      )}
 
       {/* Optionele slotpagina (Beheer → Teksten → PDF-advies) */}
       {toonSlot && (
