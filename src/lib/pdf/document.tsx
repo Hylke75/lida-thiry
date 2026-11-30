@@ -8,6 +8,7 @@ import { ARIAL, MERK_STANDAARD, SANS, type Merk } from "./huisstijl";
 import { standaardWaarden, vulIn } from "@/lib/inhoud/schema";
 import {
   PDF_ADVIES_INTRO,
+  PDF_ADVIES_PAGINAS,
   PDF_ADVIES_SLOT,
   PDF_ADVIES_VOORPAGINA,
   type AdviesPdfTeksten,
@@ -48,6 +49,7 @@ export interface AdviesPdfProps {
 export function standaardAdviesPdfTeksten(): AdviesPdfTeksten {
   return {
     voorpagina: standaardWaarden(PDF_ADVIES_VOORPAGINA),
+    paginas: standaardWaarden(PDF_ADVIES_PAGINAS),
     intro: standaardWaarden(PDF_ADVIES_INTRO),
     slot: standaardWaarden(PDF_ADVIES_SLOT),
   };
@@ -377,7 +379,17 @@ export function tekstEnTips(tekst: string): { tekst: Blok[]; tips: Blok[] } {
 }
 
 /** Tekstvak: kop (optioneel), tekst, tips in een tipvak en eventuele beelden eronder. */
-function TekstVak({ sectie, kop = true, breedte = BREEDTE }: { sectie: PdfSectie; kop?: boolean; breedte?: number }) {
+function TekstVak({
+  sectie,
+  kop = true,
+  breedte = BREEDTE,
+  tipTitel = "Tip",
+}: {
+  sectie: PdfSectie;
+  kop?: boolean;
+  breedte?: number;
+  tipTitel?: string;
+}) {
   const { tekst, tips } = tekstEnTips(sectie.tekst);
   return (
     <View style={[styles.tekstVak, { width: breedte }]} id={ankerVan(sectie.soort)}>
@@ -387,7 +399,7 @@ function TekstVak({ sectie, kop = true, breedte = BREEDTE }: { sectie: PdfSectie
         </Text>
       ) : null}
       <Blokken items={tekst} onderstreept />
-      {tips.length > 0 ? <TipVak titel="Tip" items={tips} breedte={breedte} /> : null}
+      {tips.length > 0 ? <TipVak titel={tipTitel} items={tips} breedte={breedte} /> : null}
       {(sectie.beelden?.length ?? 0) > 0 ? <FotoVak sectie={{ ...sectie, tekst: "" }} breedte={breedte} maxHoogte={180} /> : null}
     </View>
   );
@@ -457,6 +469,8 @@ export function AdviesPdf({
   teksten = standaardAdviesPdfTeksten(),
 }: AdviesPdfProps) {
   const t = teksten.voorpagina;
+  // Oudere aanroepen (zonder paginateksten) krijgen de standaard.
+  const pt = teksten.paginas ?? standaardWaarden(PDF_ADVIES_PAGINAS);
   const bedrijfsnaam = merk.bedrijfsnaam?.trim() || BEDRIJFSNAAM_STANDAARD;
   const voornaam = klantnaam.trim().split(/\s+/)[0] ?? "";
   const rand = {
@@ -486,7 +500,7 @@ export function AdviesPdf({
   const tekstVakken = (sleutels: readonly string[], kop = true) =>
     sleutels.map((k) => {
       const s = veld(k);
-      return s ? <TekstVak key={k} sectie={s} kop={kop} /> : null;
+      return s ? <TekstVak tipTitel={pt.tip} key={k} sectie={s} kop={kop} /> : null;
     });
   /** Tipvak uit een tekstveld (opsomming of alinea's). */
   const tip = (k: string, titelTip: string) => {
@@ -547,16 +561,16 @@ export function AdviesPdf({
                   <Beeld beeld={illustratie} stijl={{ width: FIGUURKOLOM, height: 225, objectFit: "contain" }} />
                 </View>
               ) : null}
-              {veld("kenmerken") ? <TekstVak sectie={veld("kenmerken")!} breedte={FIGUURKOLOM} /> : null}
+              {veld("kenmerken") ? <TekstVak tipTitel={pt.tip} sectie={veld("kenmerken")!} breedte={FIGUURKOLOM} /> : null}
             </View>
             <View style={{ width: BREEDTE - FIGUURKOLOM - TUSSEN }}>
               {t.aanhef.trim() ? <Text style={styles.aanhef}>{vulIn(t.aanhef, { naam: voornaam })}</Text> : null}
               {veld("silhouet") ? (
-                <TekstVak sectie={{ ...veld("silhouet")!, beelden: [] }} kop={false} breedte={BREEDTE - FIGUURKOLOM - TUSSEN} />
+                <TekstVak tipTitel={pt.tip} sectie={{ ...veld("silhouet")!, beelden: [] }} kop={false} breedte={BREEDTE - FIGUURKOLOM - TUSSEN} />
               ) : null}
               {["kledingplan", "schouders", "bovenlichaam", "taille", "onderlichaam"].map((k) => {
                 const s = veld(k);
-                return s ? <TekstVak key={k} sectie={s} breedte={BREEDTE - FIGUURKOLOM - TUSSEN} /> : null;
+                return s ? <TekstVak tipTitel={pt.tip} key={k} sectie={s} breedte={BREEDTE - FIGUURKOLOM - TUSSEN} /> : null;
               })}
             </View>
           </View>
@@ -566,7 +580,7 @@ export function AdviesPdf({
       {/* 3. Kleuren en accessoires */}
       {paginas.has("kleuren") && (
         <Pagina rand={rand}>
-          <PaginaTitel titel="Kleuren en accessoires" />
+          <PaginaTitel titel={pt.kleuren} />
           {tekstVakken(VELDEN_PER_PAGINA.kleuren)}
         </Pagina>
       )}
@@ -574,11 +588,11 @@ export function AdviesPdf({
       {/* 4. Schoenen en tassen: foto boven, twee teksten naast elkaar. */}
       {paginas.has("schoenenTassen") && (
         <Pagina rand={rand}>
-          <PaginaTitel titel="Schoenen en tassen" />
+          <PaginaTitel titel={pt.schoenen} />
           {foto("schoenen_tassen_beeld", 210)?.(BREEDTE)}
           <NaastElkaar
-            links={veld("schoenen") ? (b) => <TekstVak sectie={veld("schoenen")!} breedte={b} /> : undefined}
-            rechts={veld("tassen") ? (b) => <TekstVak sectie={veld("tassen")!} breedte={b} /> : undefined}
+            links={veld("schoenen") ? (b) => <TekstVak tipTitel={pt.tip} sectie={veld("schoenen")!} breedte={b} /> : undefined}
+            rechts={veld("tassen") ? (b) => <TekstVak tipTitel={pt.tip} sectie={veld("tassen")!} breedte={b} /> : undefined}
           />
         </Pagina>
       )}
@@ -586,7 +600,7 @@ export function AdviesPdf({
       {/* 5. Broeken: tekst, twee fotovakken naast elkaar. */}
       {paginas.has("broeken") && (
         <Pagina rand={rand}>
-          <PaginaTitel titel="Broeken" sub={veld("broeken_subtitel")} />
+          <PaginaTitel titel={pt.broeken} sub={veld("broeken_subtitel")} />
           {tekstVakken(["broeken"], false)}
           <NaastElkaar links={foto("broeken_beeld1", 300)} rechts={foto("broeken_beeld2", 300)} />
         </Pagina>
@@ -595,34 +609,34 @@ export function AdviesPdf({
       {/* 6. Rokken: tekst, tipvakken Doen en Liever vermijden. 7. Rokken in beeld. */}
       {paginas.has("rokken") && (
         <Pagina rand={rand}>
-          <PaginaTitel titel="Rokken" sub={veld("rokken_subtitel")} />
+          <PaginaTitel titel={pt.rokken} sub={veld("rokken_subtitel")} />
           {tekstVakken(["rokken"], false)}
-          <NaastElkaar links={tip("rokken_doen", "Doen")} rechts={tip("rokken_vermijden", "Liever vermijden")} />
+          <NaastElkaar links={tip("rokken_doen", pt.doen)} rechts={tip("rokken_vermijden", pt.vermijden)} />
         </Pagina>
       )}
-      {paginas.has("rokkenBeeld") && inBeeldOnder("Rokken in beeld", "rokken_beeld1", "rokken_beeld2")}
+      {paginas.has("rokkenBeeld") && inBeeldOnder(pt.rokkenBeeld, "rokken_beeld1", "rokken_beeld2")}
 
       {/* 8. Tops: tekst en tip. 9. Tops in beeld. */}
       {paginas.has("tops") && (
         <Pagina rand={rand}>
-          <PaginaTitel titel="Tops" sub={veld("tops_subtitel")} />
+          <PaginaTitel titel={pt.tops} sub={veld("tops_subtitel")} />
           {tekstVakken(["tops"], false)}
-          {tip("tops_tip", "Tip")?.(BREEDTE)}
+          {tip("tops_tip", pt.tip)?.(BREEDTE)}
         </Pagina>
       )}
-      {paginas.has("topsBeeld") && inBeeldOnder("Tops in beeld", "tops_beeld1", "tops_beeld2")}
+      {paginas.has("topsBeeld") && inBeeldOnder(pt.topsBeeld, "tops_beeld1", "tops_beeld2")}
 
       {/* 10. Jasjes en mantels: tekst en tip. 11. In beeld: twee fotovakken naast elkaar. */}
       {paginas.has("jasjes") && (
         <Pagina rand={rand}>
-          <PaginaTitel titel="Jasjes en mantels" sub={veld("jasjes_subtitel")} />
+          <PaginaTitel titel={pt.jasjes} sub={veld("jasjes_subtitel")} />
           {tekstVakken(["jasjes"], false)}
-          {tip("jasjes_tip", "Tip")?.(BREEDTE)}
+          {tip("jasjes_tip", pt.tip)?.(BREEDTE)}
         </Pagina>
       )}
       {paginas.has("jasjesBeeld") && (
         <Pagina rand={rand}>
-          <PaginaTitel titel="Jasjes en mantels in beeld" />
+          <PaginaTitel titel={pt.jasjesBeeld} />
           <NaastElkaar links={foto("jasjes_beeld1", 420)} rechts={foto("jasjes_beeld2", 420)} />
         </Pagina>
       )}
@@ -630,13 +644,13 @@ export function AdviesPdf({
       {/* 12. Jurken: algemeen en per model. 13. Jurken in beeld. */}
       {paginas.has("jurken") && (
         <Pagina rand={rand}>
-          <PaginaTitel titel="Jurken" sub={veld("jurken_subtitel")} />
+          <PaginaTitel titel={pt.jurken} sub={veld("jurken_subtitel")} />
           {tekstVakken(["jurken", "jurken_model1", "jurken_model2", "jurken_model3"], false)}
         </Pagina>
       )}
       {paginas.has("jurkenBeeld") && (
         <Pagina rand={rand}>
-          <PaginaTitel titel="Jurken in beeld" />
+          <PaginaTitel titel={pt.jurkenBeeld} />
           {foto("jurken_beeld", 440)?.(BREEDTE)}
         </Pagina>
       )}
@@ -645,7 +659,7 @@ export function AdviesPdf({
       {overige.length > 0 && (
         <Pagina rand={rand}>
           {overige.map((s, i) => (
-            <TekstVak key={i} sectie={s} />
+            <TekstVak tipTitel={pt.tip} key={i} sectie={s} />
           ))}
         </Pagina>
       )}

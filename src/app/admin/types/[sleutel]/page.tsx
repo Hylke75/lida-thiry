@@ -4,7 +4,7 @@ import { haalLichaamstypes } from "@/lib/lichaamstypes";
 import { AdminNav } from "../../AdminNav";
 import { laad } from "./laad";
 import { GroepKop } from "./onderdelen";
-import { GegevensKaart, InhoudKaart } from "./Overzicht";
+import { GegevensKaart, InhoudKaart, OpbouwKaart } from "./Overzicht";
 import { aantalBeelden, buren, verdeelSecties, veldGroepen } from "./regels";
 import { LeegVeld, SectieKaart } from "./SectieKaart";
 import { TypeKop, TypeNavigatie } from "./TypeKop";
@@ -50,7 +50,8 @@ export default async function TypeEditor({
       {/* Algemene gegevens */}
       <GegevensKaart type={type} />
 
-      {/* Inhoud */}
+      {/* Opbouw van de PDF en inhoud */}
+      <OpbouwKaart velden={velden} perVeld={perVeld} />
       <InhoudKaart velden={velden} perVeld={perVeld} />
 
       {groepen.map((groep) => (
