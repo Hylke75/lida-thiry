@@ -129,8 +129,10 @@ const styles = StyleSheet.create({
   vakKop: { fontWeight: 700, marginBottom: 3 },
   tipVak: { borderWidth: 1, borderColor: kleur.tip, borderRadius: 3, paddingVertical: 9, paddingHorizontal: 12, marginTop: 6, marginBottom: 12 },
   tipTitel: { fontWeight: 700, color: kleur.tip, marginBottom: 4 },
-  fotoVak: { marginTop: 4, marginBottom: 16, alignItems: "center" },
-  fotoRij: { flexDirection: "row", justifyContent: "center", marginBottom: 6 },
+  // Ruimte boven (niet onder) een fotovak: een marge onderaan liep anders door
+  // naar een lege extra pagina als het vak precies onderaan de pagina eindigt.
+  fotoVak: { marginTop: 10, alignItems: "center" },
+  fotoRij: { flexDirection: "row", justifyContent: "center", marginTop: 6 },
   fotoBijschrift: { fontStyle: "italic", fontSize: 9, color: kleur.grijs, textAlign: "center", marginTop: 2 },
   naastElkaar: { flexDirection: "row", justifyContent: "space-between", width: BREEDTE },
   figuurRij: { flexDirection: "row", justifyContent: "space-between", width: BREEDTE },
@@ -349,9 +351,11 @@ function FotoVak({
 }) {
   const beelden = sectie.beelden ?? [];
   const bijschrift = sectie.tekst.trim();
+  const rijen = beeldRijen(beelden, breedte, maxHoogte, Math.min(120, maxHoogte * 0.55));
+  // Eén rij: het vak blijft heel (anders kon een lege rest op een extra pagina belanden).
   return (
-    <View style={[styles.fotoVak, { width: breedte }]} id={ankerVan(sectie.soort)}>
-      {beeldRijen(beelden, breedte, maxHoogte, Math.min(120, maxHoogte * 0.55)).map((rij, r) => (
+    <View style={[styles.fotoVak, { width: breedte }]} id={ankerVan(sectie.soort)} wrap={rijen.length > 1}>
+      {rijen.map((rij, r) => (
         <View key={r} style={[styles.fotoRij, { width: breedte }]} wrap={false}>
           {rij.beelden.map(({ beeld, breedte: b }, k) => (
             <View key={k} style={{ width: b, marginLeft: k ? RIJ_TUSSEN : 0, alignItems: "center" }}>
