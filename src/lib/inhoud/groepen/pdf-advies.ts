@@ -26,7 +26,7 @@ export const PDF_ADVIES_VOORPAGINA = sectie({
       label: "Titel op de voorpagina",
       uitleg: "Staat in groene kapitalen naast de groene baan.",
       max: 60,
-      standaard: "Online stijladvies",
+      standaard: "Online stijladvies basis",
     },
     aanhef: { soort: "tekst", label: "Aanhef boven het advies", max: 80, standaard: "Beste {naam}" },
     silhouet: {
