@@ -202,6 +202,21 @@ export const BESTELLEN_FACTUUR = sectie({
     subtotaal: { soort: "tekst", label: "Regel: subtotaal", max: 60, standaard: "Subtotaal excl. btw" },
     btw: { soort: "tekst", label: "Regel: btw", max: 60, standaard: "Btw {procent}%" },
     totaal: { soort: "tekst", label: "Regel: totaal", max: 60, standaard: "Totaal incl. btw" },
+    creditnotaTitel: {
+      soort: "tekst",
+      label: "Creditnota: titel",
+      uitleg: "Bij een terugbetaling krijgt de klant een creditnota in plaats van een factuur.",
+      max: 40,
+      standaard: "Creditnota",
+    },
+    creditnotaNummerLabel: { soort: "tekst", label: "Creditnota: label nummer", max: 40, standaard: "Creditnotanummer" },
+    creditnotaDatumLabel: { soort: "tekst", label: "Creditnota: label datum", max: 40, standaard: "Datum" },
+    creditnotaBetreft: {
+      soort: "tekst",
+      label: "Creditnota: label oorspronkelijke factuur",
+      max: 40,
+      standaard: "Betreft factuur",
+    },
     voldaan: {
       soort: "tekstvak",
       label: "Melding ‘voldaan’ (betalingsvoorwaarden)",

@@ -8,6 +8,8 @@ import { invoerBreed, kaartVlak, knop, knopKlein } from "@/components/admin/stij
 import { BeeldTegel } from "./BeeldTegel";
 import { Verborgen } from "./onderdelen";
 import { isLeeg, veldSoort, type Sectie, type Veld } from "./regels";
+import { KOP_IN_PDF } from "@/lib/pdf/plekken";
+import { PdfPlek } from "./PdfPlek";
 
 /** Een vast veld dat nog leeg is: komt niet in de PDF, met een knop om het te vullen. */
 export function LeegVeld({ veld, sleutel }: { veld: Veld; sleutel: string }) {
@@ -23,10 +25,13 @@ export function LeegVeld({ veld, sleutel }: { veld: Veld; sleutel: string }) {
         <p className="text-xs text-foreground/70">
           Nog leeg; komt niet in de PDF. {veld.hulptekst}
         </p>
+        <div className="mt-2">
+          <PdfPlek veld={veld.sleutel} />
+        </div>
       </div>
       <ActieFormulier actie={vulVeld}>
         <Verborgen waarden={{ sleutel, veld: veld.sleutel }} />
-        <button className={knopKlein}>+ Tekst toevoegen</button>
+        <button className={knopKlein}>{veldSoort(veld.sleutel) === "beeld" ? "+ Fotovak toevoegen" : "+ Tekst toevoegen"}</button>
       </ActieFormulier>
     </section>
   );
@@ -68,6 +73,9 @@ export function SectieKaart({
               {hulp}
             </p>
           )}
+          <div className="mt-2">
+            <PdfPlek veld={s.veld_sleutel} />
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <ActieFormulier
@@ -91,6 +99,12 @@ export function SectieKaart({
         className="flex flex-col gap-3"
       >
         <Verborgen waarden={{ sleutel, sectie_id: s.id }} />
+        {(!s.veld_sleutel || KOP_IN_PDF.has(s.veld_sleutel)) && (
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Kop in de PDF
+            <input name="kop" defaultValue={s.kop} maxLength={120} className={`${invoerBreed} font-normal`} />
+          </label>
+        )}
         {soort === "tekst" ? (
           <TekstMetVoorbeeld defaultValue={s.tekst} kop={s.kop} soort={s.veld_sleutel} beelden={s.beelden} />
         ) : (

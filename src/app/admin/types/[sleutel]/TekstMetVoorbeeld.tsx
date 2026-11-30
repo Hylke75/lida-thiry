@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { blokken, inlineDelen, type Blok } from "@/lib/pdf/opmaak";
 import { GroeiendTekstvak } from "../ActieFormulier";
+import { KOP_IN_PDF } from "@/lib/pdf/plekken";
 import { invoerBreed } from "@/components/admin/stijl";
 import type { SectieBeeld } from "./regels";
 
@@ -105,7 +106,7 @@ export function TekstMetVoorbeeld({
           className="rounded-lg border border-black/10 bg-white p-5 text-[13px] leading-snug text-black shadow-sm"
           style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
         >
-          {soort !== "silhouet" && <p className="mb-2 font-bold">{kop}</p>}
+          {(!soort || KOP_IN_PDF.has(soort)) && <p className="mb-2 font-bold">{kop}</p>}
           <Tekst items={gewoon} />
           {tips.length > 0 && (
             <div className="mt-3 rounded border border-[#FF4F79] px-3 py-2">

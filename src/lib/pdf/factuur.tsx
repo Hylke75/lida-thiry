@@ -112,7 +112,7 @@ const s = StyleSheet.create({
 function FactuurPdf({ f, merk, t }: { f: FactuurGegevens; merk: Merk; t: FactuurTeksten }) {
   const teken = f.creditnota ? -1 : 1;
   const b = (cent: number) => formatteerBedrag(teken * cent, f.valuta);
-  const soortNaam = f.creditnota ? "Creditnota" : t.titel;
+  const soortNaam = f.creditnota ? t.creditnotaTitel : t.titel;
   const split = btwSplitsing(f.totaalCent, f.btwProcent);
   const verkoperRegels = [
     ...(f.verkoper.adres ? f.verkoper.adres.split(/\r?\n/).filter(Boolean) : []),
@@ -149,17 +149,17 @@ function FactuurPdf({ f, merk, t }: { f: FactuurGegevens; merk: Merk; t: Factuur
           </View>
           <View>
             <View style={s.metaRij}>
-              <Text style={s.metaLabel}>{f.creditnota ? "Creditnotanummer" : t.nummerLabel}</Text>
+              <Text style={s.metaLabel}>{f.creditnota ? t.creditnotaNummerLabel : t.nummerLabel}</Text>
               <Text>{f.factuurnummer}</Text>
             </View>
             {f.creditnota?.origineelNummer && (
               <View style={s.metaRij}>
-                <Text style={s.metaLabel}>Betreft factuur</Text>
+                <Text style={s.metaLabel}>{t.creditnotaBetreft}</Text>
                 <Text>{f.creditnota.origineelNummer}</Text>
               </View>
             )}
             <View style={s.metaRij}>
-              <Text style={s.metaLabel}>{f.creditnota ? "Datum" : t.datumLabel}</Text>
+              <Text style={s.metaLabel}>{f.creditnota ? t.creditnotaDatumLabel : t.datumLabel}</Text>
               <Text>{f.factuurdatum}</Text>
             </View>
           </View>

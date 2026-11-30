@@ -9,7 +9,13 @@ import { ADVIEZEN_PDF } from "@/lib/opslag";
 import { leesMerk } from "@/lib/merk";
 import { leesSectie, leesSectieVers } from "@/lib/inhoud/lees";
 import type { Sectie, SectieWaarden } from "@/lib/inhoud/schema";
-import { PDF_ADVIES_INTRO, PDF_ADVIES_SLOT, PDF_ADVIES_VOORPAGINA, type AdviesPdfTeksten } from "@/lib/inhoud/groepen/pdf-advies";
+import {
+  PDF_ADVIES_INTRO,
+  PDF_ADVIES_PAGINAS,
+  PDF_ADVIES_SLOT,
+  PDF_ADVIES_VOORPAGINA,
+  type AdviesPdfTeksten,
+} from "@/lib/inhoud/groepen/pdf-advies";
 
 const BUCKET = ADVIEZEN_PDF;
 
@@ -19,12 +25,13 @@ const BUCKET = ADVIEZEN_PDF;
  */
 async function leesPdfTeksten(vers: boolean): Promise<AdviesPdfTeksten> {
   const lees = <S extends Sectie>(s: S): Promise<SectieWaarden<S>> => (vers ? leesSectieVers(s) : leesSectie(s));
-  const [voorpagina, intro, slot] = await Promise.all([
+  const [voorpagina, paginas, intro, slot] = await Promise.all([
     lees(PDF_ADVIES_VOORPAGINA),
+    lees(PDF_ADVIES_PAGINAS),
     lees(PDF_ADVIES_INTRO),
     lees(PDF_ADVIES_SLOT),
   ]);
-  return { voorpagina, intro, slot };
+  return { voorpagina, paginas, intro, slot };
 }
 
 /**

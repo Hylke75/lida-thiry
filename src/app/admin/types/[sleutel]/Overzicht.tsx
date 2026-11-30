@@ -3,6 +3,8 @@ import { slaTypeOp } from "../acties";
 import { invoerBreed, kaart, knop } from "@/components/admin/stijl";
 import { OpmaakUitleg, Verborgen } from "./onderdelen";
 import { isLeeg, veldSoort, type Sectie, type Type, type Veld } from "./regels";
+import { PDF_PAGINAS } from "@/lib/pdf/plekken";
+import { MiniPagina } from "./PdfPlek";
 
 /** Kaart "Gegevens": titel en de labels voor lengte en maat. */
 export function GegevensKaart({ type }: { type: Type }) {
@@ -88,6 +90,58 @@ export function InhoudKaart({ velden, perVeld }: { velden: Veld[]; perVeld: Map<
           <OpmaakUitleg />
         </div>
       </details>
+    </section>
+  );
+}
+
+/**
+ * "Zo is de PDF opgebouwd": alle pagina's van de hand-out in het klein, met per
+ * pagina de velden die erop staan (klik om naar het veld te gaan).
+ */
+export function OpbouwKaart({ velden, perVeld }: { velden: Veld[]; perVeld: Map<string, Sectie> }) {
+  const kop = new Map(velden.map((v) => [v.sleutel, v.kop]));
+  return (
+    <section className={kaart} aria-labelledby="opbouw-pdf">
+      <h2 id="opbouw-pdf" className="text-lg font-semibold">
+        Zo is de PDF opgebouwd
+      </h2>
+      <p className="text-sm text-foreground/70">
+        Elke pagina in het klein, met de velden die erop staan. Grijs = tekst, met een kruis = foto, groen = vaste
+        vormgeving en titels (Beheer → Teksten → PDF-advies). Een veld zonder inhoud valt weg; een pagina zonder inhoud
+        ook. Lange teksten lopen door op een volgende pagina.
+      </p>
+      <ol className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {PDF_PAGINAS.map((p) => {
+          const eigen = [...new Set(p.vakken.map((v) => v.veld).filter((v): v is string => Boolean(v)))];
+          return (
+            <li key={p.sleutel} className="flex gap-2">
+              <MiniPagina pagina={p} breedte={52} />
+              <div className="min-w-0 text-xs">
+                <p className="font-medium">
+                  {p.nummer}. {p.titel}
+                </p>
+                <ul className="mt-1 flex flex-col gap-0.5">
+                  {eigen.map((v) => {
+                    const sec = perVeld.get(v);
+                    const leeg = !sec || isLeeg(sec);
+                    return (
+                      <li key={v}>
+                        <a
+                          href={`#veld-${v}`}
+                          className={`underline-offset-2 hover:underline ${leeg ? "text-black/40 dark:text-white/40" : ""}`}
+                        >
+                          {kop.get(v) ?? v}
+                          {leeg ? " (leeg)" : ""}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

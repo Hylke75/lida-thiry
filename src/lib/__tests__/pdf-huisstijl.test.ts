@@ -20,6 +20,7 @@ import {
   tekstEnTips,
   type AdviesPdfProps,
 } from "../pdf/document";
+import { PDF_PAGINAS, plekVan } from "../pdf/plekken";
 import { maakCadeaubonPdf } from "../pdf/cadeaubon";
 import { maakFactuurPdf } from "../pdf/factuur";
 import { MERK_STANDAARD } from "../huisstijl";
@@ -96,6 +97,15 @@ describe("indeling advies-PDF (schematische paginaproef)", () => {
 
   it("alle vaste velden van de proef staan op een pagina", () => {
     expect(Object.values(VELDEN_PER_PAGINA).flat()).toContain("jurken_beeld");
+  });
+
+  it("de plekken in de editor kloppen met de opbouw van de PDF", () => {
+    const pdf = new Set<string>(Object.values(VELDEN_PER_PAGINA).flat());
+    const editor = new Set(PDF_PAGINAS.flatMap((p) => p.vakken.map((v) => v.veld).filter(Boolean) as string[]));
+    expect([...editor].sort()).toEqual([...pdf].sort());
+    for (const v of pdf) expect(plekVan(v)?.omschrijving, v).toBeTruthy();
+    // Elke paginasleutel van de PDF heeft een pagina in de editor, in dezelfde volgorde.
+    expect(PDF_PAGINAS.map((p) => p.sleutel)).toEqual(Object.keys(VELDEN_PER_PAGINA));
   });
 });
 
