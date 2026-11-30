@@ -7,14 +7,14 @@ import { datumPlusDagen, leesDatum, naarAmsterdam, vanAmsterdam } from "../datum
 
 export type ExportSoort = "bestellingen" | "cadeaubonnen" | "creditnotas";
 
-export const EXPORT_SOORTEN: readonly ExportSoort[] = ["bestellingen", "cadeaubonnen", "creditnotas"];
+const EXPORT_SOORTEN: readonly ExportSoort[] = ["bestellingen", "cadeaubonnen", "creditnotas"];
 
 export function isExportSoort(v: unknown): v is ExportSoort {
   return typeof v === "string" && (EXPORT_SOORTEN as readonly string[]).includes(v);
 }
 
 /** Grootste periode in één export (dagen). */
-export const MAX_EXPORT_DAGEN = 3 * 366;
+const MAX_EXPORT_DAGEN = 3 * 366;
 
 /**
  * Periode (yyyy-mm-dd, beide inclusief, Nederlandse tijd) naar UTC-grenzen:

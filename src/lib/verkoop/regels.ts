@@ -25,7 +25,7 @@ export const VERKOOP_STANDAARD = {
 export type VerkoopSleutel = keyof typeof VERKOOP_STANDAARD;
 
 /** Heel getal uit een instelling, begrensd; leeg of ongeldig = de standaard. */
-export function leesGeheelGetal(waarde: string | null | undefined, standaard: number, min: number, max: number): number {
+function leesGeheelGetal(waarde: string | null | undefined, standaard: number, min: number, max: number): number {
   const t = (waarde ?? "").trim();
   if (!/^\d+$/.test(t)) return standaard;
   return Math.min(Math.max(Number(t), min), max);
@@ -151,7 +151,7 @@ export interface HandmatigeBestelling {
 }
 
 /** Hoogste bedrag van een handmatige bestelling (centen). */
-export const MAX_HANDMATIG_CENT = 1_000_000;
+const MAX_HANDMATIG_CENT = 1_000_000;
 
 function tekst(v: unknown, max: number): string {
   return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";

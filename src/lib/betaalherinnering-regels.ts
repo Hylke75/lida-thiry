@@ -8,9 +8,7 @@ export { OPEN_STATUSSEN };
 /** Statussen die betekenen dat er betaald is (zie order-status.ts). */
 export const BETAALD_STATUSSEN = BETAALDE_STATUSSEN;
 /** Standaard: ouder dan dit krijgt geen herinnering meer (instelling betaalherinnering_max_dagen). */
-export const MAX_LEEFTIJD_DAGEN = 7;
-/** Standaard: zo lang blijft de link in de herinnering geldig (instelling betaalherinnering_link_dagen). */
-export const LINK_GELDIG_DAGEN = 7;
+const MAX_LEEFTIJD_DAGEN = 7;
 
 export interface OpenBestelling {
   id: string;

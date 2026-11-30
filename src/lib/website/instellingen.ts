@@ -30,7 +30,7 @@ export const BEDRIJF_TYPES = [
 ] as const;
 export type BedrijfType = (typeof BEDRIJF_TYPES)[number]["waarde"];
 
-export function isBedrijfType(w: unknown): w is BedrijfType {
+function isBedrijfType(w: unknown): w is BedrijfType {
   return BEDRIJF_TYPES.some((t) => t.waarde === w);
 }
 

@@ -250,7 +250,7 @@ export function valideerSeoPaginas(invoer: unknown): Uitkomst {
 // robots.txt en sitemap ------------------------------------------------------------------
 
 /** Paden die nooit gecrawld hoeven te worden. */
-export const ROBOTS_UITGESLOTEN = ["/admin", "/test", "/api", "/auth", "/status"] as const;
+const ROBOTS_UITGESLOTEN = ["/admin", "/test", "/api", "/auth", "/status"] as const;
 
 /** robots.txt: normaal alles behalve het beheer e.d.; met "niet indexeren" niets. */
 export function robotsRegels(nietIndexeren: boolean, basisUrl: string): MetadataRoute.Robots {

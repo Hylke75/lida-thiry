@@ -50,8 +50,6 @@ export const CADEAUBON_GRENZEN = {
   vasteBedragen: 6,
 } as const;
 
-/** Zo ver vooruit mag de bon standaard gepland worden. */
-export const MAX_VOORUIT_DAGEN = CADEAUBON_STANDAARD.maxVooruitDagen;
 export const MAX_BOODSCHAP = 500;
 
 export type Bezorging = "koper" | "ontvanger";

@@ -148,12 +148,3 @@ export function SectieKop({
 export function SectieIntro({ children }: { children: ReactNode }) {
   return <p className={`mt-0 mb-[10px] max-w-[440px] ${TEKST}`}>{children}</p>;
 }
-
-/**
- * Scheidingslijn onder een kop. Vroeger het kleurlint met vijf accentkleuren;
- * sinds de herziening (oktober 2026) één dunne warm-neutrale lijn. De naam
- * blijft voor bestaande aanroepen.
- */
-export function KleurLint({ className = "" }: { className?: string }) {
-  return <div aria-hidden="true" className={`h-px bg-line ${className}`} />;
-}

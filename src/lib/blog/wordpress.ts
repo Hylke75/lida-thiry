@@ -22,7 +22,7 @@ const ENTITEITEN: Record<string, string> = {
 };
 
 /** Zet HTML-entiteiten om in tekens. */
-export function decodeerEntiteiten(s: string): string {
+function decodeerEntiteiten(s: string): string {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) => {
     if (e[0] === "#") {
       const code = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
@@ -56,16 +56,6 @@ export function samenvattingUitExcerpt(html: string): string {
 function attribuut(attrs: string, naam: string): string | null {
   const m = new RegExp(`(?:^|\\s)${naam}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i").exec(attrs);
   return m ? decodeerEntiteiten(m[1] ?? m[2] ?? m[3] ?? "").trim() : null;
-}
-
-/** Alle afbeeldingsadressen (src) in de HTML, in volgorde van voorkomen. */
-export function verzamelAfbeeldingen(html: string): string[] {
-  const uit: string[] = [];
-  for (const m of html.matchAll(/<img\b([^>]*)>/gi)) {
-    const src = attribuut(m[1], "src");
-    if (src && !uit.includes(src)) uit.push(src);
-  }
-  return uit;
 }
 
 /** Tekst veilig voor de opmaak: geen {variabelen} en geen losse opmaaktekens. */

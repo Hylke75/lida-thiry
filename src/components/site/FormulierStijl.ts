@@ -8,7 +8,7 @@ export const INVOER =
   "min-h-[52px] w-full rounded-ontwerp-sm border border-[rgba(47,36,65,.24)] bg-white px-4 py-3 text-[16px] leading-[1.4] text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-soft focus:border-berry focus:shadow-[0_0_0_3px_rgba(111,45,89,.14)] focus-visible:outline-none";
 
 /** Tekstveld met een fout: donkerrode rand (≥ 3:1 op wit). */
-export const INVOER_FOUT =
+const INVOER_FOUT =
   "min-h-[52px] w-full rounded-ontwerp-sm border border-[#b42318] bg-white px-4 py-3 text-[16px] leading-[1.4] text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-ink-soft focus:border-[#b42318] focus:shadow-[0_0_0_3px_rgba(180,35,24,.16)] focus-visible:outline-none";
 
 /** Kies INVOER of INVOER_FOUT. */
