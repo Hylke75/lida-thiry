@@ -390,6 +390,9 @@ export function silhouetVariabelen(s: { letter: string; naam: string; alias?: st
   };
 }
 
+/** Bestemming in de PDF per vast onderdeel ("veld-broeken"), voor het voorbeeld in het beheer. */
+const ankerVan = (s: PdfSectie) => (s.soort ? `veld-${s.soort}` : undefined);
+
 /** Onder elke pagina: links het type, rechts de bedrijfsnaam (zoals in Lida's hand-outs). */
 function Rand({ kop, voet }: { kop: string; voet: string }) {
   return (
@@ -473,7 +476,7 @@ function KledingPagina({ g }: { g: PaginaGroep }) {
   return (
     <View break>
       {g.secties.map(({ sectie, tekst }, k) => (
-        <View key={k} style={styles.breedSectie}>
+        <View key={k} style={styles.breedSectie} id={ankerVan(sectie)}>
           {sectie.kop.trim() ? (
             <Text style={styles.hoofdKop} minPresenceAhead={30}>
               {zonderOpmaak(sectie.kop)}
@@ -595,7 +598,7 @@ export function AdviesPdf({
                 </View>
                 <View style={styles.tekstkolom}>
                   {g.secties.map(({ sectie, tekst }, k) => (
-                    <View key={k} style={styles.sectie}>
+                    <View key={k} style={styles.sectie} id={ankerVan(sectie)}>
                       {sectie.kop.trim() && sectie.soort !== "silhouet" ? (
                         <Text style={styles.sectieKop} minPresenceAhead={30}>
                           {zonderOpmaak(sectie.kop)}
