@@ -107,6 +107,27 @@ describe("indeling advies-PDF (schematische paginaproef)", () => {
     // Elke paginasleutel van de PDF heeft een pagina in de editor, in dezelfde volgorde.
     expect(PDF_PAGINAS.map((p) => p.sleutel)).toEqual(Object.keys(VELDEN_PER_PAGINA));
   });
+
+  it("broekfoto's blijven op de broekenpagina, ook bij een lange tekst", async () => {
+    const strook = await voorbeeldBeeld("#B9D9EF");
+    const alinea =
+      "Kies broeken die een slank en recht silhouet creëren. Een model met een rechte, niet te wijde pijp is voor jou de beste keuze. Zorg dat de voorkant van je broek glad is.";
+    const metTekst = (n: number) =>
+      renderToBuffer(
+        createElement(AdviesPdf, {
+          klantnaam: "Test",
+          datum: "1 december 2026",
+          sleutel: "6O",
+          titel: "Gemiddeld – gemiddeld – Appel",
+          secties: [
+            { kop: "Broeken", soort: "broeken", tekst: Array.from({ length: n }, () => alinea).join("\n\n") },
+            { kop: "", soort: "broeken_beeld1", tekst: "", beelden: [{ src: strook, verhouding: 1.8 }] },
+          ],
+        }) as Parameters<typeof renderToBuffer>[0],
+      );
+    // Voorpagina + broekenpagina: de foto past eronder, ook als de tekst de pagina bijna vult.
+    for (const n of [2, 10, 17]) expect(paginas(await metTekst(n)), `${n} alinea's`).toBe(2);
+  }, 30_000);
 });
 
 describe("PDF's in de huisstijl", () => {
