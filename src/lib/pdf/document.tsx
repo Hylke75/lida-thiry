@@ -405,6 +405,46 @@ function TekstVak({
   );
 }
 
+/** Hoogte van de tekstruimte op een pagina (A4 min de marges boven en onder). */
+const PAGINA_INHOUD = A4.hoogte - 56 - 72;
+const REGEL = 12; // 10 pt × regelafstand 1,2
+/** Gemiddelde tekenbreedte (Arial 10 pt), aan de ruime kant. */
+const TEKEN = 5.1;
+
+/** Geschatte hoogte van tekstblokken in een vak van `breedte` punten breed. */
+function blokkenHoogte(items: Blok[], breedte: number): number {
+  return items.reduce((h, b) => {
+    const ruimte = b.type === "bullet" ? breedte - 18 : breedte;
+    const regels = zonderOpmaak(b.tekst)
+      .split("\n")
+      .reduce((n, r) => n + Math.max(1, Math.ceil((r.length * TEKEN) / ruimte)), 0);
+    return h + regels * REGEL + (b.type === "bullet" ? 1 : 6);
+  }, 0);
+}
+
+/** Geschatte hoogte van de paginatitel (met subtitel) en een tekstvak zonder kop. */
+function geschatteHoogte(titel: string, sub: PdfSectie | undefined, tekst: PdfSectie | undefined): number {
+  let h = Math.ceil((titel.length * 9.5) / BREEDTE) * 21.6 + 9 + 18;
+  if (sub?.tekst.trim()) h += 8 + Math.ceil((sub.tekst.trim().length * 5.6) / BREEDTE) * 13.2;
+  if (tekst) {
+    const { tekst: gewoon, tips } = tekstEnTips(tekst.tekst);
+    h += blokkenHoogte(gewoon, BREEDTE) + 14;
+    if (tips.length) h += 9 * 2 + 2 + REGEL + 4 + blokkenHoogte(tips, BREEDTE - 26) + 18;
+  }
+  return h;
+}
+
+/**
+ * Hoogste beeldhoogte waarbij een rij foto's (met bijschriften) nog onder de
+ * tekst op dezelfde pagina past; tussen `min` en `max`.
+ */
+function fotoHoogteOnder(bezet: number, fotos: (PdfSectie | undefined)[], max: number, min = 110): number {
+  const bijschrift = fotos.some((s) => s?.beelden?.some((b) => b.bijschrift)) ? 15 : 0;
+  const onder = fotos.some((s) => s?.tekst.trim()) ? 24 : 0;
+  const vrij = PAGINA_INHOUD - bezet - 10 - 6 - bijschrift - onder - 12; // marges en wat speling
+  return Math.max(min, Math.min(max, Math.floor(vrij)));
+}
+
 /** Twee vakken naast elkaar; is er maar één, dan over de hele breedte. */
 function NaastElkaar({ links, rechts }: { links?: (b: number) => ReactNode; rechts?: (b: number) => ReactNode }) {
   if (links && rechts) {
@@ -602,7 +642,15 @@ export function AdviesPdf({
         <Pagina rand={rand}>
           <PaginaTitel titel={pt.broeken} sub={veld("broeken_subtitel")} />
           {tekstVakken(["broeken"], false)}
-          <NaastElkaar links={foto("broeken_beeld1", 300)} rechts={foto("broeken_beeld2", 300)} />
+          {/* De foto's worden lager als de tekst lang is, zodat ze op deze pagina blijven. */}
+          {(() => {
+            const max = fotoHoogteOnder(
+              geschatteHoogte(pt.broeken, veld("broeken_subtitel"), veld("broeken")),
+              [veld("broeken_beeld1"), veld("broeken_beeld2")],
+              300,
+            );
+            return <NaastElkaar links={foto("broeken_beeld1", max)} rechts={foto("broeken_beeld2", max)} />;
+          })()}
         </Pagina>
       )}
 
