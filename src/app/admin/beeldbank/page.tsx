@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
-import { beeldUrls, gebruiksAantallen } from "@/lib/beeldbank";
+import { beeldUrls, gebruikPerBeeld, sorteerSleutel } from "@/lib/beeldbank";
 import { ONDERDELEN, isTeKlein, verhoudingLabel } from "@/lib/beeldbank-regels";
 import {
   STATUSSEN,
@@ -120,6 +120,30 @@ function Werkwijze() {
   );
 }
 
+/** De typesleutels waarin een beeld staat, als labels; bij veel types de eerste en "+ n meer". */
+function TypeLabels({ types, actief, max = 12 }: { types: string[]; actief: string; max?: number }) {
+  const zichtbaar = types.length > max ? types.slice(0, max - 1) : types;
+  return (
+    <span className="flex flex-wrap gap-1" title={types.join(", ")}>
+      {zichtbaar.map((t) => (
+        <span
+          key={t}
+          className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${
+            t === actief ? "bg-accent text-background" : "bg-accent-zacht text-foreground"
+          }`}
+        >
+          {t}
+        </span>
+      ))}
+      {types.length > zichtbaar.length && (
+        <span className="rounded-full px-2 py-0.5 text-[11px] text-foreground/70">
+          + {types.length - zichtbaar.length} meer
+        </span>
+      )}
+    </span>
+  );
+}
+
 export default async function BeeldbankPagina({
   searchParams,
 }: {
@@ -128,10 +152,16 @@ export default async function BeeldbankPagina({
   await vereisBeheerder("advies");
   const sp = await searchParams;
   const filters = leesFilters(sp);
-  const [alle, gebruik] = await Promise.all([leesAlleBeelden(), gebruiksAantallen()]);
+  const [alle, { aantallen: gebruik, types: typesPerBeeld }] = await Promise.all([
+    leesAlleBeelden(),
+    gebruikPerBeeld(),
+  ]);
 
   const telling = tellers(alle);
-  const gefilterd = filterBeelden(alle, filters, gebruik);
+  const gefilterd = filterBeelden(alle, filters, gebruik, typesPerBeeld);
+  const alleTypes = [...new Set(Object.values(typesPerBeeld).flat())].sort(
+    (a, b) => sorteerSleutel(a) - sorteerSleutel(b) || a.localeCompare(b),
+  );
   const { items, pagina, aantalPaginas } = pagineer(gefilterd, filters.pagina);
   const urls = await beeldUrls(items.map((b) => b.thumb_pad ?? b.pad));
 
@@ -139,7 +169,7 @@ export default async function BeeldbankPagina({
     .filter((o) => !(ONDERDELEN as readonly string[]).includes(o))
     .sort();
   const filtersActief =
-    filters.zoek || filters.onderdeel || filters.status || filters.teKlein || filters.ongebruikt;
+    filters.zoek || filters.onderdeel || filters.status || filters.teKlein || filters.ongebruikt || filters.type;
 
   const bepaald = typeof sp.bepaald === "string" ? Number(sp.bepaald) : null;
   const open = typeof sp.open === "string" ? Number(sp.open) : null;
@@ -199,7 +229,7 @@ export default async function BeeldbankPagina({
         action="/admin/beeldbank"
         className={kaart}
       >
-        <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+        <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_1fr]">
           <label className="flex flex-col gap-1 text-xs font-medium">
             Zoeken
             <input
@@ -233,6 +263,17 @@ export default async function BeeldbankPagina({
               {STATUSSEN.map((s) => (
                 <option key={s} value={s}>
                   {STATUS_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-medium">
+            Gebruikt bij type
+            <select name="type" defaultValue={filters.type} className={invoer}>
+              <option value="">Alle types</option>
+              {alleTypes.map((t) => (
+                <option key={t} value={t}>
+                  {t}
                 </option>
               ))}
             </select>
@@ -286,6 +327,7 @@ export default async function BeeldbankPagina({
           {items.map((b) => {
             const url = urls[b.thumb_pad ?? b.pad];
             const aantal = gebruik[b.id] ?? 0;
+            const types = typesPerBeeld[b.id] ?? [];
             return (
               <li key={b.id}>
                 <Link
@@ -316,9 +358,20 @@ export default async function BeeldbankPagina({
                       {afmetingTekst(b.breedte, b.hoogte)}
                       {isTeKlein(b) && <TeKleinBadge />}
                     </span>
-                    <span className={`mt-auto pt-1 ${aantal === 0 ? "text-black/45 dark:text-white/45" : ""}`}>
-                      {aantal === 0 ? "nergens gebruikt" : `gebruikt in ${aantal} ${aantal === 1 ? "sectie" : "secties"}`}
-                    </span>
+                    {types.length === 0 ? (
+                      <span className="mt-auto pt-1 text-black/45 dark:text-white/45">nergens gebruikt</span>
+                    ) : (
+                      <span className="mt-auto flex flex-col gap-1 pt-1">
+                        <span className="font-medium">
+                          Gebruikt bij {types.length === 1 ? "type" : `${types.length} types`}
+                          <span className="font-normal text-foreground/70">
+                            {" "}
+                            ({aantal} {aantal === 1 ? "vak" : "vakken"})
+                          </span>
+                        </span>
+                        <TypeLabels types={types} actief={filters.type} />
+                      </span>
+                    )}
                   </div>
                 </Link>
               </li>
