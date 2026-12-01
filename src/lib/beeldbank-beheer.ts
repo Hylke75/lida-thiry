@@ -26,6 +26,8 @@ export interface Filters {
   status: string;
   teKlein: boolean;
   ongebruikt: boolean;
+  /** Alleen beelden die in dit adviestype staan (typesleutel, bijv. "6O"). */
+  type: string;
   pagina: number;
 }
 
@@ -45,6 +47,7 @@ export function leesFilters(sp: Record<string, Param>): Filters {
     status: (STATUSSEN as readonly string[]).includes(status) ? status : "",
     teKlein: eerste(sp.teklein) === "1",
     ongebruikt: eerste(sp.ongebruikt) === "1",
+    type: /^[0-9A-Za-z-]{1,12}$/.test(eerste(sp.type).trim()) ? eerste(sp.type).trim() : "",
     pagina: Number.isFinite(pagina) && pagina > 1 ? pagina : 1,
   };
 }
@@ -58,6 +61,7 @@ export function filterHref(f: Filters, wijziging: Partial<Filters> = {}): string
   if (n.status) q.set("status", n.status);
   if (n.teKlein) q.set("teklein", "1");
   if (n.ongebruikt) q.set("ongebruikt", "1");
+  if (n.type) q.set("type", n.type);
   if (n.pagina > 1) q.set("pagina", String(n.pagina));
   const s = q.toString();
   return s ? `/admin/beeldbank?${s}` : "/admin/beeldbank";
@@ -87,6 +91,7 @@ export function filterBeelden<T extends LijstBeeld>(
   rijen: T[],
   f: Filters,
   gebruik: Record<string, number>,
+  typesPerBeeld: Record<string, string[]> = {},
 ): T[] {
   const zoek = f.zoek.toLowerCase();
   return rijen
@@ -101,6 +106,7 @@ export function filterBeelden<T extends LijstBeeld>(
       if (f.status && b.status !== f.status) return false;
       if (f.teKlein && !isTeKlein(b)) return false;
       if (f.ongebruikt && (gebruik[b.id] ?? 0) > 0) return false;
+      if (f.type && !(typesPerBeeld[b.id] ?? []).includes(f.type)) return false;
       return true;
     })
     .sort((a, b) => vergelijkCode(a.code, b.code));

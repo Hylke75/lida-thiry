@@ -68,6 +68,27 @@ export default async function BeeldPagina({
         }
       >
         <p className={`break-all text-sm ${beeld.naam ? "" : `italic ${tekstZacht}`}`}>{beeld.naam ?? "(nog geen naam)"}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-sm">
+          {groepen.length === 0 ? (
+            <span className={tekstZacht}>Nog bij geen enkel type in gebruik.</span>
+          ) : (
+            <>
+              <span className="font-medium">
+                Gebruikt bij {groepen.length === 1 ? "type" : `${groepen.length} types`}:
+              </span>
+              {groepen.map((g) => (
+                <a
+                  key={g.type_sleutel}
+                  href="#gebruik"
+                  title={g.type_titel}
+                  className="rounded-full bg-accent-zacht px-2 py-0.5 font-mono text-xs hover:underline"
+                >
+                  {g.type_sleutel}
+                </a>
+              ))}
+            </>
+          )}
+        </div>
       </AdminKop>
 
       {nieuw && (
@@ -158,7 +179,7 @@ export default async function BeeldPagina({
         />
       </section>
 
-      <section className={kaart}>
+      <section className={kaart} id="gebruik">
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">Waar wordt dit beeld gebruikt?</h2>
           <p className="text-sm text-foreground/70">
@@ -171,9 +192,12 @@ export default async function BeeldPagina({
           <ul className="grid gap-2 sm:grid-cols-2">
             {groepen.map((g) => (
               <li key={g.type_sleutel} className="rounded-lg border border-black/10 px-3 py-2 text-sm dark:border-white/15">
-                <span className="font-medium">
-                  {g.type_sleutel} · {g.type_titel}
-                </span>
+                <Link
+                  href={`/admin/types/${encodeURIComponent(g.type_sleutel)}`}
+                  className="font-medium hover:underline"
+                >
+                  <span className="font-mono">{g.type_sleutel}</span> · {g.type_titel}
+                </Link>
                 <ul className="mt-1 flex flex-col gap-0.5">
                   {g.secties.map((s) => (
                     <li key={s.sectie_id}>

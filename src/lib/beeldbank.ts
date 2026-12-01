@@ -92,20 +92,37 @@ export function sorteerSleutel(sleutel: string): number {
   return sorteerWaarde(sleutel);
 }
 
-/** Aantal koppelingen per beeld (voor de lijst in de beeldbank). */
-export async function gebruiksAantallen(): Promise<Record<string, number>> {
-  const telling: Record<string, number> = {};
+/**
+ * Gebruik per beeld (voor de lijst in de beeldbank): het aantal koppelingen en
+ * de adviestypes (gesorteerd, zonder dubbele) waarin het beeld staat.
+ */
+export async function gebruikPerBeeld(): Promise<{
+  aantallen: Record<string, number>;
+  types: Record<string, string[]>;
+}> {
+  const aantallen: Record<string, number> = {};
+  const sets: Record<string, Set<string>> = {};
   const supabase = adminClient();
   // PostgREST geeft maximaal 1000 rijen per verzoek: pagineren.
   for (let van = 0; ; van += 1000) {
     const { data } = await supabase
       .from("sectie_beelden")
-      .select("beeld_id")
+      .select("beeld_id, adviessecties!inner(type_sleutel)")
+      .order("sectie_id")
+      .order("volgorde")
       .range(van, van + 999);
-    for (const r of data ?? []) telling[r.beeld_id] = (telling[r.beeld_id] ?? 0) + 1;
-    if (!data || data.length < 1000) break;
+    const rijen = (data ?? []) as unknown as { beeld_id: string; adviessecties: { type_sleutel: string } }[];
+    for (const r of rijen) {
+      aantallen[r.beeld_id] = (aantallen[r.beeld_id] ?? 0) + 1;
+      (sets[r.beeld_id] ??= new Set()).add(r.adviessecties.type_sleutel);
+    }
+    if (rijen.length < 1000) break;
   }
-  return telling;
+  const types: Record<string, string[]> = {};
+  for (const [id, set] of Object.entries(sets)) {
+    types[id] = [...set].sort((a, b) => sorteerSleutel(a) - sorteerSleutel(b) || a.localeCompare(b));
+  }
+  return { aantallen, types };
 }
 
 /** Signed upload-URL voor een nieuw bestand (de browser uploadt rechtstreeks). */

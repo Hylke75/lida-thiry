@@ -41,6 +41,7 @@ describe("filters in de URL", () => {
       status: "",
       teKlein: true,
       ongebruikt: false,
+      type: "",
       pagina: 1,
     });
     expect(leesFilters({ pagina: ["3", "4"], status: "goedgekeurd" }).pagina).toBe(3);
@@ -80,6 +81,18 @@ describe("filteren en sorteren", () => {
     expect(ids({ status: "goedgekeurd" })).toEqual(["b"]);
     expect(ids({ teklein: "1" })).toEqual(["a"]);
     expect(ids({ ongebruikt: "1" })).toEqual(["a"]);
+  });
+
+  it("filtert op het adviestype waarin een beeld gebruikt wordt", () => {
+    const types = { c: ["3O", "6O"], b: ["6O"] };
+    const ids = (sp: Record<string, string>) =>
+      filterBeelden(rijen, leesFilters(sp), gebruik, types).map((b) => b.id);
+    expect(ids({ type: "6O" })).toEqual(["b", "c"]);
+    expect(ids({ type: "3O" })).toEqual(["c"]);
+    expect(ids({ type: "12X" })).toEqual([]);
+    // Ongeldige waarde: geen filter.
+    expect(leesFilters({ type: "<script>" }).type).toBe("");
+    expect(filterHref(leesFilters({ type: "6O" }))).toBe("/admin/beeldbank?type=6O");
   });
 
   it("telt de tellers", () => {
