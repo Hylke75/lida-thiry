@@ -724,7 +724,8 @@ export function AdviesPdf({
             ) : (
               <View key={i} id={ankerVan(s.soort)}>
                 {s.kop.trim() ? <PaginaTitel titel={zonderOpmaak(s.kop)} /> : null}
-                <FotoVak sectie={s} maxHoogte={330} minHoogte={220} />
+                {/* Eén beeld zo groot mogelijk; meer beelden twee per rij (twee rijen passen op de pagina). */}
+                <FotoVak sectie={s} maxHoogte={(s.beelden?.length ?? 0) <= 1 ? 420 : 300} minHoogte={240} />
               </View>
             ),
           )}
