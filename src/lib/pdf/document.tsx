@@ -346,14 +346,17 @@ function FotoVak({
   sectie,
   breedte = BREEDTE,
   maxHoogte = 260,
+  minHoogte,
 }: {
   sectie: PdfSectie;
   breedte?: number;
   maxHoogte?: number;
+  /** Een beeld gaat naar een nieuwe rij als de rij anders lager wordt dan dit. */
+  minHoogte?: number;
 }) {
   const beelden = sectie.beelden ?? [];
   const bijschrift = sectie.tekst.trim();
-  const rijen = beeldRijen(beelden, breedte, maxHoogte, Math.min(120, maxHoogte * 0.55));
+  const rijen = beeldRijen(beelden, breedte, maxHoogte, minHoogte ?? Math.min(120, maxHoogte * 0.55));
   // Eén rij: het vak blijft heel (anders kon een lege rest op een extra pagina belanden).
   return (
     <View style={[styles.fotoVak, { width: breedte }]} id={ankerVan(sectie.soort)} wrap={rijen.length > 1}>
@@ -547,10 +550,14 @@ export function AdviesPdf({
     const s = veld(k);
     return s ? (b: number) => <TipVak titel={titelTip} items={blokken(linksAlsTekst(s.tekst))} breedte={b} /> : undefined;
   };
-  const foto = (k: string, maxHoogte: number) => {
+  const foto = (k: string, maxHoogte: number, minHoogte?: number) => {
     const s = veld(k);
-    return s ? (b: number) => <FotoVak sectie={s} breedte={b} maxHoogte={maxHoogte} /> : undefined;
+    return s ? (b: number) => <FotoVak sectie={s} breedte={b} maxHoogte={maxHoogte} minHoogte={minHoogte} /> : undefined;
   };
+  const aantalBeelden = (k: string) => veld(k)?.beelden?.length ?? 0;
+  // Weinig beelden op een "in beeld"-pagina: liever onder elkaar en groot dan klein naast elkaar.
+  const fotoGroot = (k: string, max: number) =>
+    aantalBeelden(k) <= 1 ? foto(k, max) : aantalBeelden(k) <= 3 ? foto(k, Math.min(max, 360), 200) : foto(k, max);
   /** "In beeld"-pagina met twee fotovakken onder elkaar. */
   const inBeeldOnder = (titelPagina: string, a: string, b: string) => (
     <Pagina rand={rand}>
@@ -685,7 +692,11 @@ export function AdviesPdf({
       {paginas.has("jasjesBeeld") && (
         <Pagina rand={rand}>
           <PaginaTitel titel={pt.jasjesBeeld} />
-          <NaastElkaar links={foto("jasjes_beeld1", 420)} rechts={foto("jasjes_beeld2", 420)} />
+          {aantalBeelden("jasjes_beeld1") > 0 && aantalBeelden("jasjes_beeld2") > 0 ? (
+            <NaastElkaar links={foto("jasjes_beeld1", 420)} rechts={foto("jasjes_beeld2", 420)} />
+          ) : (
+            fotoGroot(aantalBeelden("jasjes_beeld1") > 0 ? "jasjes_beeld1" : "jasjes_beeld2", 420)?.(BREEDTE)
+          )}
         </Pagina>
       )}
 
@@ -699,16 +710,24 @@ export function AdviesPdf({
       {paginas.has("jurkenBeeld") && (
         <Pagina rand={rand}>
           <PaginaTitel titel={pt.jurkenBeeld} />
-          {foto("jurken_beeld", 440)?.(BREEDTE)}
+          {fotoGroot("jurken_beeld", 440)?.(BREEDTE)}
         </Pagina>
       )}
 
       {/* Eigen secties die bij geen vast veld horen. */}
       {overige.length > 0 && (
         <Pagina rand={rand}>
-          {overige.map((s, i) => (
-            <TekstVak tipTitel={pt.tip} key={i} sectie={s} />
-          ))}
+          {overige.map((s, i) =>
+            // Alleen beelden (bijv. "Voorbeelden voor jouw figuur"): kop en grote beelden.
+            s.tekst.trim() ? (
+              <TekstVak tipTitel={pt.tip} key={i} sectie={s} />
+            ) : (
+              <View key={i} id={ankerVan(s.soort)}>
+                {s.kop.trim() ? <PaginaTitel titel={zonderOpmaak(s.kop)} /> : null}
+                <FotoVak sectie={s} maxHoogte={330} minHoogte={220} />
+              </View>
+            ),
+          )}
         </Pagina>
       )}
 
