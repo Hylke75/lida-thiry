@@ -179,6 +179,42 @@ export async function verwijderSectie(_vorige: Uitkomst | null, fd: FormData): P
   });
 }
 
+/**
+ * Slaat één tekst op in hetzelfde veld van meerdere hand-outs tegelijk (vanuit
+ * "Teksten per onderdeel"). Alleen secties van het opgegeven veld worden
+ * bijgewerkt; de beelden blijven zoals ze zijn.
+ */
+export async function slaTekstOpVoorTypes(_vorige: Uitkomst | null, fd: FormData): Promise<Uitkomst> {
+  await vereisBeheerder("advies");
+  return veilig(async () => {
+    const supabase = adminClient();
+    const veld = tekst(fd, "veld");
+    const ids = [...new Set(fd.getAll("sectie_id").map(String).filter(Boolean))];
+    if (!veld || ids.length === 0) return fout("Er is geen hand-out gekozen. Vernieuw de pagina.");
+    const { data, error: leesFout } = await supabase
+      .from("adviessecties")
+      .select("id, type_sleutel")
+      .eq("veld_sleutel", veld)
+      .in("id", ids);
+    if (leesFout) throw new Error(leesFout.message);
+    const secties = (data ?? []) as { id: string; type_sleutel: string }[];
+    if (secties.length !== ids.length)
+      return fout("Een of meer hand-outs zijn intussen gewijzigd. Vernieuw de pagina en probeer het opnieuw.");
+    const inhoud = tekst(fd, "tekst").replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "").trim();
+    const { error } = await supabase
+      .from("adviessecties")
+      .update({ tekst: inhoud, bijgewerkt_op: nu() })
+      .in("id", ids);
+    if (error) throw new Error(error.message);
+    const typen = [...new Set(secties.map((s) => s.type_sleutel))];
+    await raakAan(supabase, typen);
+    ververs();
+    revalidatePath("/admin/types/velden");
+    const lijst = typen.length <= 12 ? ` (${typen.join(", ")})` : "";
+    return ok(`Opgeslagen in ${typen.length} ${typen.length === 1 ? "hand-out" : "hand-outs"}${lijst}.`);
+  });
+}
+
 /** Maakt de (nog lege) sectie voor een veld van het sjabloon aan. */
 export async function vulVeld(_vorige: Uitkomst | null, fd: FormData): Promise<Uitkomst> {
   await vereisBeheerder("advies");

@@ -5,6 +5,8 @@ import { OpmaakUitleg, Verborgen } from "./onderdelen";
 import { isLeeg, veldSoort, type Sectie, type Type, type Veld } from "./regels";
 import { PDF_PAGINAS } from "@/lib/pdf/plekken";
 import { MiniPagina } from "./PdfPlek";
+import Link from "next/link";
+import { andereHandouts } from "@/lib/handout-vergelijk";
 
 /** Kaart "Gegevens": titel en de labels voor lengte en maat. */
 export function GegevensKaart({ type }: { type: Type }) {
@@ -51,10 +53,33 @@ export function GegevensKaart({ type }: { type: Type }) {
 }
 
 /** Kaart "Inhoud": alle vaste velden met een link ernaartoe en hoeveel beelden ze hebben, plus de opmaakuitleg. */
-export function InhoudKaart({ velden, perVeld }: { velden: Veld[]; perVeld: Map<string, Sectie> }) {
+export function InhoudKaart({
+  velden,
+  perVeld,
+  sleutel,
+  zelfdeTekst,
+}: {
+  velden: Veld[];
+  perVeld: Map<string, Sectie>;
+  sleutel: string;
+  /** Per veld de andere hand-outs met precies dezelfde tekst. */
+  zelfdeTekst: Map<string, string[]>;
+}) {
+  const gedeeld = [...zelfdeTekst.values()].filter((t) => t.length > 0).length;
+  const eigen = [...zelfdeTekst.values()].filter((t) => t.length === 0).length;
   return (
     <section className={kaart}>
-      <h2 className="text-lg font-semibold">Inhoud</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-lg font-semibold">Teksten in deze hand-out</h2>
+        <Link href="/admin/types/velden" className="text-sm text-accent underline underline-offset-4">
+          Teksten per onderdeel vergelijken
+        </Link>
+      </div>
+      <p className="text-sm text-foreground/70">
+        Alle teksten hieronder horen <strong>alleen bij {sleutel}</strong>: pas je er een aan, dan verandert alleen deze
+        hand-out. {eigen} {eigen === 1 ? "tekst is" : "teksten zijn"} uniek voor {sleutel}; {gedeeld}{" "}
+        {gedeeld === 1 ? "tekst staat" : "teksten staan"} precies zo ook in andere hand-outs (oranje gemarkeerd).
+      </p>
       <ol className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
         {velden.map((v) => {
           const sec = perVeld.get(v.sleutel);
@@ -72,6 +97,14 @@ export function InhoudKaart({ velden, perVeld }: { velden: Veld[]; perVeld: Map<
               <span className="text-xs">
                 {" "}
                 ·{" "}
+                {(zelfdeTekst.get(v.sleutel)?.length ?? 0) > 0 && (
+                  <span
+                    className="text-amber-800 dark:text-amber-300"
+                    title={`Zelfde tekst in: ${zelfdeTekst.get(v.sleutel)!.join(", ")}`}
+                  >
+                    ook in {andereHandouts(zelfdeTekst.get(v.sleutel)!.length)} ·{" "}
+                  </span>
+                )}
                 {sec && !isLeeg(sec)
                   ? veldSoort(v.sleutel) === "beeld" || sec.beelden.length
                     ? `${sec.beelden.length} ${sec.beelden.length === 1 ? "beeld" : "beelden"}`
@@ -142,6 +175,82 @@ export function OpbouwKaart({ velden, perVeld }: { velden: Veld[]; perVeld: Map<
           );
         })}
       </ol>
+    </section>
+  );
+}
+
+/**
+ * "Beelden in deze hand-out": elk beeld met het veld waarin het staat en in
+ * hoeveel andere hand-outs het ook gebruikt wordt.
+ */
+export function BeeldenKaart({
+  secties,
+  velden,
+  sleutel,
+  beeldTypes,
+}: {
+  secties: Sectie[];
+  velden: Veld[];
+  sleutel: string;
+  beeldTypes: Map<string, string[]>;
+}) {
+  const volgorde = new Map(velden.map((v) => [v.sleutel, v.volgorde]));
+  const items = [...secties]
+    .sort((a, b) => (volgorde.get(a.veld_sleutel ?? "") ?? 999) - (volgorde.get(b.veld_sleutel ?? "") ?? 999))
+    .flatMap((s) => s.beelden.map((b) => ({ sectie: s, beeld: b })));
+  return (
+    <section className={kaart} aria-labelledby="beelden-handout">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="beelden-handout" className="text-lg font-semibold">
+          Beelden in deze hand-out ({items.length})
+        </h2>
+        <Link
+          href={`/admin/beeldbank?type=${encodeURIComponent(sleutel)}`}
+          className="text-sm text-accent underline underline-offset-4"
+        >
+          Bekijk in de beeldbank
+        </Link>
+      </div>
+      <p className="text-sm text-foreground/70">
+        Alle beelden die in de PDF van {sleutel} staan, in de volgorde van de PDF. Klik op een beeld om naar het veld te
+        gaan. Staat een beeld ook in andere hand-outs, dan verandert het daar mee als je het in de beeldbank vervangt.
+      </p>
+      {items.length === 0 ? (
+        <p className="text-sm text-foreground/70">Deze hand-out heeft nog geen beelden.</p>
+      ) : (
+        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          {items.map(({ sectie, beeld }) => {
+            const ook = (beeldTypes.get(beeld.beeld_id) ?? []).filter((t) => t !== sleutel);
+            return (
+              <li key={`${sectie.id}-${beeld.volgorde}`}>
+                <a href={`#sectie-${sectie.id}`} className="flex flex-col gap-1 text-xs hover:underline">
+                  <span className="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-black/10 bg-white">
+                    {beeld.url ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- tijdelijke signed URL
+                      <img
+                        src={beeld.url}
+                        alt={beeld.naam ?? beeld.code}
+                        loading="lazy"
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    ) : (
+                      <span className="text-black/40">geen voorbeeld</span>
+                    )}
+                  </span>
+                  <span className="font-mono">{beeld.code}</span>
+                  <span className="text-foreground/70">{sectie.kop}</span>
+                  <span
+                    className={ook.length ? "text-amber-800 dark:text-amber-300" : "text-foreground/70"}
+                    title={ook.length ? `Ook in: ${ook.join(", ")}` : undefined}
+                  >
+                    {ook.length ? `ook in ${andereHandouts(ook.length)}` : `alleen in ${sleutel}`}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }

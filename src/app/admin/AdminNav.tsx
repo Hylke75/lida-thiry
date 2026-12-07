@@ -59,6 +59,7 @@ const GROEPEN = [
       { href: "/admin/lichaamstypes", label: "Lichaamstypes" },
       { href: "/admin/rekentool", label: "Rekentool" },
       { href: "/admin/types", label: "Hand-outs" },
+      { href: "/admin/types/velden", label: "Teksten per onderdeel" },
       { href: "/admin/meetinstructies", label: "Meetinstructies" },
     ],
   },

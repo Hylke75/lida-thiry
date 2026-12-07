@@ -4,7 +4,7 @@ import { haalLichaamstypes } from "@/lib/lichaamstypes";
 import { AdminNav } from "../../AdminNav";
 import { laad } from "./laad";
 import { GroepKop } from "./onderdelen";
-import { GegevensKaart, InhoudKaart, OpbouwKaart } from "./Overzicht";
+import { BeeldenKaart, GegevensKaart, InhoudKaart, OpbouwKaart } from "./Overzicht";
 import { aantalBeelden, buren, verdeelSecties, veldGroepen } from "./regels";
 import { LeegVeld, SectieKaart } from "./SectieKaart";
 import { TypeKop, TypeNavigatie } from "./TypeKop";
@@ -22,14 +22,14 @@ export default async function TypeEditor({
   const sleutel = decodeURIComponent(ruw);
   const geladen = await laad(sleutel);
   if (!geladen) notFound();
-  const { type, secties, alle, velden } = geladen;
+  const { type, secties, alle, velden, zelfdeTekst, beeldTypes } = geladen;
   const { perVeld, overige } = verdeelSecties(secties);
   const groepen = veldGroepen(velden);
   const letters = (await haalLichaamstypes()).map((t) => ({ letter: t.code, naam: t.naam }));
 
   const { vorige, volgende } = buren(alle, sleutel);
   const andereTypes = alle.filter((t) => t.sleutel !== sleutel);
-  const sectieProps = { sleutel, categorie: type.categorie, andereTypes, letters };
+  const sectieProps = { sleutel, categorie: type.categorie, andereTypes, letters, beeldTypes };
 
   return (
     <main className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col gap-6 p-6 sm:p-8">
@@ -52,7 +52,8 @@ export default async function TypeEditor({
 
       {/* Opbouw van de PDF en inhoud */}
       <OpbouwKaart velden={velden} perVeld={perVeld} />
-      <InhoudKaart velden={velden} perVeld={perVeld} />
+      <InhoudKaart velden={velden} perVeld={perVeld} sleutel={sleutel} zelfdeTekst={zelfdeTekst} />
+      <BeeldenKaart secties={secties} velden={velden} sleutel={sleutel} beeldTypes={beeldTypes} />
 
       {groepen.map((groep) => (
         <div key={groep} className="flex flex-col gap-4">
@@ -68,7 +69,12 @@ export default async function TypeEditor({
                   id={`veld-${v.sleutel}`}
                   className="scroll-mt-6"
                 >
-                  <SectieKaart sectie={s} hulp={v.hulptekst} {...sectieProps} />
+                  <SectieKaart
+                    sectie={s}
+                    hulp={v.hulptekst}
+                    zelfdeTekst={zelfdeTekst.get(v.sleutel)}
+                    {...sectieProps}
+                  />
                 </div>
               );
             })}
