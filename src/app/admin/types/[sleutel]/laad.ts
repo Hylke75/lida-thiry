@@ -1,6 +1,8 @@
 import "server-only";
 import { adminClient } from "@/lib/supabase/admin";
 import { beeldUrls, sorteerSleutel } from "@/lib/beeldbank";
+import { alles } from "@/lib/supabase/alles";
+import { typesPerBeeld, zelfdeTekstPerVeld } from "@/lib/handout-vergelijk";
 import type { TypeKeuze } from "../KopieerSectie";
 import { naarSecties, voorbeeldPaden, type SectieRij, type Type, type Veld } from "./regels";
 
@@ -40,5 +42,49 @@ export async function laad(sleutel: string) {
     (a, b) => sorteerSleutel(a.sleutel) - sorteerSleutel(b.sleutel),
   );
   const velden = (veldenRes.data ?? []) as Veld[];
-  return { type, secties, alle, velden };
+  const { zelfdeTekst, beeldTypes } = await vergelijkMetAndere(sleutel, secties);
+  return { type, secties, alle, velden, zelfdeTekst, beeldTypes };
+}
+
+/**
+ * Vergelijkt deze hand-out met de andere: per veld de hand-outs met precies
+ * dezelfde tekst, en per beeld alle hand-outs waarin het staat.
+ */
+async function vergelijkMetAndere(sleutel: string, secties: ReturnType<typeof naarSecties>) {
+  const supabase = adminClient();
+  const beeldIds = [...new Set(secties.flatMap((s) => s.beelden.map((b) => b.beeld_id)))];
+  const [anderen, koppelingen] = await Promise.all([
+    alles<{ id: string; type_sleutel: string; veld_sleutel: string | null; tekst: string }>((van, tot) =>
+      supabase
+        .from("adviessecties")
+        .select("id, type_sleutel, veld_sleutel, tekst")
+        .neq("type_sleutel", sleutel)
+        .neq("tekst", "")
+        .not("veld_sleutel", "is", null)
+        .order("id")
+        .range(van, tot),
+    ),
+    beeldIds.length
+      ? alles<{ beeld_id: string; sectie_id: string; adviessecties: { type_sleutel: string } | null }>((van, tot) =>
+          supabase
+            .from("sectie_beelden")
+            .select("beeld_id, sectie_id, adviessecties!inner(type_sleutel)")
+            .in("beeld_id", beeldIds)
+            .order("sectie_id")
+            .order("volgorde")
+            .range(van, tot) as unknown as PromiseLike<{
+            data: { beeld_id: string; sectie_id: string; adviessecties: { type_sleutel: string } | null }[] | null;
+            error: { message: string } | null;
+          }>,
+        )
+      : Promise.resolve([]),
+  ]);
+  return {
+    zelfdeTekst: zelfdeTekstPerVeld(secties, anderen),
+    beeldTypes: typesPerBeeld(
+      koppelingen
+        .filter((k) => k.adviessecties)
+        .map((k) => ({ beeld_id: k.beeld_id, type_sleutel: k.adviessecties!.type_sleutel })),
+    ),
+  };
 }

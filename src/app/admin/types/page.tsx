@@ -7,7 +7,7 @@ import { haalLichaamstypes } from "@/lib/lichaamstypes";
 import { AdminNav } from "../AdminNav";
 import { toonDatumTijd } from "@/lib/datum";
 import { alles } from "@/lib/supabase/alles";
-import { invoer, kaart, knop } from "@/components/admin/stijl";
+import { invoer, kaart, knop, knopSecundair } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 
 export const dynamic = "force-dynamic";
@@ -105,7 +105,42 @@ export default async function TypesPagina({
             type om het te bewerken. Wijzigingen gelden voor nieuwe PDF&rsquo;s; al verstuurde PDF&rsquo;s veranderen niet.
           </>
         }
+        acties={
+          <span className="flex flex-wrap gap-2">
+            <Link href="/admin/types/velden" className={knop}>
+              Teksten per onderdeel
+            </Link>
+            <Link href="/admin/beeldbank" className={knopSecundair}>
+              Beeldbank
+            </Link>
+          </span>
+        }
       />
+
+      <div className="rounded-xl bg-accent-zacht px-4 py-3 text-sm leading-relaxed">
+        <p>
+          <strong>Hoe hangt het samen?</strong> Elke hand-out (bijv. 6A) heeft <em>eigen</em> teksten: pas je een tekst
+          in 6A aan, dan verandert alleen 6A. Wil je zien welke hand-outs dezelfde tekst hebben, of een tekst in één keer
+          bij meerdere hand-outs aanpassen? Gebruik dan{" "}
+          <Link href="/admin/types/velden" className="underline underline-offset-2">
+            Teksten per onderdeel
+          </Link>
+          . Beelden staan één keer in de{" "}
+          <Link href="/admin/beeldbank" className="underline underline-offset-2">
+            beeldbank
+          </Link>{" "}
+          en kunnen in meerdere hand-outs staan: vervang je een beeld, dan verandert het overal waar het gebruikt wordt.
+          Wat in <em>elke</em> hand-out gelijk is (zoals paginatitels) staat bij{" "}
+          <Link href="/admin/teksten" className="underline underline-offset-2">
+            Teksten → PDF-advies
+          </Link>
+          ; de naam van het figuur bij{" "}
+          <Link href="/admin/lichaamstypes" className="underline underline-offset-2">
+            Lichaamstypes
+          </Link>
+          .
+        </p>
+      </div>
 
       <div className={kaart}>
         <form action="/admin/types" className="flex flex-col gap-2 sm:flex-row">

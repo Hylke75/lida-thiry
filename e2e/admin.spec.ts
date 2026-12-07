@@ -9,7 +9,7 @@ const EMAIL = process.env.E2E_ADMIN_EMAIL;
 const WACHTWOORD = process.env.E2E_ADMIN_WACHTWOORD;
 
 test.describe("zonder inlog", () => {
-  for (const pad of ["/admin", "/admin/bestellingen", "/admin/teksten"]) {
+  for (const pad of ["/admin", "/admin/bestellingen", "/admin/teksten", "/admin/types/velden"]) {
     test(`${pad} stuurt door naar de inlogpagina`, async ({ page }) => {
       await page.goto(pad);
       await expect(page).toHaveURL(/\/admin\/inloggen/);

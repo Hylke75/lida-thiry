@@ -12,6 +12,7 @@ export function BeeldTegel({
   sleutel,
   sectieId,
   sectieKop,
+  ookIn,
   eerste,
   laatste,
 }: {
@@ -19,6 +20,8 @@ export function BeeldTegel({
   sleutel: string;
   sectieId: string;
   sectieKop: string;
+  /** De andere hand-outs waarin dit beeld ook staat. */
+  ookIn: string[];
   eerste: boolean;
   laatste: boolean;
 }) {
@@ -60,6 +63,19 @@ export function BeeldTegel({
           &ldquo;{b.bijschrift}&rdquo;
         </p>
       )}
+      <p
+        className={`text-xs ${ookIn.length ? "text-amber-800 dark:text-amber-300" : "text-foreground/70"}`}
+        title={ookIn.length ? `Ook in: ${ookIn.join(", ")}` : undefined}
+      >
+        {ookIn.length === 0 ? (
+          <>Alleen in {sleutel}</>
+        ) : (
+          <>
+            Ook in {ookIn.length} andere: <span className="font-mono">{ookIn.slice(0, 6).join(", ")}</span>
+            {ookIn.length > 6 && ` + ${ookIn.length - 6}`}
+          </>
+        )}
+      </p>
       <div className="mt-auto flex items-center gap-1">
         <ActieFormulier actie={verplaatsBeeld} stil>
           <Verborgen
@@ -104,7 +120,9 @@ export function BeeldTegel({
         href={`/admin/beeldbank/${b.beeld_id}`}
         className="text-xs text-accent underline-offset-4 hover:underline"
       >
-        Bewerken/vervangen in beeldbank
+        {ookIn.length
+          ? `Vervangen in beeldbank (verandert in ${ookIn.length + 1} hand-outs)`
+          : "Bewerken/vervangen in beeldbank"}
       </Link>
     </div>
   );

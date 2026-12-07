@@ -85,7 +85,22 @@ export function TypeKop({
           breed scherm ververst de echte PDF ernaast dan vanzelf.
         </p>
         <p className="mt-1">
-          Wat in elke hand-out hetzelfde is (titel op de voorpagina, aanhef, paginatitels, titels van de tipvakken,
+          <strong>Alleen voor {type.sleutel}:</strong> de titel, de teksten en de keuze van de beelden op deze pagina.
+          Bij elke tekst zie je of precies dezelfde tekst ook in andere hand-outs staat; via{" "}
+          <Link href="/admin/types/velden" className="underline underline-offset-2">
+            Teksten per onderdeel
+          </Link>{" "}
+          pas je zo&rsquo;n tekst in één keer overal aan. Bij elk beeld zie je in welke andere hand-outs het ook staat.
+        </p>
+        <p className="mt-1">
+          <strong>Voor alle hand-outs met figuur {type.letter}:</strong> de naam en bijnaam van het figuur bij{" "}
+          <Link href={`/admin/lichaamstypes/${encodeURIComponent(type.letter)}`} className="underline underline-offset-2">
+            Lichaamstypes → {letterNaam(type.letter, letters)}
+          </Link>
+          .
+        </p>
+        <p className="mt-1">
+          <strong>Voor alle hand-outs:</strong> wat in elke hand-out hetzelfde is (titel op de voorpagina, aanhef, paginatitels, titels van de tipvakken,
           de regels onderaan) staat bij{" "}
           <Link href="/admin/teksten" className="underline underline-offset-2">
             Beheer → Teksten → PDF-advies

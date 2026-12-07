@@ -10,6 +10,47 @@ import { Verborgen } from "./onderdelen";
 import { isLeeg, veldSoort, type Sectie, type Veld } from "./regels";
 import { KOP_IN_PDF } from "@/lib/pdf/plekken";
 import { PdfPlek } from "./PdfPlek";
+import Link from "next/link";
+import { andereHandouts } from "@/lib/handout-vergelijk";
+
+/**
+ * Bij welke andere hand-outs precies deze tekst staat, met een link naar
+ * "Teksten per onderdeel" om hem overal tegelijk te bewerken.
+ */
+function ZelfdeTekst({ sleutel, veld, types }: { sleutel: string; veld: string; types: string[] }) {
+  const vergelijk = `/admin/types/velden?veld=${encodeURIComponent(veld)}`;
+  if (types.length === 0)
+    return (
+      <p className="rounded-lg border border-black/10 px-3 py-2 text-xs text-foreground/70 dark:border-white/15">
+        Deze tekst staat <strong>alleen in {sleutel}</strong>.{" "}
+        <Link href={vergelijk} className="text-accent underline underline-offset-2">
+          Vergelijk met de andere hand-outs
+        </Link>
+      </p>
+    );
+  return (
+    <div className="flex flex-col gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+      <p>
+        Precies dezelfde tekst staat ook in <strong>{andereHandouts(types.length)}</strong>. Sla je hem hier op, dan
+        verandert hij <strong>alleen in {sleutel}</strong>.{" "}
+        <Link href={vergelijk} className="font-medium underline underline-offset-2">
+          Overal tegelijk aanpassen
+        </Link>
+      </p>
+      <span className="flex flex-wrap gap-1">
+        {types.map((t) => (
+          <Link
+            key={t}
+            href={`/admin/types/${encodeURIComponent(t)}#veld-${veld}`}
+            className="rounded-full bg-white/70 px-2 py-0.5 font-mono hover:underline dark:bg-black/30"
+          >
+            {t}
+          </Link>
+        ))}
+      </span>
+    </div>
+  );
+}
 
 /** Een vast veld dat nog leeg is: komt niet in de PDF, met een knop om het te vullen. */
 export function LeegVeld({ veld, sleutel }: { veld: Veld; sleutel: string }) {
@@ -45,6 +86,8 @@ export function SectieKaart({
   categorie,
   andereTypes,
   letters,
+  zelfdeTekst,
+  beeldTypes,
 }: {
   sectie: Sectie;
   hulp: string | null;
@@ -52,6 +95,10 @@ export function SectieKaart({
   categorie: number;
   andereTypes: TypeKeuze[];
   letters: LetterKeuze[];
+  /** Andere hand-outs met precies dezelfde tekst in dit veld (undefined = leeg of geen vast veld). */
+  zelfdeTekst?: string[];
+  /** Per beeld-id alle hand-outs waarin het beeld staat. */
+  beeldTypes: Map<string, string[]>;
 }) {
   const soort = veldSoort(s.veld_sleutel);
   // Beelden horen bij de fotovakken en de figuurillustratie; bij een gewoon
@@ -99,6 +146,9 @@ export function SectieKaart({
         className="flex flex-col gap-3"
       >
         <Verborgen waarden={{ sleutel, sectie_id: s.id }} />
+        {s.veld_sleutel && zelfdeTekst && (
+          <ZelfdeTekst sleutel={sleutel} veld={s.veld_sleutel} types={zelfdeTekst} />
+        )}
         {(!s.veld_sleutel || KOP_IN_PDF.has(s.veld_sleutel)) && (
           <label className="flex flex-col gap-1 text-sm font-medium">
             Kop in de PDF
@@ -138,6 +188,7 @@ export function SectieKaart({
               sleutel={sleutel}
               sectieId={s.id}
               sectieKop={s.kop}
+              ookIn={(beeldTypes.get(b.beeld_id) ?? []).filter((t) => t !== sleutel)}
               eerste={j === 0}
               laatste={j === s.beelden.length - 1}
             />
