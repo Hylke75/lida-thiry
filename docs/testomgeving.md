@@ -95,8 +95,20 @@ inhoud over uit een back-up van productie, **zonder klantgegevens**:
    testomgeving zonder goede reden (AVG).
 
 Afbeeldingen en PDF's zitten niet in de back-up (zie
-[backup-en-herstel.md](backup-en-herstel.md)). Upload in het testproject zo nodig
-een paar afbeeldingen via het beheer.
+[backup-en-herstel.md](backup-en-herstel.md)). Kopieer de hand-outbeelden en
+meetinstructies los (productie wordt alleen gelezen; klant-PDF's en facturen gaan
+niet mee; opnieuw draaien slaat al gekopieerde bestanden over):
+
+```bash
+BRON_SUPABASE_URL=https://<productie-ref>.supabase.co \
+BRON_SUPABASE_SERVICE_ROLE_KEY=<service-role-sleutel-productie> \
+DOEL_SUPABASE_URL=https://<test-ref>.supabase.co \
+DOEL_SUPABASE_SERVICE_ROLE_KEY=<service-role-sleutel-test> \
+node scripts/beelden-kopieren.mjs
+```
+
+Blog- en media-afbeeldingen hoeven niet: die staan met een volledig adres (van
+productie) in de inhoud.
 
 ## 5. Vercel: omgevingsvariabelen voor **Preview**
 
