@@ -8,6 +8,7 @@ import { CATEGORIEEN, FFIT_TYPES, typeSleutel } from "@/lib/lichaamstype-regels"
 import { AdminNav, Melding } from "../../AdminNav";
 import { LichaamstypeFormulier } from "../LichaamstypeFormulier";
 import { VerwijderFormulier } from "../Formulieren";
+import { HandoutTabel, type HandoutStatus } from "../HandoutTabel";
 import type { FotoKeuze } from "../acties";
 import { kaart } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
@@ -48,10 +49,35 @@ export default async function LichaamstypeBewerken({
     haalFfitToewijzing(),
   ]);
   const uitkomsten = FFIT_TYPES.filter((f) => toewijzing[f] === code);
+
+  // Hoe ver elke hand-out is: vaste velden met tekst of een beeld.
+  const [{ data: secties }, { count: aantalVelden }] = await Promise.all([
+    supabase
+      .from("adviessecties")
+      .select("type_sleutel, tekst, sectie_beelden(count)")
+      .in("type_sleutel", sleutels)
+      .not("veld_sleutel", "is", null),
+    supabase.from("advies_velden").select("sleutel", { count: "exact", head: true }),
+  ]);
+  const handouts: HandoutStatus[] = (adviestypes ?? []).map((a) => {
+    const eigen = ((secties ?? []) as unknown as { type_sleutel: string; tekst: string | null; sectie_beelden: { count: number }[] }[]).filter(
+      (s) => s.type_sleutel === a.sleutel,
+    );
+    const beeldenIn = (s: (typeof eigen)[number]) => s.sectie_beelden[0]?.count ?? 0;
+    return {
+      sleutel: a.sleutel,
+      categorie: a.categorie,
+      ingevuld: eigen.filter((s) => (s.tekst ?? "").trim() !== "" || beeldenIn(s) > 0).length,
+      velden: aantalVelden ?? eigen.length,
+      beelden: eigen.reduce((som, s) => som + beeldenIn(s), 0),
+    };
+  });
+  const totaalIngevuld = handouts.reduce((som, h) => som + h.ingevuld, 0);
+  const totaalVelden = handouts.reduce((som, h) => som + h.velden, 0);
   const kanVerwijderen = !orders && uitkomsten.length === 0;
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-6 sm:p-8">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6 sm:p-8">
       <AdminNav actief="/admin/lichaamstypes" />
       <AdminKop
         terug={{ href: "/admin/lichaamstypes", label: "Alle lichaamstypes" }}
@@ -67,31 +93,71 @@ export default async function LichaamstypeBewerken({
         </Melding>
       )}
 
-      <LichaamstypeFormulier type={type} foto={foto} />
+      <section aria-labelledby="waar-kop" className={`${kaart}`}>
+        <h2 id="waar-kop" className="text-lg font-semibold">
+          Wat pas je waar aan?
+        </h2>
+        <ol className="grid gap-3 text-sm sm:grid-cols-3">
+          <li className="flex flex-col gap-1 rounded-xl bg-accent-zacht/60 p-3">
+            <a href="#handouts" className="font-medium text-accent underline-offset-4 hover:underline">
+              1. De 12 hand-outs ↓
+            </a>
+            <span className="text-foreground/70">
+              Het advies dat de klant als PDF krijgt: teksten en foto&rsquo;s per lengte en postuur.
+            </span>
+          </li>
+          <li className="flex flex-col gap-1 rounded-xl bg-accent-zacht/60 p-3">
+            <a href="#figuur" className="font-medium text-accent underline-offset-4 hover:underline">
+              2. Het figuur {type.naam} ↓
+            </a>
+            <span className="text-foreground/70">
+              Naam, omschrijving, kenmerken, tekening en foto. Komt op de website, in de uitslag van de test en in alle 12
+              hand-outs.
+            </span>
+          </li>
+          <li className="flex flex-col gap-1 rounded-xl bg-accent-zacht/60 p-3">
+            <Link href="/admin/types/velden" className="font-medium text-accent underline-offset-4 hover:underline">
+              3. Eén tekst in meerdere hand-outs →
+            </Link>
+            <span className="text-foreground/70">
+              Staat dezelfde tekst in meerdere hand-outs, pas hem dan in één keer overal aan onder Teksten per onderdeel.
+            </span>
+          </li>
+        </ol>
+      </section>
 
-      <section className={`${kaart}`}>
-        <h2 className="text-lg font-semibold">Hand-outs van dit type</h2>
+      <section id="handouts" aria-labelledby="handouts-kop" className={`${kaart} scroll-mt-6`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="handouts-kop" className="text-lg font-semibold">
+            1. De 12 hand-outs van {type.naam}
+          </h2>
+          <span className="text-sm text-foreground/70">
+            {totaalIngevuld} van {totaalVelden} onderdelen ingevuld
+          </span>
+        </div>
         <p className="text-sm text-foreground/70">
-          Per categorie lengte/gewicht één hand-out. Klik om de velden, teksten en beelden te bewerken.
+          Elke klant met dit figuur krijgt één van deze hand-outs, afhankelijk van haar lengte (rij) en postuur (kolom).
+          Klik op <strong>Bewerken</strong> om de teksten en foto&rsquo;s aan te passen, of op <strong>PDF</strong> om te
+          zien hoe de klant hem krijgt.
         </p>
-        <ul className="grid gap-2 text-sm sm:grid-cols-2">
-          {(adviestypes ?? []).map((a) => (
-            <li key={a.sleutel}>
-              <Link href={`/admin/types/${encodeURIComponent(a.sleutel)}`} className="text-accent underline-offset-4 hover:underline">
-                {a.sleutel}
-              </Link>{" "}
-              <span className="text-foreground/70">· {a.titel}</span>
-            </li>
-          ))}
-        </ul>
+        <HandoutTabel handouts={handouts} />
         <p className="text-sm text-foreground/70">
-          Uitkomsten van de berekening die bij dit type horen:{" "}
+          De test wijst dit figuur toe bij de uitkomst{uitkomsten.length === 1 ? "" : "en"}:{" "}
           <strong>{uitkomsten.length ? uitkomsten.join(", ") : "nog geen"}</strong>.{" "}
           <Link href="/admin/lichaamstypes#koppeling" className="text-accent underline underline-offset-2">
             Koppeling aanpassen
           </Link>
         </p>
       </section>
+
+      <div id="figuur" className="flex scroll-mt-6 flex-col gap-2 pt-2">
+        <h2 className="text-xl">2. Het figuur {type.naam}</h2>
+        <p className="text-sm text-foreground/70">
+          Deze gegevens gelden voor het hele figuur: ze staan op de website, in de uitslag van de test en in alle 12
+          hand-outs hierboven.
+        </p>
+      </div>
+      <LichaamstypeFormulier type={type} foto={foto} />
 
       <section className={`${kaart} border-red-200 dark:border-red-900`}>
         <h2 className="text-lg font-semibold">Archiveren of verwijderen</h2>

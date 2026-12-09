@@ -40,13 +40,13 @@ export function ZoekVeld({ className = "" }: { className?: string }) {
         required
         minLength={2}
         maxLength={100}
-        placeholder="Zoeken…  /"
+        placeholder="Zoek klanten, hand-outs, beelden…  /"
         aria-label="Zoeken in het beheer (sneltoets / of Ctrl+K)"
         aria-keyshortcuts="/ Control+K Meta+K"
         onKeyDown={(e) => {
           if (e.key === "Escape") e.currentTarget.blur();
         }}
-        className="w-full rounded-full border border-black/15 bg-kaart px-3 py-1.5 text-sm outline-none focus:border-accent dark:border-white/20"
+        className="w-full rounded-full border border-black/15 bg-kaart px-4 py-2 text-sm outline-none focus:border-accent dark:border-white/20"
       />
     </form>
   );
