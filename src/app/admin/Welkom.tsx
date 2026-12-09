@@ -54,17 +54,38 @@ export async function Welkom() {
         </h1>
       </div>
 
-      <p className="flex w-fit items-start gap-2.5 rounded-xl border border-accent/25 bg-accent-zacht/60 px-4 py-3 text-sm">
+      <Link
+        href="/admin/rondleiding"
+        className="group flex flex-col gap-4 rounded-2xl border border-accent/25 bg-accent-zacht/60 p-5 transition-colors hover:border-accent sm:flex-row sm:items-center sm:gap-6"
+      >
         <span
           aria-hidden="true"
-          className="mt-0.5 inline-flex size-[18px] shrink-0 items-center justify-center rounded-full border border-accent font-serif text-[11px] italic leading-none text-accent"
+          className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-accent text-2xl text-background"
         >
-          i
+          ▶
+        </span>
+        <span className="flex flex-1 flex-col gap-1">
+          <span className="font-serif text-xl tracking-tight">Nieuw hier? Bekijk de rondleiding</span>
+          <span className="text-sm text-foreground/75">
+            In 12 korte dia&rsquo;s zie je hoe het hele systeem werkt: van de test tot het advies in de mail.
+          </span>
+        </span>
+        <span className="inline-flex w-fit items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-background group-hover:opacity-90">
+          Start de rondleiding <Pijl />
+        </span>
+      </Link>
+
+      <p className="flex items-start gap-2.5 text-sm text-foreground/75">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 inline-flex size-[18px] shrink-0 items-center justify-center rounded-full border border-accent font-sans text-[11px] font-bold leading-none text-accent"
+        >
+          ?
         </span>
         <span>
-          <strong className="font-medium">Overal uitleg:</strong> beweeg je muis over een menu-item, over{" "}
-          &lsquo;Uitleg bij deze pagina&rsquo; bovenaan, of over een rond i-tje bij een veld. Je ziet dan wat je daar
-          aanpast en waar het verschijnt. Op een telefoon of tablet tik je erop.
+          <strong className="font-medium text-foreground">Overal uitleg:</strong> beweeg je muis over een rond vraagteken,
+          over een menu-item of over &lsquo;Uitleg bij deze pagina&rsquo; bovenaan. Klikken mag ook. Op een telefoon of
+          tablet tik je erop.
         </span>
       </p>
 

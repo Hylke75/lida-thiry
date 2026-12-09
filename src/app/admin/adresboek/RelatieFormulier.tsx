@@ -16,7 +16,7 @@ type Tekstveld = (typeof TEKSTVELDEN)[number];
 
 const foutRand = "border-red-400 dark:border-red-700";
 
-/** Uitleg per veld (i-tje achter de veldnaam). Niets in het adresboek gaat naar de klant. */
+/** Uitleg per veld (vraagteken achter de veldnaam). Niets in het adresboek gaat naar de klant. */
 const VELD_UITLEG: Partial<Record<Tekstveld, string>> = {
   email: "Hiermee herken je deze persoon bij bestellingen en berichten. Er gaat geen mail naartoe.",
   geboortedatum: "Alleen voor jezelf. Er gaat niets automatisch naar de klant.",

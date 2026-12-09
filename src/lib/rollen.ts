@@ -118,6 +118,7 @@ export function rechtenVan(rol: Rol): Recht[] {
 const PAD_RECHTEN: Record<string, Recht | null> = {
   "/admin": "overzicht",
   "/admin/zoeken": "overzicht",
+  "/admin/rondleiding": null,
   "/admin/statistieken": "statistieken",
   "/admin/adresboek": "adresboek",
   "/admin/berichten": "berichten",

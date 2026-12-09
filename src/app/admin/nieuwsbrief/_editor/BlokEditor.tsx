@@ -24,7 +24,7 @@ function Veld({
   label: string;
   children: React.ReactNode;
   uitleg?: React.ReactNode;
-  /** Tekst voor het i-tje achter de veldnaam. */
+  /** Tekst voor het vraagteken achter de veldnaam. */
   hulp?: string;
 }) {
   return (

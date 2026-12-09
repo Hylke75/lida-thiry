@@ -18,6 +18,8 @@ export function UitlegBel() {
   const [doel, setDoel] = useState<{ el: Element; tekst: string } | null>(null);
   const belRef = useRef<HTMLDivElement>(null);
   const wacht = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Vastgezet met een klik op een vraagteken: blijft staan tot je ergens anders klikt.
+  const vast = useRef<Element | null>(null);
 
   useEffect(() => {
     const zoek = (e: Event) => (e.target as Element | null)?.closest?.("[data-uitleg]") ?? null;
@@ -31,6 +33,7 @@ export function UitlegBel() {
     };
     const verberg = () => {
       if (wacht.current) clearTimeout(wacht.current);
+      vast.current = null;
       setDoel(null);
     };
     const over = (e: PointerEvent) => {
@@ -43,7 +46,14 @@ export function UitlegBel() {
       if (e.pointerType === "touch") return;
       const el = zoek(e);
       const naar = (e.relatedTarget as Element | null)?.closest?.("[data-uitleg]");
-      if (el && naar !== el) verberg();
+      if (el && naar !== el && vast.current !== el) {
+        if (vast.current) {
+          // Een ander wolkje staat vast: laat dat staan.
+          if (wacht.current) clearTimeout(wacht.current);
+          const v = vast.current;
+          setDoel({ el: v, tekst: v.getAttribute("data-uitleg") ?? "" });
+        } else verberg();
+      }
     };
     const focus = (e: FocusEvent) => {
       const el = zoek(e);
@@ -52,14 +62,26 @@ export function UitlegBel() {
     };
     // Alleen sluiten als het element met uitleg zelf de focus verliest.
     const blur = (e: FocusEvent) => {
-      if (zoek(e)) verberg();
+      if (zoek(e) && !vast.current) verberg();
     };
     // Aantikken op een telefoon: wolkje aan bij een uitleg-element, uit bij al het andere.
+    // Met de muis: een klik op een vraagteken zet het wolkje vast (nog een klik: weg).
     const tik = (e: PointerEvent) => {
-      if (e.pointerType !== "touch") return;
       const el = zoek(e);
-      if (el) toon(el, true);
-      else verberg();
+      if (e.pointerType === "touch") {
+        if (el) toon(el, true);
+        else verberg();
+        return;
+      }
+      if (el?.hasAttribute("data-uitleg-klik")) {
+        if (vast.current === el) verberg();
+        else {
+          toon(el, true);
+          vast.current = el;
+        }
+      } else if (vast.current && el !== vast.current) {
+        verberg();
+      }
     };
     const toets = (e: KeyboardEvent) => {
       if (e.key === "Escape") verberg();

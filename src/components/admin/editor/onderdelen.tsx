@@ -52,7 +52,7 @@ export function Veld({
 }: {
   label: string;
   htmlFor: string;
-  /** Korte uitleg in een i-tje achter het label (waar het verschijnt, wat het doet). */
+  /** Korte uitleg in een vraagteken achter het label (waar het verschijnt, wat het doet). */
   info?: string;
   teller?: ReactNode;
   uitleg?: ReactNode;
@@ -87,7 +87,7 @@ export function Vinkje({
   onChange: (b: boolean) => void;
   titel: string;
   uitleg?: string;
-  /** Korte uitleg in een i-tje achter de titel. */
+  /** Korte uitleg in een vraagteken achter de titel. */
   info?: string;
 }) {
   return (

@@ -36,6 +36,7 @@ const GROEPEN = [
     icoon: "huis",
     links: [
       { href: "/admin", label: "Overzicht" },
+      { href: "/admin/rondleiding", label: "Rondleiding" },
       { href: "/admin/statistieken", label: "Statistieken" },
     ],
   },
