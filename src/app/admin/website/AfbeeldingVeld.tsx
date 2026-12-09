@@ -23,7 +23,7 @@ export function AfbeeldingVeld({
 }: {
   id: string;
   label: string;
-  /** Korte uitleg in een i-tje achter het label. */
+  /** Korte uitleg in een vraagteken achter het label. */
   info?: string;
   waarde: string;
   onChange: (url: string) => void;

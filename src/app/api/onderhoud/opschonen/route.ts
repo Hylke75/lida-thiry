@@ -12,6 +12,7 @@ import { registreerFout } from "@/lib/fouten/registreer";
 import { ruimLogboekOp } from "@/lib/beheer-log";
 import { herstelNaBetalingen } from "@/lib/bestelling-betaald";
 import { isGeldigeCron } from "@/lib/cron-auth";
+import { vergrootTeKleineBeelden } from "@/lib/beeldbank";
 
 const HERINNERING_NA_DAGEN = 3;
 
@@ -142,6 +143,12 @@ export async function GET(request: Request) {
   herinnering.mislukt.push(...afspraakHerinnering.mislukt);
   // Logboek van beheeracties: regels ouder dan 2 jaar weg.
   const logboekOpgeruimd = await stap("Logboek opruimen", () => ruimLogboekOp(), null);
+  // Nieuw geüploade beelden die te klein zijn: scherp vergroten (vorige versie blijft terug te zetten).
+  const beeldenVergroot = await stap(
+    "Te kleine beelden vergroten",
+    async () => (await vergrootTeKleineBeelden(25)).vergroot,
+    null as number | null,
+  );
 
   const delen: string[] = [];
   if (mislukteStappen.length > 0) {
@@ -186,6 +193,7 @@ export async function GET(request: Request) {
     cadeaubonnen,
     afspraak_herinneringen_verstuurd: afspraakHerinnering.verstuurd,
     logboek_opgeruimd: logboekOpgeruimd,
+    beelden_vergroot: beeldenVergroot,
   });
 }
 

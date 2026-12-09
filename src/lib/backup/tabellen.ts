@@ -76,6 +76,7 @@ export const BACKUP_TABELLEN: readonly BackupTabel[] = [
 export const NIET_IN_BACKUP: Readonly<Record<string, string>> = {
   rate_limits: "vluchtige tellers tegen misbruik; worden dagelijks opgeruimd",
   push_abonnementen: "sleutels van apparaten voor pushmeldingen; gekoppeld aan inloggegevens, opnieuw aanzetten per apparaat",
+  onderhoud_tokens: "eenmalige, kortlevende sleutels voor onderhoudstaken; na een herstel niet meer nodig",
 };
 
 export const BACKUP_FORMAAT = "lida-thiry-backup";

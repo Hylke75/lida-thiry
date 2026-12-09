@@ -30,7 +30,7 @@ function Veld({
   label: string;
   uitleg?: ReactNode;
   htmlFor?: string;
-  /** Tekst voor het i-tje achter de veldnaam. */
+  /** Tekst voor het vraagteken achter de veldnaam. */
   hulp?: string;
   children: ReactNode;
 }) {

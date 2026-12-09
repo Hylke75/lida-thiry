@@ -22,7 +22,7 @@ export function OmslagKaart({
   children,
 }: {
   kop: string;
-  /** Korte uitleg in een i-tje achter de kop: waar de foto verschijnt. */
+  /** Korte uitleg in een vraagteken achter de kop: waar de foto verschijnt. */
   kopInfo?: string;
   url: string;
   alt: string;

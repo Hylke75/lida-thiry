@@ -57,7 +57,7 @@ function Cijfer({
   waarde: number;
   van?: number;
   uitleg?: string;
-  /** Tekst voor het i-tje achter het label. */
+  /** Tekst voor het vraagteken achter het label. */
   hulp: string;
 }) {
   return (

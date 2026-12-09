@@ -53,7 +53,7 @@ function Groep({
 }: {
   titel: string;
   uitleg?: string;
-  /** Tekst voor het i-tje achter de titel. */
+  /** Tekst voor het vraagteken achter de titel. */
   hulp?: string;
   children: React.ReactNode;
 }) {

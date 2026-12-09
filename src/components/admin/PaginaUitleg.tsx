@@ -16,14 +16,15 @@ export function PaginaUitleg() {
     <button
       type="button"
       data-uitleg={`Op deze pagina\n${tekst}`}
+      data-uitleg-klik=""
       aria-label={`Uitleg bij deze pagina: ${tekst}`}
       className="inline-flex w-fit shrink-0 cursor-help items-center gap-1.5 rounded-full border border-accent/40 bg-accent-zacht px-3 py-1 text-sm font-medium text-accent hover:border-accent"
     >
       <span
         aria-hidden="true"
-        className="inline-flex size-4 items-center justify-center rounded-full border border-current font-serif text-[10px] italic leading-none"
+        className="inline-flex size-4 items-center justify-center rounded-full border border-current font-sans text-[10px] font-bold leading-none"
       >
-        i
+        ?
       </span>
       Uitleg bij deze pagina
     </button>

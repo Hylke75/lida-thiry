@@ -20,6 +20,14 @@ export const PAGINA_UITLEG: Record<AdminPagina, PaginaUitleg> = {
       "Klik op een vak om daarheen te gaan.",
     ],
   },
+  "/admin/rondleiding": {
+    kort: "Een presentatie: zo werkt het hele systeem, stap voor stap.",
+    punten: [
+      "Klik op 'Volgende' of gebruik ← en → op je toetsenbord.",
+      "Klik op 'Presenteren' om hem over het hele scherm te zien.",
+      "Elke dia heeft een knop naar de pagina waar het over gaat.",
+    ],
+  },
   "/admin/statistieken": {
     kort: "Cijfers: hoeveel mensen kochten en kwamen kijken.",
     punten: [
