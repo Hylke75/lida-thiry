@@ -3,17 +3,18 @@ import { notFound } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { BEELD_KOLOMMEN, beeldUrls, downloadUrl, gebruikVan, type Beeld } from "@/lib/beeldbank";
-import { IDEAAL_FORMAAT, STANDAARD_EISEN, isTeKlein, verhoudingLabel } from "@/lib/beeldbank-regels";
+import { IDEAAL_FORMAAT, STANDAARD_EISEN, isTeKlein, isVergroot, verhoudingLabel } from "@/lib/beeldbank-regels";
 import { afmetingTekst, gebruikZin, groepeerGebruik } from "@/lib/beeldbank-beheer";
 import { AdminNav, Melding } from "../../AdminNav";
 import { BeeldUpload } from "../BeeldUpload";
-import { StatusBadge, TeKleinBadge } from "../badges";
-import { zetTerug } from "../acties";
+import { StatusBadge, TeKleinBadge, VergrootBadge } from "../badges";
+import { vergroot, zetTerug } from "../acties";
 import { GegevensFormulier } from "./GegevensFormulier";
 import { haalLichaamstypes } from "@/lib/lichaamstypes";
 import { VerwijderKnop } from "./VerwijderKnop";
-import { kaart, tekstFout, tekstZacht } from "@/components/admin/stijl";
+import { kaart, knop, tekstFout, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 // Afmetingen bepalen en uploads verwerken (sharp) kan even duren.
@@ -25,6 +26,7 @@ const FOUTEN: Record<string, string> = {
   terugzetten: "De vorige versie kon niet worden teruggezet.",
   "in-gebruik": "Dit beeld wordt nog gebruikt en kan daarom niet worden verwijderd.",
   verwijderen: "Verwijderen is niet gelukt. Probeer het opnieuw.",
+  vergroten: "Vergroten is niet gelukt. Probeer het opnieuw, of vervang het beeld door een grotere versie.",
 };
 
 export default async function BeeldPagina({
@@ -32,11 +34,11 @@ export default async function BeeldPagina({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ nieuw?: string; teruggezet?: string; fout?: string }>;
+  searchParams: Promise<{ nieuw?: string; teruggezet?: string; fout?: string; vergroot?: string }>;
 }) {
   await vereisBeheerder("advies");
   const { id } = await params;
-  const { nieuw, teruggezet, fout } = await searchParams;
+  const { nieuw, teruggezet, fout, vergroot: isNetVergroot } = await searchParams;
   if (!UUID.test(id)) notFound();
 
   const { data } = await adminClient().from("beelden").select(BEELD_KOLOMMEN).eq("id", id).maybeSingle();
@@ -64,6 +66,7 @@ export default async function BeeldPagina({
           <>
             <StatusBadge status={beeld.status} />
             {isTeKlein(beeld) && <TeKleinBadge />}
+            {isVergroot(beeld.pad) && <VergrootBadge />}
           </>
         }
       >
@@ -97,6 +100,12 @@ export default async function BeeldPagina({
         </Melding>
       )}
       {teruggezet && <Melding soort="ok">De vorige versie is teruggezet.</Melding>}
+      {isNetVergroot && (
+        <Melding soort="ok">
+          Het beeld is vergroot tot {afmetingTekst(beeld.breedte, beeld.hoogte)} en staat zo in alle hand-outs. Niet
+          tevreden? Zet hieronder de vorige versie terug.
+        </Melding>
+      )}
       {fout && FOUTEN[fout] && <Melding soort="fout">{FOUTEN[fout]}</Melding>}
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -115,21 +124,46 @@ export default async function BeeldPagina({
               {isTeKlein(beeld) && <TeKleinBadge />}
             </span>
             {download && (
-              <a href={download} className="text-accent underline underline-offset-4">
+              <a
+                href={download}
+                className="text-accent underline underline-offset-4"
+                data-uitleg="Bewaart deze foto op je computer."
+              >
                 Origineel downloaden
               </a>
             )}
           </div>
           {isTeKlein(beeld) && (
-            <p className={`text-sm ${tekstFout}`}>
-              Dit beeld is kleiner dan het minimum en kan in de PDF onscherp worden. Vervang het door een grotere
-              versie.
+            <form action={vergroot} className="flex flex-col gap-2 rounded-xl border border-red-200 p-3 dark:border-red-900">
+              <input type="hidden" name="id" value={beeld.id} />
+              <p className={`text-sm ${tekstFout}`}>
+                Dit beeld is kleiner dan het minimum ({STANDAARD_EISEN.min_breedte} × {STANDAARD_EISEN.min_hoogte} px) en
+                kan in de PDF onscherp worden.
+              </p>
+              <p className="text-sm text-foreground/70">
+                Vergroot het automatisch: het wordt scherp vergroot (met lichte verscherping) en de huidige versie blijft
+                bewaard. Het beste resultaat geeft nog steeds een grotere foto (hiernaast vervangen).
+              </p>
+              <button
+                className={`${knop} w-fit`}
+                data-uitleg="De computer maakt de foto groter. De oude foto bewaren we, dus je kunt terug."
+              >
+                Vergroten naar {STANDAARD_EISEN.min_breedte} × {STANDAARD_EISEN.min_hoogte} px
+              </button>
+            </form>
+          )}
+          {isVergroot(beeld.pad) && (
+            <p className="text-sm text-foreground/70">
+              Dit beeld is automatisch vergroot. Oogt het in de PDF onscherp, vervang het dan door een grotere versie.
             </p>
           )}
         </section>
 
         <section className={kaart}>
-          <h2 className="text-lg font-semibold">Beeld vervangen</h2>
+          <h2 className="text-lg font-semibold">
+            Beeld vervangen
+            <UitlegIcoon tekst="Zet een nieuwe foto in plaats van deze. Hij verandert dan in alle hand-outs tegelijk." />
+          </h2>
           <div className="rounded-xl bg-accent-zacht p-4 text-sm leading-relaxed">
             <p className="mb-2 font-medium">Zo lever je een beeld aan</p>
             <ul className="list-disc space-y-1 pl-5">
@@ -163,7 +197,10 @@ export default async function BeeldPagina({
                   Niet tevreden met de nieuwe versie? Zet de vorige versie terug.
                 </p>
               </div>
-              <button className="w-fit rounded-full border border-black/20 px-5 py-2 text-sm hover:border-accent dark:border-white/25">
+              <button
+                className="w-fit rounded-full border border-black/20 px-5 py-2 text-sm hover:border-accent dark:border-white/25"
+                data-uitleg="Zet de foto van vóór de laatste wijziging terug, in alle hand-outs."
+              >
                 Vorige versie terugzetten
               </button>
             </form>
@@ -172,7 +209,10 @@ export default async function BeeldPagina({
       </div>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Gegevens</h2>
+        <h2 className="text-lg font-semibold">
+          Gegevens
+          <UitlegIcoon tekst="Hiermee vind je de foto terug. Alleen het bijschrift ziet de klant." />
+        </h2>
         <GegevensFormulier
           beeld={beeld}
           figuren={(await haalLichaamstypes()).map((t) => ({ code: t.code, naam: t.naam }))}
@@ -181,7 +221,10 @@ export default async function BeeldPagina({
 
       <section className={kaart} id="gebruik">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">Waar wordt dit beeld gebruikt?</h2>
+          <h2 className="text-lg font-semibold">
+            Waar wordt dit beeld gebruikt?
+            <UitlegIcoon tekst="In deze hand-outs staat de foto. Klik op een naam om daarheen te gaan." />
+          </h2>
           <p className="text-sm text-foreground/70">
             {gebruik.length === 0
               ? "Dit beeld wordt (nog) in geen enkel adviestype gebruikt."
@@ -217,7 +260,10 @@ export default async function BeeldPagina({
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Beeld verwijderen</h2>
+        <h2 className="text-lg font-semibold">
+          Beeld verwijderen
+          <UitlegIcoon tekst="Weggooien kan alleen als geen enkele hand-out de foto nog gebruikt." />
+        </h2>
         {gebruik.length === 0 ? (
           <>
             <p className="text-sm text-foreground/70">

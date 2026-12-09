@@ -42,7 +42,11 @@ export default async function CampagnePagina({
         acties={
           c.status !== "concept" &&
           c.status !== "ingepland" && (
-            <Link href={`/admin/nieuwsbrief/campagnes/${id}/rapport`} className="text-sm text-accent underline underline-offset-4">
+            <Link
+              href={`/admin/nieuwsbrief/campagnes/${id}/rapport`}
+              className="text-sm text-accent underline underline-offset-4"
+              data-uitleg="Zie hoeveel mensen deze mail kregen, openden en erop klikten."
+            >
               Rapport bekijken →
             </Link>
           )

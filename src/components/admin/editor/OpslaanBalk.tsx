@@ -32,15 +32,33 @@ export function OpslaanBalk({
       <div className="flex flex-wrap items-center gap-2">
         {geschiedenis}
         {bekijkHref ? (
-          <a href={bekijkHref} target="_blank" rel="noopener noreferrer" className={knopSecundair}>
+          <a
+            href={bekijkHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={knopSecundair}
+            data-uitleg="Opent de echte pagina op je website. Zo zien bezoekers hem."
+          >
             Bekijken ↗
           </a>
         ) : (
-          <Link href={voorbeeldHref} className={knopSecundair} title={gewijzigd ? "Het voorbeeld toont de laatst opgeslagen versie" : undefined}>
+          <Link
+            href={voorbeeldHref}
+            className={knopSecundair}
+            data-uitleg={`Kijk hoe het eruit gaat zien. Alleen jij ziet dit.${
+              gewijzigd ? "\nJe ziet de versie van de laatste keer Opslaan." : ""
+            }`}
+          >
             Voorbeeld
           </Link>
         )}
-        <button type="button" onClick={onOpslaan} disabled={Boolean(bezig) || !gewijzigd} className={knop} title="Opslaan (Ctrl+S of ⌘S)">
+        <button
+          type="button"
+          onClick={onOpslaan}
+          disabled={Boolean(bezig) || !gewijzigd}
+          className={knop}
+          data-uitleg={"Bewaart wat je hebt veranderd. Staat het online, dan zien bezoekers het meteen.\nSneltoets: Ctrl+S of ⌘S."}
+        >
           {bezig === "opslaan" ? (
             <>
               <Draaier /> Opslaan…

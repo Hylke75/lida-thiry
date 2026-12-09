@@ -9,6 +9,7 @@ import { OpslaanBalk } from "@/components/admin/editor/OpslaanBalk";
 import { Meldingen, Teller, Veld, Vinkje } from "@/components/admin/editor/onderdelen";
 import { FotoInvoegen, OpmaakWerkbalk, SchrijfTabs } from "@/components/admin/editor/Schrijven";
 import { invoerBreed, knopSecundair, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { Geschiedenis } from "../../versies/Geschiedenis";
 import { BlokMenu } from "./BlokMenu";
 import { PublicerenKaart, WebadresKaart } from "./Kaarten";
@@ -17,11 +18,11 @@ import { usePaginaEditor } from "./usePaginaEditor";
 import { PaginaVoorbeeld } from "./voorbeeld";
 
 const WERKBALK: { knop: Opmaakknop; label: ReactNode; titel: string }[] = [
-  { knop: "kop", label: "Kop", titel: "Tussenkop (## aan het begin van de regel)" },
-  { knop: "subkop", label: "Subkop", titel: "Kleinere kop (###)" },
-  { knop: "vet", label: <strong>Vet</strong>, titel: "Vetgedrukt (**tekst**)" },
-  { knop: "lijst", label: "• Lijst", titel: "Opsomming (- aan het begin van de regel)" },
-  { knop: "link", label: "Link", titel: "Link: [tekst](https://…) of [tekst](/contact)" },
+  { knop: "kop", label: "Kop", titel: "Maakt van de regel een tussenkop. Zet de cursor eerst op de regel." },
+  { knop: "subkop", label: "Subkop", titel: "Maakt van de regel een kleinere tussenkop." },
+  { knop: "vet", label: <strong>Vet</strong>, titel: "Maakt de gekozen woorden dik gedrukt." },
+  { knop: "lijst", label: "• Lijst", titel: "Maakt een lijstje met puntjes." },
+  { knop: "link", label: "Link", titel: "Maakt van de gekozen woorden een link. Zet het webadres daarna tussen de haakjes." },
 ];
 
 export function PaginaEditor({ pagina, formulieren, site }: { pagina: Pagina; formulieren: FormulierKeuze[]; site: string }) {
@@ -49,6 +50,7 @@ export function PaginaEditor({ pagina, formulieren, site }: { pagina: Pagina; fo
         <div className="flex min-w-0 flex-col gap-1">
           <label htmlFor="titel" className="text-sm font-medium">
             Titel
+            <UitlegIcoon tekst="De grote kop bovenaan de pagina. Ook de naam in het menu en in Google." />
           </label>
           <input
             id="titel"
@@ -59,7 +61,12 @@ export function PaginaEditor({ pagina, formulieren, site }: { pagina: Pagina; fo
             placeholder="Bijv. Over mij"
           />
         </div>
-        <Veld label="Intro" htmlFor="intro" uitlegAls="div" teller={<Teller waarde={v.intro} max={INTRO_MAX} />} uitleg="Een of twee zinnen onder de titel (zonder opmaak).">
+        <Veld
+          label="Intro"
+          htmlFor="intro"
+          uitlegAls="div"
+          info="Een korte tekst onder de titel. Bezoekers lezen hem bovenaan de pagina."
+          teller={<Teller waarde={v.intro} max={INTRO_MAX} />} uitleg="Een of twee zinnen onder de titel (zonder opmaak).">
           <textarea id="intro" value={v.intro} maxLength={INTRO_MAX} rows={2} onChange={(e) => zet({ intro: e.target.value })} className={invoerBreed} />
         </Veld>
       </div>
@@ -133,6 +140,7 @@ export function PaginaEditor({ pagina, formulieren, site }: { pagina: Pagina; fo
 
           <OmslagKaart
             kop="Omslagfoto (optioneel)"
+            kopInfo="Een grote foto bovenaan de pagina. Je ziet hem ook als iemand de pagina deelt."
             url={v.omslag_url}
             alt={v.omslag_alt}
             soort="paginas"
@@ -160,6 +168,7 @@ export function PaginaEditor({ pagina, formulieren, site }: { pagina: Pagina; fo
               checked={v.niet_indexeren}
               onChange={(b) => zet({ niet_indexeren: b })}
               titel="Niet tonen in Google"
+              info="Aangevinkt: Google laat deze pagina niet zien. Mensen met de link kunnen hem wel openen."
               uitleg="De pagina blijft bereikbaar via een link, maar zoekmachines nemen hem niet op (en hij staat niet in de sitemap)."
             />
           </SeoKaart>

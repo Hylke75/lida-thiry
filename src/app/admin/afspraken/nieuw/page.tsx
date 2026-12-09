@@ -8,6 +8,7 @@ import { maakAfspraak } from "../acties";
 import { Meldingen, NAV_AFSPRAKEN } from "../onderdelen";
 import { invoer, kaartVlak, knop, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +64,10 @@ export default async function NieuweAfspraak({ searchParams }: { searchParams: P
             <input type="number" name="duur" min={5} max={720} step={5} className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className={tekstZacht}>Status</span>
+            <span className={tekstZacht}>
+              Status
+              <UitlegIcoon tekst="‘Bevestigd’ betekent: de afspraak staat vast. Bij ‘Aangevraagd’ bevestig je hem later zelf." />
+            </span>
             <select name="status" defaultValue="bevestigd" className={invoer}>
               <option value="bevestigd">Bevestigd</option>
               <option value="aangevraagd">Aangevraagd (nog bevestigen)</option>
@@ -74,7 +78,10 @@ export default async function NieuweAfspraak({ searchParams }: { searchParams: P
             <input name="naam" required maxLength={MAX.naam} className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className={tekstZacht}>E-mailadres *</span>
+            <span className={tekstZacht}>
+              E-mailadres *
+              <UitlegIcoon tekst="Hier gaat de mail naartoe. De klant komt ook in je adresboek." />
+            </span>
             <input name="email" type="email" required maxLength={MAX.email} className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
@@ -92,9 +99,15 @@ export default async function NieuweAfspraak({ searchParams }: { searchParams: P
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" name="toch" className="accent-accent" />
             Toch inplannen als de tijd overlapt met een andere afspraak of blokkade
+            <UitlegIcoon tekst="Zonder vinkje krijg je een waarschuwing als die tijd al bezet is." />
           </label>
           <div className="sm:col-span-2">
-            <button className={knop}>Inplannen</button>
+            <button
+              className={knop}
+              data-uitleg="Zet de afspraak in je agenda. De klant krijgt alleen een mail als je dat aanvinkt."
+            >
+              Inplannen
+            </button>
           </div>
         </form>
       )}

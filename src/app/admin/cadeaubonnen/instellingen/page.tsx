@@ -19,6 +19,7 @@ import { ActieFormulier } from "../../types/ActieFormulier";
 import type { Uitkomst } from "../../types/uitkomst";
 import { invoer, invoerBreed, kaartVlak, knop, tekstUitleg } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -87,7 +88,10 @@ export default async function CadeaubonInstellingenPagina() {
       />
       <ActieFormulier actie={slaOp} bewaakWijzigingen className={`${kaartVlak} flex flex-col gap-5`}>
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium">Vaste bedragen (euro)</span>
+          <span className="font-medium">
+            Vaste bedragen (euro){" "}
+            <UitlegIcoon tekst="De bedragen waaruit kopers op de website kunnen kiezen. Ze kunnen ook zelf een bedrag typen." />
+          </span>
           <input
             name="vaste_bedragen"
             defaultValue={r.vasteBedragen.map(centNaarEuroInvoer).join("; ")}
@@ -101,7 +105,9 @@ export default async function CadeaubonInstellingenPagina() {
         </label>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium">Minimaal bedrag (euro)</span>
+            <span className="font-medium">
+              Minimaal bedrag (euro) <UitlegIcoon tekst="Een cadeaubon kan niet goedkoper zijn dan dit." />
+            </span>
             <input name="min" inputMode="decimal" defaultValue={centNaarEuroInvoer(r.minCent)} className={`${invoer} max-w-40`} />
             <span className={tekstUitleg}>
               Tussen {formatteerBedrag(g.bedragCent.min)} en {formatteerBedrag(g.bedragCent.max)}. Standaard{" "}
@@ -109,14 +115,18 @@ export default async function CadeaubonInstellingenPagina() {
             </span>
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium">Maximaal bedrag (euro)</span>
+            <span className="font-medium">
+              Maximaal bedrag (euro) <UitlegIcoon tekst="Een cadeaubon kan niet duurder zijn dan dit, en nooit duurder dan de test." />
+            </span>
             <input name="max" inputMode="decimal" defaultValue={centNaarEuroInvoer(r.maxCent)} className={`${invoer} max-w-40`} />
             <span className={tekstUitleg}>
               Bovengrens; het werkelijke maximum is altijd de prijs van de test. Standaard {formatteerBedrag(d.maxCent)}.
             </span>
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium">Geldigheid (maanden)</span>
+            <span className="font-medium">
+              Geldigheid (maanden) <UitlegIcoon tekst="Zo lang kan de ontvanger de cadeaubon gebruiken. Oude bonnen veranderen niet." />
+            </span>
             <input
               name="geldig_maanden"
               type="number"
@@ -130,7 +140,10 @@ export default async function CadeaubonInstellingenPagina() {
             </span>
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium">Maximaal vooruit plannen (dagen)</span>
+            <span className="font-medium">
+              Maximaal vooruit plannen (dagen){" "}
+              <UitlegIcoon tekst="Een koper kan de bon later laten versturen, bijvoorbeeld op een verjaardag. Dit is hoe ver vooruit." />
+            </span>
             <input
               name="max_vooruit_dagen"
               type="number"
@@ -145,7 +158,9 @@ export default async function CadeaubonInstellingenPagina() {
           </label>
         </div>
         <div>
-          <button className={knop}>Opslaan</button>
+          <button className={knop} data-uitleg="Bewaart de instellingen. Kopers zien de nieuwe bedragen meteen op de website.">
+            Opslaan
+          </button>
         </div>
       </ActieFormulier>
     </main>

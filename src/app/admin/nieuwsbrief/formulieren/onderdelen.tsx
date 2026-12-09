@@ -20,7 +20,12 @@ export function Kopieer({ tekst, label = "Kopieer" }: { tekst: string; label?: s
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <code className="min-w-0 truncate rounded bg-black/5 px-1.5 py-0.5 text-xs dark:bg-white/10">{tekst}</code>
-      <button type="button" onClick={kopieer} className={knopKlein}>
+      <button
+        type="button"
+        onClick={kopieer}
+        className={knopKlein}
+        data-uitleg="Kopieert deze tekst. Plak hem daarna op een pagina of in een bericht."
+      >
         <span aria-live="polite">{gekopieerd ? "Gekopieerd ✓" : label}</span>
       </button>
     </span>
@@ -31,15 +36,19 @@ export function Kopieer({ tekst, label = "Kopieer" }: { tekst: string; label?: s
 export function BevestigVerzend({
   bevestiging,
   className,
+  uitleg,
   children,
 }: {
   bevestiging: string;
   className?: string;
+  /** Uitlegwolkje bij de knop (optioneel). */
+  uitleg?: string;
   children: React.ReactNode;
 }) {
   return (
     <button
       className={className}
+      data-uitleg={uitleg}
       onClick={(e) => {
         if (!window.confirm(bevestiging)) e.preventDefault();
       }}

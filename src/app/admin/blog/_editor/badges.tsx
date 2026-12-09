@@ -21,7 +21,7 @@ export function ZichtbaarheidBadge({ status }: { status: Zichtbaarheid }) {
 export function AiBadge() {
   return (
     <span
-      title="Geschreven met hulp van AI"
+      data-uitleg="Dit bericht is geschreven met hulp van de computer (AI). Lees het goed na."
       className={`${badge} bg-violet-50 text-violet-800 dark:bg-violet-950/40 dark:text-violet-300`}
     >
       AI

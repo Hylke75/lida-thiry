@@ -3,6 +3,7 @@
 import { slugify } from "@/lib/slug";
 import { Teller, Veld, Vinkje } from "@/components/admin/editor/onderdelen";
 import { invoerBreed, kaart, knopSecundair } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { TagInvoer } from "./TagInvoer";
 import type { BlogEditorStaat } from "./useBlogEditor";
 import { slugTijdensTypen } from "./velden";
@@ -20,10 +21,14 @@ export function GegevensKaart({
   const { v, zet, url, zichtbaar, opgeslagen, slugAuto, setSlugAuto } = editor;
   return (
     <section className={kaart}>
-      <h2 className="text-lg font-semibold">Gegevens</h2>
+      <h2 className="text-lg font-semibold">
+        Gegevens
+        <UitlegIcoon tekst="Extra dingen over je bericht. Bijvoorbeeld het webadres, de schrijver en de onderwerpen." />
+      </h2>
       <Veld
         label="Webadres"
         htmlFor="slug"
+        info="Het laatste stukje van het webadres van dit bericht. Gebruik kleine letters en streepjes."
         uitleg={
           <>
             <span className="break-all">{url}</span>
@@ -51,17 +56,28 @@ export function GegevensKaart({
             className={invoerBreed}
           />
           {!slugAuto && slugify(v.titel) && slugify(v.titel) !== v.slug && (
-            <button type="button" onClick={() => zet({ slug: slugify(v.titel) })} className={`${knopSecundair} shrink-0`} title="Webadres opnieuw maken uit de titel">
+            <button type="button" onClick={() => zet({ slug: slugify(v.titel) })} className={`${knopSecundair} shrink-0`}
+              data-uitleg="Maakt het webadres opnieuw van de titel."
+            >
               Uit titel
             </button>
           )}
         </div>
       </Veld>
-      <Veld label="Samenvatting" htmlFor="samenvatting" teller={<Teller waarde={v.samenvatting} max={500} />} uitleg="Een of twee zinnen voor het blogoverzicht (en als voorvertoning in de nieuwsbrief).">
+      <Veld
+        label="Samenvatting"
+        htmlFor="samenvatting"
+        info="Een korte tekst over je bericht. Bezoekers zien hem in het blogoverzicht, onder de titel."
+        teller={<Teller waarde={v.samenvatting} max={500} />} uitleg="Een of twee zinnen voor het blogoverzicht (en als voorvertoning in de nieuwsbrief).">
         <textarea id="samenvatting" value={v.samenvatting} maxLength={500} rows={3} onChange={(e) => zet({ samenvatting: e.target.value })} className={invoerBreed} />
       </Veld>
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-        <Veld label="Categorie" htmlFor="categorie" uitleg="Kies een bestaande of typ een nieuwe.">
+        <Veld
+          label="Categorie"
+          htmlFor="categorie"
+          uitleg="Kies een bestaande of typ een nieuwe."
+          info="Het onderwerp van je bericht. Op de blogpagina kunnen bezoekers per onderwerp kijken."
+        >
           <input id="categorie" value={v.categorie} maxLength={60} list="blog-categorieen" onChange={(e) => zet({ categorie: e.target.value })} className={invoerBreed} placeholder="Bijv. Stijladvies" />
           <datalist id="blog-categorieen">
             {categorieen.map((c) => (
@@ -69,14 +85,17 @@ export function GegevensKaart({
             ))}
           </datalist>
         </Veld>
-        <Veld label="Auteur" htmlFor="auteur">
+        <Veld label="Auteur" htmlFor="auteur" info="Wie het bericht schreef. Leeg laten: de standaardnaam uit Website-instellingen.">
           <input id="auteur" value={v.auteur} maxLength={80} onChange={(e) => zet({ auteur: e.target.value })} className={invoerBreed} />
         </Veld>
       </div>
-      <Veld label="Tags" htmlFor="tags">
+      <Veld label="Tags" htmlFor="tags" info="Losse trefwoorden. Ze staan onderaan het bericht; bezoekers klikken erop voor meer berichten.">
         <TagInvoer id="tags" waarde={v.tags} suggesties={bekendeTags} onChange={(tags) => zet({ tags })} />
       </Veld>
-      <Vinkje checked={v.uitgelicht} onChange={(b) => zet({ uitgelicht: b })} titel="Uitgelicht" uitleg="Uitgelichte berichten krijgen een prominente plek op de site." />
+      <Vinkje checked={v.uitgelicht} onChange={(b) => zet({ uitgelicht: b })} titel="Uitgelicht"
+        uitleg="Uitgelichte berichten krijgen een prominente plek op de site."
+        info="Het nieuwste uitgelichte bericht staat groot bovenaan de blogpagina."
+      />
     </section>
   );
 }

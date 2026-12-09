@@ -15,7 +15,9 @@ export function PrullenbakKnoppen({ versieId, soort, refId, titel }: { versieId:
         }}
       >
         <input type="hidden" name="versie" value={versieId} />
-        <button className={knop}>Herstellen</button>
+        <button className={knop} data-uitleg="Haalt het terug als concept. Bezoekers zien het pas als je het weer publiceert.">
+          Herstellen
+        </button>
       </form>
       <form
         action={wisUitPrullenbak}
@@ -25,7 +27,12 @@ export function PrullenbakKnoppen({ versieId, soort, refId, titel }: { versieId:
       >
         <input type="hidden" name="soort" value={soort} />
         <input type="hidden" name="ref" value={refId} />
-        <button className={`${knopSecundair} text-red-700 dark:text-red-300`}>Definitief wissen</button>
+        <button
+          className={`${knopSecundair} text-red-700 dark:text-red-300`}
+          data-uitleg="Gooit het voor altijd weg. Daarna kun je het nooit meer terughalen."
+        >
+          Definitief wissen
+        </button>
       </form>
     </div>
   );

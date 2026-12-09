@@ -26,6 +26,7 @@ import { Badges, PAD } from "./ui";
 import { Paginering } from "@/components/admin/Paginering";
 import { invoer, knop, knopGevaarKlein, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -90,16 +91,28 @@ export default async function AdresboekPagina({
         beschrijving="Iedereen die besteld heeft, op de nieuwsbrief staat of contact opnam, op één plek."
         acties={
           <>
-            <Link href={`${PAD}/nieuw`} className={knop}>
+            <Link href={`${PAD}/nieuw`} className={knop} data-uitleg="Zet zelf iemand in je adresboek. Die persoon krijgt geen mail.">
               Nieuwe relatie
             </Link>
-            <Link href={`${PAD}/dubbel`} className={knopKlein}>
+            <Link
+              href={`${PAD}/dubbel`}
+              className={knopKlein}
+              data-uitleg="Zoek mensen die twee keer in je adresboek staan. Je kunt ze dan samenvoegen."
+            >
               Dubbelen zoeken
             </Link>
-            <Link href={`${PAD}/import`} className={knopKlein}>
+            <Link
+              href={`${PAD}/import`}
+              className={knopKlein}
+              data-uitleg="Zet in één keer veel mensen in je adresboek vanuit een lijst uit Excel. Niemand krijgt een mail."
+            >
               CSV importeren
             </Link>
-            <a href={`${PAD}/export${exportQuery ? `?${exportQuery}` : ""}`} className={knopKlein}>
+            <a
+              href={`${PAD}/export${exportQuery ? `?${exportQuery}` : ""}`}
+              className={knopKlein}
+              data-uitleg="Download de mensen uit je adresboek als lijst voor Excel. Er verandert niets."
+            >
               CSV exporteren{gefilterd ? " (huidig filter)" : ""}
             </a>
           </>
@@ -115,6 +128,7 @@ export default async function AdresboekPagina({
             key={t.label}
             href={t.href}
             aria-current={t.actief ? "true" : undefined}
+            data-uitleg="Klik om alleen deze groep mensen te zien."
             className={`flex flex-col rounded-lg border px-3 py-2 ${
               t.actief ? "border-accent/50 bg-accent-zacht" : "border-black/10 bg-kaart hover:border-accent/30 dark:border-white/15"
             }`}
@@ -163,7 +177,12 @@ export default async function AdresboekPagina({
             </option>
           ))}
         </select>
-        <button className={`${knop} col-span-2 lg:col-span-1`}>Zoeken</button>
+        <button
+          className={`${knop} col-span-2 lg:col-span-1`}
+          data-uitleg="Laat alleen mensen zien die passen bij wat je typte of koos. Er verandert niets."
+        >
+          Zoeken
+        </button>
       </form>
       <p className={`-mt-3 text-sm ${tekstZacht}`}>
         {totaal} relatie{totaal === 1 ? "" : "s"}
@@ -186,17 +205,30 @@ export default async function AdresboekPagina({
               <span>Alles op deze pagina</span>
             </label>
             <span className={tekstZacht}>·</span>
-            <span className={tekstZacht}>Met selectie:</span>
+            <span className={tekstZacht}>
+              Met selectie:
+              <UitlegIcoon tekst="Vink mensen aan in de lijst. Met de knoppen hiernaast doe je iets met al die mensen tegelijk." />
+            </span>
             <input name="tag" list="adresboek-tags" placeholder="tag" aria-label="Tag voor de selectie" className={`${invoer} w-28 py-1`} />
             <datalist id="adresboek-tags">
               {tags.map((t) => (
                 <option key={t} value={t} />
               ))}
             </datalist>
-            <button name="actie" value="tag_toevoegen" className={knopKlein}>
+            <button
+              name="actie"
+              value="tag_toevoegen"
+              className={knopKlein}
+              data-uitleg="Geeft alle aangevinkte mensen het label dat je links typte. Zij merken niets."
+            >
               Tag toevoegen
             </button>
-            <button name="actie" value="tag_verwijderen" className={knopKlein}>
+            <button
+              name="actie"
+              value="tag_verwijderen"
+              className={knopKlein}
+              data-uitleg="Haalt het label dat je links typte weg bij alle aangevinkte mensen."
+            >
               Tag weghalen
             </button>
             <ExporteerSelectie className={knopKlein} />
@@ -205,6 +237,7 @@ export default async function AdresboekPagina({
               value="verwijderen"
               bevestiging="De geselecteerde relaties uit het adresboek verwijderen? Bestellingen, nieuwsbriefcontacten en berichten blijven bestaan. Dit kan niet ongedaan worden gemaakt."
               className={knopGevaarKlein}
+              data-uitleg="Haalt de aangevinkte mensen uit je adresboek. Hun bestellingen en berichten blijven bestaan."
             >
               Verwijderen
             </BevestigKnop>

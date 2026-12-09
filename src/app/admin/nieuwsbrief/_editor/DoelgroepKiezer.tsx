@@ -5,6 +5,7 @@ import { BRONNEN, BRON_LABEL, beschrijfDoelgroep, type Bron, type Doelgroep } fr
 import { formulierKeuzes } from "../formulieren/acties";
 import type { TypeKeuze } from "./regels";
 import { tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 function wissel<T>(lijst: T[] | undefined, waarde: T): T[] {
   const l = lijst ?? [];
@@ -44,11 +45,25 @@ function Chip({ aan, onClick, children }: { aan: boolean; onClick: () => void; c
   );
 }
 
-function Groep({ titel, uitleg, children }: { titel: string; uitleg?: string; children: React.ReactNode }) {
+function Groep({
+  titel,
+  uitleg,
+  hulp,
+  children,
+}: {
+  titel: string;
+  uitleg?: string;
+  /** Tekst voor het i-tje achter de titel. */
+  hulp?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div>
-        <p className="text-sm font-medium">{titel}</p>
+        <p className="text-sm font-medium">
+          {titel}
+          {hulp && <UitlegIcoon tekst={hulp} />}
+        </p>
         {uitleg && <p className={`text-xs ${tekstZacht}`}>{uitleg}</p>}
       </div>
       {children}
@@ -112,7 +127,10 @@ export function DoelgroepKiezer({
         iedereen te mailen, of beperk de groep.
       </p>
 
-      <Groep titel="Met tag" uitleg={tags.length ? undefined : "Er zijn nog geen tags. Tags geef je aan contacten bij Contacten."}>
+      <Groep
+        titel="Met tag"
+        hulp="Klik een label aan. Dan krijgen alleen mensen met dat label de mail."
+        uitleg={tags.length ? undefined : "Er zijn nog geen tags. Tags geef je aan contacten bij Contacten."}>
         {alleTags.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {alleTags.map((t) => (
@@ -141,7 +159,11 @@ export function DoelgroepKiezer({
       </Groep>
 
       {alleTags.length > 0 && (
-        <Groep titel="Zonder tag" uitleg="Contacten met een van deze tags krijgen de mail niet.">
+        <Groep
+          titel="Zonder tag"
+          hulp="Klik een label aan om die mensen over te slaan."
+          uitleg="Contacten met een van deze tags krijgen de mail niet."
+        >
           <div className="flex flex-wrap gap-1.5">
             {alleTags.map((t) => (
               <Chip key={t} aan={Boolean(doelgroep.zonderTags?.includes(t))} onClick={() => zet({ zonderTags: wissel(doelgroep.zonderTags, t) })}>
@@ -152,7 +174,7 @@ export function DoelgroepKiezer({
         </Groep>
       )}
 
-      <Groep titel="Aangemeld via">
+      <Groep titel="Aangemeld via" hulp="Alleen mensen die zich op deze manier aanmeldden. Niets gekozen: iedereen.">
         <div className="flex flex-wrap gap-1.5">
           {BRONNEN.map((b: Bron) => (
             <Chip key={b} aan={Boolean(doelgroep.bronnen?.includes(b))} onClick={() => zet({ bronnen: wissel(doelgroep.bronnen, b) })}>
@@ -163,7 +185,7 @@ export function DoelgroepKiezer({
       </Groep>
 
       {(formulieren.length > 0 || (doelgroep.formulieren?.length ?? 0) > 0) && (
-        <Groep titel="Via aanmeldformulier" uitleg="Alleen contacten die zich via een van deze formulieren hebben aangemeld.">
+        <Groep titel="Via aanmeldformulier" hulp="Kies een formulier op je website. Niets gekozen: iedereen." uitleg="Alleen contacten die zich via een van deze formulieren hebben aangemeld.">
           <div className="flex flex-wrap gap-1.5">
             {formulieren.map((f) => (
               <Chip key={f.id} aan={Boolean(doelgroep.formulieren?.includes(f.id))} onClick={() => zet({ formulieren: wissel(doelgroep.formulieren, f.id) })}>
@@ -182,7 +204,7 @@ export function DoelgroepKiezer({
         </Groep>
       )}
 
-      <Groep titel="Klant" uitleg="Op basis van betaalde bestellingen met hetzelfde e-mailadres.">
+      <Groep titel="Klant" hulp="Kies of de mail naar klanten gaat, of juist naar mensen die nog niets kochten." uitleg="Op basis van betaalde bestellingen met hetzelfde e-mailadres.">
         <div className="flex flex-wrap gap-4 text-sm">
           {(
             [
@@ -206,7 +228,7 @@ export function DoelgroepKiezer({
       </Groep>
 
       {typen.length > 0 && (
-        <Groep titel="Figuurtype" uitleg="Alleen klanten bij wie dit figuurtype uit de test kwam.">
+        <Groep titel="Figuurtype" hulp="Stuur de mail alleen naar klanten met een bepaald figuurtype." uitleg="Alleen klanten bij wie dit figuurtype uit de test kwam.">
           <div className="flex flex-wrap gap-1.5">
             {typen.map((t) => (
               <Chip key={t.letter} aan={Boolean(doelgroep.figuurtypes?.includes(t.letter))} onClick={() => zet({ figuurtypes: wissel(doelgroep.figuurtypes, t.letter) })}>
@@ -218,7 +240,12 @@ export function DoelgroepKiezer({
       )}
 
       {!leeg && (
-        <button type="button" onClick={() => onChange({})} className="w-fit text-xs text-foreground/70 underline underline-offset-4 hover:text-black/80">
+        <button
+          type="button"
+          onClick={() => onChange({})}
+          className="w-fit text-xs text-foreground/70 underline underline-offset-4 hover:text-black/80"
+          data-uitleg="Haalt alle keuzes weg. Dan krijgt iedereen op de nieuwsbrief de mail."
+        >
           Alle filters wissen (iedereen)
         </button>
       )}

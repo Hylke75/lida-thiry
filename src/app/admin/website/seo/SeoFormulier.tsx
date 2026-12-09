@@ -13,6 +13,7 @@ import {
 } from "@/lib/website/seo";
 import { ADVIES_OMSCHRIJVING } from "@/lib/website/instellingen";
 import { invoerBreed, kaart, knop, tekstUitleg } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 interface Regel {
   titel: string;
@@ -98,6 +99,7 @@ export function SeoFormulier({ begin, siteNaam }: { begin: SeoPaginas; siteNaam:
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`${id}-titel`} className="text-sm font-medium">
                 Titel
+                <UitlegIcoon tekst="De blauwe titel in Google. De kop op de pagina zelf blijft hetzelfde." />
               </label>
               <input
                 id={`${id}-titel`}
@@ -116,6 +118,7 @@ export function SeoFormulier({ begin, siteNaam }: { begin: SeoPaginas; siteNaam:
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={`${id}-omschrijving`} className="text-sm font-medium">
                   Omschrijving voor zoekmachines
+                  <UitlegIcoon tekst="Het korte stukje tekst onder de titel in Google. Op de pagina zelf zie je het niet." />
                 </label>
                 <textarea
                   id={`${id}-omschrijving`}
@@ -144,7 +147,10 @@ export function SeoFormulier({ begin, siteNaam }: { begin: SeoPaginas; siteNaam:
                     onChange={(e) => zet(s, { nietIndexeren: e.target.checked })}
                     className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
                   />
-                  <span>Niet indexeren (deze pagina niet in zoekmachines)</span>
+                  <span>
+                    Niet indexeren (deze pagina niet in zoekmachines)
+                    <UitlegIcoon tekst="Aangevinkt: Google laat deze pagina niet zien. Bezoekers kunnen hem wel openen." />
+                  </span>
                 </label>
                 <label className="flex items-start gap-3">
                   <input
@@ -156,6 +162,7 @@ export function SeoFormulier({ begin, siteNaam }: { begin: SeoPaginas; siteNaam:
                   />
                   <span>
                     In de sitemap
+                    <UitlegIcoon tekst="Een lijstje van je pagina's voor Google. Zo vindt Google ze makkelijker." />
                     {r.nietIndexeren && <span className="text-foreground/70"> (niet bij &lsquo;niet indexeren&rsquo;)</span>}
                   </span>
                 </label>
@@ -177,7 +184,11 @@ export function SeoFormulier({ begin, siteNaam }: { begin: SeoPaginas; siteNaam:
       )}
 
       <div className="sticky bottom-0 -mx-1 flex items-center gap-3 bg-background/90 px-1 py-3 backdrop-blur">
-        <button disabled={bezig} className={knop}>
+        <button
+          disabled={bezig}
+          className={knop}
+          data-uitleg="Bewaart alles op deze pagina. Google ziet het pas na een paar dagen."
+        >
           {bezig ? "Bezig met opslaan…" : "Opslaan"}
         </button>
         {gewijzigd && !bezig && <span className="text-xs text-foreground/70">Niet-opgeslagen wijzigingen</span>}

@@ -21,6 +21,14 @@ import { veiligeZoekterm } from "@/lib/zoeken/regels";
 import { invoer, knop, knopGevaarKlein, knopKlein, toon } from "@/components/admin/stijl";
 import { datumTijd } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
+
+const TAB_UITLEG: Record<ReviewStatus, string> = {
+  ingevuld: "Nieuwe reviews die je nog moet goedkeuren of afwijzen.",
+  goedgekeurd: "Reviews die je goed vond. Met toestemming van de klant staan ze op de website.",
+  afgewezen: "Reviews die je niet wilt tonen. Ze staan niet op de website.",
+  uitgenodigd: "Klanten die een mail kregen om een review te schrijven, maar dat nog niet deden.",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -155,7 +163,9 @@ export default async function ReviewsPagina({
 
       <section className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
-          <p className="text-sm text-foreground/70">Op de website</p>
+          <p className="text-sm text-foreground/70">
+            Op de website <UitlegIcoon tekst="Het gemiddelde aantal sterren dat bezoekers op de website zien." />
+          </p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">
             {opSite.aantal ? `${cijfer(opSite.gemiddelde)} / 5` : "–"}
           </p>
@@ -164,7 +174,10 @@ export default async function ReviewsPagina({
           </p>
         </div>
         <div className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
-          <p className="text-sm text-foreground/70">Alle ingevulde reviews</p>
+          <p className="text-sm text-foreground/70">
+            Alle ingevulde reviews{" "}
+            <UitlegIcoon tekst="Het gemiddelde van alle reviews, ook die niet op de website staan. Alleen jij ziet dit." />
+          </p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">
             {totaal.aantal ? `${cijfer(totaal.gemiddelde)} / 5` : "–"}
           </p>
@@ -183,6 +196,7 @@ export default async function ReviewsPagina({
               key={s}
               href={tabLink(s)}
               aria-current={actief ? "page" : undefined}
+              data-uitleg={TAB_UITLEG[s]}
               className={`flex items-baseline gap-2 rounded-lg border px-3 py-2 ${
                 actief
                   ? "border-accent/50 bg-accent-zacht"
@@ -222,7 +236,11 @@ export default async function ReviewsPagina({
                   {magUitnodigen && (
                     <form action={stuurOpnieuw}>
                       <Verborgen tab={tab} id={r.id} />
-                      <VerzendKnop bezig="Versturen…" className={knopKlein}>
+                      <VerzendKnop
+                        bezig="Versturen…"
+                        className={knopKlein}
+                        data-uitleg="De klant krijgt nog een keer de mail met de vraag om een review."
+                      >
                         Opnieuw sturen
                       </VerzendKnop>
                     </form>
@@ -233,6 +251,7 @@ export default async function ReviewsPagina({
                       <BevestigKnop
                         bevestiging="Deze uitnodiging verwijderen? De link in de mail werkt dan niet meer en de klant wordt niet opnieuw automatisch uitgenodigd."
                         className={knopGevaarKlein}
+                        data-uitleg="De link in de mail werkt dan niet meer. De klant krijgt geen nieuwe uitnodiging."
                       >
                         Verwijderen
                       </BevestigKnop>
@@ -245,7 +264,9 @@ export default async function ReviewsPagina({
 
           <section className="flex flex-col gap-3 rounded-lg border border-dashed border-black/15 p-4 dark:border-white/20">
             <div className="flex flex-col gap-1">
-              <h2 className="font-semibold">Zelf uitnodigen</h2>
+              <h2 className="font-semibold">
+                Zelf uitnodigen <UitlegIcoon tekst="Vraag een klant zelf om een review. Ze krijgt dan een mail." />
+              </h2>
               <p className="text-sm text-foreground/70">
                 Bestellingen met een verzonden advies die nog geen uitnodiging hebben (nieuwste eerst). Handig voor
                 klanten van vóór de automatische uitnodigingen.
@@ -260,7 +281,9 @@ export default async function ReviewsPagina({
                 aria-label="Zoek een bestelling"
                 className={`${invoer} flex-1`}
               />
-              <button className={knop}>Zoeken</button>
+              <button className={knop} data-uitleg="Zoekt een klant op naam of e-mail. Er gaat nog geen mail.">
+                Zoeken
+              </button>
             </form>
             {kandidaten.length === 0 ? (
               <p className="text-sm text-foreground/70">
@@ -289,7 +312,11 @@ export default async function ReviewsPagina({
                     {magUitnodigen && (
                       <form action={nodigUit}>
                         <Verborgen tab={tab} id={o.id} naam="order_id" />
-                        <VerzendKnop bezig="Versturen…" className={knopKlein}>
+                        <VerzendKnop
+                          bezig="Versturen…"
+                          className={knopKlein}
+                          data-uitleg="De klant krijgt meteen een mail met de vraag om een review te schrijven."
+                        >
                           Nodig uit
                         </VerzendKnop>
                       </form>
@@ -337,7 +364,11 @@ export default async function ReviewsPagina({
                   <form action={beoordeel}>
                     <Verborgen tab={tab} id={r.id} />
                     <input type="hidden" name="actie" value="goedkeuren" />
-                    <VerzendKnop bezig="Bezig…" className={knop}>
+                    <VerzendKnop
+                      bezig="Bezig…"
+                      className={knop}
+                      data-uitleg="Je vindt de review goed. Mag hij op de website, dan staat hij er meteen op."
+                    >
                       Goedkeuren
                     </VerzendKnop>
                   </form>
@@ -346,7 +377,11 @@ export default async function ReviewsPagina({
                   <form action={beoordeel}>
                     <Verborgen tab={tab} id={r.id} />
                     <input type="hidden" name="actie" value="afwijzen" />
-                    <VerzendKnop bezig="Bezig…" className={knopKlein}>
+                    <VerzendKnop
+                      bezig="Bezig…"
+                      className={knopKlein}
+                      data-uitleg="De review komt niet op de website. De klant krijgt hier geen mail over."
+                    >
                       Afwijzen
                     </VerzendKnop>
                   </form>
@@ -355,7 +390,11 @@ export default async function ReviewsPagina({
                   <form action={beoordeel}>
                     <Verborgen tab={tab} id={r.id} />
                     <input type="hidden" name="actie" value="terugzetten" />
-                    <VerzendKnop bezig="Bezig…" className={knopKlein}>
+                    <VerzendKnop
+                      bezig="Bezig…"
+                      className={knopKlein}
+                      data-uitleg="Zet de review terug bij de nieuwe. Hij gaat dan van de website af."
+                    >
                       Terug naar nieuw
                     </VerzendKnop>
                   </form>
@@ -366,6 +405,7 @@ export default async function ReviewsPagina({
                     <BevestigKnop
                       bevestiging="Deze review definitief verwijderen? Naam, e-mailadres en tekst worden gewist."
                       className={knopGevaarKlein}
+                      data-uitleg="De review is dan voor altijd weg, ook van de website. Dit kun je niet terugdraaien."
                     >
                       Verwijderen
                     </BevestigKnop>
@@ -374,7 +414,12 @@ export default async function ReviewsPagina({
               </div>
 
               <details className="rounded-lg border border-black/10 px-3 py-2 dark:border-white/15">
-                <summary className="cursor-pointer text-black/70 dark:text-white/70">Naam of tekst corrigeren</summary>
+                <summary
+                  className="cursor-pointer text-black/70 dark:text-white/70"
+                  data-uitleg="Klik om een typefout in de naam of tekst te verbeteren."
+                >
+                  Naam of tekst corrigeren
+                </summary>
                 <form action={bewerk} className="mt-3 flex flex-col gap-3">
                   <Verborgen tab={tab} id={r.id} />
                   <p className="text-xs text-foreground/70">
@@ -382,11 +427,15 @@ export default async function ReviewsPagina({
                     hetzelfde blijven.
                   </p>
                   <label className="flex flex-col gap-1">
-                    <span className="text-black/70 dark:text-white/70">Naam zoals getoond</span>
+                    <span className="text-black/70 dark:text-white/70">
+                      Naam zoals getoond <UitlegIcoon tekst="Deze naam staat bij de review op de website." />
+                    </span>
                     <input name="naam" defaultValue={r.naam ?? ""} maxLength={REVIEW_MAX.naam} required className={invoer} />
                   </label>
                   <label className="flex flex-col gap-1">
-                    <span className="text-black/70 dark:text-white/70">Tekst</span>
+                    <span className="text-black/70 dark:text-white/70">
+                      Tekst <UitlegIcoon tekst="De review zoals bezoekers hem lezen. Verander alleen kleine foutjes." />
+                    </span>
                     <textarea
                       name="tekst"
                       defaultValue={r.tekst ?? ""}
@@ -397,7 +446,11 @@ export default async function ReviewsPagina({
                     />
                   </label>
                   <div>
-                    <VerzendKnop bezig="Opslaan…" className={knop}>
+                    <VerzendKnop
+                      bezig="Opslaan…"
+                      className={knop}
+                      data-uitleg="Bewaart je verbetering. Staat de review op de website, dan zie je het daar meteen."
+                    >
                       Opslaan
                     </VerzendKnop>
                   </div>

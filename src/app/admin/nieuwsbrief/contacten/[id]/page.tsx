@@ -16,6 +16,7 @@ import { StatusLabel } from "../StatusLabel";
 import { invoer, kaart, knop, knopKlein, tekstFout } from "@/components/admin/stijl";
 import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -124,25 +125,36 @@ export default async function ContactPagina({
       {fout && <Melding soort="fout">{fout}</Melding>}
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Gegevens</h2>
+        <h2 className="text-lg font-semibold">
+          Gegevens <UitlegIcoon tekst="Naam en labels van dit contact. Het contact merkt niets als je dit aanpast." />
+        </h2>
         <form action={bewaarContact} className="flex flex-col gap-3">
           <input type="hidden" name="id" value={c.id} />
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Naam</span>
+            <span className="text-black/70 dark:text-white/70">
+              Naam <UitlegIcoon tekst="Wordt gebruikt als je {voornaam} in een mail zet." />
+            </span>
             <input name="naam" defaultValue={c.naam ?? ""} maxLength={120} className={invoer} />
           </label>
           <div className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Tags</span>
+            <span className="text-black/70 dark:text-white/70">
+              Tags <UitlegIcoon tekst="Labels om mensen te groeperen. Zo stuur je later een mail aan alleen die groep." />
+            </span>
             <TagInvoer name="tags" begin={c.tags} suggesties={tags} />
           </div>
           <div>
-            <button className={knop}>Opslaan</button>
+            <button className={knop} data-uitleg="Bewaart naam en labels. Er gaat geen mail.">
+              Opslaan
+            </button>
           </div>
         </form>
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Aanmelding en toestemming</h2>
+        <h2 className="text-lg font-semibold">
+          Aanmelding en toestemming
+          <UitlegIcoon tekst="Of deze persoon de nieuwsbrief krijgt, en wanneer ze daar ja op zei." />
+        </h2>
         <dl className="flex flex-col gap-2 text-sm">
           <Gegeven label="Status">
             <StatusLabel status={c.status} />
@@ -162,7 +174,11 @@ export default async function ContactPagina({
         {c.status === "aangemeld" || c.status === "onbevestigd" ? (
           <form action={meldContactAf}>
             <input type="hidden" name="id" value={c.id} />
-            <BevestigKnop bevestiging={`${c.email} afmelden voor de nieuwsbrief?`} className={knopKlein}>
+            <BevestigKnop
+              bevestiging={`${c.email} afmelden voor de nieuwsbrief?`}
+              className={knopKlein}
+              data-uitleg="Deze persoon krijgt geen nieuwsbrief meer. Ze krijgt hier geen mail over."
+            >
               Afmelden
             </BevestigKnop>
           </form>
@@ -183,10 +199,18 @@ export default async function ContactPagina({
             )}
             <label className="flex items-start gap-2">
               <input type="checkbox" name="toestemming" required className="mt-1 accent-accent" />
-              <span>Deze persoon heeft (opnieuw) toestemming gegeven om de nieuwsbrief te ontvangen.</span>
+              <span>
+                Deze persoon heeft (opnieuw) toestemming gegeven om de nieuwsbrief te ontvangen.
+                <UitlegIcoon tekst="Je mag alleen mailen als iemand ja heeft gezegd. Dat is de wet." />
+              </span>
             </label>
             <div>
-              <button className={knopKlein}>{c.status === "onbevestigd" ? "Aanmelding bevestigen" : "Opnieuw aanmelden"}</button>
+              <button
+                className={knopKlein}
+                data-uitleg="Deze persoon krijgt vanaf nu weer de nieuwsbrief. Er gaat nu geen mail."
+              >
+                {c.status === "onbevestigd" ? "Aanmelding bevestigen" : "Opnieuw aanmelden"}
+              </button>
             </div>
           </form>
         )}
@@ -195,6 +219,7 @@ export default async function ContactPagina({
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">
           Ontvangen mails ({ontvangen.length})
+          <UitlegIcoon tekst="Alle nieuwsbrieven die deze persoon kreeg, en of ze die opende." />
         </h2>
         {ontvangen.length === 0 ? (
           <p className="text-sm text-foreground/70">Nog geen nieuwsbrieven ontvangen.</p>
@@ -236,6 +261,7 @@ export default async function ContactPagina({
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">
           Bestellingen met dit e-mailadres ({bestellingen.length})
+          <UitlegIcoon tekst="Wat deze persoon heeft besteld. Klik om de bestelling te openen." />
         </h2>
         {bestellingen.length === 0 ? (
           <p className="text-sm text-foreground/70">Geen bestellingen.</p>
@@ -257,7 +283,10 @@ export default async function ContactPagina({
       </section>
 
       <section className="flex flex-col gap-3 rounded-xl border border-black/10 p-5 dark:border-white/15">
-        <h2 className="text-lg font-semibold">Privacy (AVG)</h2>
+        <h2 className="text-lg font-semibold">
+          Privacy (AVG)
+          <UitlegIcoon tekst="Wil iemand weten wat je over haar bewaart, of wil ze gewist worden? Dat doe je hier." />
+        </h2>
         <p className="text-sm text-foreground/70">
           Bij een inzageverzoek download je alle gegevens die over dit e-mailadres zijn opgeslagen (nieuwsbrief, ontvangen
           mails, kliks, bestellingen en testresultaten). Bij een verzoek om vergeten te worden verwijder je het contact:
@@ -265,7 +294,11 @@ export default async function ContactPagina({
           bewaarplicht.
         </p>
         <div className="flex flex-wrap gap-2">
-          <a href={`${PAD}/${c.id}/gegevens`} className={knopKlein}>
+          <a
+            href={`${PAD}/${c.id}/gegevens`}
+            className={knopKlein}
+            data-uitleg="Download een bestand met alles over deze persoon. Stuur dat zelf naar haar op. Er verandert niets."
+          >
             Gegevens downloaden (JSON)
           </a>
           <form action={verwijderContact}>
@@ -273,6 +306,7 @@ export default async function ContactPagina({
             <BevestigKnop
               bevestiging={`${c.email} definitief verwijderen? Dit kan niet ongedaan worden gemaakt.`}
               className={`${knopKlein} border-red-300 text-red-700 dark:border-red-800 dark:text-red-300`}
+              data-uitleg="Wist deze persoon helemaal van de nieuwsbrief. Dit kun je niet terugdraaien."
             >
               Contact verwijderen (vergeten)
             </BevestigKnop>

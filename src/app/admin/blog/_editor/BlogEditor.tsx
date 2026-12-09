@@ -10,6 +10,7 @@ import { OpslaanBalk } from "@/components/admin/editor/OpslaanBalk";
 import { Meldingen } from "@/components/admin/editor/onderdelen";
 import { FotoInvoegen, OpmaakWerkbalk, SchrijfTabs } from "@/components/admin/editor/Schrijven";
 import { invoerBreed, knopSecundair, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { Geschiedenis } from "../../versies/Geschiedenis";
 import { AiUit, AiVoorstelPaneel, AiWerkbalk } from "./AiHulp";
 import { AiSuggestiesKaart } from "./AiSuggestiesKaart";
@@ -21,11 +22,11 @@ import { useAiHulp } from "./useAiHulp";
 import { useBlogEditor } from "./useBlogEditor";
 
 const WERKBALK: { knop: Opmaakknop; label: ReactNode; titel: string }[] = [
-  { knop: "kop", label: "Kop", titel: "Tussenkop (## aan het begin van de regel)" },
-  { knop: "subkop", label: "Subkop", titel: "Kleinere kop (###)" },
-  { knop: "vet", label: <strong>Vet</strong>, titel: "Vetgedrukt (**tekst**)" },
-  { knop: "lijst", label: "• Lijst", titel: "Opsomming (- aan het begin van de regel)" },
-  { knop: "link", label: "Link", titel: "Link: [tekst](https://…)" },
+  { knop: "kop", label: "Kop", titel: "Maakt van de regel een tussenkop. Zet de cursor eerst op de regel." },
+  { knop: "subkop", label: "Subkop", titel: "Maakt van de regel een kleinere tussenkop." },
+  { knop: "vet", label: <strong>Vet</strong>, titel: "Maakt de gekozen woorden dik gedrukt." },
+  { knop: "lijst", label: "• Lijst", titel: "Maakt een lijstje met puntjes." },
+  { knop: "link", label: "Link", titel: "Maakt van de gekozen woorden een link. Zet het webadres daarna tussen de haakjes." },
 ];
 
 export function BlogEditor({
@@ -77,6 +78,7 @@ export function BlogEditor({
       <div className="flex min-w-0 flex-col gap-1">
         <label htmlFor="titel" className="text-sm font-medium">
           Titel
+          <UitlegIcoon tekst="De grote kop van je bericht. Je ziet hem op de blogpagina en in Google." />
         </label>
         <input
           id="titel"
@@ -147,6 +149,7 @@ export function BlogEditor({
 
           <OmslagKaart
             kop="Omslagfoto"
+            kopInfo="De grote foto bij je bericht. Je ziet hem in het blogoverzicht, bovenaan het bericht en bij delen."
             url={v.omslag_url}
             alt={v.omslag_alt}
             soort="blog"

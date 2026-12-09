@@ -79,6 +79,7 @@ export function BeeldKiezer({
       <button
         type="button"
         onClick={open}
+        data-uitleg="Kies een foto uit de beeldbank. Hij komt achteraan bij deze foto's."
         className="flex h-full min-h-32 w-32 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-black/25 text-sm text-foreground/70 hover:border-accent hover:text-accent dark:border-white/25"
       >
         <span className="text-2xl leading-none">+</span>
@@ -103,6 +104,7 @@ export function BeeldKiezer({
                 type="button"
                 onClick={() => venster.current?.close()}
                 className={knop}
+                data-uitleg="Sluit dit venster. De foto's die je koos, zijn al bewaard."
               >
                 Klaar
               </button>
@@ -118,6 +120,7 @@ export function BeeldKiezer({
                 }}
                 placeholder="Zoek op nummer (B0123), naam of omschrijving"
                 className={`${invoer} flex-1`}
+                data-uitleg="Typ een nummer of een woord. De foto's verschijnen vanzelf."
               />
               <select
                 value={onderdeel}
@@ -126,6 +129,8 @@ export function BeeldKiezer({
                   voerZoekUit(zoek, e.target.value);
                 }}
                 className={invoer}
+                aria-label="Onderdeel"
+                data-uitleg="Laat alleen foto's van dit soort kleding zien. Niets gevonden? Kies dan 'Alle onderdelen'."
               >
                 <option value="">Alle onderdelen</option>
                 {ONDERDELEN.map((o) => (
@@ -183,6 +188,7 @@ export function BeeldKiezer({
                           type="button"
                           disabled={toevoegen}
                           onClick={() => kies(b)}
+                          data-uitleg="Zet deze foto erbij. Hij wordt meteen bewaard."
                           className={`mt-auto rounded-full px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${
                             alGekozen
                               ? "border border-black/15 text-foreground/70 dark:border-white/20"

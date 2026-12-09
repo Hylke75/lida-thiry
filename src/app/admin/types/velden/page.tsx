@@ -8,6 +8,7 @@ import { groepeerOpInhoud, vergelijkSleutels, type VeldInhoud } from "@/lib/hand
 import { AdminNav } from "../../AdminNav";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { invoerBreed, kaart, kaartVlak, knop, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { ActieFormulier } from "../ActieFormulier";
 import { slaTekstOpVoorTypes } from "../acties";
 import { TekstMetVoorbeeld } from "../[sleutel]/TekstMetVoorbeeld";
@@ -165,7 +166,10 @@ export default async function TekstenPerOnderdeel({
         <section className={kaart}>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <h2 className="font-serif text-2xl">{veld.kop}</h2>
+              <h2 className="font-serif text-2xl">
+                {veld.kop}
+                <UitlegIcoon tekst="Rechts zie je waar dit in het advies staat. Hieronder staan alle versies van deze tekst." />
+              </h2>
               <p className={`text-sm ${tekstZacht}`}>
                 Onderdeel van &lsquo;{veld.groep}&rsquo;.{" "}
                 {soort === "beeld" ? "Een fotovak: de foto's en een bijschrift." : null} {veld.hulptekst}
@@ -198,6 +202,7 @@ export default async function TekstenPerOnderdeel({
                 <span className={`text-sm font-normal ${tekstZacht}`}>
                   · gebruikt in {leden.length} {leden.length === 1 ? "hand-out" : "hand-outs"}
                 </span>
+                <UitlegIcoon tekst="Deze hand-outs hebben precies dezelfde tekst. Sla je op, dan verandert hij in allemaal." />
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {leden.map((r) => (
@@ -264,12 +269,28 @@ export default async function TekstenPerOnderdeel({
                 />
               ) : (
                 <label className="flex flex-col gap-1 text-sm font-medium">
-                  {soort === "beeld" ? "Bijschrift (onder de foto's)" : "Tekst"}
+                  <span>
+                    {soort === "beeld" ? "Bijschrift (onder de foto's)" : "Tekst"}
+                    <UitlegIcoon
+                      tekst={
+                        soort === "beeld"
+                          ? "Een korte zin onder de foto's in het advies. Hij verandert in al deze hand-outs."
+                          : "De klant leest dit in haar advies. Het verandert in al deze hand-outs."
+                      }
+                    />
+                  </span>
                   <input name="tekst" defaultValue={g.tekst} maxLength={300} className={`${invoerBreed} font-normal`} />
                 </label>
               )}
               <div>
-                <button className={knop}>
+                <button
+                  className={knop}
+                  data-uitleg={
+                    leden.length === 1
+                      ? `Bewaart deze tekst, alleen in ${voorbeeld.type_sleutel}. De foto's blijven hetzelfde.`
+                      : `Bewaart deze tekst in alle ${leden.length} hand-outs tegelijk. De foto's blijven hetzelfde.`
+                  }
+                >
                   {leden.length === 1
                     ? `Opslaan voor ${voorbeeld.type_sleutel}`
                     : `Opslaan voor deze ${leden.length} hand-outs`}
@@ -285,6 +306,7 @@ export default async function TekstenPerOnderdeel({
           <h3 className="font-medium">
             Leeg in {leegSleutels.length} {leegSleutels.length === 1 ? "hand-out" : "hand-outs"}{" "}
             <span className={`text-sm font-normal ${tekstZacht}`}>(komt daar niet in de PDF)</span>
+            <UitlegIcoon tekst="Hier is dit stuk nog leeg. Klik op een code om het daar in te vullen." />
           </h3>
           <div className="flex flex-wrap gap-1.5">
             {[...leegSleutels]

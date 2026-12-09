@@ -12,6 +12,7 @@ import { AdminNav, Melding } from "../AdminNav";
 import { ExtraFiguurtypesFormulier, ToewijzingFormulier } from "./Formulieren";
 import { badge, kaart, kaartVlak, knop, toon } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,11 @@ export default async function LichaamstypesPagina({
           </>
         }
         acties={
-          <Link href="/admin/lichaamstypes/nieuw" className={knop}>
+          <Link
+            href="/admin/lichaamstypes/nieuw"
+            className={knop}
+            data-uitleg="Maak een nieuw figuur. Er komen dan meteen 12 lege hand-outs bij."
+          >
             + Nieuw lichaamstype
           </Link>
         }
@@ -87,6 +92,7 @@ export default async function LichaamstypesPagina({
               <Link
                 href={`/admin/lichaamstypes/${encodeURIComponent(t.code)}`}
                 className={`${kaartVlak} flex h-full gap-4 transition-colors hover:border-accent`}
+                data-uitleg="Klik om dit figuur en zijn 12 hand-outs te bekijken en aan te passen."
               >
                 <div className="flex h-36 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-accent-zacht text-accent">
                   {s?.beeldUrl ? (
@@ -125,7 +131,10 @@ export default async function LichaamstypesPagina({
       </ul>
 
       <section id="koppeling" className={`${kaart} scroll-mt-6`}>
-        <h2 className="text-lg font-semibold">Koppeling met de berekening</h2>
+        <h2 className="text-lg font-semibold">
+          Koppeling met de berekening
+          <UitlegIcoon tekst="De test rekent met de maten van de klant. Hier kies je welk figuur bij elke uitkomst hoort." />
+        </h2>
         <p className="text-sm text-foreground/70">
           De test berekent uit de maten een van zeven figuurtypes (FFIT). Hier bepaal je bij welk lichaamstype elke uitkomst
           hoort. Een nieuw lichaamstype kan de test pas uitwijzen als er minstens één uitkomst aan gekoppeld is. Wijzigingen
@@ -137,7 +146,10 @@ export default async function LichaamstypesPagina({
         />
 
         <div className="mt-2 flex flex-col gap-3 border-t border-black/10 pt-4 dark:border-white/15">
-          <h3 className="font-semibold">Extra figuurtypes I en O (voorlopig)</h3>
+          <h3 className="font-semibold">
+            Extra figuurtypes I en O (voorlopig)
+            <UitlegIcoon tekst="Een extra stap in de test voor het I- en O-figuur. Staat standaard uit." />
+          </h3>
           <p className="text-sm text-foreground/70">
             Je oude website kende zeven figuurtypes: naast X, A, V, H en 8 ook het I-silhouet en het O-silhouet (de Appel).
             De berekening kent die twee nog niet als eigen uitkomst. Met deze schakelaar zet je een extra stap aan ná de

@@ -9,6 +9,7 @@ import { toonDatumTijd } from "@/lib/datum";
 import { alles } from "@/lib/supabase/alles";
 import { invoer, kaart, knop, knopSecundair } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -107,10 +108,18 @@ export default async function TypesPagina({
         }
         acties={
           <span className="flex flex-wrap gap-2">
-            <Link href="/admin/types/velden" className={knop}>
+            <Link
+              href="/admin/types/velden"
+              className={knop}
+              data-uitleg="Hier zie je welke hand-outs dezelfde tekst hebben. Zo pas je één tekst in veel hand-outs tegelijk aan."
+            >
               Teksten per onderdeel
             </Link>
-            <Link href="/admin/beeldbank" className={knopSecundair}>
+            <Link
+              href="/admin/beeldbank"
+              className={knopSecundair}
+              data-uitleg="Hier staan alle foto's en tekeningen. Vervang je er een, dan verandert hij in elke hand-out."
+            >
               Beeldbank
             </Link>
           </span>
@@ -152,11 +161,13 @@ export default async function TypesPagina({
             defaultValue={q}
             placeholder="Zoek op code (bijv. 6A) of titel"
             className={`${invoer} flex-1`}
+            data-uitleg="Typ een code zoals 6A, of een woord uit de titel."
           />
           <select
             name="categorie"
             defaultValue={categorie}
             className={invoer}
+            data-uitleg="Elke categorie is een mix van lengte en kledingmaat. Kies er een om alleen die hand-outs te zien."
           >
             <option value="">Alle categorieën</option>
             {Array.from({ length: 12 }, (_, i) => i + 1).map((c) => (
@@ -165,10 +176,16 @@ export default async function TypesPagina({
               </option>
             ))}
           </select>
-          <button className={knop}>Zoeken</button>
+          <button className={knop} data-uitleg="Laat alleen de hand-outs zien die passen bij wat je hebt gekozen.">
+            Zoeken
+          </button>
         </form>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={link({ letter: undefined })} className={chip(!letter)}>
+          <Link
+            href={link({ letter: undefined })}
+            className={chip(!letter)}
+            data-uitleg="Klik op een figuur om alleen de hand-outs van dat figuur te zien."
+          >
             Alle figuren
           </Link>
           {letters.map((l) => (
@@ -180,7 +197,7 @@ export default async function TypesPagina({
             <Link
               href={link({ aandacht: aandacht ? undefined : "1" })}
               className={`${chip(Boolean(aandacht))} ml-auto`}
-              title="Types zonder ingevulde velden of zonder beelden"
+              data-uitleg="Laat alleen hand-outs zien zonder teksten of zonder foto's. Die zijn voor de klant nog (bijna) leeg."
             >
               Aandachtspunten ({aantalAandacht})
             </Link>
@@ -189,7 +206,7 @@ export default async function TypesPagina({
         {gefilterd && (
           <p className="text-xs text-foreground/70">
             {zichtbaar.length} van {types.length} types.{" "}
-            <Link href="/admin/types" className="underline underline-offset-2">
+            <Link href="/admin/types" className="underline underline-offset-2" data-uitleg="Laat weer alle hand-outs zien.">
               Filters wissen
             </Link>
           </p>
@@ -203,11 +220,26 @@ export default async function TypesPagina({
           <table className="w-full text-left text-sm">
             <thead className="border-b border-black/10 text-xs uppercase tracking-wide text-foreground/70 dark:border-white/15">
               <tr>
-                <th className="px-4 py-3 font-medium">Type</th>
-                <th className="px-4 py-3 font-medium">Titel</th>
-                <th className="px-4 py-3 text-right font-medium">Velden</th>
-                <th className="px-4 py-3 text-right font-medium">Beelden</th>
-                <th className="px-4 py-3 font-medium">Laatst bewerkt</th>
+                <th className="px-4 py-3 font-medium">
+                  Type
+                  <UitlegIcoon tekst="De code van de hand-out. Het getal is de lengte en maat, de letter is het figuur." />
+                </th>
+                <th className="px-4 py-3 font-medium">
+                  Titel
+                  <UitlegIcoon tekst="De naam van de hand-out. De klant ziet die als kop bij haar uitslag." />
+                </th>
+                <th className="px-4 py-3 text-right font-medium">
+                  Velden
+                  <UitlegIcoon tekst="Hoeveel stukken tekst al zijn ingevuld. Lege stukken ziet de klant niet." />
+                </th>
+                <th className="px-4 py-3 text-right font-medium">
+                  Beelden
+                  <UitlegIcoon tekst="Hoeveel foto's en tekeningen in deze hand-out staan." />
+                </th>
+                <th className="px-4 py-3 font-medium">
+                  Laatst bewerkt
+                  <UitlegIcoon tekst="Wanneer je hier voor het laatst iets hebt opgeslagen." />
+                </th>
               </tr>
             </thead>
             <tbody>

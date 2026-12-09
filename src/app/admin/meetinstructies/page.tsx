@@ -9,6 +9,7 @@ import { FotoUpload } from "./FotoUpload";
 import { verwijderFoto } from "./acties";
 import { kaartVlak, knopSecundair } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,11 @@ export default async function MeetinstructiesPagina({
         beschrijving="Bij elke maat ziet de klant in de test een tekening van hoe ze moet meten. Upload hier een eigen foto om die tekening te vervangen. Een JPG-, PNG- of WebP-foto van maximaal 5 MB. Verwijder je de foto, dan wordt de tekening weer gebruikt."
       >
         <p className="text-sm">
-          <Link href="/admin/teksten/test#test-maten" className="text-accent underline underline-offset-2">
+          <Link
+            href="/admin/teksten/test#test-maten"
+            className="text-accent underline underline-offset-2"
+            data-uitleg="Daar verander je de uitleg die de klant bij elke maat leest."
+          >
             Teksten van de metingen aanpassen
           </Link>
         </p>
@@ -60,14 +65,20 @@ export default async function MeetinstructiesPagina({
                 </span>
               </div>
               <div className="flex flex-col gap-3">
-                <h2 className="font-semibold">{label}</h2>
+                <h2 className="font-semibold">
+                  {label}
+                  <UitlegIcoon tekst={`Dit ziet de klant in de test als ze haar ${label.toLowerCase()} moet meten.`} />
+                </h2>
                 <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/70">{v.instructie}</p>
                 <div className="flex flex-wrap items-start gap-3">
                   <FotoUpload sleutel={v.sleutel} heeftFoto={Boolean(beeld)} />
                   {beeld && (
                     <form action={verwijderFoto}>
                       <input type="hidden" name="sleutel" value={v.sleutel} />
-                      <button className={knopSecundair}>
+                      <button
+                        className={knopSecundair}
+                        data-uitleg="Gooit je foto weg. De klant ziet dan weer de tekening."
+                      >
                         Foto verwijderen
                       </button>
                     </form>

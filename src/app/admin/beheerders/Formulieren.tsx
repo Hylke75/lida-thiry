@@ -13,6 +13,7 @@ import {
 import { MIN_WACHTWOORD } from "@/lib/beheerder-regels";
 import { ROL_LABEL, ROL_UITLEG, ROLLEN, type Rol } from "@/lib/rollen";
 import { invoerBreed, knop, knopKlein } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 type Actie = (vorige: BeheerUitkomst | null, fd: FormData) => Promise<BeheerUitkomst>;
 
@@ -24,6 +25,7 @@ function KopieerLink({ link }: { link: string }) {
       <button
         type="button"
         className={knopKlein}
+        data-uitleg="Kopieert de link. Stuur hem zelf naar die persoon, bijvoorbeeld via WhatsApp."
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(link);
@@ -110,14 +112,22 @@ export function ToevoegFormulier() {
         aria-label="E-mailadres van de nieuwe beheerder"
         className={`${invoerBreed} sm:flex-1`}
       />
-      <select name="rol" defaultValue="beheerder" aria-label="Rol" className={`${invoerBreed} sm:w-40`}>
+      <select
+        name="rol"
+        defaultValue="beheerder"
+        aria-label="Rol"
+        data-uitleg="Wat deze persoon mag doen in het beheer. Bovenaan de pagina staat wat elke rol mag."
+        className={`${invoerBreed} sm:w-40`}
+      >
         {ROLLEN.map((r) => (
           <option key={r} value={r}>
             {ROL_LABEL[r]}
           </option>
         ))}
       </select>
-      <button className={knop}>Toevoegen</button>
+      <button className={knop} data-uitleg="Geeft deze persoon toegang tot het beheer. Ze krijgt meteen een mail.">
+        Toevoegen
+      </button>
     </Formulier>
   );
 }
@@ -146,7 +156,9 @@ export function RolKeuze({ id, email, rol, vergrendeld }: { id: string; email: s
           </option>
         ))}
       </select>
-      <button className={knopKlein}>Rol opslaan</button>
+      <button className={knopKlein} data-uitleg="Bewaart de gekozen rol. Er gaat geen mail naar deze persoon.">
+        Rol opslaan
+      </button>
     </Formulier>
   );
 }
@@ -174,12 +186,19 @@ export function RijActies({
             className="flex flex-col gap-1"
           >
             <input type="hidden" name="gebruiker_id" value={id} />
-            <button className={knopKlein}>Tweestap resetten</button>
+            <button
+              className={knopKlein}
+              data-uitleg="Zet de extra code bij inloggen uit. Doe dit alleen als iemand haar telefoon kwijt is."
+            >
+              Tweestap resetten
+            </button>
           </Formulier>
         )}
         <Formulier actie={stuurInlogLink} bevestig={`Een inloglink sturen naar ${email}?`} className="flex flex-col gap-1">
           <input type="hidden" name="gebruiker_id" value={id} />
-          <button className={knopKlein}>Inloglink sturen</button>
+          <button className={knopKlein} data-uitleg="Deze persoon krijgt een mail met een link om in te loggen of een nieuw wachtwoord te kiezen.">
+            Inloglink sturen
+          </button>
         </Formulier>
         {!isIkZelf && !isLaatste && (
           <Formulier
@@ -188,7 +207,12 @@ export function RijActies({
             className="flex flex-col gap-1"
           >
             <input type="hidden" name="gebruiker_id" value={id} />
-            <button className={`${knopKlein} text-red-700 dark:text-red-300`}>Verwijderen</button>
+            <button
+              className={`${knopKlein} text-red-700 dark:text-red-300`}
+              data-uitleg="Deze persoon kan daarna niet meer in het beheer. Je kunt haar later weer toevoegen."
+            >
+              Verwijderen
+            </button>
           </Formulier>
         )}
       </div>
@@ -202,14 +226,21 @@ export function WachtwoordFormulier({ email }: { email: string }) {
       {/* Voor wachtwoordbeheerders: koppelt het nieuwe wachtwoord aan het juiste account. */}
       <input type="email" name="gebruikersnaam" value={email} autoComplete="username" readOnly hidden />
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-black/70 dark:text-white/70">Nieuw wachtwoord (minstens {MIN_WACHTWOORD} tekens)</span>
+        <span className="text-black/70 dark:text-white/70">
+          Nieuw wachtwoord (minstens {MIN_WACHTWOORD} tekens){" "}
+          <UitlegIcoon tekst="Hiermee log je voortaan in. Kies iets lang en moeilijk te raden." />
+        </span>
         <input type="password" name="wachtwoord" required minLength={MIN_WACHTWOORD} autoComplete="new-password" className={invoerBreed} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-black/70 dark:text-white/70">Nieuw wachtwoord nog een keer</span>
+        <span className="text-black/70 dark:text-white/70">
+          Nieuw wachtwoord nog een keer <UitlegIcoon tekst="Typ hetzelfde nog eens. Zo weet je zeker dat je geen typfout maakte." />
+        </span>
         <input type="password" name="herhaling" required minLength={MIN_WACHTWOORD} autoComplete="new-password" className={invoerBreed} />
       </label>
-      <button className={`${knop} w-fit`}>Wachtwoord opslaan</button>
+      <button className={`${knop} w-fit`} data-uitleg="Vanaf nu log je in met het nieuwe wachtwoord.">
+        Wachtwoord opslaan
+      </button>
     </Formulier>
   );
 }

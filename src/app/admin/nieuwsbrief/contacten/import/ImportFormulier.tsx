@@ -8,6 +8,7 @@ import type { ImportResultaat, ImportVoorbeeld } from "@/lib/nieuwsbrief/beheer"
 import { controleerImport, voerImportUit } from "../acties";
 import { Melding } from "../../../Melding";
 import { invoer, kaart, knop } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 /** Leest het bestand als UTF-8, of als Windows-1252 (zoals Excel een ‘CSV’ vaak opslaat). */
 async function leesTekst(bestand: File): Promise<string> {
@@ -119,6 +120,7 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
               setToestemming(false);
             }}
             className="text-sm underline underline-offset-4"
+            data-uitleg="Begin opnieuw met een ander bestand."
           >
             Nog een bestand importeren
           </button>
@@ -132,7 +134,10 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
   return (
     <section className="flex flex-col gap-5">
       <label className="flex flex-col gap-2 rounded-xl border border-dashed border-black/20 bg-kaart p-5 text-sm dark:border-white/25">
-        <span className="font-medium">CSV-bestand kiezen</span>
+        <span className="font-medium">
+          CSV-bestand kiezen{" "}
+          <UitlegIcoon tekst="Kies een lijst die je uit Excel hebt bewaard. Je ziet eerst wat erin staat; er wordt nog niets bewaard." />
+        </span>
         <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={kies} className="text-sm" />
         {bestand && <span className="text-foreground/70">{bestand}</span>}
       </label>
@@ -197,7 +202,10 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
 
           <div className={kaart}>
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-black/70 dark:text-white/70">Tag voor iedereen in dit bestand (optioneel)</span>
+              <span className="text-black/70 dark:text-white/70">
+                Tag voor iedereen in dit bestand (optioneel){" "}
+                <UitlegIcoon tekst="Een label voor alle mensen uit deze lijst. Zo stuur je ze later samen een mail." />
+              </span>
               <input
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
@@ -219,14 +227,21 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
                 className="mt-1 accent-accent"
               />
               <span>
-                Iedereen in dit bestand heeft toestemming gegeven om de nieuwsbrief te ontvangen.{" "}
+                Iedereen in dit bestand heeft toestemming gegeven om de nieuwsbrief te ontvangen.
+                <UitlegIcoon tekst="Je mag alleen mailen als iemand ja heeft gezegd. Dat is de wet." />{" "}
                 <span className="text-foreground/70">
                   Dit wordt met je naam en de datum bij elk contact vastgelegd.
                 </span>
               </span>
             </label>
             <div>
-              <button type="button" disabled={!kanImporteren} onClick={importeer} className={knop}>
+              <button
+                type="button"
+                disabled={!kanImporteren}
+                onClick={importeer}
+                className={knop}
+                data-uitleg="Zet iedereen uit de lijst op de nieuwsbrief. Ze krijgen de volgende nieuwsbrief die je stuurt."
+              >
                 {bezig ? "Bezig…" : `Importeren (${voorbeeld ? voorbeeld.nieuw + voorbeeld.bestaand : analyse.rijen.length} adressen)`}
               </button>
             </div>

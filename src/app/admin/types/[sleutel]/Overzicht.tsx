@@ -7,12 +7,16 @@ import { PDF_PAGINAS } from "@/lib/pdf/plekken";
 import { MiniPagina } from "./PdfPlek";
 import Link from "next/link";
 import { andereHandouts } from "@/lib/handout-vergelijk";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 /** Kaart "Gegevens": titel en de labels voor lengte en maat. */
 export function GegevensKaart({ type }: { type: Type }) {
   return (
     <section className={kaart}>
-      <h2 className="text-lg font-semibold">Gegevens</h2>
+      <h2 className="text-lg font-semibold">
+        Gegevens
+        <UitlegIcoon tekst="De naam van deze hand-out. Dit geldt alleen voor deze ene hand-out." />
+      </h2>
       <ActieFormulier
         actie={slaTypeOp}
         bewaakWijzigingen
@@ -20,7 +24,10 @@ export function GegevensKaart({ type }: { type: Type }) {
       >
         <Verborgen waarden={{ sleutel: type.sleutel }} />
         <label className="flex flex-col gap-1 text-sm font-medium sm:col-span-2">
-          Titel
+          <span>
+            Titel
+            <UitlegIcoon tekst="De klant ziet dit als grote kop bij haar uitslag. Het staat ook in haar advies." />
+          </span>
           <input
             name="titel"
             required
@@ -29,7 +36,10 @@ export function GegevensKaart({ type }: { type: Type }) {
           />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Lengte (label)
+          <span>
+            Lengte (label)
+            <UitlegIcoon tekst="Een notitie over de lengte, alleen voor jou. De klant ziet dit niet." />
+          </span>
           <input
             name="lengte_label"
             defaultValue={type.lengte_label ?? ""}
@@ -37,7 +47,10 @@ export function GegevensKaart({ type }: { type: Type }) {
           />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Maat (label)
+          <span>
+            Maat (label)
+            <UitlegIcoon tekst="Een notitie over de kledingmaat, alleen voor jou. De klant ziet dit niet." />
+          </span>
           <input
             name="maat_label"
             defaultValue={type.maat_label ?? ""}
@@ -45,7 +58,12 @@ export function GegevensKaart({ type }: { type: Type }) {
           />
         </label>
         <div className="sm:col-span-2">
-          <button className={knop}>Gegevens opslaan</button>
+          <button
+            className={knop}
+            data-uitleg="Bewaart je wijziging. Nieuwe klanten zien het, oude adviezen blijven hetzelfde."
+          >
+            Gegevens opslaan
+          </button>
         </div>
       </ActieFormulier>
     </section>
@@ -70,8 +88,15 @@ export function InhoudKaart({
   return (
     <section className={kaart}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">Teksten in deze hand-out</h2>
-        <Link href="/admin/types/velden" className="text-sm text-accent underline underline-offset-4">
+        <h2 className="text-lg font-semibold">
+          Teksten in deze hand-out
+          <UitlegIcoon tekst="Een lijstje van alle stukken tekst. Klik erop om erheen te gaan. Grijs is nog leeg." />
+        </h2>
+        <Link
+          href="/admin/types/velden"
+          className="text-sm text-accent underline underline-offset-4"
+          data-uitleg="Hier zie je welke hand-outs dezelfde tekst hebben. Daar pas je die in één keer aan."
+        >
           Teksten per onderdeel vergelijken
         </Link>
       </div>
@@ -116,7 +141,10 @@ export function InhoudKaart({
         })}
       </ol>
       <details className="text-sm">
-        <summary className="cursor-pointer text-black/70 dark:text-white/70">
+        <summary
+          className="cursor-pointer text-black/70 dark:text-white/70"
+          data-uitleg="Klik hier voor de trucjes: dikgedrukt, schuin, opsommingen en nieuwe alinea's."
+        >
           Hoe werkt de opmaak van de tekst?
         </summary>
         <div className="mt-2">
@@ -137,6 +165,7 @@ export function OpbouwKaart({ velden, perVeld }: { velden: Veld[]; perVeld: Map<
     <section className={kaart} aria-labelledby="opbouw-pdf">
       <h2 id="opbouw-pdf" className="text-lg font-semibold">
         Zo is de PDF opgebouwd
+        <UitlegIcoon tekst="Zo ziet het advies eruit, bladzijde voor bladzijde. Klik op een naam om dat stuk te bewerken." />
       </h2>
       <p className="text-sm text-foreground/70">
         Elke pagina in het klein, met de velden die erop staan. Grijs = tekst, met een kruis = foto, groen = vaste
@@ -203,10 +232,12 @@ export function BeeldenKaart({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="beelden-handout" className="text-lg font-semibold">
           Beelden in deze hand-out ({items.length})
+          <UitlegIcoon tekst="Alle foto's in deze hand-out. Toevoegen of weghalen doe je verderop op deze pagina." />
         </h2>
         <Link
           href={`/admin/beeldbank?type=${encodeURIComponent(sleutel)}`}
           className="text-sm text-accent underline underline-offset-4"
+          data-uitleg="Toont alleen de foto's van deze hand-out in de beeldbank. Daar kun je ze vervangen."
         >
           Bekijk in de beeldbank
         </Link>

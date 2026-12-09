@@ -72,7 +72,10 @@ export function KopieerSectie({
 
   return (
     <details className="group rounded-xl border border-black/10 dark:border-white/15">
-      <summary className="cursor-pointer select-none px-4 py-2.5 text-sm text-black/70 dark:text-white/70">
+      <summary
+        className="cursor-pointer select-none px-4 py-2.5 text-sm text-black/70 dark:text-white/70"
+        data-uitleg="Zet deze tekst en foto's ook in andere hand-outs die je kiest."
+      >
         Dit veld overnemen in andere types…
       </summary>
       <div className="flex flex-col gap-3 border-t border-black/10 p-4 dark:border-white/15">
@@ -86,6 +89,7 @@ export function KopieerSectie({
               key={l.letter}
               type="button"
               className={knopKlein}
+              data-uitleg={`Vinkt alle hand-outs van figuur ${l.letter} aan. Nog een keer klikken haalt de vinkjes weg.`}
               onClick={() => wissel(types.filter((t) => t.letter === l.letter).map((t) => t.sleutel))}
             >
               Alle {l.letter} ({l.naam})
@@ -94,11 +98,17 @@ export function KopieerSectie({
           <button
             type="button"
             className={knopKlein}
+            data-uitleg="Vinkt alle hand-outs met dezelfde lengte en maat aan. Nog een keer klikken haalt ze weg."
             onClick={() => wissel(types.filter((t) => t.categorie === categorie).map((t) => t.sleutel))}
           >
             Alle in categorie {categorie}
           </button>
-          <button type="button" className={knopKlein} onClick={() => setGekozen(new Set())}>
+          <button
+            type="button"
+            className={knopKlein}
+            onClick={() => setGekozen(new Set())}
+            data-uitleg="Haalt alle vinkjes weg."
+          >
             Niets kiezen
           </button>
         </div>
@@ -130,6 +140,7 @@ export function KopieerSectie({
             disabled={bezig || gekozen.size === 0}
             onClick={kopieer}
             className={knop}
+            data-uitleg="Zet deze tekst en foto's in de gekozen hand-outs. Wat daar stond, is dan weg."
           >
             {bezig
               ? "Bezig met kopiëren…"

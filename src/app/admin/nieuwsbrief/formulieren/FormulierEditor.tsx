@@ -16,6 +16,7 @@ import { TagInvoer } from "../contacten/Invoer";
 import { bewaarFormulier, type BewaarStaat } from "./acties";
 import { slugify } from "@/lib/slug";
 import { invoerBreed, kaart, knop, tekstFout, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 const OPMAAK_UITLEG = "Lege regel = nieuwe alinea. Gebruik **vet** of [linktekst](https://…) voor opmaak.";
 
@@ -23,17 +24,21 @@ function Veld({
   label,
   uitleg,
   htmlFor,
+  hulp,
   children,
 }: {
   label: string;
   uitleg?: ReactNode;
   htmlFor?: string;
+  /** Tekst voor het i-tje achter de veldnaam. */
+  hulp?: string;
   children: ReactNode;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <label htmlFor={htmlFor} className="text-sm font-medium">
         {label}
+        {hulp && <UitlegIcoon tekst={hulp} />}
       </label>
       {children}
       {uitleg && <p className={`text-xs ${tekstZacht}`}>{uitleg}</p>}
@@ -113,8 +118,10 @@ export function FormulierEditor({
         ) : null}
 
         <section className={kaart}>
-          <h2 className="text-lg font-semibold">Algemeen</h2>
-          <Veld label="Naam (alleen voor jezelf)" htmlFor="naam">
+          <h2 className="text-lg font-semibold">
+            Algemeen <UitlegIcoon tekst="De naam van het formulier en waar het op de website staat." />
+          </h2>
+          <Veld label="Naam (alleen voor jezelf)" htmlFor="naam" hulp="Zo heet het formulier in je eigen lijst. Bezoekers zien dit niet.">
             <input
               id="naam"
               name="naam"
@@ -132,6 +139,7 @@ export function FormulierEditor({
           <Veld
             label="Slug"
             htmlFor="slug"
+            hulp="Het laatste stukje van het webadres van dit formulier. Gebruik kleine letters en streepjes."
             uitleg={
               <>
                 Het webadres wordt <span className="font-mono">/nieuwsbrief/{w.slug || "…"}</span> en de blokcode{" "}
@@ -163,17 +171,21 @@ export function FormulierEditor({
           <div className="flex flex-col gap-2">
             <Vinkje name="actief" checked={w.actief} onChange={(v) => zet("actief", v)}>
               Actief <span className={tekstZacht}>— uit = het formulier verschijnt nergens en aanmelden ermee kan niet.</span>
+              <UitlegIcoon tekst="Aan: bezoekers zien het formulier op de website. Pas na Opslaan." />
             </Vinkje>
             <Vinkje name="eigen_pagina" checked={w.eigen_pagina} onChange={(v) => zet("eigen_pagina", v)}>
               Eigen pagina op /nieuwsbrief/{w.slug || "…"}{" "}
               <span className={tekstZacht}>— handig om te delen via social media of een QR-code.</span>
+              <UitlegIcoon tekst="Het formulier krijgt dan een eigen webpagina. Die link kun je delen." />
             </Vinkje>
           </div>
         </section>
 
         <section className={kaart}>
-          <h2 className="text-lg font-semibold">Teksten</h2>
-          <Veld label="Titel" htmlFor="titel" uitleg="Mag leeg blijven.">
+          <h2 className="text-lg font-semibold">
+            Teksten <UitlegIcoon tekst="Wat bezoekers in het formulier lezen. Rechts zie je hoe het eruitziet." />
+          </h2>
+          <Veld label="Titel" htmlFor="titel" uitleg="Mag leeg blijven." hulp="De kop boven het formulier.">
             <input
               id="titel"
               name="titel"
@@ -183,7 +195,7 @@ export function FormulierEditor({
               className={invoerBreed}
             />
           </Veld>
-          <Veld label="Tekst" htmlFor="tekst" uitleg={OPMAAK_UITLEG}>
+          <Veld label="Tekst" htmlFor="tekst" uitleg={OPMAAK_UITLEG} hulp="Een korte uitleg boven de invulvakjes. Bijvoorbeeld wat mensen krijgen.">
             <textarea
               id="tekst"
               name="tekst"
@@ -194,7 +206,7 @@ export function FormulierEditor({
               className={invoerBreed}
             />
           </Veld>
-          <Veld label="Naamveld">
+          <Veld label="Naamveld" hulp="Kies of bezoekers hun naam moeten, mogen of niet hoeven in te vullen.">
             <div className="flex flex-wrap gap-4 text-sm">
               {NAAM_VELD_MODI.map((m) => (
                 <label key={m} className="flex items-center gap-2">
@@ -211,7 +223,7 @@ export function FormulierEditor({
               ))}
             </div>
           </Veld>
-          <Veld label="Knoptekst" htmlFor="knop">
+          <Veld label="Knoptekst" htmlFor="knop" hulp="Het woord op de knop, bijvoorbeeld ‘Aanmelden’.">
             <input
               id="knop"
               name="knop"
@@ -222,7 +234,7 @@ export function FormulierEditor({
               className={invoerBreed}
             />
           </Veld>
-          <Veld label="Melding na aanmelden" htmlFor="succes_tekst">
+          <Veld label="Melding na aanmelden" htmlFor="succes_tekst" hulp="Deze tekst ziet de bezoeker na het klikken op de knop.">
             <textarea
               id="succes_tekst"
               name="succes_tekst"
@@ -242,6 +254,7 @@ export function FormulierEditor({
           <Veld
             label="Toestemmingstekst"
             htmlFor="toestemming_tekst"
+            hulp="Hiermee zegt de bezoeker ja tegen je nieuwsbrief. Dat is verplicht."
             uitleg={
               <>
                 Staat onder het formulier en wordt bij elke aanmelding (als platte tekst) bewaard als bewijs van toestemming.
@@ -263,9 +276,12 @@ export function FormulierEditor({
         </section>
 
         <section className={kaart}>
-          <h2 className="text-lg font-semibold">Aanmelders</h2>
+          <h2 className="text-lg font-semibold">
+            Aanmelders <UitlegIcoon tekst="Wat er gebeurt met mensen die zich via dit formulier aanmelden." />
+          </h2>
           <Veld
             label="Tags voor nieuwe aanmelders"
+            hulp="Labels die iedereen van dit formulier vanzelf krijgt."
             uitleg="Iedereen die zich via dit formulier aanmeldt krijgt deze tags, zodat je deze groep later apart kunt mailen."
           >
             <TagInvoer name="tags" begin={begin.tags} suggesties={tagSuggesties} />
@@ -273,6 +289,7 @@ export function FormulierEditor({
           <div className="flex flex-col gap-2">
             <Vinkje name="dubbele_opt_in" checked={w.dubbele_opt_in} onChange={(v) => zet("dubbele_opt_in", v)}>
               Dubbele opt-in (aanbevolen)
+              <UitlegIcoon tekst="Nieuwe aanmelders krijgen eerst een mail. Pas als ze daarin klikken, staan ze op de lijst." />
             </Vinkje>
             <p className={`text-xs ${tekstZacht}`}>
               Met dubbele opt-in krijgt een nieuwe aanmelder eerst een mail met een bevestigingslink. Pas na die klik is
@@ -291,14 +308,20 @@ export function FormulierEditor({
         </section>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button className={knop} disabled={bezig || Boolean(slugProbleem)}>
+          <button
+            className={knop}
+            disabled={bezig || Boolean(slugProbleem)}
+            data-uitleg="Bewaart het formulier. Staat ‘Actief’ aan, dan zien bezoekers het meteen."
+          >
             {bezig ? "Bezig…" : id ? "Opslaan" : "Formulier aanmaken"}
           </button>
         </div>
       </form>
 
       <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-6 lg:self-start">
-        <p className={`text-sm font-medium ${tekstZacht}`}>Voorbeeld</p>
+        <p className={`text-sm font-medium ${tekstZacht}`}>
+          Voorbeeld <UitlegIcoon tekst="Zo ziet het formulier eruit. Dit verandert mee terwijl je typt." />
+        </p>
         <div className="rounded-2xl border border-black/10 bg-background px-4 py-8 dark:border-white/15">
           <AanmeldFormulier formulier={w} standaard={standaard} voorbeeld />
         </div>

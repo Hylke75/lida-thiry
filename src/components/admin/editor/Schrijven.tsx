@@ -21,6 +21,7 @@ export function SchrijfTabs({ tab, onTab }: { tab: EditorTab; onTab: (t: EditorT
           aria-selected={tab === t}
           onClick={() => onTab(t)}
           className={`flex-1 rounded-full px-3 py-1.5 ${tab === t ? "bg-kaart font-medium shadow-sm" : tekstZacht}`}
+          data-uitleg={t === "schrijven" ? "Hier typ je de tekst." : "Kijk hoe de tekst eruit gaat zien."}
         >
           {t === "schrijven" ? "Schrijven" : "Voorbeeld"}
         </button>
@@ -46,11 +47,11 @@ export function OpmaakWerkbalk({
   return (
     <div className="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Opmaak">
       {knoppen.map((w) => (
-        <button key={w.knop} type="button" title={w.titel} onMouseDown={(e) => e.preventDefault()} onClick={() => onOpmaak(w.knop)} className={knopKlein}>
+        <button key={w.knop} type="button" data-uitleg={w.titel} onMouseDown={(e) => e.preventDefault()} onClick={() => onOpmaak(w.knop)} className={knopKlein}>
           {w.label}
         </button>
       ))}
-      <button type="button" title="Foto uploaden en op de plek van de cursor invoegen" onMouseDown={(e) => e.preventDefault()} onClick={onFoto} className={knopKlein}>
+      <button type="button" data-uitleg="Zet een foto in de tekst. Hij komt op de plek waar je cursor staat." onMouseDown={(e) => e.preventDefault()} onClick={onFoto} className={knopKlein}>
         📷 Foto
       </button>
       {children}
@@ -78,13 +79,18 @@ export function FotoInvoegen({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-black/10 bg-black/[0.02] p-3 dark:border-white/15 dark:bg-white/5">
-      <Veld label="Korte omschrijving van de foto" htmlFor="foto-alt" uitlegAls={uitlegAls} uitleg="Voor slechtzienden en Google. De foto komt op de plek van de cursor (of vervangt de [foto: …]-regel waar de cursor op staat).">
+      <Veld
+        label="Korte omschrijving van de foto"
+        htmlFor="foto-alt"
+        uitlegAls={uitlegAls}
+        info="Vertel kort wat er op de foto staat. Voor mensen die niet kunnen zien en voor Google."
+        uitleg="Voor slechtzienden en Google. De foto komt op de plek van de cursor (of vervangt de [foto: …]-regel waar de cursor op staat).">
         <input id="foto-alt" value={alt} maxLength={200} onChange={(e) => onAlt(e.target.value)} className={invoerBreed} placeholder={placeholder} />
       </Veld>
       <div className="flex flex-wrap items-start gap-2">
         <FotoUpload soort={soort} map="afbeeldingen" label="Foto kiezen en invoegen" disabled={!alt.trim()} onUrl={(u) => onIngevoegd(u)} />
         <MediaKiezer accept="foto" map={soort} knopTekst="Uit mediabibliotheek" titel="Foto invoegen" onKies={(m) => onIngevoegd(m.url, m.alt)} />
-        <button type="button" onClick={onAnnuleer} className={knopSecundair}>
+        <button type="button" onClick={onAnnuleer} className={knopSecundair} data-uitleg="Sluit dit vak. Er komt geen foto in de tekst.">
           Annuleren
         </button>
       </div>

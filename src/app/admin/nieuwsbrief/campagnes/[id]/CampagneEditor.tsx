@@ -8,6 +8,7 @@ import type { MailInhoud, TypeKeuze } from "../../_editor/regels";
 import { toonDatumTijd, utcNaarAmsterdamInvoer } from "@/lib/datum";
 import { annuleerPlanning, hervat, kiesWinnaarNu, pauzeer, planIn, verzendNu } from "../acties";
 import { invoerBreed, kaart, knop, knopSecundair, tekstZacht, toon } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 /** A/B-test van de opgeslagen campagne. */
 export interface AbStand {
@@ -72,7 +73,9 @@ function Verzenden({
 
   return (
     <section className={`${kaart} border-accent/30`}>
-      <h2 className="text-lg font-semibold">Verzenden</h2>
+      <h2 className="text-lg font-semibold">
+        Verzenden <UitlegIcoon tekst="Stuur de nieuwsbrief nu weg, of kies een dag en tijd." />
+      </h2>
 
       {(status === "concept" || status === "ingepland") && (
         <>
@@ -101,7 +104,13 @@ function Verzenden({
           </p>
 
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={nuVerzenden} disabled={!kanVerzenden} className={knop}>
+            <button
+              type="button"
+              onClick={nuVerzenden}
+              disabled={!kanVerzenden}
+              className={knop}
+              data-uitleg="Alle ontvangers krijgen deze nieuwsbrief. Je krijgt eerst nog een vraag; daarna kan het niet meer terug."
+            >
               {bezig ? "Bezig…" : "Nu verzenden"}
             </button>
           </div>
@@ -109,6 +118,7 @@ function Verzenden({
           <div className="flex flex-col gap-2 border-t border-black/10 pt-4 dark:border-white/15">
             <label htmlFor="moment" className="text-sm font-medium">
               Of plan in (Nederlandse tijd)
+              <UitlegIcoon tekst="Kies wanneer de nieuwsbrief vanzelf weggaat. Tot dan kun je hem nog aanpassen." />
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
@@ -118,11 +128,23 @@ function Verzenden({
                 onChange={(e) => setMoment(e.target.value)}
                 className={`${invoerBreed} sm:max-w-60`}
               />
-              <button type="button" disabled={!kanVerzenden || !moment} onClick={() => voerUit(() => planIn(id, moment))} className={`${knopSecundair} shrink-0`}>
+              <button
+                type="button"
+                disabled={!kanVerzenden || !moment}
+                onClick={() => voerUit(() => planIn(id, moment))}
+                className={`${knopSecundair} shrink-0`}
+                data-uitleg="Bewaart het moment. De nieuwsbrief gaat dan vanzelf weg; nu nog niet."
+              >
                 {status === "ingepland" ? "Nieuw moment opslaan" : "Inplannen"}
               </button>
               {status === "ingepland" && (
-                <button type="button" disabled={bezig} onClick={() => voerUit(() => annuleerPlanning(id))} className={`${knopSecundair} shrink-0`}>
+                <button
+                  type="button"
+                  disabled={bezig}
+                  onClick={() => voerUit(() => annuleerPlanning(id))}
+                  className={`${knopSecundair} shrink-0`}
+                  data-uitleg="De nieuwsbrief gaat dan niet vanzelf weg. Hij blijft bewaard als concept."
+                >
                   Inplannen annuleren
                 </button>
               )}
@@ -149,6 +171,7 @@ function Verzenden({
                 }
               }}
               className={knop}
+              data-uitleg="Kiest nu het onderwerp dat het vaakst geopend werd. De rest van de ontvangers krijgt dan die mail."
             >
               Kies winnaar nu
             </button>
@@ -172,15 +195,31 @@ function Verzenden({
           </p>
           <div className="flex flex-wrap gap-2">
             {status === "bezig" ? (
-              <button type="button" disabled={bezig} onClick={() => voerUit(() => pauzeer(id))} className={knopSecundair}>
+              <button
+                type="button"
+                disabled={bezig}
+                onClick={() => voerUit(() => pauzeer(id))}
+                className={knopSecundair}
+                data-uitleg="Stopt het versturen even. Wie de mail al kreeg, houdt hem. Je kunt later verder."
+              >
                 Pauzeren
               </button>
             ) : (
-              <button type="button" disabled={bezig} onClick={() => voerUit(() => hervat(id))} className={knop}>
+              <button
+                type="button"
+                disabled={bezig}
+                onClick={() => voerUit(() => hervat(id))}
+                className={knop}
+                data-uitleg="Gaat verder met versturen naar de mensen die de mail nog niet kregen."
+              >
                 Verder met versturen
               </button>
             )}
-            <Link href={`/admin/nieuwsbrief/campagnes/${id}/rapport`} className={knopSecundair}>
+            <Link
+              href={`/admin/nieuwsbrief/campagnes/${id}/rapport`}
+              className={knopSecundair}
+              data-uitleg="Zie hoeveel mensen de mail kregen, openden en klikten."
+            >
               Rapport bekijken
             </Link>
           </div>
@@ -190,7 +229,11 @@ function Verzenden({
       {status === "verzonden" && (
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-sm">Deze campagne is verzonden.</p>
-          <Link href={`/admin/nieuwsbrief/campagnes/${id}/rapport`} className={knop}>
+          <Link
+            href={`/admin/nieuwsbrief/campagnes/${id}/rapport`}
+            className={knop}
+            data-uitleg="Zie hoeveel mensen de mail kregen, openden en klikten."
+          >
             Rapport bekijken
           </Link>
         </div>

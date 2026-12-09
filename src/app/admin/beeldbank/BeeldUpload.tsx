@@ -124,6 +124,11 @@ export function BeeldUpload({
         disabled={bezig !== null}
         onClick={() => invoer.current?.click()}
         className={`${knop} w-fit`}
+        data-uitleg={
+          beeldId
+            ? "Kies een nieuwe foto van je computer. Hij komt in plaats van deze, in alle hand-outs."
+            : "Zet een nieuwe foto of tekening van je computer in de beeldbank."
+        }
       >
         {bezig ?? label}
       </button>

@@ -13,6 +13,7 @@ import { AdminNav } from "../../AdminNav";
 import { ActieFormulier } from "../../types/ActieFormulier";
 import { invoer, invoerBreed, kaart, knop, knopGevaar, knopSecundair, tekstUitleg } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import {
   annuleerPlanning,
   betaalTerug,
@@ -174,17 +175,30 @@ export default async function CadeaubonDetail({ params }: { params: Promise<{ id
 
       {betaald && (
         <section className={kaart}>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">Versturen</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">
+            Versturen <UitlegIcoon tekst="Hier stuur je de cadeaubon per mail. Bij elke knop gaat er echt een mail weg." />
+          </h2>
           <div className="flex flex-wrap gap-3">
             <ActieFormulier actie={verstuur} className="flex flex-col gap-1">
               <input type="hidden" name="id" value={bon.id} />
-              <button className={knopSecundair}>{bon.status === "verzonden" ? "Bon opnieuw versturen" : "Bon nu versturen"}</button>
+              <button
+                className={knopSecundair}
+                data-uitleg={
+                  bon.bezorging === "ontvanger" && bon.ontvanger_email
+                    ? "De ontvanger krijgt de cadeaubon nu meteen per mail."
+                    : "De koper krijgt de cadeaubon nu meteen per mail."
+                }
+              >
+                {bon.status === "verzonden" ? "Bon opnieuw versturen" : "Bon nu versturen"}
+              </button>
             </ActieFormulier>
             {bon.bezorging === "ontvanger" && (
               <ActieFormulier actie={verstuur} className="flex flex-col gap-1">
                 <input type="hidden" name="id" value={bon.id} />
                 <input type="hidden" name="kopie" value="1" />
-                <button className={knopSecundair}>Kopie naar koper</button>
+                <button className={knopSecundair} data-uitleg="De koper krijgt zelf ook de cadeaubon per mail. De ontvanger krijgt niets.">
+                  Kopie naar koper
+                </button>
               </ActieFormulier>
             )}
           </div>
@@ -193,7 +207,10 @@ export default async function CadeaubonDetail({ params }: { params: Promise<{ id
               <ActieFormulier actie={wijzigPlanning} className="flex flex-wrap items-end gap-3 text-sm">
                 <input type="hidden" name="id" value={bon.id} />
                 <label className="flex flex-col gap-1">
-                  <span>Geplande verzenddatum</span>
+                  <span>
+                    Geplande verzenddatum{" "}
+                    <UitlegIcoon tekst="Op deze dag gaat de cadeaubon vanzelf per mail naar de ontvanger." />
+                  </span>
                   <input
                     type="date"
                     name="verzend_op"
@@ -203,7 +220,9 @@ export default async function CadeaubonDetail({ params }: { params: Promise<{ id
                     className={invoer}
                   />
                 </label>
-                <button className={knopSecundair}>Datum wijzigen</button>
+                <button className={knopSecundair} data-uitleg="Bewaart de nieuwe dag. Er gaat nu nog geen mail weg.">
+                  Datum wijzigen
+                </button>
               </ActieFormulier>
               <ActieFormulier
                 actie={annuleerPlanning}
@@ -211,7 +230,12 @@ export default async function CadeaubonDetail({ params }: { params: Promise<{ id
                 className="flex flex-col gap-1 text-sm"
               >
                 <input type="hidden" name="id" value={bon.id} />
-                <button className={`w-fit ${knopSecundair}`}>Planning annuleren</button>
+                <button
+                  className={`w-fit ${knopSecundair}`}
+                  data-uitleg="De koper krijgt de bon nu meteen per mail. De ontvanger krijgt niets."
+                >
+                  Planning annuleren
+                </button>
                 <span className={tekstUitleg}>
                   De bon gaat dan niet naar de ontvanger, maar meteen naar de koper, die hem zelf kan doorgeven.
                 </span>
@@ -223,55 +247,86 @@ export default async function CadeaubonDetail({ params }: { params: Promise<{ id
 
       {code && (
         <section className={kaart}>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">Code</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">
+            Code <UitlegIcoon tekst="Met deze code doet iemand de test gratis. Hier zet je hem aan of uit." />
+          </h2>
           <ActieFormulier actie={zetCodeActief} className="flex flex-wrap items-center gap-3 text-sm">
             <input type="hidden" name="id" value={bon.id} />
             <input type="hidden" name="actief" value={code.actief ? "0" : "1"} />
             <span className="text-foreground/70">{code.actief ? "De code werkt." : "De code is geblokkeerd."}</span>
-            <button className={code.actief ? knopGevaar : knopSecundair}>{code.actief ? "Blokkeren" : "Vrijgeven"}</button>
+            <button
+              className={code.actief ? knopGevaar : knopSecundair}
+              data-uitleg={
+                code.actief
+                  ? "De code werkt dan niet meer. Je kunt hem later weer vrijgeven. Er gaat geen mail."
+                  : "De code werkt dan weer. Er gaat geen mail."
+              }
+            >
+              {code.actief ? "Blokkeren" : "Vrijgeven"}
+            </button>
           </ActieFormulier>
           <ActieFormulier actie={wijzigGeldigheid} className="flex flex-wrap items-end gap-3 text-sm">
             <input type="hidden" name="id" value={bon.id} />
             <label className="flex flex-col gap-1">
-              <span>Geldig tot en met</span>
+              <span>
+                Geldig tot en met <UitlegIcoon tekst="Tot en met deze dag werkt de code. Daarna niet meer." />
+              </span>
               <input type="date" name="geldig_tot" required min={vandaag} defaultValue={geldigTot} className={invoer} />
             </label>
-            <button className={knopSecundair}>Geldigheid opslaan</button>
+            <button className={knopSecundair} data-uitleg="Bewaart de nieuwe datum. De klant krijgt hier geen mail over.">
+              Geldigheid opslaan
+            </button>
           </ActieFormulier>
         </section>
       )}
 
       <details className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
-        <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70">
+        <summary
+          className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70"
+          data-uitleg="Klik om een fout in een naam of e-mailadres te verbeteren. Er gaat geen mail."
+        >
           Namen en e-mailadressen corrigeren
         </summary>
         <ActieFormulier actie={wijzigAdressen} bewaakWijzigingen className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <input type="hidden" name="id" value={bon.id} />
           <label className="flex flex-col gap-1 text-sm">
-            <span>Naam koper</span>
+            <span>
+              Naam koper <UitlegIcoon tekst="Wie de cadeaubon heeft gekocht en betaald." />
+            </span>
             <input name="koper_naam" required defaultValue={bon.koper_naam} className={invoerBreed} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span>E-mail koper</span>
+            <span>
+              E-mail koper <UitlegIcoon tekst="Hier gaan de factuur en mails voor de koper naartoe." />
+            </span>
             <input name="koper_email" type="email" required defaultValue={bon.koper_email} className={invoerBreed} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span>Naam ontvanger</span>
+            <span>
+              Naam ontvanger <UitlegIcoon tekst="Voor wie de cadeaubon is. Deze naam staat op de bon." />
+            </span>
             <input name="ontvanger_naam" defaultValue={bon.ontvanger_naam ?? ""} className={invoerBreed} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span>E-mail ontvanger</span>
+            <span>
+              E-mail ontvanger <UitlegIcoon tekst="Hier gaat de cadeaubon naartoe, als de koper koos voor versturen naar de ontvanger." />
+            </span>
             <input name="ontvanger_email" type="email" defaultValue={bon.ontvanger_email ?? ""} className={invoerBreed} />
           </label>
           <div className="sm:col-span-2">
-            <button className={knop}>Opslaan</button>
+            <button className={knop} data-uitleg="Bewaart de namen en adressen. Er gaat geen mail; is de bon al weg, stuur hem dan opnieuw.">
+              Opslaan
+            </button>
           </div>
         </ActieFormulier>
       </details>
 
       {magTerugbetalen && betaald && rest > 0 && (
         <details className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
-          <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70">
+          <summary
+            className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70"
+            data-uitleg="Klik om geld terug te geven aan de koper. Er gebeurt nog niets."
+          >
             Terugbetalen
           </summary>
           <ActieFormulier
@@ -295,16 +350,21 @@ export default async function CadeaubonDetail({ params }: { params: Promise<{ id
                 <input type="radio" name="omvang" value="deel" />
                 Een deel: €
                 <input name="bedrag" inputMode="decimal" placeholder="10,00" aria-label="Bedrag in euro" className={`${invoer} w-28`} />
+                <UitlegIcoon tekst="Wil je niet alles teruggeven? Kies dit en vul het bedrag in." />
               </label>
             </fieldset>
             <label className="flex flex-col gap-1">
-              <span>Reden (komt op de creditnota en bij Mollie)</span>
+              <span>
+                Reden (komt op de creditnota en bij Mollie){" "}
+                <UitlegIcoon tekst="De koper ziet deze tekst op het bewijs van terugbetaling. Je mag het leeg laten." />
+              </span>
               <input name="reden" maxLength={200} className={invoerBreed} />
             </label>
             <label className="flex items-start gap-2">
               <input type="checkbox" name="toegang_behouden" value="1" className="mt-1" />
               <span>
                 Code laten werken
+                <UitlegIcoon tekst="Met vinkje kan de code nog gebruikt worden. Zonder vinkje niet meer." />
                 <span className={`block ${tekstUitleg}`}>
                   Alleen van belang bij een volledige terugbetaling: zonder vinkje wordt de code geblokkeerd.
                 </span>
@@ -313,9 +373,12 @@ export default async function CadeaubonDetail({ params }: { params: Promise<{ id
             <label className="flex items-center gap-2">
               <input type="checkbox" name="mailen" value="1" defaultChecked />
               Creditnota naar {bon.koper_email} mailen
+              <UitlegIcoon tekst="Met vinkje krijgt de koper een mail met het bewijs van terugbetaling. Zonder vinkje niet." />
             </label>
             <div>
-              <button className={knopGevaar}>Terugbetalen</button>
+              <button className={knopGevaar} data-uitleg="Het geld gaat terug naar de koper. Dit kun je niet terugdraaien.">
+                Terugbetalen
+              </button>
             </div>
           </ActieFormulier>
         </details>

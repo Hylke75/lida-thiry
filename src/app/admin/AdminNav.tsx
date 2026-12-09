@@ -6,6 +6,9 @@ import { BerichtenTeller } from "./BerichtenTeller";
 import { PreviewWaarschuwing } from "./PreviewWaarschuwing";
 import { PwaRegistratie } from "./PwaRegistratie";
 import { ZoekVeld } from "./ZoekVeld";
+import { UitlegBel } from "@/components/admin/UitlegBel";
+import { PaginaUitleg } from "@/components/admin/PaginaUitleg";
+import { PAGINA_UITLEG } from "@/lib/admin-uitleg";
 
 interface NavLink {
   href: string;
@@ -147,6 +150,17 @@ function actieveLink(pad: string | undefined): string | undefined {
   return ALLE_HREFS.filter((h) => h !== "/admin" && pad.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0];
 }
 
+/** Korte uitleg bij een menulink (het wolkje bij hover). */
+function linkUitleg(href: string): string | undefined {
+  return (PAGINA_UITLEG as Record<string, { kort: string }>)[href]?.kort;
+}
+
+/** Uitleg bij een groep in de zijbalk: wat je onder elke link vindt. */
+function groepUitleg(g: NavGroep): string {
+  if (g.links.length === 1) return linkUitleg(g.links[0].href) ?? g.label;
+  return g.links.map((l) => `${l.label}: ${linkUitleg(l.href) ?? ""}`).join("\n");
+}
+
 function groepIsActief(g: NavGroep, actief: string | undefined): boolean {
   return g.links.some((l) => l.href === actief);
 }
@@ -258,6 +272,8 @@ function ZijbalkGroep({ g, actief }: { g: NavGroep; actief: string | undefined }
       <Link
         href={g.links[0].href}
         aria-current={open ? (enkel || actief === g.links[0].href ? "page" : "true") : undefined}
+        data-uitleg={groepUitleg(g)}
+        data-uitleg-kant="rechts"
         className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition-colors ${
           open
             ? "bg-accent font-medium text-background"
@@ -275,6 +291,8 @@ function ZijbalkGroep({ g, actief }: { g: NavGroep; actief: string | undefined }
               <Link
                 href={l.href}
                 aria-current={actief === l.href ? "page" : undefined}
+                data-uitleg={linkUitleg(l.href)}
+                data-uitleg-kant="rechts"
                 className={`block rounded-lg px-3 py-1.5 text-sm ${
                   actief === l.href
                     ? "bg-accent-zacht font-medium text-accent"
@@ -306,6 +324,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
   const beginHref = groepen[0]?.links[0]?.href ?? "/admin/beveiliging";
   const huidigeGroep = groepen.find((g) => groepIsActief(g, actief));
   const huidigeLink = huidigeGroep?.links.find((l) => l.href === actief);
+  const metUitleg = Boolean(ik && ik.mfa === "ok");
 
   // Zijbalk: groepen per sectie, in de volgorde van GROEPEN; "onder" komt onderaan.
   const secties: { titel: string | null; groepen: NavGroep[] }[] = [];
@@ -359,6 +378,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
       </aside>
 
       <header className="flex flex-col gap-3 border-b border-black/10 pb-4 dark:border-white/15">
+        <UitlegBel />
         <PwaRegistratie />
         <PreviewWaarschuwing />
         {/* Telefoon en tablet: compacte balk met uitklapmenu. */}
@@ -386,6 +406,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
                   key={g.label}
                   href={g.links[0].href}
                   aria-current={actief === g.links[0].href ? "page" : undefined}
+                  data-uitleg={linkUitleg(g.links[0].href)}
                   className={`${pil(actief === g.links[0].href)} flex w-fit items-center gap-2`}
                 >
                   <Icoon naam={g.icoon} />
@@ -403,6 +424,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
                         key={l.href}
                         href={l.href}
                         aria-current={actief === l.href ? "page" : undefined}
+                        data-uitleg={linkUitleg(l.href)}
                         className={pil(actief === l.href)}
                       >
                         {l.label}
@@ -416,9 +438,11 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
             <Uitloggen className="border-t border-black/10 pt-2 dark:border-white/15" />
           </nav>
         </details>
+        {metUitleg && <div className="lg:hidden"><PaginaUitleg /></div>}
 
         {/* Groot scherm: waar je bent en het zoekvak (de menu-items staan in de zijbalk). */}
         <div className="hidden items-center justify-between gap-4 lg:flex">
+          <div className="flex min-w-0 items-center gap-3">
           <p className="text-sm text-foreground/70">
             {huidigeGroep ? (
               <>
@@ -434,6 +458,8 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
               "Beheer"
             )}
           </p>
+          {metUitleg && <PaginaUitleg />}
+          </div>
           {metZoeken && <ZoekVeld className="w-full max-w-sm" />}
         </div>
       </header>

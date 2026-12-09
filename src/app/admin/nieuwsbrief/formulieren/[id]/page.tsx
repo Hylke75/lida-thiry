@@ -16,6 +16,7 @@ import { FormulierenKop } from "../Kop";
 import { BevestigVerzend, Kopieer } from "../onderdelen";
 import { kaart, knopGevaarKlein, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -56,16 +57,28 @@ export default async function FormulierBewerken({
             <form action={zetFormulierActief}>
               <input type="hidden" name="id" value={f.id} />
               <input type="hidden" name="actief" value={String(!f.actief)} />
-              <button className={knopKlein}>{f.actief ? "Uitzetten" : "Aanzetten"}</button>
+              <button
+                className={knopKlein}
+                data-uitleg={
+                  f.actief
+                    ? "Haalt het formulier van de website. Aanmelden ermee kan dan niet meer."
+                    : "Zet het formulier op de website, zodat mensen zich kunnen aanmelden."
+                }
+              >
+                {f.actief ? "Uitzetten" : "Aanzetten"}
+              </button>
             </form>
             <form action={dupliceerFormulier}>
               <input type="hidden" name="id" value={f.id} />
-              <button className={knopKlein}>Dupliceren</button>
+              <button className={knopKlein} data-uitleg="Maakt een kopie van dit formulier. De kopie staat eerst uit.">
+                Dupliceren
+              </button>
             </form>
             <form action={verwijderFormulier}>
               <input type="hidden" name="id" value={f.id} />
               <BevestigVerzend
                 className={knopGevaarKlein}
+                uitleg="Gooit het formulier weg. Wie zich ermee aanmeldde, blijft wel op de nieuwsbrief."
                 bevestiging={`Formulier “${f.naam}” verwijderen?\n\nDe ${t?.totaal ?? 0} contact(en) die zich hiermee aanmeldden blijven gewoon aangemeld, met hun gegevens, tags en toestemming. Alleen de koppeling met dit formulier verdwijnt. De eigen pagina en de blokcode werken daarna niet meer.\n\nDit kun je niet ongedaan maken.`}
               >
                 Verwijderen
@@ -81,15 +94,21 @@ export default async function FormulierBewerken({
       <section className={kaart}>
         <dl className="grid grid-cols-3 gap-x-4 text-sm sm:max-w-md">
           <div>
-            <dt className={`text-xs ${tekstZacht}`}>Aanmeldingen</dt>
+            <dt className={`text-xs ${tekstZacht}`}>
+              Aanmeldingen <UitlegIcoon tekst="Zoveel mensen meldden zich via dit formulier aan." />
+            </dt>
             <dd className="font-semibold tabular-nums">{(t?.totaal ?? 0).toLocaleString("nl-NL")}</dd>
           </div>
           <div>
-            <dt className={`text-xs ${tekstZacht}`}>Laatste 30 dagen</dt>
+            <dt className={`text-xs ${tekstZacht}`}>
+              Laatste 30 dagen <UitlegIcoon tekst="Zoveel aanmeldingen kwamen er de laatste 30 dagen bij." />
+            </dt>
             <dd className="font-semibold tabular-nums">{(t?.recent ?? 0).toLocaleString("nl-NL")}</dd>
           </div>
           <div>
-            <dt className={`text-xs ${tekstZacht}`}>Bevestigd</dt>
+            <dt className={`text-xs ${tekstZacht}`}>
+              Bevestigd <UitlegIcoon tekst="Hoeveel procent ook op de link in de bevestigingsmail klikte." />
+            </dt>
             <dd className="font-semibold tabular-nums">{bevestigdPercentage(t)}</dd>
           </div>
         </dl>
@@ -105,7 +124,10 @@ export default async function FormulierBewerken({
             <span className={tekstZacht}>Geen eigen pagina.</span>
           )}
           <span className="flex flex-wrap items-center gap-2">
-            <span className={`text-xs ${tekstZacht}`}>Op een pagina zetten (op een eigen regel in Beheer → Pagina&apos;s):</span>
+            <span className={`text-xs ${tekstZacht}`}>
+              Op een pagina zetten (op een eigen regel in Beheer → Pagina&apos;s):
+              <UitlegIcoon tekst="Kopieer deze code en plak hem op een pagina. Daar verschijnt dan het formulier." />
+            </span>
             <Kopieer tekst={blokCode(f.slug)} />
           </span>
           {paginas.length > 0 && (

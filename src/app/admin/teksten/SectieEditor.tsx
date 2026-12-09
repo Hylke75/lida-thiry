@@ -8,6 +8,7 @@ import { Geschiedenis } from "../versies/Geschiedenis";
 import { zetTekstVersieTerug } from "../versies/acties";
 import { slaSectieOp, zetSectieTerug } from "./acties";
 import { invoerBreed, kaartVlak, knop, knopKlein, toon } from "@/components/admin/stijl";
+import { MetUitleg, UitlegIcoon } from "@/components/admin/Uitleg";
 
 type Item = Record<string, string>;
 type Waarden = Record<string, string | Item[]>;
@@ -40,14 +41,21 @@ function EnkelInvoer({
           onChange={(e) => onChange(e.target.value)}
           className={invoerBreed}
         />
-        <MediaKiezer
-          onKies={({ url }) => onChange(url)}
-          accept="foto"
-          knopTekst="Kies of upload"
-          knopKlasse={`${knopKlein} shrink-0 self-start sm:self-auto`}
-        />
+        <MetUitleg tekst="Kies een foto die je al hebt. Of zet een nieuwe foto van je computer erbij.">
+          <MediaKiezer
+            onKies={({ url }) => onChange(url)}
+            accept="foto"
+            knopTekst="Kies of upload"
+            knopKlasse={`${knopKlein} shrink-0 self-start sm:self-auto`}
+          />
+        </MetUitleg>
         {waarde && (
-          <button type="button" onClick={() => onChange("")} className={`${knopKlein} shrink-0 self-start sm:self-auto`}>
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            className={`${knopKlein} shrink-0 self-start sm:self-auto`}
+            data-uitleg="Maakt dit veld leeg. Na Opslaan staat er geen foto meer."
+          >
             Weghalen
           </button>
         )}
@@ -78,7 +86,12 @@ function EnkelInvoer({
           Opmaak: <code>## Kop</code> · <code>- opsomming</code> · <code>**vet**</code> ·{" "}
           <code>[tekst](https://…)</code> · lege regel = nieuwe alinea
         </span>
-        <button type="button" onClick={() => setVoorbeeld((v) => !v)} className={knopKlein}>
+        <button
+          type="button"
+          onClick={() => setVoorbeeld((v) => !v)}
+          className={knopKlein}
+          data-uitleg={voorbeeld ? "Terug naar het typen." : "Kijk hoe de tekst eruit gaat zien, met koppen en dikke letters."}
+        >
           {voorbeeld ? "Bewerken" : "Voorbeeld"}
         </button>
       </div>
@@ -129,7 +142,11 @@ function LijstInvoer({
               {naam} {i + 1}
             </legend>
             <div className="flex gap-1">
-              <button type="button" onClick={() => verplaats(i, -1)} disabled={i === 0} className={knopKlein} aria-label={`${naam} ${i + 1} omhoog`}>
+              <button type="button" onClick={() => verplaats(i, -1)} disabled={i === 0}
+                className={knopKlein}
+                aria-label={`${naam} ${i + 1} omhoog`}
+                data-uitleg="Zet dit stuk eerder in de lijst. Klik daarna op Opslaan."
+              >
                 ↑
               </button>
               <button
@@ -138,6 +155,7 @@ function LijstInvoer({
                 disabled={i === items.length - 1}
                 className={knopKlein}
                 aria-label={`${naam} ${i + 1} omlaag`}
+                data-uitleg="Zet dit stuk later in de lijst. Klik daarna op Opslaan."
               >
                 ↓
               </button>
@@ -146,6 +164,7 @@ function LijstInvoer({
                 onClick={() => onChange(items.filter((_, j) => j !== i))}
                 disabled={items.length <= (veld.min ?? 0)}
                 className={`${knopKlein} text-red-700 dark:text-red-300`}
+                data-uitleg="Haalt dit stuk uit de lijst. Pas na Opslaan is het echt weg."
               >
                 Verwijderen
               </button>
@@ -167,7 +186,12 @@ function LijstInvoer({
       ))}
       {items.length < max && (
         <div>
-          <button type="button" onClick={voegToe} className="rounded-full border border-accent/40 px-4 py-1.5 text-sm text-accent hover:bg-accent-zacht">
+          <button
+            type="button"
+            onClick={voegToe}
+            className="rounded-full border border-accent/40 px-4 py-1.5 text-sm text-accent hover:bg-accent-zacht"
+            data-uitleg="Maakt een nieuw, leeg stuk onderaan de lijst. Vul het in en klik op Opslaan."
+          >
             + {naam} toevoegen
           </button>
         </div>
@@ -247,11 +271,19 @@ export function SectieEditor({
           </div>
           <div className="flex flex-wrap gap-1.5 text-xs">
             {bevatPlaceholder(waarden) && (
-              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
+              <span
+                className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200"
+                data-uitleg="Er staat nog een plek in met [aan te vullen]. Vul die in met je eigen tekst."
+              >
                 Nog aan te vullen
               </span>
             )}
             <span
+              data-uitleg={
+                aangepast
+                  ? "Je hebt hier zelf een tekst geschreven. Die staat nu op de site."
+                  : "Hier staat nog de tekst die er vanaf het begin stond."
+              }
               className={`rounded-full px-2.5 py-1 ${
                 aangepast
                   ? "bg-accent-zacht text-accent"
@@ -265,7 +297,10 @@ export function SectieEditor({
 
         {sectie.variabelen && (
           <div className="rounded-lg bg-black/[0.03] px-4 py-3 text-xs leading-relaxed text-foreground/70 dark:bg-white/5">
-            <p className="font-medium">Invulwaarden die je in deze teksten kunt gebruiken:</p>
+            <p className="font-medium">
+              Invulwaarden die je in deze teksten kunt gebruiken:
+              <UitlegIcoon tekst="Typ zo'n woord met de { } erbij. De site zet er dan vanzelf het juiste in, zoals een naam." />
+            </p>
             <ul className="mt-1">
               {Object.entries(sectie.variabelen).map(([naam, uitleg]) => (
                 <li key={naam}>
@@ -322,6 +357,7 @@ export function SectieEditor({
           <button
             disabled={bezig || !gewijzigd}
             className={knop}
+            data-uitleg="Bewaart de teksten van dit blok. Bezoekers zien de nieuwe tekst meteen."
           >
             {bezig ? "Bezig…" : "Opslaan"}
           </button>
@@ -339,6 +375,7 @@ export function SectieEditor({
               onClick={terugzetten}
               disabled={bezig}
               className="ml-auto text-xs text-foreground/70 underline underline-offset-4 hover:text-black/80"
+              data-uitleg="Zet de tekst terug zoals hij eerst was. Je eigen tekst vind je nog bij Geschiedenis."
             >
               Standaardtekst terugzetten
             </button>

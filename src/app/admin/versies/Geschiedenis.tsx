@@ -7,6 +7,7 @@ import { Melding } from "../Melding";
 import { haalVersies, vergelijkVersie } from "./acties";
 import { TIJDZONE } from "@/lib/datum";
 import { knop, knopSecundair, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 const datumTijd = new Intl.DateTimeFormat("nl-NL", {
   dateStyle: "medium",
@@ -166,7 +167,9 @@ export function Geschiedenis({
 
   return (
     <>
-      <button type="button" onClick={openen} className={knopKlasse} title="Eerdere versies bekijken en terugzetten">
+      <button type="button" onClick={openen} className={knopKlasse}
+        data-uitleg="Bekijk oudere versies van deze tekst. Je kunt een oude versie terugzetten."
+      >
         {knopTekst}
       </button>
       {open && (
@@ -181,8 +184,9 @@ export function Geschiedenis({
             <div className="flex items-center justify-between gap-2">
               <h2 id="geschiedenis-titel" className="text-lg font-semibold">
                 Geschiedenis
+                <UitlegIcoon tekst="Elke keer dat je opslaat, wordt de oude tekst bewaard. Hier kun je die terughalen." />
               </h2>
-              <button type="button" onClick={() => setOpen(false)} className={knopSecundair}>
+              <button type="button" onClick={() => setOpen(false)} className={knopSecundair} data-uitleg="Sluit dit venster. Er verandert niets.">
                 Sluiten
               </button>
             </div>
@@ -207,7 +211,10 @@ export function Geschiedenis({
               <ul className="flex min-w-0 flex-col gap-2">
                 {versies.map((v) => (
                   <li key={v.id} className="flex min-w-0 flex-col gap-3 rounded-xl border border-black/10 p-3 dark:border-white/15">
-                    <button type="button" onClick={() => void kies(v.id)} aria-expanded={gekozen === v.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-left">
+                    <button type="button" onClick={() => void kies(v.id)} aria-expanded={gekozen === v.id}
+                      className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-left"
+                      data-uitleg="Klik om te zien wat er anders is dan nu."
+                    >
                       <span className="font-medium">{datumTijd.format(new Date(v.op))}</span>
                       <span className={`min-w-0 text-sm ${tekstZacht}`}>
                         {v.omschrijving || "Opgeslagen"}
@@ -222,6 +229,7 @@ export function Geschiedenis({
                           onClick={() => void terugzetten(v)}
                           disabled={bezig}
                           className={`${knop} w-fit`}
+                          data-uitleg="Zet deze oude versie terug. De tekst van nu wordt eerst bewaard, dus je kunt dit weer ongedaan maken."
                         >
                           {bezig ? "Bezig…" : "Deze versie terugzetten"}
                         </button>

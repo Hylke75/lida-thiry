@@ -27,10 +27,20 @@ export function AiVoorstelPaneel({ ai, paneel }: { ai: AiHulp; paneel: RefObject
               Voorstel van de AI: {BEWERKING_LABEL[aiTekst.bewerking].toLowerCase()} {aiTekst.geheel ? "(hele tekst)" : "(selectie)"}
             </h2>
             <div className="flex gap-2">
-              <button type="button" onClick={() => ai.setAiTekst(null)} className={knopSecundair}>
+              <button
+                type="button"
+                onClick={() => ai.setAiTekst(null)}
+                className={knopSecundair}
+                data-uitleg="Gooit het voorstel weg. Je eigen tekst blijft zoals hij was."
+              >
                 Annuleren
               </button>
-              <button type="button" onClick={ai.aiOvernemen} className={knop}>
+              <button
+                type="button"
+                onClick={ai.aiOvernemen}
+                className={knop}
+                data-uitleg="Zet het voorstel in je tekst. Klik daarna op Opslaan om het te bewaren."
+              >
                 Overnemen
               </button>
             </div>
@@ -70,6 +80,7 @@ export function AiWerkbalk({ ai }: { ai: AiHulp }) {
           disabled={Boolean(ai.aiBezig)}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => void ai.aiHerschrijf(b)}
+          data-uitleg={`De computer maakt een voorstel: ${BEWERKING_LABEL[b].toLowerCase()}. Jij kiest daarna of je het wilt.`}
           className={`${knopKlein} border-violet-300 text-violet-900 dark:border-violet-700 dark:text-violet-200`}
         >
           {BEWERKING_LABEL[b]}

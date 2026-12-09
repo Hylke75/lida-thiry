@@ -19,6 +19,7 @@ import { Groeigrafiek } from "./Groeigrafiek";
 import { verwerkWachtrijNu } from "./acties";
 import { kaartVlak, knop, knopSecundair } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 // Ook de verzendronde na het laden (after) en de knop "Wachtrij nu verwerken"
@@ -100,10 +101,13 @@ async function campagneCijfers(supabase: Supabase, id: string): Promise<Campagne
   return { verzonden, geopend, geklikt };
 }
 
-function Kaart({ titel, waarde, sub }: { titel: string; waarde: string; sub: string }) {
+function Kaart({ titel, waarde, sub, uitleg }: { titel: string; waarde: string; sub: string; uitleg: string }) {
   return (
     <div className={`${kaartVlak} flex flex-col gap-1`}>
-      <span className="text-xs uppercase tracking-wide text-foreground/70">{titel}</span>
+      <span className="text-xs uppercase tracking-wide text-foreground/70">
+        {titel}
+        <UitlegIcoon tekst={uitleg} />
+      </span>
       <span className="font-serif text-3xl tabular-nums">{waarde}</span>
       <span className="text-xs text-foreground/70">{sub}</span>
     </div>
@@ -255,16 +259,32 @@ export default async function NieuwsbriefOverzicht() {
         titel="Nieuwsbrief"
         acties={
           <>
-            <Link href="/admin/nieuwsbrief/campagnes" className={knop}>
+            <Link
+              href="/admin/nieuwsbrief/campagnes"
+              className={knop}
+              data-uitleg="Een campagne is één nieuwsbrief die je maakt en verstuurt. Hier begin je een nieuwe."
+            >
               Nieuwe campagne
             </Link>
-            <Link href="/admin/nieuwsbrief/contacten" className={knopSecundair}>
+            <Link
+              href="/admin/nieuwsbrief/contacten"
+              className={knopSecundair}
+              data-uitleg="Iedereen die op je nieuwsbrief staat. Hier voeg je mensen toe of haal je ze weg."
+            >
               Contacten
             </Link>
-            <Link href="/admin/nieuwsbrief/automatisch" className={knopSecundair}>
+            <Link
+              href="/admin/nieuwsbrief/automatisch"
+              className={knopSecundair}
+              data-uitleg="Mails die vanzelf weggaan, bijvoorbeeld een welkomstmail na aanmelden."
+            >
               Automatische mails
             </Link>
-            <Link href="/admin/nieuwsbrief/afleverbaarheid" className={knopSecundair}>
+            <Link
+              href="/admin/nieuwsbrief/afleverbaarheid"
+              className={knopSecundair}
+              data-uitleg="Controleer of je mails goed aankomen en niet bij spam belanden."
+            >
               Afleverbaarheid
             </Link>
           </>
@@ -276,19 +296,23 @@ export default async function NieuwsbriefOverzicht() {
           titel="Aangemeld"
           waarde={aangemeld.toLocaleString("nl-NL")}
           sub="contacten die de nieuwsbrief krijgen"
+          uitleg="Zoveel mensen krijgen je volgende nieuwsbrief."
         />
         <Kaart
           titel="Groei 30 dagen"
           waarde={`${netto >= 0 ? "+" : "−"}${Math.abs(netto).toLocaleString("nl-NL")}`}
           sub={`${dertig.nieuw} nieuw, ${dertig.weg} vertrokken`}
+          uitleg="Nieuwe aanmeldingen min afmeldingen in de laatste 30 dagen."
         />
         <Kaart
           titel="Afmeldingen"
           waarde={dertig.weg.toLocaleString("nl-NL")}
           sub="laatste 30 dagen, incl. bounces en klachten"
+          uitleg="Mensen die geen nieuwsbrief meer krijgen. Ook als hun mailadres niet werkte of ze klaagden."
         />
         <Kaart
           titel="Open / klik"
+          uitleg="Hoeveel procent je mail opende, en hoeveel procent op een link klikte."
           waarde={gemiddeld.open == null ? "–" : `${pct(gemiddeld.open)}`}
           sub={
             gemiddeld.open == null
@@ -306,7 +330,9 @@ export default async function NieuwsbriefOverzicht() {
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg">Recente campagnes</h2>
+          <h2 className="text-lg">
+            Recente campagnes <UitlegIcoon tekst="Je laatste nieuwsbrieven. Klik erop om ze te bekijken of af te maken." />
+          </h2>
           <Link href="/admin/nieuwsbrief/campagnes" className="text-sm text-accent underline underline-offset-4">
             Alle campagnes →
           </Link>
@@ -360,7 +386,9 @@ export default async function NieuwsbriefOverzicht() {
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg">Actieve automatische mails</h2>
+          <h2 className="text-lg">
+            Actieve automatische mails <UitlegIcoon tekst="Deze mails gaan nu vanzelf weg, zonder dat jij iets doet." />
+          </h2>
           <Link href="/admin/nieuwsbrief/automatisch" className="text-sm text-accent underline underline-offset-4">
             Alle automatische mails →
           </Link>
@@ -402,21 +430,28 @@ export default async function NieuwsbriefOverzicht() {
       >
         <h2 id="wachtrij-kop" className="text-lg">
           Verzenden
+          <UitlegIcoon tekst="Mails gaan niet allemaal tegelijk weg. Hier zie je hoeveel er nog wachten." />
         </h2>
         <dl className="grid grid-cols-3 gap-3 text-sm">
           <div className="flex flex-col">
-            <dt className="text-xs uppercase tracking-wide text-foreground/70">In de wachtrij</dt>
+            <dt className="text-xs uppercase tracking-wide text-foreground/70">
+              In de wachtrij <UitlegIcoon tekst="Mails die klaarstaan, maar nog niet zijn verstuurd." />
+            </dt>
             <dd className="font-serif text-2xl tabular-nums">{wachtrij.toLocaleString("nl-NL")}</dd>
           </div>
           <div className="flex flex-col">
-            <dt className="text-xs uppercase tracking-wide text-foreground/70">Vandaag verzonden</dt>
+            <dt className="text-xs uppercase tracking-wide text-foreground/70">
+              Vandaag verzonden <UitlegIcoon tekst="Er mogen maar zoveel nieuwsbriefmails per dag weg. De rest gaat morgen." />
+            </dt>
             <dd className="font-serif text-2xl tabular-nums">
               {verzonden24u.toLocaleString("nl-NL")}
               <span className="font-sans text-sm text-foreground/70"> / {maxPerDag} per dag</span>
             </dd>
           </div>
           <div className="flex flex-col">
-            <dt className="text-xs uppercase tracking-wide text-foreground/70">Mislukt</dt>
+            <dt className="text-xs uppercase tracking-wide text-foreground/70">
+              Mislukt <UitlegIcoon tekst="Mails die niet verstuurd konden worden. Bij de campagne kun je ze opnieuw proberen." />
+            </dt>
             <dd className={`font-serif text-2xl tabular-nums ${mislukt > 0 ? "text-red-700 dark:text-red-300" : ""}`}>
               {mislukt.toLocaleString("nl-NL")}
             </dd>
@@ -430,10 +465,9 @@ export default async function NieuwsbriefOverzicht() {
         )}
         {maxPerDag > VEILIGE_LIMIET_GRATIS && (
           <p className="text-sm text-amber-700 dark:text-amber-300">
-            Let op: Resend telt álle mails mee, ook bevestigingen van bestellingen, afspraken en contactberichten. Op het
-            gratis Resend-abonnement (100 mails per dag in totaal) laat een daglimiet van {maxPerDag} te weinig ruimte
-            over voor die mails. Houd ongeveer 30% van je Resend-limiet vrij (bij het gratis abonnement: hooguit{" "}
-            {VEILIGE_LIMIET_GRATIS}); dit stel je in bij Instellingen.
+            Let op: je mailbedrijf (Resend) telt álle mails mee, ook mails over bestellingen, afspraken en berichten. Met
+            het gratis abonnement mag je 100 mails per dag sturen. Bij {maxPerDag} nieuwsbriefmails blijft er te weinig
+            over voor die andere mails. Kies bij Instellingen hooguit {VEILIGE_LIMIET_GRATIS}.
           </p>
         )}
         {mislukt > 0 && (
@@ -443,7 +477,10 @@ export default async function NieuwsbriefOverzicht() {
         )}
 
         <ActieFormulier actie={verwerkWachtrijNu} className="flex flex-wrap items-center gap-3">
-          <button className="rounded-full border border-accent/40 px-4 py-2 text-sm font-medium text-accent hover:bg-accent-zacht disabled:opacity-50">
+          <button
+            className="rounded-full border border-accent/40 px-4 py-2 text-sm font-medium text-accent hover:bg-accent-zacht disabled:opacity-50"
+            data-uitleg="Verstuurt de wachtende mails nu meteen, in plaats van morgenochtend. Ontvangers krijgen ze dan direct."
+          >
             Wachtrij nu verwerken
           </button>
           <span className="text-xs text-foreground/70">

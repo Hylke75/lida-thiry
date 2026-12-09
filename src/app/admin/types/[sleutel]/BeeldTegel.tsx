@@ -85,7 +85,7 @@ export function BeeldTegel({
             className={knopKlein}
             disabled={eerste}
             aria-label="Naar links"
-            title="Naar links"
+            data-uitleg="Schuift deze foto één plek naar voren."
           >
             ←
           </button>
@@ -98,7 +98,7 @@ export function BeeldTegel({
             className={knopKlein}
             disabled={laatste}
             aria-label="Naar rechts"
-            title="Naar rechts"
+            data-uitleg="Schuift deze foto één plek naar achteren."
           >
             →
           </button>
@@ -111,6 +111,7 @@ export function BeeldTegel({
           <Verborgen waarden={waarden} />
           <button
             className={`${knopKlein} hover:!border-red-600 hover:!text-red-700`}
+            data-uitleg={`Haalt de foto hier weg, alleen in ${sleutel}. Hij blijft in de beeldbank.`}
           >
             Uit sectie halen
           </button>
@@ -119,6 +120,7 @@ export function BeeldTegel({
       <Link
         href={`/admin/beeldbank/${b.beeld_id}`}
         className="text-xs text-accent underline-offset-4 hover:underline"
+        data-uitleg="Opent de foto in de beeldbank. Vervang je hem daar, dan verandert hij overal."
       >
         {ookIn.length
           ? `Vervangen in beeldbank (verandert in ${ookIn.length + 1} hand-outs)`

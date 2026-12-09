@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { tekstZacht, toon } from "../stijl";
+import { UitlegIcoon } from "../Uitleg";
 import { tellerKlasse } from "./regels";
 
 // Kleine bouwstenen die de blog- en pagina-editor delen.
@@ -46,10 +47,13 @@ export function Veld({
   teller,
   uitleg,
   uitlegAls = "p",
+  info,
   children,
 }: {
   label: string;
   htmlFor: string;
+  /** Korte uitleg in een i-tje achter het label (waar het verschijnt, wat het doet). */
+  info?: string;
   teller?: ReactNode;
   uitleg?: ReactNode;
   uitlegAls?: "p" | "div";
@@ -61,6 +65,7 @@ export function Veld({
       <div className="flex items-baseline justify-between gap-2">
         <label htmlFor={htmlFor} className="text-sm font-medium">
           {label}
+          {info && <UitlegIcoon tekst={info} />}
         </label>
         {teller}
       </div>
@@ -71,12 +76,26 @@ export function Veld({
 }
 
 /** Aanvinkvakje met een vetgedrukte titel en optioneel een uitleg eronder. */
-export function Vinkje({ checked, onChange, titel, uitleg }: { checked: boolean; onChange: (b: boolean) => void; titel: string; uitleg?: string }) {
+export function Vinkje({
+  checked,
+  onChange,
+  titel,
+  uitleg,
+  info,
+}: {
+  checked: boolean;
+  onChange: (b: boolean) => void;
+  titel: string;
+  uitleg?: string;
+  /** Korte uitleg in een i-tje achter de titel. */
+  info?: string;
+}) {
   return (
     <label className="flex items-start gap-2 text-sm">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-4 accent-[var(--accent)]" />
       <span>
         <span className="font-medium">{titel}</span>
+        {info && <UitlegIcoon tekst={info} />}
         {uitleg && <span className={`block text-xs ${tekstZacht}`}>{uitleg}</span>}
       </span>
     </label>

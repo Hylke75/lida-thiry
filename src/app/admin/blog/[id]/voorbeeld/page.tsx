@@ -27,11 +27,21 @@ export default async function BlogVoorbeeld({ params }: { params: Promise<{ id: 
         </span>
         <span className="flex flex-wrap gap-3">
           {status === "online" && (
-            <a href={`/blog/${b.slug}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+            <a
+              href={`/blog/${b.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4"
+              data-uitleg="Opent het echte bericht op je website."
+            >
               Op de site bekijken ↗
             </a>
           )}
-          <Link href={`/admin/blog/${b.id}`} className="font-medium underline underline-offset-4">
+          <Link
+            href={`/admin/blog/${b.id}`}
+            className="font-medium underline underline-offset-4"
+            data-uitleg="Terug naar het scherm waar je het bericht verandert."
+          >
             ← Terug naar bewerken
           </Link>
         </span>

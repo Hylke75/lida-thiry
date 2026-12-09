@@ -9,11 +9,18 @@ import { Melding } from "../Melding";
 import { bewaarRelatie, type FormulierStatus } from "./acties";
 import { PAD } from "./ui";
 import { invoer, knop, tekstFout } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 const TEKSTVELDEN = ["voornaam", "achternaam", "email", "telefoon", "bedrijf", "straat", "postcode", "plaats", "land", "geboortedatum", "notities"] as const;
 type Tekstveld = (typeof TEKSTVELDEN)[number];
 
 const foutRand = "border-red-400 dark:border-red-700";
+
+/** Uitleg per veld (i-tje achter de veldnaam). Niets in het adresboek gaat naar de klant. */
+const VELD_UITLEG: Partial<Record<Tekstveld, string>> = {
+  email: "Hiermee herken je deze persoon bij bestellingen en berichten. Er gaat geen mail naartoe.",
+  geboortedatum: "Alleen voor jezelf. Er gaat niets automatisch naar de klant.",
+};
 
 export function RelatieFormulier({ relatie, tags }: { relatie: Relatie | null; tags: string[] }) {
   const [status, actie, bezig] = useActionState<FormulierStatus, FormData>(bewaarRelatie, {});
@@ -26,7 +33,10 @@ export function RelatieFormulier({ relatie, tags }: { relatie: Relatie | null; t
 
   const tekst = (k: Tekstveld, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}, fout?: string) => (
     <label className="flex min-w-0 flex-col gap-1 text-sm">
-      <span className="text-black/70 dark:text-white/70">{label}</span>
+      <span className="text-black/70 dark:text-white/70">
+        {label}
+        {VELD_UITLEG[k] && <UitlegIcoon tekst={VELD_UITLEG[k]} />}
+      </span>
       <input
         name={k}
         value={w[k]}
@@ -77,7 +87,9 @@ export function RelatieFormulier({ relatie, tags }: { relatie: Relatie | null; t
       </fieldset>
 
       <fieldset className="grid gap-3 sm:grid-cols-[2fr_1fr]">
-        <legend className="mb-2 text-sm font-medium">Adres</legend>
+        <legend className="mb-2 text-sm font-medium">
+          Adres <UitlegIcoon tekst="Het postadres, alleen voor jezelf. Handig om iets op te sturen." />
+        </legend>
         <div className="sm:col-span-2">{tekst("straat", "Straat en huisnummer", { maxLength: 200 })}</div>
         {tekst("postcode", "Postcode", {
           maxLength: 20,
@@ -88,12 +100,16 @@ export function RelatieFormulier({ relatie, tags }: { relatie: Relatie | null; t
       </fieldset>
 
       <div className="flex flex-col gap-1 text-sm">
-        <span className="text-black/70 dark:text-white/70">Tags</span>
+        <span className="text-black/70 dark:text-white/70">
+          Tags <UitlegIcoon tekst="Labels om mensen te groeperen, bijvoorbeeld ‘vip’. Alleen jij ziet ze." />
+        </span>
         <TagInvoer name="tags" begin={relatie?.tags ?? []} suggesties={tags} />
       </div>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-black/70 dark:text-white/70">Notities</span>
+        <span className="text-black/70 dark:text-white/70">
+          Notities <UitlegIcoon tekst="Briefjes voor jezelf over deze persoon. De klant ziet dit nooit." />
+        </span>
         <textarea name="notities" value={w.notities} onChange={zet("notities")} rows={6} maxLength={50_000} className={`${invoer} font-normal`} />
         <span className="text-xs text-foreground/70">
           Alleen zichtbaar voor beheerders. {relatie ? "Een nieuwe notitie met datum voeg je hieronder toe." : ""}
@@ -101,11 +117,15 @@ export function RelatieFormulier({ relatie, tags }: { relatie: Relatie | null; t
       </label>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button className={knop} disabled={bezig}>
+        <button
+          className={knop}
+          disabled={bezig}
+          data-uitleg={relatie ? "Bewaart de wijzigingen. De klant merkt hier niets van." : "Zet deze persoon in je adresboek. De klant merkt hier niets van."}
+        >
           {bezig ? "Bezig…" : relatie ? "Opslaan" : "Toevoegen"}
         </button>
         {!relatie && (
-          <Link href={PAD} className="text-sm underline underline-offset-4">
+          <Link href={PAD} className="text-sm underline underline-offset-4" data-uitleg="Terug naar het adresboek, zonder iets te bewaren.">
             Annuleren
           </Link>
         )}

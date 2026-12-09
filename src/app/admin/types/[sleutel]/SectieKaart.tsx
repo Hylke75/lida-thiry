@@ -12,6 +12,7 @@ import { KOP_IN_PDF } from "@/lib/pdf/plekken";
 import { PdfPlek } from "./PdfPlek";
 import Link from "next/link";
 import { andereHandouts } from "@/lib/handout-vergelijk";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 /**
  * Bij welke andere hand-outs precies deze tekst staat, met een link naar
@@ -23,7 +24,11 @@ function ZelfdeTekst({ sleutel, veld, types }: { sleutel: string; veld: string; 
     return (
       <p className="rounded-lg border border-black/10 px-3 py-2 text-xs text-foreground/70 dark:border-white/15">
         Deze tekst staat <strong>alleen in {sleutel}</strong>.{" "}
-        <Link href={vergelijk} className="text-accent underline underline-offset-2">
+        <Link
+          href={vergelijk}
+          className="text-accent underline underline-offset-2"
+          data-uitleg="Bekijk welke teksten de andere hand-outs hier hebben."
+        >
           Vergelijk met de andere hand-outs
         </Link>
       </p>
@@ -33,7 +38,11 @@ function ZelfdeTekst({ sleutel, veld, types }: { sleutel: string; veld: string; 
       <p>
         Precies dezelfde tekst staat ook in <strong>{andereHandouts(types.length)}</strong>. Sla je hem hier op, dan
         verandert hij <strong>alleen in {sleutel}</strong>.{" "}
-        <Link href={vergelijk} className="font-medium underline underline-offset-2">
+        <Link
+          href={vergelijk}
+          className="font-medium underline underline-offset-2"
+          data-uitleg="Pas deze tekst in één keer aan in alle hand-outs die hem ook hebben."
+        >
           Overal tegelijk aanpassen
         </Link>
       </p>
@@ -42,6 +51,7 @@ function ZelfdeTekst({ sleutel, veld, types }: { sleutel: string; veld: string; 
           <Link
             key={t}
             href={`/admin/types/${encodeURIComponent(t)}#veld-${veld}`}
+            data-uitleg={`Open hand-out ${t} op deze plek.`}
             className="rounded-full bg-white/70 px-2 py-0.5 font-mono hover:underline dark:bg-black/30"
           >
             {t}
@@ -62,6 +72,7 @@ export function LeegVeld({ veld, sleutel }: { veld: Veld; sleutel: string }) {
       <div>
         <h3 className="font-serif text-lg text-foreground/70">
           {veld.kop}
+          <UitlegIcoon tekst="Dit stuk is nog leeg. De klant ziet het dus niet in haar advies." />
         </h3>
         <p className="text-xs text-foreground/70">
           Nog leeg; komt niet in de PDF. {veld.hulptekst}
@@ -72,7 +83,12 @@ export function LeegVeld({ veld, sleutel }: { veld: Veld; sleutel: string }) {
       </div>
       <ActieFormulier actie={vulVeld}>
         <Verborgen waarden={{ sleutel, veld: veld.sleutel }} />
-        <button className={knopKlein}>{veldSoort(veld.sleutel) === "beeld" ? "+ Fotovak toevoegen" : "+ Tekst toevoegen"}</button>
+        <button
+          className={knopKlein}
+          data-uitleg="Maakt een leeg vak waar je iets in kunt zetten. De klant ziet het pas als er iets in staat."
+        >
+          {veldSoort(veld.sleutel) === "beeld" ? "+ Fotovak toevoegen" : "+ Tekst toevoegen"}
+        </button>
       </ActieFormulier>
     </section>
   );
@@ -113,6 +129,7 @@ export function SectieKaart({
         <div>
           <h3 className="font-serif text-xl">
             {s.kop}
+            <UitlegIcoon tekst="Een stuk van het advies van de klant. Het plaatje eronder laat zien waar het staat." />
             {isLeeg(s) && <span className="ml-2 align-middle text-xs font-normal text-foreground/60">· leeg, komt niet in de PDF</span>}
           </h3>
           {hulp && (
@@ -133,6 +150,7 @@ export function SectieKaart({
             <Verborgen waarden={{ sleutel, sectie_id: s.id }} />
             <button
               className={`${knopKlein} hover:!border-red-600 hover:!text-red-700`}
+              data-uitleg={`Gooit de tekst en foto's hier weg, alleen in ${sleutel}. Dit kun je niet terugdraaien.`}
             >
               Veld leegmaken
             </button>
@@ -151,7 +169,10 @@ export function SectieKaart({
         )}
         {(!s.veld_sleutel || KOP_IN_PDF.has(s.veld_sleutel)) && (
           <label className="flex flex-col gap-1 text-sm font-medium">
-            Kop in de PDF
+            <span>
+              Kop in de PDF
+              <UitlegIcoon tekst="De dikgedrukte kop boven deze tekst in het advies van de klant." />
+            </span>
             <input name="kop" defaultValue={s.kop} maxLength={120} className={`${invoerBreed} font-normal`} />
           </label>
         )}
@@ -159,12 +180,26 @@ export function SectieKaart({
           <TekstMetVoorbeeld defaultValue={s.tekst} kop={s.kop} soort={s.veld_sleutel} beelden={s.beelden} />
         ) : (
           <label className="flex flex-col gap-1 text-sm font-medium">
-            {soort === "beeld" ? "Bijschrift (onder de foto's)" : "Tekst"}
+            <span>
+              {soort === "beeld" ? "Bijschrift (onder de foto's)" : "Tekst"}
+              <UitlegIcoon
+                tekst={
+                  soort === "beeld"
+                    ? "Een korte zin onder de foto's in het advies. Leeg laten mag ook."
+                    : "De klant leest dit in haar advies, op de roze plek in het plaatje."
+                }
+              />
+            </span>
             <input name="tekst" defaultValue={s.tekst} maxLength={300} className={`${invoerBreed} font-normal`} />
           </label>
         )}
         <div>
-          <button className={knop}>Opslaan</button>
+          <button
+            className={knop}
+            data-uitleg={`Bewaart deze tekst, alleen in ${sleutel}. Nieuwe klanten zien de nieuwe tekst.`}
+          >
+            Opslaan
+          </button>
         </div>
       </ActieFormulier>
 
@@ -172,6 +207,7 @@ export function SectieKaart({
       <div className="flex flex-col gap-2 border-t border-black/10 pt-4 dark:border-white/15">
         <h3 className="text-sm font-medium">
           {soort === "beeld" ? "Foto's in dit vak" : s.veld_sleutel === "silhouet" ? "Figuurillustratie" : "Beelden bij dit veld"} ({s.beelden.length})
+          <UitlegIcoon tekst="De foto's staan in het advies in deze volgorde. Wat je hier doet, wordt meteen bewaard." />
         </h3>
         <p className="text-xs leading-relaxed text-foreground/70">
           Beelden staan in de centrale beeldbank. Bewerk of

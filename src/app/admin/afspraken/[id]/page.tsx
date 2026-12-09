@@ -10,6 +10,7 @@ import { bewaarNotitie, koppelAanAdresboek, stuurBevestigingOpnieuw, verwijderAf
 import { Meldingen, NAV_AFSPRAKEN, StatusLabel } from "../onderdelen";
 import { invoer, kaart, knop, knopGevaar, knopSecundair, tekstFout, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { heeftRecht } from "@/lib/rollen";
 import { ActieFormulier } from "../../types/ActieFormulier";
 import { betaalAanbetalingTerugActie } from "./terugbetalen";
@@ -72,7 +73,9 @@ export default async function AfspraakDetail({
       <Meldingen ok={ok} fout={fout} />
 
       <section className={kaart}>
-        <h2 className="font-semibold">Gegevens</h2>
+        <h2 className="font-semibold">
+          Gegevens <UitlegIcoon tekst="Wat de klant invulde bij het boeken. Hier kun je het alleen bekijken." />
+        </h2>
         <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
           <dt className={tekstZacht}>E-mail</dt>
           <dd>
@@ -107,11 +110,19 @@ export default async function AfspraakDetail({
             ) : (
               <form action={koppelAanAdresboek}>
                 <input type="hidden" name="id" value={a.id} />
-                <button className="text-accent underline underline-offset-4">Koppelen aan adresboek</button>
+                <button
+                  className="text-accent underline underline-offset-4"
+                  data-uitleg="Zet deze klant in je adresboek. De klant merkt hier niets van."
+                >
+                  Koppelen aan adresboek
+                </button>
               </form>
             )}
           </dd>
-          <dt className={tekstZacht}>Klantlink</dt>
+          <dt className={tekstZacht}>
+            Klantlink
+            <UitlegIcoon tekst="Dit is de pagina die de klant ziet over haar afspraak. Klik om hem zelf te bekijken." />
+          </dt>
           <dd>
             <Link href={`/afspraak/${a.token}`} className="break-all text-accent underline underline-offset-4" target="_blank">
               /afspraak/{a.token.slice(0, 10)}…
@@ -128,7 +139,10 @@ export default async function AfspraakDetail({
 
       {overgangen.length > 0 && (
         <section className={kaart}>
-          <h2 className="font-semibold">Status wijzigen</h2>
+          <h2 className="font-semibold">
+            Status wijzigen
+            <UitlegIcoon tekst="Hier zet je hoe het met de afspraak staat. Alleen bij bevestigen of annuleren kan de klant een mail krijgen." />
+          </h2>
           <div className="flex flex-col gap-4">
             {overgangen
               .filter((s) => s !== "geannuleerd")
@@ -136,35 +150,57 @@ export default async function AfspraakDetail({
                 <form key={s} action={wijzigStatus} className="flex flex-wrap items-center gap-3 text-sm">
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="status" value={s} />
-                  <button className={s === "bevestigd" ? knop : knopSecundair}>{KNOP_LABEL[s]}</button>
+                  <button
+                    className={s === "bevestigd" ? knop : knopSecundair}
+                    data-uitleg={
+                      s === "bevestigd"
+                        ? "De afspraak gaat definitief door. Met het vinkje krijgt de klant meteen een mail."
+                        : "Verandert alleen de stand van de afspraak hier. De klant krijgt geen mail."
+                    }
+                  >
+                    {KNOP_LABEL[s]}
+                  </button>
                   {s === "bevestigd" && (
                     <label className="flex items-center gap-2">
                       <input type="checkbox" name="mail" defaultChecked className="accent-accent" />
                       Stuur de klant een bevestiging (met agendabestand)
+                      <UitlegIcoon tekst="Met vinkje krijgt de klant een mail. Daarmee kan ze de afspraak in haar agenda zetten." />
                     </label>
                   )}
                 </form>
               ))}
             {overgangen.includes("geannuleerd") && (
               <details className="rounded-lg border border-red-200 p-3 text-sm dark:border-red-900">
-                <summary className={`cursor-pointer font-medium ${tekstFout}`}>Afspraak annuleren…</summary>
+                <summary
+                  className={`cursor-pointer font-medium ${tekstFout}`}
+                  data-uitleg="Klik om het annuleren te openen. Er gebeurt nog niets."
+                >
+                  Afspraak annuleren…
+                </summary>
                 <form action={wijzigStatus} className="mt-3 flex flex-col gap-3">
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="status" value="geannuleerd" />
                   <label className="flex flex-col gap-1">
-                    <span className={tekstZacht}>Toelichting voor de klant (optioneel)</span>
+                    <span className={tekstZacht}>
+                      Toelichting voor de klant (optioneel)
+                      <UitlegIcoon tekst="Deze tekst staat in de mail aan de klant. Hij komt ook in je eigen notitie." />
+                    </span>
                     <textarea name="reden" rows={3} maxLength={MAX.reden} className={invoer} />
                   </label>
                   <label className="flex items-center gap-2">
                     <input type="checkbox" name="mail" defaultChecked className="accent-accent" />
                     Stuur de klant een annuleringsmail
+                    <UitlegIcoon tekst="Met vinkje krijgt de klant een mail dat de afspraak niet doorgaat." />
                   </label>
                   {a.aanbetaling_cent > 0 && a.betaald_op && (
                     <p className={`text-xs ${tekstZacht}`}>
                       Er is een aanbetaling gedaan. Terugbetalen kan hieronder (of in het Mollie-dashboard).
                     </p>
                   )}
-                  <button className="w-fit rounded-full bg-red-700 px-5 py-2 text-sm font-medium text-white hover:opacity-90">
+                  <button
+                    className="w-fit rounded-full bg-red-700 px-5 py-2 text-sm font-medium text-white hover:opacity-90"
+                    data-uitleg="De afspraak gaat niet door en de tijd is weer vrij. Betaald geld gaat niet vanzelf terug."
+                  >
                     Annuleren
                   </button>
                 </form>
@@ -180,14 +216,22 @@ export default async function AfspraakDetail({
       {a.status === "bevestigd" && (
         <form action={stuurBevestigingOpnieuw} className="flex items-center gap-3 text-sm">
           <input type="hidden" name="id" value={a.id} />
-          <button className={knopSecundair}>Bevestiging opnieuw sturen</button>
+          <button
+            className={knopSecundair}
+            data-uitleg="De klant krijgt de bevestigingsmail nog een keer. Verder verandert er niets."
+          >
+            Bevestiging opnieuw sturen
+          </button>
           <span className={tekstZacht}>De klant kan tot {inst.minVoorafUren} uur vooraf zelf annuleren.</span>
         </form>
       )}
 
       {heeftRecht(ik.rol, "terugbetalen") && (restAanbetaling > 0 || alTerug > 0) && (
         <section className={kaart}>
-          <h2 className="font-semibold">Aanbetaling terugbetalen</h2>
+          <h2 className="font-semibold">
+            Aanbetaling terugbetalen
+            <UitlegIcoon tekst="Hier geef je het vooraf betaalde geld terug. De afspraak zelf blijft gewoon staan." />
+          </h2>
           <p className={`text-sm ${tekstZacht}`}>
             Aanbetaald {bedragLabel(a.aanbetaling_cent)}
             {alTerug > 0 ? `, al terugbetaald ${bedragLabel(alTerug)}` : ""}. Het bedrag gaat via Mollie terug. Voor een
@@ -210,31 +254,48 @@ export default async function AfspraakDetail({
                 <input name="bedrag" inputMode="decimal" placeholder="10,00" aria-label="Bedrag in euro" className={`${invoer} w-28`} />
               </label>
               <label className="flex flex-col gap-1">
-                <span className={tekstZacht}>Reden (zichtbaar bij Mollie)</span>
+                <span className={tekstZacht}>
+                  Reden (zichtbaar bij Mollie)
+                  <UitlegIcoon tekst="Een korte reden. Die zie je terug bij het betaalbedrijf. Mag leeg blijven." />
+                </span>
                 <input name="reden" maxLength={200} className={invoer} />
               </label>
-              <button className={`${knopGevaar} w-fit`}>Terugbetalen</button>
+              <button
+                className={`${knopGevaar} w-fit`}
+                data-uitleg="Het geld gaat terug naar de bank van de klant. Dit kun je niet terugdraaien."
+              >
+                Terugbetalen
+              </button>
             </ActieFormulier>
           )}
         </section>
       )}
 
       <section className={kaart}>
-        <h2 className="font-semibold">Interne notitie</h2>
+        <h2 className="font-semibold">
+          Interne notitie <UitlegIcoon tekst="Een briefje voor jezelf over deze afspraak. De klant ziet dit nooit." />
+        </h2>
         <form action={bewaarNotitie} className="flex flex-col gap-3">
           <input type="hidden" name="id" value={a.id} />
           <textarea name="notitie" rows={4} defaultValue={a.notitie} maxLength={MAX.notitie} className={invoer} aria-label="Interne notitie" />
-          <button className={`${knop} w-fit`}>Notitie opslaan</button>
+          <button className={`${knop} w-fit`} data-uitleg="Bewaart je notitie. De klant krijgt niets.">
+            Notitie opslaan
+          </button>
         </form>
         <p className={`text-xs ${tekstZacht}`}>Alleen zichtbaar in het beheer. Status nu: {STATUS_LABEL[a.status]}.</p>
       </section>
 
       <details className="text-sm">
-        <summary className={`cursor-pointer ${tekstZacht}`}>Afspraak verwijderen</summary>
+        <summary className={`cursor-pointer ${tekstZacht}`} data-uitleg="Klik om de verwijderknop te tonen. Er gebeurt nog niets.">
+          Afspraak verwijderen
+        </summary>
         <form action={verwijderAfspraak} className="mt-2 flex flex-wrap items-center gap-3">
           <input type="hidden" name="id" value={a.id} />
           <span className={tekstZacht}>Verwijdert de afspraak definitief (zonder mail). Annuleren is meestal beter.</span>
-          <button className={knopGevaar}>
+          <button
+            className={knopGevaar}
+            data-uitleg="De afspraak is dan voor altijd weg. De klant krijgt geen mail."
+          >
             Definitief verwijderen
           </button>
         </form>

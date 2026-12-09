@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { MediaKiezer } from "../MediaKiezer";
 import { invoerBreed, kaart, knopSecundair } from "../stijl";
+import { UitlegIcoon } from "../Uitleg";
 import { FotoUpload } from "./FotoUpload";
 import type { EditorUploadSoort } from "./upload-actie";
 import { Teller, Veld } from "./onderdelen";
@@ -17,9 +18,12 @@ export function OmslagKaart({
   adresUitleg,
   uitlegAls,
   onZet,
+  kopInfo,
   children,
 }: {
   kop: string;
+  /** Korte uitleg in een i-tje achter de kop: waar de foto verschijnt. */
+  kopInfo?: string;
   url: string;
   alt: string;
   soort: EditorUploadSoort;
@@ -32,7 +36,10 @@ export function OmslagKaart({
 }) {
   return (
     <section className={kaart}>
-      <h2 className="text-lg font-semibold">{kop}</h2>
+      <h2 className="text-lg font-semibold">
+        {kop}
+        {kopInfo && <UitlegIcoon tekst={kopInfo} />}
+      </h2>
       {children}
       {url && toonbareOmslag(url) && (
         // eslint-disable-next-line @next/next/no-img-element -- geüploade of externe foto
@@ -42,7 +49,12 @@ export function OmslagKaart({
         <FotoUpload soort={soort} map="omslag" label={url ? "Andere foto uploaden" : "Foto uploaden"} onUrl={(u) => onZet({ omslag_url: u })} />
         <MediaKiezer accept="foto" map={soort} titel="Omslagfoto kiezen" onKies={(m) => onZet(omslagUitBibliotheek(alt, m))} />
         {url && (
-          <button type="button" onClick={() => onZet({ omslag_url: "", omslag_alt: "" })} className={`${knopSecundair} text-red-700 dark:text-red-300`}>
+          <button
+            type="button"
+            onClick={() => onZet({ omslag_url: "", omslag_alt: "" })}
+            className={`${knopSecundair} text-red-700 dark:text-red-300`}
+            data-uitleg="Haalt de foto hier weg. Na Opslaan is hij weg van de site."
+          >
             Foto weghalen
           </button>
         )}
@@ -53,6 +65,7 @@ export function OmslagKaart({
       <Veld
         label="Omschrijving van de foto"
         htmlFor="omslag-alt"
+        info="Een korte beschrijving van de foto. Voor mensen die niet kunnen zien en voor Google."
         uitlegAls={uitlegAls}
         teller={<Teller waarde={alt} max={300} />}
         uitleg="Kort beschrijven wat er op de foto staat (voor slechtzienden en Google)."

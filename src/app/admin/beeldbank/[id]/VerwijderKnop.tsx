@@ -12,7 +12,7 @@ export function VerwijderKnop({ id, code }: { id: string; code: string }) {
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button className={knopGevaar}>
+      <button className={knopGevaar} data-uitleg="Gooit deze foto voor altijd weg. Dit kun je niet terugdraaien.">
         Beeld verwijderen
       </button>
     </form>

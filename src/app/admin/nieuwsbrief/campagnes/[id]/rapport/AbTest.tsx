@@ -3,6 +3,7 @@ import { toonPercentage } from "@/lib/nieuwsbrief/rapport";
 import { toonDatumTijd } from "@/lib/datum";
 import { kiesWinnaarNuFormulier } from "../../acties";
 import { kaart, knop, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 function Kolom({
   variant,
@@ -75,6 +76,7 @@ export function AbTest({
     <section className={kaart} aria-labelledby="ab-kop">
       <h2 id="ab-kop" className="text-lg font-semibold">
         A/B-test onderwerp
+        <UitlegIcoon tekst="Twee onderwerpen werden uitgeprobeerd. Hier zie je welk onderwerp het beste werkte." />
       </h2>
       <p className={`text-sm ${tekstZacht}`}>
         Testgroep: {ab.percentage}% van de doelgroep ({ab.percentage / 2}% per onderwerp), wachttijd {ab.wachtUren} uur.{" "}
@@ -95,7 +97,12 @@ export function AbTest({
       {kanKiezen && (
         <form action={kiesWinnaarNuFormulier}>
           <input type="hidden" name="id" value={id} />
-          <button className={knop}>Kies winnaar nu</button>
+          <button
+            className={knop}
+            data-uitleg="Kiest nu het beste onderwerp. De rest van de ontvangers krijgt dan die mail."
+          >
+            Kies winnaar nu
+          </button>
         </form>
       )}
     </section>

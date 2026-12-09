@@ -54,6 +54,20 @@ export async function Welkom() {
         </h1>
       </div>
 
+      <p className="flex w-fit items-start gap-2.5 rounded-xl border border-accent/25 bg-accent-zacht/60 px-4 py-3 text-sm">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 inline-flex size-[18px] shrink-0 items-center justify-center rounded-full border border-accent font-serif text-[11px] italic leading-none text-accent"
+        >
+          i
+        </span>
+        <span>
+          <strong className="font-medium">Overal uitleg:</strong> beweeg je muis over een menu-item, over{" "}
+          &lsquo;Uitleg bij deze pagina&rsquo; bovenaan, of over een rond i-tje bij een veld. Je ziet dan wat je daar
+          aanpast en waar het verschijnt. Op een telefoon of tablet tik je erop.
+        </span>
+      </p>
+
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {hoofd && (
           <Link

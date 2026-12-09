@@ -28,16 +28,23 @@ export default async function TypeEditor({
   const letters = (await haalLichaamstypes()).map((t) => ({ letter: t.code, naam: t.naam }));
 
   const { vorige, volgende } = buren(alle, sleutel);
+  // Per bezoek een andere voorbeeld-URL (de pagina is dynamisch, dus dit verschilt per keer).
+  const bezoek = crypto.randomUUID().slice(0, 8);
   const andereTypes = alle.filter((t) => t.sleutel !== sleutel);
   const sectieProps = { sleutel, categorie: type.categorie, andereTypes, letters, beeldTypes };
 
   return (
-    <main className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col gap-6 p-6 sm:p-8">
+    <main className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col gap-6 p-6 sm:p-8">
       <AdminNav actief="/admin/types" />
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_520px]">
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(440px,44%)] 2xl:grid-cols-[minmax(0,1fr)_minmax(560px,48%)]">
       <div className="flex min-w-0 flex-col gap-6">
 
       <TypeNavigatie vorige={vorige} volgende={volgende} />
+
+      {/* Op kleinere schermen staat het voorbeeld niet ernaast: open het groot. */}
+      <div className="xl:hidden">
+        <PdfVoorbeeld sleutel={sleutel} bezoek={bezoek} compact />
+      </div>
 
       <TypeKop
         type={type}
@@ -92,7 +99,7 @@ export default async function TypeEditor({
       </div>
       <aside className="hidden xl:block">
         <div className="sticky top-4 h-[calc(100vh-2rem)]">
-          <PdfVoorbeeld sleutel={sleutel} />
+          <PdfVoorbeeld sleutel={sleutel} bezoek={bezoek} />
         </div>
       </aside>
       </div>

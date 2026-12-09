@@ -115,7 +115,11 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
         titel="Bestellingen"
         acties={
           heeftRecht(ik.rol, "bestellingen_aanmaken") ? (
-            <Link href="/admin/bestellingen/nieuw" className={knop}>
+            <Link
+              href="/admin/bestellingen/nieuw"
+              className={knop}
+              data-uitleg="Maak zelf een bestelling, bijvoorbeeld als cadeau. De klant krijgt een mail met de link naar de test."
+            >
               Nieuwe bestelling
             </Link>
           ) : undefined
@@ -124,15 +128,20 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
 
       {testmodus && (
         <section className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-black/15 p-4 dark:border-white/20">
-          <span className="text-sm font-medium">Testmodus</span>
+          <span className="text-sm font-medium" data-uitleg="De site staat in proefstand. Bestellingen zijn hier niet echt.">
+            Testmodus
+          </span>
           <form action={nieuweTest}>
-            <button className={knop}>
+            <button className={knop} data-uitleg="Maakt een nep-bestelling en opent de test. Zo kun je de test zelf proberen.">
               Nieuwe test starten
             </button>
           </form>
           {heeftRecht(ik.rol, "bestellingen_verwijderen") && (
             <form action={verwijderAlle}>
-              <button className={knopSecundair}>
+              <button
+                className={knopSecundair}
+                data-uitleg="Let op: dit gooit álle bestellingen weg. Dit kun je niet terugdraaien."
+              >
                 Alle testbestellingen verwijderen
               </button>
             </form>
@@ -151,6 +160,7 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
           />
           <select
             name="status"
+            data-uitleg="Kies een stand, bijvoorbeeld ‘Betaald’. Dan zie je alleen die bestellingen."
             defaultValue={status ?? ""}
             aria-label="Status"
             className={invoer}
@@ -162,7 +172,7 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
               </option>
             ))}
           </select>
-          <button className={knop}>
+          <button className={knop} data-uitleg="Laat alleen bestellingen zien die passen bij wat je typte of koos. Er verandert niets.">
             Zoeken
           </button>
         </form>

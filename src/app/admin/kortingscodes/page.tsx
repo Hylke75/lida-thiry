@@ -14,6 +14,7 @@ import { AdminKop } from "@/components/admin/AdminKop";
 import { ActieFormulier } from "../types/ActieFormulier";
 import type { Uitkomst } from "../types/uitkomst";
 import { controleerCodeWijziging } from "@/lib/verkoop/regels";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -330,55 +331,82 @@ export default async function KortingscodesPage({
       {magBeheren && (
         <>
       <section className="flex flex-col gap-3 rounded-xl border border-accent/40 bg-kaart p-5">
-        <h2 className="text-lg font-semibold">Cadeaubon maken</h2>
+        <h2 className="text-lg font-semibold">
+          Cadeaubon maken
+          <UitlegIcoon tekst="Maak een code waarmee iemand de test gratis doet. Er gaat geen mail: jij geeft de code zelf door." />
+        </h2>
         <p className="text-sm text-foreground/70">
           Maakt een unieke code voor één gratis test (100% korting, eenmalig te gebruiken).
         </p>
         <form action={maakCadeaubon} className="flex flex-wrap items-end gap-3">
           <label className="flex flex-1 flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Omschrijving (bijv. voor wie)</span>
+            <span className="text-black/70 dark:text-white/70">
+              Omschrijving (bijv. voor wie) <UitlegIcoon tekst="Een briefje voor jezelf. De klant ziet dit niet." />
+            </span>
             <input name="omschrijving" placeholder="Cadeaubon voor …" className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Geldig tot (optioneel)</span>
+            <span className="text-black/70 dark:text-white/70">
+              Geldig tot (optioneel) <UitlegIcoon tekst="Na deze dag werkt de code niet meer. Leeg laten: altijd geldig." />
+            </span>
             <input name="geldig_tot" type="date" className={invoer} />
           </label>
-          <button className={knop}>Cadeaubon maken</button>
+          <button className={knop} data-uitleg="Maakt meteen een nieuwe code. Die zie je bovenaan; geef hem zelf door aan de klant.">
+            Cadeaubon maken
+          </button>
         </form>
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Nieuwe kortingscode</h2>
+        <h2 className="text-lg font-semibold">
+          Nieuwe kortingscode
+          <UitlegIcoon tekst="Een code die klanten bij het bestellen intypen voor korting. Er gaat geen mail." />
+        </h2>
         <form action={maakCode} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Code *</span>
+            <span className="text-black/70 dark:text-white/70">
+              Code * <UitlegIcoon tekst="Het woord dat de klant intypt, bijvoorbeeld ZOMER10. Later veranderen kan niet." />
+            </span>
             <input name="code" required placeholder="WELKOM10" className={`${invoer} uppercase`} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Omschrijving</span>
+            <span className="text-black/70 dark:text-white/70">
+              Omschrijving <UitlegIcoon tekst="Een briefje voor jezelf, bijvoorbeeld waarvoor de code is. De klant ziet dit niet." />
+            </span>
             <input name="omschrijving" className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Soort *</span>
+            <span className="text-black/70 dark:text-white/70">
+              Soort * <UitlegIcoon tekst="Een deel van de prijs eraf (%), of een vast bedrag eraf (€). Later veranderen kan niet." />
+            </span>
             <select name="soort" defaultValue="percentage" className={invoer}>
               <option value="percentage">Percentage (%)</option>
               <option value="bedrag">Vast bedrag (€)</option>
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Waarde * (procent of euro)</span>
+            <span className="text-black/70 dark:text-white/70">
+              Waarde * (procent of euro) <UitlegIcoon tekst="Hoeveel korting. Bij 10 en % is het tien procent eraf." />
+            </span>
             <input name="waarde" required inputMode="decimal" placeholder="10" className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Geldig tot (optioneel)</span>
+            <span className="text-black/70 dark:text-white/70">
+              Geldig tot (optioneel) <UitlegIcoon tekst="Na deze dag werkt de code niet meer. Leeg laten: altijd geldig." />
+            </span>
             <input name="geldig_tot" type="date" className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Maximaal aantal keer (leeg = onbeperkt)</span>
+            <span className="text-black/70 dark:text-white/70">
+              Maximaal aantal keer (leeg = onbeperkt){" "}
+              <UitlegIcoon tekst="Hoe vaak de code in totaal gebruikt mag worden. Daarna werkt hij niet meer." />
+            </span>
             <input name="max_gebruik" type="number" min={1} className={invoer} />
           </label>
           <div className="sm:col-span-2">
-            <button className={knop}>Kortingscode aanmaken</button>
+            <button className={knop} data-uitleg="De code werkt meteen voor klanten die hem intypen.">
+              Kortingscode aanmaken
+            </button>
           </div>
         </form>
       </section>
@@ -388,6 +416,7 @@ export default async function KortingscodesPage({
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">
           Alle codes ({codes.length})
+          <UitlegIcoon tekst="Alle kortingscodes en cadeaubonnen. Je ziet hoe vaak ze gebruikt zijn." />
         </h2>
         {codes.length === 0 ? (
           <p className="text-sm text-foreground/70">Nog geen kortingscodes.</p>
@@ -427,14 +456,26 @@ export default async function KortingscodesPage({
                         stil
                       >
                         <input type="hidden" name="id" value={c.id} />
-                        <button className={knopGevaarKlein}>Verwijderen</button>
+                        <button
+                          className={knopGevaarKlein}
+                          data-uitleg="Gooit de code weg. Is hij al gebruikt, dan wordt hij alleen uitgezet."
+                        >
+                          Verwijderen
+                        </button>
                       </ActieFormulier>
                     )}
                     {magBeheren && (
                       <form action={zetActief}>
                         <input type="hidden" name="id" value={c.id} />
                         <input type="hidden" name="actief" value={c.actief ? "0" : "1"} />
-                        <button className="text-xs text-foreground/70 underline underline-offset-4 hover:text-foreground">
+                        <button
+                          className="text-xs text-foreground/70 underline underline-offset-4 hover:text-foreground"
+                          data-uitleg={
+                            c.actief
+                              ? "Zet de code uit. Klanten kunnen hem dan niet meer gebruiken. Je kunt hem weer aanzetten."
+                              : "Zet de code weer aan. Klanten kunnen hem dan weer gebruiken."
+                          }
+                        >
                           {c.actief ? "Deactiveren" : "Activeren"}
                         </button>
                       </form>
@@ -442,16 +483,21 @@ export default async function KortingscodesPage({
                   </span>
                   {magBeheren && (
                     <details className="basis-full">
-                      <summary className={`w-fit cursor-pointer ${knopKlein}`}>Wijzigen</summary>
+                      <summary className={`w-fit cursor-pointer ${knopKlein}`} data-uitleg="Klik om deze code aan te passen.">
+                        Wijzigen
+                      </summary>
                       <ActieFormulier actie={wijzigCode} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <input type="hidden" name="id" value={c.id} />
                         <label className="flex flex-col gap-1 text-sm">
-                          <span className="text-black/70 dark:text-white/70">Omschrijving</span>
+                          <span className="text-black/70 dark:text-white/70">
+                            Omschrijving <UitlegIcoon tekst="Een briefje voor jezelf. De klant ziet dit niet." />
+                          </span>
                           <input name="omschrijving" defaultValue={c.omschrijving ?? ""} maxLength={200} className={invoer} />
                         </label>
                         <label className="flex flex-col gap-1 text-sm">
                           <span className="text-black/70 dark:text-white/70">
                             Waarde ({c.soort === "percentage" ? "procent" : "euro"})
+                            <UitlegIcoon tekst="Hoeveel korting. Geldt alleen voor nieuwe bestellingen." />
                           </span>
                           <input
                             name="waarde"
@@ -462,7 +508,10 @@ export default async function KortingscodesPage({
                           />
                         </label>
                         <label className="flex flex-col gap-1 text-sm">
-                          <span className="text-black/70 dark:text-white/70">Maximaal aantal keer (leeg = onbeperkt)</span>
+                          <span className="text-black/70 dark:text-white/70">
+                            Maximaal aantal keer (leeg = onbeperkt){" "}
+                            <UitlegIcoon tekst="Hoe vaak de code in totaal gebruikt mag worden." />
+                          </span>
                           <input
                             name="max_gebruik"
                             type="number"
@@ -472,7 +521,10 @@ export default async function KortingscodesPage({
                           />
                         </label>
                         <label className="flex flex-col gap-1 text-sm">
-                          <span className="text-black/70 dark:text-white/70">Geldig tot en met (leeg = altijd)</span>
+                          <span className="text-black/70 dark:text-white/70">
+                            Geldig tot en met (leeg = altijd){" "}
+                            <UitlegIcoon tekst="Na deze dag werkt de code niet meer." />
+                          </span>
                           <input
                             name="geldig_tot"
                             type="date"
@@ -484,7 +536,9 @@ export default async function KortingscodesPage({
                           De soort (procent of bedrag) en de code zelf liggen vast. Al gedane bestellingen veranderen niet mee.
                         </p>
                         <div className="sm:col-span-2">
-                          <button className={knop}>Opslaan</button>
+                          <button className={knop} data-uitleg="Bewaart de wijziging. Geldt meteen voor nieuwe bestellingen.">
+                            Opslaan
+                          </button>
                         </div>
                       </ActieFormulier>
                     </details>

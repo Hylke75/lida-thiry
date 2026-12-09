@@ -4,6 +4,7 @@ import { zoekDns } from "@/lib/nieuwsbrief/afleverbaarheid-dns";
 import { AdminNav } from "../../AdminNav";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { kaartVlak } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,10 @@ function ControleKaart({ c }: { c: Controle }) {
       <p className="text-sm text-black/70 dark:text-white/70">{c.uitleg}</p>
       {c.actie && (
         <div className="flex flex-col gap-1 rounded-xl bg-black/[0.03] p-3 text-sm dark:bg-white/[0.04]">
-          <span className="font-medium">Toevoegen bij je domeinbeheerder:</span>
+          <span className="font-medium">
+            Toevoegen bij je domeinbeheerder:{" "}
+            <UitlegIcoon tekst="Dit moet je instellen bij het bedrijf van je webadres. Vraag het gerust aan de bouwer van de site." />
+          </span>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             <dt className="text-foreground/70">Type</dt>
             <dd className="font-mono">{c.actie.type}</dd>
@@ -53,7 +57,9 @@ function ControleKaart({ c }: { c: Controle }) {
       )}
       {c.gevonden.length > 0 && (
         <details className="text-xs text-foreground/70">
-          <summary className="cursor-pointer">Gevonden in de DNS</summary>
+          <summary className="cursor-pointer" data-uitleg="Klik om te zien wat er nu bij je webadres is ingesteld. Je verandert hier niets.">
+            Gevonden in de DNS
+          </summary>
           <ul className="mt-1 flex flex-col gap-0.5 font-mono break-all">
             {c.gevonden.map((g, i) => (
               <li key={i}>{g}</li>
@@ -86,7 +92,10 @@ export default async function Afleverbaarheid() {
 
       {afzender.soort === "standaard" && (
         <section className="flex flex-col gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
-          <h2 className="text-base font-medium">Nog geen eigen domein</h2>
+          <h2 className="text-base font-medium">
+            Nog geen eigen domein{" "}
+            <UitlegIcoon tekst="Je mails komen nu nog niet bij klanten aan. De bouwer van de site moet dit eerst regelen." />
+          </h2>
           <p>
             Er wordt verzonden vanaf <span className="font-mono">{afzender.adres}</span>, het testadres van Resend. Daarmee
             kun je alleen naar je eigen Resend-account mailen; echte nieuwsbrieven komen niet aan.

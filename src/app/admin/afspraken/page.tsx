@@ -71,10 +71,18 @@ export default async function AfsprakenPagina({ searchParams }: { searchParams: 
         }
         acties={
           <>
-            <Link href={`${PAD}/instellingen`} className={knopSecundair}>
+            <Link
+              href={`${PAD}/instellingen`}
+              className={knopSecundair}
+              data-uitleg="Hier kies je welke afspraken klanten kunnen boeken, en op welke dagen en tijden."
+            >
               Instellingen
             </Link>
-            <Link href={`${PAD}/nieuw`} className={knop}>
+            <Link
+              href={`${PAD}/nieuw`}
+              className={knop}
+              data-uitleg="Zet zelf een afspraak in de agenda, bijvoorbeeld na een telefoontje."
+            >
               Afspraak inplannen
             </Link>
           </>
@@ -94,6 +102,13 @@ export default async function AfsprakenPagina({ searchParams }: { searchParams: 
           <Link
             key={w}
             href={tabUrl(w, w === "week" ? {} : { status })}
+            data-uitleg={
+              w === "komend"
+                ? "Afspraken die nog moeten komen."
+                : w === "voorbij"
+                  ? "Afspraken die al geweest zijn."
+                  : "Een weekkalender met alle afspraken."
+            }
             aria-current={weergave === w ? "page" : undefined}
             className={`rounded-full px-3 py-1.5 ${weergave === w ? "bg-accent-zacht font-medium text-accent" : "text-foreground/70 hover:bg-black/5 dark:hover:bg-white/5"}`}
           >
@@ -140,7 +155,9 @@ async function Lijst({ weergave, status, nu }: { weergave: "komend" | "voorbij";
             ))}
           </select>
         </label>
-        <button className={knopSecundair}>Filter</button>
+        <button className={knopSecundair} data-uitleg="Laat alleen afspraken met de gekozen status zien. Er verandert niets.">
+          Filter
+        </button>
       </form>
 
       {error && <p className={`text-sm ${tekstFout}`}>Laden mislukt: {error.message}</p>}

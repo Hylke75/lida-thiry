@@ -9,6 +9,8 @@ import { controleerMetadata } from "@/lib/beeldbank-beheer";
 import {
   bepaalOntbrekendeAfmetingen,
   maakUploadUrl,
+  vergrootBeeld,
+  vergrootTeKleineBeelden,
   verwerkUpload,
   zetVorigeVersieTerug,
 } from "@/lib/beeldbank";
@@ -81,6 +83,27 @@ export async function bepaalAfmetingen() {
   const { verwerkt, onleesbaar, open } = await bepaalOntbrekendeAfmetingen(150);
   revalidatePath("/admin/beeldbank");
   redirect(`/admin/beeldbank?bepaald=${verwerkt}&open=${open}${onleesbaar ? `&onleesbaar=${onleesbaar}` : ""}`);
+}
+
+/** Vergroot (een deel van) de te kleine beelden tot het minimumformaat. */
+export async function vergrootTeKleine() {
+  await vereisBeheerder("advies");
+  const { vergroot, mislukt, open } = await vergrootTeKleineBeelden(25);
+  revalidatePath("/admin/beeldbank");
+  const p = new URLSearchParams({ vergroot: String(vergroot), nogklein: String(open) });
+  if (mislukt.length) p.set("mislukt", mislukt.slice(0, 20).join(","));
+  redirect(`/admin/beeldbank?${p.toString()}`);
+}
+
+/** Vergroot één te klein beeld tot het minimumformaat. */
+export async function vergroot(fd: FormData) {
+  await vereisBeheerder("advies");
+  const id = String(fd.get("id") ?? "");
+  if (!UUID.test(id)) redirect("/admin/beeldbank");
+  const uitkomst = await vergrootBeeld(id);
+  revalidatePath("/admin/beeldbank");
+  revalidatePath(`/admin/beeldbank/${id}`);
+  redirect(`/admin/beeldbank/${id}?${uitkomst.ok ? "vergroot=1" : "fout=vergroten"}`);
 }
 
 /** Slaat naam, onderdeel, omschrijving, figuur, advies, bijschrift en status op. */

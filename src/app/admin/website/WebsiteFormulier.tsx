@@ -6,6 +6,7 @@ import { Melding } from "../Melding";
 import { AfbeeldingVeld } from "./AfbeeldingVeld";
 import { slaWebsiteOp } from "./acties";
 import { SocialIcoon } from "@/components/SocialIconen";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import {
   ADVIES_OMSCHRIJVING,
   BEDRIJF_TYPES,
@@ -47,10 +48,13 @@ function TekstVeld({
   onChange,
   uitleg,
   fout,
+  info,
   type = "text",
 }: {
   id: string;
   label: string;
+  /** Korte uitleg in een i-tje achter het label. */
+  info?: string;
   waarde: string;
   max: number;
   placeholder?: string;
@@ -64,6 +68,7 @@ function TekstVeld({
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
+        {info && <UitlegIcoon tekst={info} />}
       </label>
       <input
         id={id}
@@ -158,10 +163,12 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
       <section className={kaart} aria-labelledby="kop-naam">
         <h2 id="kop-naam" className="text-lg font-semibold">
           Naam en omschrijving
+          <UitlegIcoon tekst="Hoe je website heet. En wat mensen zien in Google en bij delen." />
         </h2>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="site_naam" className="text-sm font-medium">
             Naam van de website
+            <UitlegIcoon tekst="De naam van je website. Bezoekers zien hem op elke pagina." />
           </label>
           <input
             id="site_naam"
@@ -189,6 +196,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
           max={MAX_TITEL}
           placeholder={STANDAARD_SITE.homeTitel}
           onChange={(v) => zet("home_titel", v)}
+          info="De blauwe titel van je homepage in Google. Op de site zelf zie je hem niet."
           uitleg={
             <>
               In het tabblad en in Google, met de naam van de website erachter (&lsquo;{homeTitel} · {korteNaam}&rsquo;). Zoekmachines
@@ -203,6 +211,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
           max={MAX_TITEL}
           placeholder={STANDAARD_SITE.deelTitel}
           onChange={(v) => zet("deel_titel", v)}
+          info="De titel die mensen zien als iemand je site deelt. Bijvoorbeeld in WhatsApp."
           uitleg={
             <>
               Als iemand de homepage deelt (WhatsApp, Facebook, LinkedIn), met de naam erachter. Staat ook groot op de
@@ -213,6 +222,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="site_omschrijving" className="text-sm font-medium">
             Omschrijving voor zoekmachines
+            <UitlegIcoon tekst="Het korte stukje tekst onder je titel in Google. Op de site zelf zie je het niet." />
           </label>
           <textarea
             id="site_omschrijving"
@@ -253,6 +263,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
       >
         <h2 id="kop-zoekmachines" className="text-lg font-semibold">
           Zoekmachines
+          <UitlegIcoon tekst="Hier kies je of mensen je site in Google kunnen vinden." />
         </h2>
         <label className="flex items-start gap-3 text-sm font-medium">
           <input
@@ -262,7 +273,10 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
             aria-describedby="niet_indexeren-uitleg"
             className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
           />
-          <span>Niet indexeren: houd de hele website uit Google en andere zoekmachines</span>
+          <span>
+            Niet indexeren: houd de hele website uit Google en andere zoekmachines
+            <UitlegIcoon tekst="Aangevinkt: je site is niet te vinden in Google. Haal het vinkje weg als je site af is." />
+          </span>
         </label>
         <p id="niet_indexeren-uitleg" className={tekstUitleg}>
           Handig zolang de site nog niet af is. robots.txt blokkeert dan alles, elke pagina krijgt &lsquo;noindex&rsquo; en de
@@ -288,10 +302,12 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
       <section className={kaart} aria-labelledby="kop-beelden">
         <h2 id="kop-beelden" className="text-lg font-semibold">
           Logo, favicon en deelafbeelding
+          <UitlegIcoon tekst="De plaatjes van je bedrijf. Bovenaan de site, in het tabblad en bij delen." />
         </h2>
         <AfbeeldingVeld
           id="logo_url"
           label="Logo"
+          info="Je logo staat bovenaan elke pagina. Zonder logo staat daar je naam."
           waarde={w.logo_url}
           onChange={(u) => zet("logo_url", u)}
           fout={beeldFout("logo_url", "Logo")}
@@ -308,6 +324,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
           id="favicon_url"
           soort="icoon"
           label="Favicon (pictogram in het tabblad)"
+          info="Het hele kleine plaatje bovenin het tabblad. Soms ook naast je site in Google."
           waarde={w.favicon_url}
           onChange={(u) => zet("favicon_url", u)}
           fout={beeldFout("favicon_url", "Favicon")}
@@ -318,6 +335,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
           id="deel_afbeelding_url"
           soort="foto"
           label="Deelafbeelding (social media)"
+          info="Dit plaatje zie je als iemand je site deelt. Bijvoorbeeld in WhatsApp."
           waarde={w.deel_afbeelding_url}
           onChange={(u) => zet("deel_afbeelding_url", u)}
           fout={beeldFout("deel_afbeelding_url", "Deelafbeelding")}
@@ -337,6 +355,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
         <div className="flex flex-col gap-1">
           <h2 id="kop-social" className="text-lg font-semibold">
             Social media
+            <UitlegIcoon tekst="Plak hier de links naar je pagina's op social media. Ze komen als icoontjes onderaan de site." />
           </h2>
           <p className={tekstUitleg}>Ingevulde netwerken verschijnen als pictogram in de footer. Laat leeg wat je niet gebruikt.</p>
         </div>
@@ -375,6 +394,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
         <div className="flex flex-col gap-1">
           <h2 id="kop-bedrijf" className="text-lg font-semibold">
             Bedrijfsgegevens voor zoekmachines
+            <UitlegIcoon tekst="Deze gegevens helpen Google je bedrijf te herkennen. Bezoekers zien de meeste niet." />
           </h2>
           <p className={tekstUitleg}>
             Google gebruikt deze gegevens (samen met bedrijfsnaam, adres en e-mail uit{" "}
@@ -387,6 +407,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="bedrijf_type" className="text-sm font-medium">
             Soort bedrijf
+            <UitlegIcoon tekst="Vertelt Google wat voor bedrijf je hebt. Bezoekers zien dit niet." />
           </label>
           <select
             id="bedrijf_type"
@@ -412,6 +433,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
           type="tel"
           placeholder="06 12345678"
           onChange={(v) => zet("telefoon", v)}
+          info="Je telefoonnummer. Bezoekers zien het onderaan elke pagina."
           fout={telefoonFout}
           uitleg="Leeg = geen telefoonnummer. Ingevuld staat het ook in de voettekst en in de bedrijfsgegevens van de voorwaarden en privacyverklaring."
         />
@@ -422,6 +444,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
           max={MAX_WERKGEBIED}
           placeholder="Nederland"
           onChange={(v) => zet("werkgebied", v)}
+          info="Waar je klanten wonen. Zo vinden mensen uit die plaatsen je in Google."
           uitleg="Plaatsen of regio's waar je klanten helpt, gescheiden door komma's (bijv. Utrecht, Amersfoort). Leeg = heel Nederland."
         />
         <TekstVeld
@@ -431,6 +454,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
           max={MAX_NAAM}
           placeholder={STANDAARD_SITE.eigenaarNaam}
           onChange={(v) => zet("eigenaar_naam", v)}
+          info="Jouw naam als baas van het bedrijf. Staat in de voorwaarden en de privacytekst."
           uitleg="Staat bij ‘Eigenaar’ in de bedrijfsgegevens van de voorwaarden en privacyverklaring."
         />
       </section>
@@ -439,6 +463,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
       <section className={kaart} aria-labelledby="kop-namen">
         <h2 id="kop-namen" className="text-lg font-semibold">
           Namen in blog en e-mail
+          <UitlegIcoon tekst="Jouw naam bij blogberichten en in e-mails." />
         </h2>
         <TekstVeld
           id="standaard_auteur"
@@ -447,6 +472,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
           max={MAX_NAAM}
           placeholder={w.eigenaar_naam.trim() || STANDAARD_SITE.eigenaarNaam}
           onChange={(v) => zet("standaard_auteur", v)}
+          info="Deze naam staat als schrijver bij je blogberichten. Per bericht kun je hem veranderen."
           uitleg="Voor nieuwe berichten en voor berichten zonder auteur (op de site, in de RSS-feed en voor Google). Leeg = de naam van de eigenaar."
         />
         <TekstVeld
@@ -456,6 +482,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
           max={MAX_NAAM}
           placeholder="zoals ingesteld in RESEND_VAN"
           onChange={(v) => zet("afzender_naam", v)}
+          info="Van wie de mail komt. Klanten zien deze naam in hun mailbox."
           fout={afzenderFout}
           uitleg="De naam die klanten in hun inbox zien bij alle mails van de site en de nieuwsbrief. Het e-mailadres zelf blijft het geverifieerde adres uit Vercel (RESEND_VAN). Antwoorden van klanten gaan naar het contact-e-mailadres uit Instellingen → Algemeen."
         />
@@ -465,6 +492,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
       <section className={kaart} aria-labelledby="kop-voettekst">
         <h2 id="kop-voettekst" className="text-lg font-semibold">
           Voettekst
+          <UitlegIcoon tekst="De strook onderaan elke pagina van je website." />
         </h2>
         <label className="flex items-start gap-3 text-sm font-medium">
           <input
@@ -473,7 +501,10 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
             onChange={(e) => zet("footer_beheerlink", e.target.checked ? "tonen" : "")}
             className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
           />
-          <span>Link &lsquo;Beheer&rsquo; tonen in de voettekst</span>
+          <span>
+            Link &lsquo;Beheer&rsquo; tonen in de voettekst
+            <UitlegIcoon tekst="Aangevinkt: onderaan de site staat een link naar dit beheer. Alleen jij kunt inloggen." />
+          </span>
         </label>
         <p className={tekstUitleg}>
           Standaard uit: bezoekers zien dan geen beheerlink. Inloggen kan altijd via {host}/admin. De vaste links, de teksten van de links naar privacy, voorwaarden en
@@ -490,6 +521,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
         <div className="flex flex-col gap-1">
           <h2 id="kop-voorbeeld" className="text-lg font-semibold">
             Zo ziet het eruit
+            <UitlegIcoon tekst="Een voorbeeld dat meedoet terwijl je typt. De site verandert pas na Opslaan." />
           </h2>
           <p className={tekstUitleg}>
             Een benadering voor de homepage; Google en social media bepalen zelf de precieze weergave. Na het opslaan kan het
@@ -498,7 +530,10 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
         </div>
 
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium text-foreground/70">In Google</h3>
+          <h3 className="text-sm font-medium text-foreground/70">
+            In Google
+            <UitlegIcoon tekst="Zo ongeveer staat je homepage in Google. Google kiest zelf de precieze vorm." />
+          </h3>
           <div className="rounded-xl bg-white p-4 font-sans text-[#202124] ring-1 ring-black/10">
             <div className="flex items-center gap-3">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f1f3f4] ring-1 ring-black/5">
@@ -518,7 +553,10 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
         </div>
 
         <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-medium text-foreground/70">Bij delen op social media</h3>
+          <h3 className="text-sm font-medium text-foreground/70">
+            Bij delen op social media
+            <UitlegIcoon tekst="Zo ongeveer ziet het eruit als iemand je site deelt. Bijvoorbeeld in WhatsApp of op Facebook." />
+          </h3>
           <div className="w-full max-w-md overflow-hidden rounded-xl bg-white font-sans text-[#1c1e21] ring-1 ring-black/10">
             {/* eslint-disable-next-line @next/next/no-img-element -- voorbeeld */}
             <img src={deelbeeld} alt="Voorbeeld van de deelafbeelding" className="aspect-[1200/630] w-full bg-[#f0f2f5] object-cover" />
@@ -548,6 +586,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
         <button
           disabled={bezig}
           className={knop}
+          data-uitleg="Bewaart alles op deze pagina. Bezoekers zien het meteen op de website."
         >
           {bezig ? "Bezig met opslaan…" : "Opslaan"}
         </button>

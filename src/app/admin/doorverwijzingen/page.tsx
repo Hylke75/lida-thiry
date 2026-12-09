@@ -11,6 +11,7 @@ import { TestAdres } from "./TestAdres";
 import { badge, invoer, kaart, knopKlein, tekstZacht, toon } from "@/components/admin/stijl";
 import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { MetUitleg, UitlegIcoon } from "@/components/admin/Uitleg";
 
 const PAD = "/admin/doorverwijzingen";
 
@@ -61,7 +62,10 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
       {laadFout && <Melding soort="fout">Doorverwijzingen laden mislukt: {laadFout}</Melding>}
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">{bewerkRij ? "Doorverwijzing aanpassen" : "Nieuwe doorverwijzing"}</h2>
+        <h2 className="text-lg font-semibold">
+          {bewerkRij ? "Doorverwijzing aanpassen" : "Nieuwe doorverwijzing"}
+          <UitlegIcoon tekst="Bezoekers van een oud webadres komen dan vanzelf op een nieuwe pagina. Zo krijgen ze geen foutpagina." />
+        </h2>
         <DoorverwijzingFormulier
           key={bewerkRij?.id ?? "nieuw"}
           waarden={
@@ -73,7 +77,10 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Test een adres</h2>
+        <h2 className="text-lg font-semibold">
+          Test een adres
+          <UitlegIcoon tekst="Probeer een adres uit. Je ziet waar een bezoeker dan terechtkomt. Er verandert niets." />
+        </h2>
         <p className={`text-sm ${tekstZacht}`}>Zie wat er gebeurt als iemand dit adres bezoekt (met de doorverwijzingen zoals ze nu zijn opgeslagen).</p>
         <TestAdres />
       </section>
@@ -83,15 +90,21 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
           <h2 className={`text-sm font-semibold uppercase tracking-wide ${tekstZacht}`}>
             {q ? `${gefilterd.length} van ${rijen.length}` : `Alle doorverwijzingen (${rijen.length})`}
           </h2>
-          <a href={`${PAD}/export`} className={knopKlein}>
+          <a
+            href={`${PAD}/export`}
+            className={knopKlein}
+            data-uitleg="Download alle doorverwijzingen als lijstje, bijvoorbeeld voor Excel. Er verandert niets."
+          >
             CSV exporteren
           </a>
         </div>
         <form className="flex flex-wrap gap-2" role="search">
           <input name="q" defaultValue={q} placeholder="Zoek op oud of nieuw adres" aria-label="Zoeken" className={`${invoer} flex-1`} />
-          <button className={knopKlein}>Zoeken</button>
+          <button className={knopKlein} data-uitleg="Laat alleen doorverwijzingen zien met dit woord in het adres.">
+            Zoeken
+          </button>
           {q && (
-            <Link href={PAD} className="self-center text-xs underline underline-offset-4">
+            <Link href={PAD} className="self-center text-xs underline underline-offset-4" data-uitleg="Laat weer alles zien.">
               Wissen
             </Link>
           )}
@@ -119,10 +132,30 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
                       <span className="break-all">{r.naar}</span>
                     </span>
                     <span className={`flex flex-wrap items-center gap-2 text-xs ${tekstZacht}`}>
-                      <Badge kleur={r.permanent ? GRIJS : AMBER}>{r.permanent ? "Permanent" : "Tijdelijk"}</Badge>
-                      {r.automatisch && <Badge kleur={BLAUW}>Automatisch</Badge>}
-                      {lus.has(r.van) && <Badge kleur={ROOD}>Rondje: werkt niet</Badge>}
-                      {!lus.has(r.van) && keten && <Badge kleur={AMBER}>Verwijst door naar een doorverwijzing</Badge>}
+                      <MetUitleg
+                        tekst={
+                          r.permanent
+                            ? "Voor altijd. Google onthoudt dan het nieuwe adres."
+                            : "Voor even, bijvoorbeeld tijdens een actie. Google houdt het oude adres."
+                        }
+                      >
+                        <Badge kleur={r.permanent ? GRIJS : AMBER}>{r.permanent ? "Permanent" : "Tijdelijk"}</Badge>
+                      </MetUitleg>
+                      {r.automatisch && (
+                        <MetUitleg tekst="Vanzelf gemaakt toen je het webadres van een pagina of bericht veranderde.">
+                          <Badge kleur={BLAUW}>Automatisch</Badge>
+                        </MetUitleg>
+                      )}
+                      {lus.has(r.van) && (
+                        <MetUitleg tekst="Deze adressen sturen elkaar in een rondje door. Bezoekers komen nergens. Pas er een aan.">
+                          <Badge kleur={ROOD}>Rondje: werkt niet</Badge>
+                        </MetUitleg>
+                      )}
+                      {!lus.has(r.van) && keten && (
+                        <MetUitleg tekst="Het nieuwe adres stuurt ook weer door. Verwijs liever meteen naar het laatste adres.">
+                          <Badge kleur={AMBER}>Verwijst door naar een doorverwijzing</Badge>
+                        </MetUitleg>
+                      )}
                       <span>
                         {r.aantal_gebruikt === 1 ? "1 keer gebruikt" : `${r.aantal_gebruikt.toLocaleString("nl-NL")} keer gebruikt`}
                         {r.laatst_gebruikt_op ? `, laatst ${datum(r.laatst_gebruikt_op)}` : ""}
@@ -130,12 +163,21 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
-                    <Link href={`${PAD}?bewerk=${r.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={knopKlein}>
+                    <Link
+                      href={`${PAD}?bewerk=${r.id}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+                      className={knopKlein}
+                      data-uitleg="Open deze doorverwijzing bovenaan, om hem te veranderen."
+                    >
                       Aanpassen
                     </Link>
                     <form action={verwijderDoorverwijzing}>
                       <input type="hidden" name="id" value={r.id} />
-                      <button className={`${knopKlein} border-red-300 text-red-700 dark:border-red-800 dark:text-red-300`}>Verwijderen</button>
+                      <button
+                        className={`${knopKlein} border-red-300 text-red-700 dark:border-red-800 dark:text-red-300`}
+                        data-uitleg="Haalt deze doorverwijzing meteen weg, zonder extra vraag. Het oude adres stuurt dan niet meer door."
+                      >
+                        Verwijderen
+                      </button>
                     </form>
                   </span>
                 </li>
@@ -151,7 +193,10 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">CSV importeren</h2>
+        <h2 className="text-lg font-semibold">
+          CSV importeren
+          <UitlegIcoon tekst="Zet veel doorverwijzingen tegelijk erin, uit een lijstje van Excel. Handig bij een verhuisde website." />
+        </h2>
         <ImportDoorverwijzingen />
       </section>
     </main>

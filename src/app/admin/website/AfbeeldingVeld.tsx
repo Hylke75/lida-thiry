@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { MediaKiezer } from "@/components/admin/MediaKiezer";
 import { invoerBreed, tekstFout } from "@/components/admin/stijl";
+import { MetUitleg, UitlegIcoon } from "@/components/admin/Uitleg";
 
 /**
  * Invoerveld voor een afbeelding: kiezen uit de mediabibliotheek (of uploaden),
@@ -18,9 +19,12 @@ export function AfbeeldingVeld({
   voorbeeldKlasse = "h-16 w-auto max-w-[16rem]",
   voorbeeldAlt,
   soort = "afbeelding",
+  info,
 }: {
   id: string;
   label: string;
+  /** Korte uitleg in een i-tje achter het label. */
+  info?: string;
   waarde: string;
   onChange: (url: string) => void;
   uitleg?: ReactNode;
@@ -39,6 +43,7 @@ export function AfbeeldingVeld({
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
+        {info && <UitlegIcoon tekst={info} />}
       </label>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <input
@@ -52,18 +57,21 @@ export function AfbeeldingVeld({
           aria-describedby={`${id}-uitleg`}
           className={invoerBreed}
         />
-        <MediaKiezer
-          onKies={({ url: gekozen }) => onChange(gekozen)}
-          accept={soort}
-          map={soort === "foto" ? "algemeen" : "logo"}
-          knopTekst="Kies of upload"
-          titel={label}
-          knopKlasse="shrink-0 self-start rounded-full border border-accent/40 px-3 py-1.5 text-xs text-accent hover:bg-accent-zacht sm:self-auto"
-        />
+        <MetUitleg tekst="Kies een plaatje dat je al hebt. Of zet een nieuw plaatje van je computer erbij.">
+          <MediaKiezer
+            onKies={({ url: gekozen }) => onChange(gekozen)}
+            accept={soort}
+            map={soort === "foto" ? "algemeen" : "logo"}
+            knopTekst="Kies of upload"
+            titel={label}
+            knopKlasse="shrink-0 self-start rounded-full border border-accent/40 px-3 py-1.5 text-xs text-accent hover:bg-accent-zacht sm:self-auto"
+          />
+        </MetUitleg>
         {waarde && (
           <button
             type="button"
             onClick={() => onChange("")}
+            data-uitleg="Maakt dit veld leeg. Na Opslaan komt het gewone plaatje terug."
             className="shrink-0 self-start rounded-full border border-black/15 px-3 py-1.5 text-xs hover:border-accent/40 sm:self-auto dark:border-white/20"
           >
             Weghalen

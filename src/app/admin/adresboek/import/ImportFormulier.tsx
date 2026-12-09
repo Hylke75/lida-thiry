@@ -8,6 +8,7 @@ import { Melding } from "../../Melding";
 import { controleerRelatieImport, voerRelatieImportUit } from "../acties";
 import { PAD } from "../ui";
 import { invoer, kaart, knop, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 /** Zoveel rijen per aanroep naar de server (houdt elk verzoek klein). */
 const DEEL = 1000;
@@ -147,6 +148,7 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
               setBestand(null);
             }}
             className="text-sm underline underline-offset-4"
+            data-uitleg="Begin opnieuw met een ander bestand."
           >
             Nog een bestand importeren
           </button>
@@ -161,7 +163,10 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
   return (
     <section className="flex flex-col gap-5">
       <label className="flex flex-col gap-2 rounded-xl border border-dashed border-black/20 bg-kaart p-5 text-sm dark:border-white/25">
-        <span className="font-medium">CSV-bestand kiezen</span>
+        <span className="font-medium">
+          CSV-bestand kiezen{" "}
+          <UitlegIcoon tekst="Kies een lijst die je uit Excel hebt bewaard. Je ziet eerst wat erin staat; er wordt nog niets bewaard." />
+        </span>
         <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={kies} className="min-w-0 text-sm" />
         {bestand && <span className={tekstZacht}>{bestand}</span>}
       </label>
@@ -221,7 +226,10 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
 
           <div className={kaart}>
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-black/70 dark:text-white/70">Tag voor iedereen in dit bestand (optioneel)</span>
+              <span className="text-black/70 dark:text-white/70">
+                Tag voor iedereen in dit bestand (optioneel){" "}
+                <UitlegIcoon tekst="Een label voor alle mensen uit deze lijst. Zo vind je ze later makkelijk terug." />
+              </span>
               <input
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
@@ -237,7 +245,13 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
               </datalist>
             </label>
             <div>
-              <button type="button" disabled={!klaarVoorImport} onClick={importeer} className={knop}>
+              <button
+                type="button"
+                disabled={!klaarVoorImport}
+                onClick={importeer}
+                className={knop}
+                data-uitleg="Zet de mensen uit de lijst in je adresboek. Niemand krijgt een mail of de nieuwsbrief."
+              >
                 {bezig ? "Bezig…" : `Importeren (${analyse.rijen.length} rijen)`}
               </button>
             </div>

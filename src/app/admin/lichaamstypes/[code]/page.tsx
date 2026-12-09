@@ -12,6 +12,7 @@ import { HandoutTabel, type HandoutStatus } from "../HandoutTabel";
 import type { FotoKeuze } from "../acties";
 import { kaart } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -96,6 +97,7 @@ export default async function LichaamstypeBewerken({
       <section aria-labelledby="waar-kop" className={`${kaart}`}>
         <h2 id="waar-kop" className="text-lg font-semibold">
           Wat pas je waar aan?
+          <UitlegIcoon tekst="Een wegwijzer. Klik op een blokje om naar dat deel te gaan." />
         </h2>
         <ol className="grid gap-3 text-sm sm:grid-cols-3">
           <li className="flex flex-col gap-1 rounded-xl bg-accent-zacht/60 p-3">
@@ -111,8 +113,8 @@ export default async function LichaamstypeBewerken({
               2. Het figuur {type.naam} ↓
             </a>
             <span className="text-foreground/70">
-              Naam, omschrijving, kenmerken, tekening en foto. Komt op de website, in de uitslag van de test en in alle 12
-              hand-outs.
+              Naam, omschrijving, kenmerken, tekening en foto. Komt in de uitslag van de test. De naam en bijnaam staan ook in
+              alle 12 hand-outs.
             </span>
           </li>
           <li className="flex flex-col gap-1 rounded-xl bg-accent-zacht/60 p-3">
@@ -130,6 +132,7 @@ export default async function LichaamstypeBewerken({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="handouts-kop" className="text-lg font-semibold">
             1. De 12 hand-outs van {type.naam}
+            <UitlegIcoon tekst="Elke klant met dit figuur krijgt één van deze 12 adviezen. Welke, hangt af van haar lengte en maat." />
           </h2>
           <span className="text-sm text-foreground/70">
             {totaalIngevuld} van {totaalVelden} onderdelen ingevuld
@@ -144,23 +147,33 @@ export default async function LichaamstypeBewerken({
         <p className="text-sm text-foreground/70">
           De test wijst dit figuur toe bij de uitkomst{uitkomsten.length === 1 ? "" : "en"}:{" "}
           <strong>{uitkomsten.length ? uitkomsten.join(", ") : "nog geen"}</strong>.{" "}
-          <Link href="/admin/lichaamstypes#koppeling" className="text-accent underline underline-offset-2">
+          <Link
+            href="/admin/lichaamstypes#koppeling"
+            className="text-accent underline underline-offset-2"
+            data-uitleg="Kies bij welke uitkomst van de test dit figuur hoort."
+          >
             Koppeling aanpassen
           </Link>
         </p>
       </section>
 
       <div id="figuur" className="flex scroll-mt-6 flex-col gap-2 pt-2">
-        <h2 className="text-xl">2. Het figuur {type.naam}</h2>
+        <h2 className="text-xl">
+          2. Het figuur {type.naam}
+          <UitlegIcoon tekst="Wat je hieronder verandert, geldt voor het hele figuur. De klant ziet het bij de uitslag van de test." />
+        </h2>
         <p className="text-sm text-foreground/70">
-          Deze gegevens gelden voor het hele figuur: ze staan op de website, in de uitslag van de test en in alle 12
-          hand-outs hierboven.
+          Deze gegevens gelden voor het hele figuur. De klant ziet ze bij de uitslag van de test. Alleen de naam en de bijnaam
+          staan ook in de 12 hand-outs hierboven.
         </p>
       </div>
       <LichaamstypeFormulier type={type} foto={foto} />
 
       <section className={`${kaart} border-red-200 dark:border-red-900`}>
-        <h2 className="text-lg font-semibold">Archiveren of verwijderen</h2>
+        <h2 className="text-lg font-semibold">
+          Archiveren of verwijderen
+          <UitlegIcoon tekst="Wil je dit figuur niet meer? Haal dan liever het vinkje bij Actief weg." />
+        </h2>
         <p className="text-sm text-foreground/70">
           Wil je dit type niet meer gebruiken, zet het dan hierboven op <strong>niet actief</strong>: het verdwijnt uit de
           test en van de website, maar bestaande uitslagen en PDF&rsquo;s blijven werken.

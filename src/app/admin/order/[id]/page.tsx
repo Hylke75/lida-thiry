@@ -20,6 +20,7 @@ import { geefKortingsclaimVrij } from "@/lib/bestelling-betaald";
 import { ADVIEZEN_PDF } from "@/lib/opslag";
 import { invoer, invoerBreed, knop, knopGevaar, knopSecundair, tekstUitleg } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { FACTUREN } from "@/lib/opslag";
 import { formatteerBedrag } from "@/lib/prijs";
 import { datum, vandaagAmsterdam } from "@/lib/datum";
@@ -327,21 +328,31 @@ export default async function OrderDetail({
       </section>
 
       <details className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
-        <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70">
+        <summary
+          className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70"
+          data-uitleg="Hier verander je naam, e-mail en adres. De klant krijgt geen mail."
+        >
           Gegevens wijzigen
         </summary>
         <ActieFormulier actie={wijzigOrder} bewaakWijzigingen className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <input type="hidden" name="id" value={order.id} />
           <label className="flex flex-col gap-1 text-sm">
-            <span>Naam</span>
+            <span>
+              Naam <UitlegIcoon tekst="De naam van de klant. Die staat in mails en op nieuwe facturen." />
+            </span>
             <input name="klantnaam" required defaultValue={order.klantnaam} className={invoerBreed} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span>E-mail</span>
+            <span>
+              E-mail{" "}
+              <UitlegIcoon tekst="Nieuwe mails over deze bestelling gaan naar dit adres. Er gaat nu nog geen mail." />
+            </span>
             <input name="email" type="email" required defaultValue={order.email} className={invoerBreed} />
           </label>
           <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-            <span>Adres (factuur)</span>
+            <span>
+              Adres (factuur) <UitlegIcoon tekst="Het adres voor op de factuur. Een factuur die al gemaakt is, verandert niet." />
+            </span>
             <input name="adres" defaultValue={fg.adres ?? ""} className={invoerBreed} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
@@ -358,7 +369,10 @@ export default async function OrderDetail({
           </label>
           {order.testtoken && (
             <label className="flex flex-col gap-1 text-sm">
-              <span>Testlink geldig tot en met</span>
+              <span>
+                Testlink geldig tot en met{" "}
+                <UitlegIcoon tekst="Tot deze dag kan de klant de test openen. Daarna werkt de link niet meer." />
+              </span>
               <input name="token_geldig_tot" type="date" defaultValue={tokenDatum} className={invoerBreed} />
               <span className={tekstUitleg}>Verlengen kan altijd; de klant krijgt hier geen mail over.</span>
             </label>
@@ -368,14 +382,19 @@ export default async function OrderDetail({
             een nieuwe bestelling.
           </p>
           <div className="sm:col-span-2">
-            <button className={knop}>Opslaan</button>
+            <button className={knop} data-uitleg="Bewaart de nieuwe gegevens. De klant krijgt geen mail.">
+              Opslaan
+            </button>
           </div>
         </ActieFormulier>
       </details>
 
       {magTerugbetalen && (betaald || terugbetaaldStatus) && restCent > 0 && (
         <details className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
-          <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70">
+          <summary
+            className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70"
+            data-uitleg="Hier geef je geld terug aan de klant. Dit kun je niet terugdraaien."
+          >
             Terugbetalen
           </summary>
           <ActieFormulier
@@ -402,16 +421,21 @@ export default async function OrderDetail({
                 <input type="radio" name="omvang" value="deel" />
                 Een deel: €
                 <input name="bedrag" inputMode="decimal" placeholder="10,00" aria-label="Bedrag in euro" className={`${invoer} w-28`} />
+                <UitlegIcoon tekst="Wil je niet alles teruggeven? Kies dit en vul het bedrag in." />
               </label>
             </fieldset>
             <label className="flex flex-col gap-1">
-              <span>Reden (komt op de creditnota en bij Mollie)</span>
+              <span>
+                Reden (komt op de creditnota en bij Mollie){" "}
+                <UitlegIcoon tekst="De klant ziet deze tekst op het bewijs van terugbetaling. Je mag het leeg laten." />
+              </span>
               <input name="reden" maxLength={200} className={invoerBreed} />
             </label>
             <label className="flex items-start gap-2">
               <input type="checkbox" name="toegang_behouden" value="1" className="mt-1" />
               <span>
                 Toegang tot de test en het advies behouden
+                <UitlegIcoon tekst="Met vinkje kan de klant de test en het advies blijven openen. Zonder vinkje niet meer." />
                 <span className={`block ${tekstUitleg}`}>
                   Alleen van belang bij een volledige terugbetaling: zonder vinkje werkt de testlink daarna niet meer.
                 </span>
@@ -420,9 +444,15 @@ export default async function OrderDetail({
             <label className="flex items-center gap-2">
               <input type="checkbox" name="mailen" value="1" defaultChecked />
               Creditnota naar {order.email} mailen
+              <UitlegIcoon tekst="Met vinkje krijgt de klant een mail met het bewijs van terugbetaling. Zonder vinkje niet." />
             </label>
             <div>
-              <button className={knopGevaar}>Terugbetalen</button>
+              <button
+                className={knopGevaar}
+                data-uitleg="Het geld gaat terug naar de klant. Dit kun je niet terugdraaien."
+              >
+                Terugbetalen
+              </button>
             </div>
           </ActieFormulier>
         </details>
@@ -432,13 +462,21 @@ export default async function OrderDetail({
         <ActieFormulier actie={herstelToegang} className="flex flex-wrap items-center gap-3 text-sm">
           <input type="hidden" name="id" value={order.id} />
           <span className="text-foreground/70">De toegang tot de test is ingetrokken na de terugbetaling.</span>
-          <button className={knopSecundair}>Toegang herstellen</button>
+          <button
+            className={knopSecundair}
+            data-uitleg="De klant kan de test en het advies weer openen. Ze krijgt geen mail."
+          >
+            Toegang herstellen
+          </button>
         </ActieFormulier>
       )}
 
       {r ? (
         <section className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-foreground/70">Testresultaat</h2>
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-foreground/70">
+            Testresultaat
+            <UitlegIcoon tekst="Wat de klant in de test heeft ingevuld. Je kunt het alleen bekijken." />
+          </h2>
           <Regel label="Lengte" waarde={cm(r.lengte_cm)} />
           <Regel label="Gewicht" waarde={r.gewicht_kg == null ? "–" : `${r.gewicht_kg} kg`} />
           <Regel label="Borst / taille" waarde={`${cm(r.borst)} / ${cm(r.taille)}`} />
@@ -460,12 +498,20 @@ export default async function OrderDetail({
       )}
 
       <section className="flex flex-col gap-5 rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">Acties</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">
+          Acties
+          <UitlegIcoon tekst="Knoppen die iets doen met deze bestelling. Bij de meeste krijgt de klant een mail." />
+        </h2>
 
         {betaald && order.testtoken && (
           <form action={stuurTestlinkOpnieuw} className="flex flex-col gap-1">
             <input type="hidden" name="id" value={order.id} />
-            <button className={`w-fit ${knopSecundair}`}>Testlink opnieuw sturen</button>
+            <button
+              className={`w-fit ${knopSecundair}`}
+              data-uitleg="De klant krijgt nog een mail met de link naar de test. Er gaat niets verloren."
+            >
+              Testlink opnieuw sturen
+            </button>
             <span className="text-xs text-foreground/70">
               Stuurt de klant opnieuw de e-mail met de link naar de test. Is de link verlopen, dan wordt hij verlengd.
             </span>
@@ -475,7 +521,12 @@ export default async function OrderDetail({
         {order.toegekend_type && (
           <form action={verstuurOpnieuw} className="flex flex-col gap-1">
             <input type="hidden" name="id" value={order.id} />
-            <button className={`w-fit ${knopSecundair}`}>Advies-PDF opnieuw versturen</button>
+            <button
+              className={`w-fit ${knopSecundair}`}
+              data-uitleg="De klant krijgt het advies nog een keer per mail. Met je nieuwste teksten."
+            >
+              Advies-PDF opnieuw versturen
+            </button>
             <span className="text-xs text-foreground/70">Maakt de PDF opnieuw en mailt die naar de klant.</span>
           </form>
         )}
@@ -484,7 +535,10 @@ export default async function OrderDetail({
           <form action={kenTypeToe} className="flex flex-col gap-2">
             <input type="hidden" name="id" value={order.id} />
             <label className="flex flex-col gap-1 text-sm">
-              <span className="text-black/70 dark:text-white/70">Type wijzigen (bijv. 8X of 12A)</span>
+              <span className="text-black/70 dark:text-white/70">
+                Type wijzigen (bijv. 8X of 12A)
+                <UitlegIcoon tekst="Het figuurtype van de klant. Het advies hoort bij dit type." />
+              </span>
               <span className="text-xs text-foreground/70">
                 Alleen nodig als je het berekende type wilt overschrijven. De klant krijgt daarna het nieuwe advies per e-mail.
               </span>
@@ -495,7 +549,10 @@ export default async function OrderDetail({
                   maxLength={3}
                   className={`${invoer} w-28 font-mono uppercase`}
                 />
-                <button className={knop}>
+                <button
+                  className={knop}
+                  data-uitleg="Zet dit type bij de klant. Ze krijgt meteen een mail met het nieuwe advies."
+                >
                   Wijzigen + versturen
                 </button>
               </span>
@@ -506,7 +563,10 @@ export default async function OrderDetail({
         {heeftRecht(ik.rol, "bestellingen_verwijderen") && isOpen(order.status) && !order.factuurnummer && (
           <form action={verwijderBestelling} className="border-t border-black/5 pt-4 dark:border-white/10">
             <input type="hidden" name="id" value={order.id} />
-            <button className={knopGevaar}>
+            <button
+              className={knopGevaar}
+              data-uitleg="De bestelling is dan voor altijd weg. Kan alleen als er niet betaald is."
+            >
               Bestelling verwijderen
             </button>
           </form>

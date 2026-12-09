@@ -12,6 +12,7 @@ import { PAD } from "../ui";
 import { invoer, kaart, knop, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -101,7 +102,11 @@ function Lijst({ relaties }: { relaties: Relatie[] }) {
                     </span>
                   ))}
                 </span>
-                <Link href={`${DUBBEL}?a=${p.a.id}&b=${p.b.id}`} className={knopKlein}>
+                <Link
+                  href={`${DUBBEL}?a=${p.a.id}&b=${p.b.id}`}
+                  className={knopKlein}
+                  data-uitleg="Bekijk deze twee naast elkaar. Er verandert nog niets."
+                >
                   Vergelijken
                 </Link>
               </div>
@@ -117,11 +122,16 @@ function KiesTweede({ a, q, relaties }: { a: Relatie; q: string; relaties: Relat
   const resultaten = q ? sorteerRelaties(relaties.filter((r) => r.id !== a.id && pastBijZoekterm(r, q))).slice(0, 20) : [];
   return (
     <section className={kaart}>
-      <h2 className="text-lg font-semibold">Met wie wil je {weergaveNaam(a)} samenvoegen?</h2>
+      <h2 className="text-lg font-semibold">
+        Met wie wil je {weergaveNaam(a)} samenvoegen?
+        <UitlegIcoon tekst="Zoek de andere kaart van dezelfde persoon. Daarna kies je wat blijft." />
+      </h2>
       <form action={DUBBEL} method="get" className="flex flex-col gap-2 sm:flex-row">
         <input type="hidden" name="a" value={a.id} />
         <input name="q" defaultValue={q} placeholder="Zoek op naam, e-mail, telefoon of plaats" aria-label="Zoeken" className={`${invoer} flex-1`} />
-        <button className={knop}>Zoeken</button>
+        <button className={knop} data-uitleg="Zoekt in je adresboek. Er verandert niets.">
+          Zoeken
+        </button>
       </form>
       {q && resultaten.length === 0 && <p className={`text-sm ${tekstZacht}`}>Niemand gevonden.</p>}
       {resultaten.length > 0 && (
@@ -129,7 +139,11 @@ function KiesTweede({ a, q, relaties }: { a: Relatie; q: string; relaties: Relat
           {resultaten.map((r) => (
             <li key={r.id} className="flex items-center justify-between gap-3 py-2">
               <Kort r={r} />
-              <Link href={`${DUBBEL}?a=${a.id}&b=${r.id}`} className={`${knopKlein} shrink-0`}>
+              <Link
+                href={`${DUBBEL}?a=${a.id}&b=${r.id}`}
+                className={`${knopKlein} shrink-0`}
+                data-uitleg="Kies deze persoon. Je ziet ze daarna naast elkaar; er verandert nog niets."
+              >
                 Kiezen
               </Link>
             </li>
@@ -167,14 +181,21 @@ function Vergelijk({ blijft, weg }: { blijft: Relatie; weg: Relatie }) {
         </div>
       </div>
       <div>
-        <Link href={`${DUBBEL}?a=${weg.id}&b=${blijft.id}`} className="text-sm underline underline-offset-4">
+        <Link
+          href={`${DUBBEL}?a=${weg.id}&b=${blijft.id}`}
+          className="text-sm underline underline-offset-4"
+          data-uitleg="Wissel om welke kaart blijft en welke verdwijnt."
+        >
           Andersom: laat {weergaveNaam(weg)} bestaan
         </Link>
       </div>
 
       <fieldset className={kaart}>
         <legend className="sr-only">Kies per veld welke waarde blijft</legend>
-        <h2 className="text-lg font-semibold">Kies per gegeven wat blijft</h2>
+        <h2 className="text-lg font-semibold">
+          Kies per gegeven wat blijft
+          <UitlegIcoon tekst="Klik per regel op de waarde die goed is. Die komt op de kaart die blijft." />
+        </h2>
         <div className="flex flex-col divide-y divide-black/5 dark:divide-white/10">
           {SAMENVOEG_VELDEN.map((v) => {
             const x = waarde(blijft, v);
@@ -227,6 +248,7 @@ function Vergelijk({ blijft, weg }: { blijft: Relatie; weg: Relatie }) {
         <BevestigKnop
           bevestiging={`${weergaveNaam(weg)} samenvoegen met ${weergaveNaam(blijft)}? De tweede relatie wordt verwijderd; dit kan niet ongedaan worden gemaakt.`}
           className={knop}
+          data-uitleg="Maakt van de twee kaarten één. De tweede kaart is daarna weg; terugdraaien kan niet."
         >
           Samenvoegen
         </BevestigKnop>

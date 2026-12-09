@@ -12,6 +12,7 @@ import {
 import { Melding } from "../Melding";
 import { bewaarSoorten, meldApparaatAan, meldApparaatAf, stuurTest, verwijderApparaat, type ActieUitkomst } from "./acties";
 import { kaart, knop, knopSecundair } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export interface Apparaat {
   id: string;
@@ -181,6 +182,7 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
       <section className={kaart} aria-labelledby="dit-apparaat">
         <h2 id="dit-apparaat" className="text-lg">
           Dit apparaat
+          <UitlegIcoon tekst="De telefoon of computer waarop je nu kijkt. Alleen jij krijgt deze meldingen, geen klanten." />
         </h2>
 
         {!publiekeSleutel ? (
@@ -223,15 +225,33 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
             <div className="flex flex-wrap gap-2">
               {toestand === "aan" && !aanMaarNietOpgeslagen ? (
                 <>
-                  <button type="button" onClick={test} disabled={bezig} className={knop}>
+                  <button
+                    type="button"
+                    onClick={test}
+                    disabled={bezig}
+                    className={knop}
+                    data-uitleg="Stuurt een proefmelding naar je eigen apparaten. Zo zie je of het werkt."
+                  >
                     Testmelding sturen
                   </button>
-                  <button type="button" onClick={uitzetten} disabled={bezig} className={knopSecundair}>
+                  <button
+                    type="button"
+                    onClick={uitzetten}
+                    disabled={bezig}
+                    className={knopSecundair}
+                    data-uitleg="Dit apparaat krijgt geen meldingen meer. Je kunt ze later weer aanzetten."
+                  >
                     Uitzetten
                   </button>
                 </>
               ) : (
-                <button type="button" onClick={aanzetten} disabled={bezig} className={knop}>
+                <button
+                  type="button"
+                  onClick={aanzetten}
+                  disabled={bezig}
+                  className={knop}
+                  data-uitleg="Je krijgt een melding op dit apparaat, bijvoorbeeld bij een nieuwe bestelling. Je browser vraagt eerst toestemming."
+                >
                   Pushmeldingen aanzetten
                 </button>
               )}
@@ -248,6 +268,7 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
       <section className={kaart} aria-labelledby="welke-meldingen">
         <h2 id="welke-meldingen" className="text-lg">
           Welke meldingen
+          <UitlegIcoon tekst="Vink aan waarover je een melding wilt krijgen." />
         </h2>
         <p className="text-sm text-foreground/70">
           Geldt voor dit apparaat{toestand === "aan" && ditApparaat ? " en wordt direct opgeslagen" : "; wordt opgeslagen bij het aanzetten"}.
@@ -271,6 +292,7 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
       <section className={kaart} aria-labelledby="mijn-apparaten">
         <h2 id="mijn-apparaten" className="text-lg">
           Mijn apparaten
+          <UitlegIcoon tekst="Alle telefoons en computers waarop jij meldingen krijgt." />
         </h2>
         {apparaten.length === 0 ? (
           <p className="text-sm text-foreground/70">Nog geen apparaten aangemeld.</p>
@@ -296,7 +318,13 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
                     Aangemeld {datum(a.aangemaakt_op)} · laatste melding {datum(a.laatst_gebruikt_op)}
                   </span>
                 </span>
-                <button type="button" onClick={() => verwijder(a.id)} disabled={bezig} className={knopSecundair}>
+                <button
+                  type="button"
+                  onClick={() => verwijder(a.id)}
+                  disabled={bezig}
+                  className={knopSecundair}
+                  data-uitleg="Dit apparaat krijgt dan geen meldingen meer."
+                >
                   Verwijderen
                 </button>
               </li>

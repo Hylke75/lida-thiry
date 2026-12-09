@@ -16,7 +16,11 @@ export function BlokMenu({ formulieren, onKies }: { formulieren: FormulierKeuze[
 
   return (
     <details ref={blokMenu} className="relative">
-      <summary className={`${knopKlein} cursor-pointer list-none [&::-webkit-details-marker]:hidden`} onMouseDown={(e) => e.preventDefault()}>
+      <summary
+        className={`${knopKlein} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
+        onMouseDown={(e) => e.preventDefault()}
+        data-uitleg="Zet iets extra's in de tekst, zoals een contactformulier. Het komt op de plek van de cursor."
+      >
         ＋ Blok invoegen
       </summary>
       <div className="absolute left-0 z-30 mt-1 flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-0.5 rounded-xl border border-black/10 bg-kaart p-1.5 text-sm shadow-lg dark:border-white/15">

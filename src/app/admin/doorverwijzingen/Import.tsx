@@ -83,7 +83,14 @@ export function ImportDoorverwijzingen() {
         Kolommen <code>van</code>, <code>naar</code> en <code>permanent</code> (ja/nee; leeg = ja), met ; of , als scheidingsteken. Een bestaand oud
         adres wordt bijgewerkt.
       </p>
-      <input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={kies} disabled={bezig} className="min-w-0 text-sm" />
+      <input
+        type="file"
+        accept=".csv,.txt,text/csv,text/plain"
+        onChange={kies}
+        disabled={bezig}
+        className="min-w-0 text-sm"
+        data-uitleg="Kies het bestand. Je ziet eerst wat er gaat gebeuren; er verandert nog niets."
+      />
       {bezig && <p className={tekstZacht}>Bezig…</p>}
       {fout && <Melding soort="fout">{fout}</Melding>}
       {klaar && <Melding soort="ok">{klaar}</Melding>}
@@ -116,7 +123,13 @@ export function ImportDoorverwijzingen() {
             </details>
           )}
           <div>
-            <button type="button" onClick={importeer} disabled={bezig || teDoen === 0} className={knop}>
+            <button
+              type="button"
+              onClick={importeer}
+              disabled={bezig || teDoen === 0}
+              className={knop}
+              data-uitleg="Zet de doorverwijzingen uit het bestand erin. Bestaande oude adressen worden overschreven."
+            >
               {teDoen ? `Importeren (${teDoen})` : "Niets te importeren"}
             </button>
           </div>
