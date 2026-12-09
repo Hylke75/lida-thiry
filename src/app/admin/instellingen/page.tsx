@@ -18,6 +18,7 @@ import {
 import { AdminNav, Melding } from "../AdminNav";
 import { invoerBreed, kaartVlak, knop } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { gratisTestAan } from "@/lib/order-status";
 
 export const dynamic = "force-dynamic";
@@ -194,13 +195,14 @@ export default async function InstellingenPagina({
       <section className={`${kaartVlak} flex flex-col gap-1.5`} aria-labelledby="gratis-test">
         <h2 id="gratis-test" className="text-sm font-medium">
           Gratis testmodus: {gratisTest ? "aan" : "uit"}
+          <UitlegIcoon tekst="Een proefstand waarin niemand hoeft te betalen. Alleen de bouwer van de site kan hem aan- of uitzetten." />
         </h2>
         <p className="text-xs leading-relaxed text-foreground/70">
           {gratisTest
             ? "Bezoekers kunnen de test nu zonder betaling doen, en in Bestellingen staan knoppen om testbestellingen te maken en te verwijderen. Zet dit vóór de livegang uit."
             : "Iedereen betaalt via Mollie. Voor het testen kan de ontwikkelaar de gratis testmodus aanzetten."}{" "}
-          Dit staat bewust niet als instelling in het beheer: het wordt alleen op de server geregeld (omgevingsvariabele
-          GRATIS_TEST=1), zodat de test op de echte site nooit per ongeluk gratis wordt.
+          Je kunt dit hier bewust niet zelf veranderen. Alleen de bouwer van de site kan het aanzetten. Zo wordt de test op
+          de echte site nooit per ongeluk gratis.
         </p>
       </section>
 
@@ -222,7 +224,7 @@ export default async function InstellingenPagina({
             );
           })}
           <div>
-            <button className={knop}>
+            <button className={knop} data-uitleg="Bewaart alle velden hierboven. Bezoekers zien een nieuwe prijs of tekst meteen op de website.">
               Opslaan
             </button>
           </div>

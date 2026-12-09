@@ -13,6 +13,7 @@ import { AdminNav } from "../../AdminNav";
 import { Melding } from "../../Melding";
 import { invoer, invoerBreed, kaartVlak, knop, tekstUitleg } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -98,16 +99,22 @@ export default async function NieuweBestellingPagina({ searchParams }: { searchP
 
       <form action={maakBestelling} className={`${kaartVlak} grid grid-cols-1 gap-4 sm:grid-cols-2`}>
         <label className="flex flex-col gap-1 text-sm">
-          <span>Naam *</span>
+          <span>
+            Naam * <UitlegIcoon tekst="De naam van de klant. Die staat in de mail en op de factuur." />
+          </span>
           <input name="klantnaam" required minLength={2} maxLength={120} className={invoerBreed} />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span>E-mail *</span>
+          <span>
+            E-mail * <UitlegIcoon tekst="Hier gaat meteen een mail met de link naar de test naartoe. Kijk goed of het klopt." />
+          </span>
           <input name="email" type="email" required className={invoerBreed} />
         </label>
 
         <fieldset className="flex flex-col gap-2 text-sm sm:col-span-2">
-          <legend className="mb-1 font-medium">Soort</legend>
+          <legend className="mb-1 font-medium">
+            Soort <UitlegIcoon tekst="Heeft de klant niets betaald, of zelf geld overgemaakt? Kies wat klopt." />
+          </legend>
           <label className="flex items-start gap-2">
             <input type="radio" name="soort" value="gratis" defaultChecked className="mt-1" />
             <span>
@@ -127,19 +134,26 @@ export default async function NieuweBestellingPagina({ searchParams }: { searchP
         </fieldset>
 
         <label className="flex flex-col gap-1 text-sm">
-          <span>Ontvangen bedrag (bij betaald buiten Mollie)</span>
+          <span>
+            Ontvangen bedrag (bij betaald buiten Mollie){" "}
+            <UitlegIcoon tekst="Hoeveel geld de klant zelf heeft overgemaakt. Dit bedrag komt op de factuur." />
+          </span>
           <span className="flex items-center gap-2">
             <span className="text-foreground/70">€</span>
             <input name="bedrag" inputMode="decimal" placeholder="29,95" className={`${invoer} w-32`} />
           </span>
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span>Betaald op</span>
+          <span>
+            Betaald op <UitlegIcoon tekst="De dag dat het geld binnenkwam. Deze datum komt op de factuur." />
+          </span>
           <input name="betaald_op" type="date" max={vandaag} defaultValue={vandaag} className={invoerBreed} />
         </label>
 
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-          <span>Adres (voor de factuur, optioneel)</span>
+          <span>
+            Adres (voor de factuur, optioneel) <UitlegIcoon tekst="Komt op de factuur. Je mag het leeg laten." />
+          </span>
           <input name="adres" maxLength={200} className={invoerBreed} />
         </label>
         <label className="flex flex-col gap-1 text-sm">
@@ -155,11 +169,19 @@ export default async function NieuweBestellingPagina({ searchParams }: { searchP
           <input name="land" maxLength={100} className={invoerBreed} />
         </label>
         <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-          <span>Interne notitie (alleen zichtbaar in het beheer)</span>
+          <span>
+            Interne notitie (alleen zichtbaar in het beheer){" "}
+            <UitlegIcoon tekst="Een briefje voor jezelf. De klant ziet dit nooit." />
+          </span>
           <input name="notitie" maxLength={500} placeholder="Bijv. compensatie voor …" className={invoerBreed} />
         </label>
         <div className="sm:col-span-2">
-          <button className={knop}>Bestelling aanmaken en mail sturen</button>
+          <button
+            className={knop}
+            data-uitleg="De klant krijgt meteen een mail met de link naar de test. Dit kun je niet terugdraaien."
+          >
+            Bestelling aanmaken en mail sturen
+          </button>
         </div>
       </form>
     </main>

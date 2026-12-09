@@ -101,7 +101,12 @@ export function BeschikbaarheidEditor({
                     + Tijdblok
                   </button>
                   {weekdag <= 5 && vandaag.length > 0 && (
-                    <button type="button" onClick={() => kopieerNaarWerkdagen(weekdag)} className={knopKlein}>
+                    <button
+                      type="button"
+                      onClick={() => kopieerNaarWerkdagen(weekdag)}
+                      className={knopKlein}
+                      data-uitleg="Maandag tot en met vrijdag krijgen dezelfde tijden als deze dag. Klik daarna op opslaan."
+                    >
                       Kopieer naar alle werkdagen
                     </button>
                   )}
@@ -111,7 +116,10 @@ export function BeschikbaarheidEditor({
           );
         })}
       </ul>
-      <button className={`${knop} w-fit`}>
+      <button
+        className={`${knop} w-fit`}
+        data-uitleg="Klanten kunnen dan alleen op deze tijden boeken. Afspraken die er al zijn blijven staan."
+      >
         Beschikbaarheid opslaan
       </button>
     </form>

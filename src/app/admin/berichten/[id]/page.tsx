@@ -13,6 +13,7 @@ import { BerichtStatusLabel } from "../StatusLabel";
 import { invoer, kaart, kaartVlak, knop, knopGevaarKlein, knopKlein } from "@/components/admin/stijl";
 import { datumTijd } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -27,11 +28,20 @@ function Gegeven({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+/** Uitleg bij de statusknoppen. De afzender merkt van geen van deze knoppen iets. */
+const ACTIE_UITLEG: Record<string, string> = {
+  ongelezen: "Het bericht telt weer als nieuw, zodat je het niet vergeet. De afzender merkt niets.",
+  terugzetten: "Zet het bericht terug bij je gewone berichten. De afzender merkt niets.",
+  archiveren: "Bergt het bericht op, uit je lijst. Je kunt het later terughalen.",
+  geen_spam: "Dit bericht is toch echt. Het gaat terug naar je gewone berichten.",
+  spam: "Dit is reclame of rommel. Het bericht gaat naar de map Spam.",
+};
+
 function ActieKnop({ id, actie, children, className = knopKlein }: { id: string; actie: string; children: ReactNode; className?: string }) {
   return (
     <form action={wijzigStatus}>
       <input type="hidden" name="id" value={id} />
-      <button name="actie" value={actie} className={className}>
+      <button name="actie" value={actie} className={className} data-uitleg={ACTIE_UITLEG[actie]}>
         {children}
       </button>
     </form>
@@ -122,6 +132,7 @@ export default async function BerichtPagina({
           <BevestigKnop
             bevestiging="Dit bericht en de antwoorden definitief verwijderen? Dit kan niet ongedaan worden gemaakt."
             className={knopGevaarKlein}
+            data-uitleg="Het bericht en je antwoorden zijn dan voor altijd weg. Dit kun je niet terugdraaien."
           >
             Verwijderen
           </BevestigKnop>
@@ -146,6 +157,7 @@ export default async function BerichtPagina({
           {bericht.onderwerp && <Gegeven label="Onderwerp">{bericht.onderwerp}</Gegeven>}
           {bericht.pagina && <Gegeven label="Pagina">{bericht.pagina}</Gegeven>}
           <Gegeven label="Adresboek">
+            <UitlegIcoon tekst="Staat deze persoon in je adresboek? Dan zie je daar alles van haar bij elkaar." />{" "}
             {bericht.relatie_id ? (
               <Link href={`/admin/adresboek/${bericht.relatie_id}`} className="underline underline-offset-4">
                 Bekijk in het adresboek
@@ -162,7 +174,9 @@ export default async function BerichtPagina({
 
       {antwoorden.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Antwoorden</h2>
+          <h2 className="text-lg font-semibold">
+            Antwoorden <UitlegIcoon tekst="De mails die al vanuit hier naar deze persoon zijn gestuurd." />
+          </h2>
           <ol className="flex flex-col gap-3">
             {antwoorden.map((a) => (
               <li
@@ -182,7 +196,10 @@ export default async function BerichtPagina({
 
       {!isSpam && (
         <section className={kaart}>
-          <h2 className="text-lg font-semibold">{antwoorden.length ? "Opnieuw antwoorden" : "Beantwoorden"}</h2>
+          <h2 className="text-lg font-semibold">
+            {antwoorden.length ? "Opnieuw antwoorden" : "Beantwoorden"}
+            <UitlegIcoon tekst="Typ hier je antwoord. Het gaat als e-mail naar de afzender." />
+          </h2>
           <p className="text-sm text-foreground/70">
             Wordt per e-mail verstuurd naar {bericht.email}, met het oorspronkelijke bericht als citaat eronder. Reageert{" "}
             {voornaamVan(bericht.naam) || "de afzender"} op je mail, dan komt die reactie binnen op het contact-e-mailadres uit de
@@ -203,7 +220,11 @@ export default async function BerichtPagina({
               className={`${invoer} w-full resize-y leading-relaxed`}
             />
             <div>
-              <VerzendKnop bezig="Bezig met versturen…" className={knop}>
+              <VerzendKnop
+                bezig="Bezig met versturen…"
+                className={knop}
+                data-uitleg="De afzender krijgt je antwoord meteen per mail. Terughalen kan niet."
+              >
                 Antwoord versturen
               </VerzendKnop>
             </div>
@@ -212,7 +233,9 @@ export default async function BerichtPagina({
       )}
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Interne notitie</h2>
+        <h2 className="text-lg font-semibold">
+          Interne notitie <UitlegIcoon tekst="Een briefje voor jezelf over dit bericht. De afzender ziet dit nooit." />
+        </h2>
         <form action={bewaarNotitie} className="flex flex-col gap-3">
           <input type="hidden" name="id" value={id} />
           <label htmlFor="notitie" className="sr-only">
@@ -228,7 +251,9 @@ export default async function BerichtPagina({
             className={`${invoer} w-full resize-y`}
           />
           <div>
-            <button className={knopKlein}>Notitie opslaan</button>
+            <button className={knopKlein} data-uitleg="Bewaart je notitie. Er gaat geen mail weg.">
+              Notitie opslaan
+            </button>
           </div>
         </form>
       </section>

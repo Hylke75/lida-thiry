@@ -21,6 +21,7 @@ import { BERICHT_STATUS_LABEL, Badges, PAD } from "../ui";
 import { invoer, kaart, knop, knopGevaarKlein, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -106,21 +107,25 @@ export default async function RelatiePagina({
       >
         <div className="mt-1 flex flex-wrap gap-2">
           {r.email && (
-            <a href={`mailto:${r.email}`} className={knopKlein}>
+            <a href={`mailto:${r.email}`} className={knopKlein} data-uitleg="Opent je eigen mailprogramma met dit adres al ingevuld.">
               Mail sturen
             </a>
           )}
           {tel && (
-            <a href={`tel:${tel}`} className={knopKlein}>
+            <a href={`tel:${tel}`} className={knopKlein} data-uitleg="Op je telefoon belt dit meteen dit nummer.">
               Bel {r.telefoon}
             </a>
           )}
           {adres && (
-            <KopieerKnop tekst={adresMetNaam} className={knopKlein}>
+            <KopieerKnop tekst={adresMetNaam} className={knopKlein} uitleg="Kopieert naam en adres. Plak het daarna bijvoorbeeld op een envelop-etiket.">
               Adres kopiëren
             </KopieerKnop>
           )}
-          <Link href={`${PAD}/dubbel?a=${r.id}`} className={knopKlein}>
+          <Link
+            href={`${PAD}/dubbel?a=${r.id}`}
+            className={knopKlein}
+            data-uitleg="Staat deze persoon er twee keer in? Voeg de twee dan samen tot één."
+          >
             Samenvoegen met…
           </Link>
         </div>
@@ -130,13 +135,17 @@ export default async function RelatiePagina({
       {fout && <Melding soort="fout">{fout}</Melding>}
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Gegevens</h2>
+        <h2 className="text-lg font-semibold">
+          Gegevens <UitlegIcoon tekst="Wat je over deze persoon weet. Alleen jij ziet dit." />
+        </h2>
         {/* key: na opslaan of een nieuwe notitie opnieuw beginnen met de actuele waarden. */}
         <RelatieFormulier key={r.bijgewerkt_op} relatie={r} tags={tags} />
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Notitie toevoegen</h2>
+        <h2 className="text-lg font-semibold">
+          Notitie toevoegen <UitlegIcoon tekst="Schrijf iets op over deze persoon. De datum komt er vanzelf bij." />
+        </h2>
         <form action={voegNotitieToeActie} className="flex flex-col gap-2">
           <input type="hidden" name="id" value={r.id} />
           <textarea
@@ -150,13 +159,18 @@ export default async function RelatiePagina({
           />
           <p className={`text-xs ${tekstZacht}`}>Komt bovenaan de notities, met de datum en je naam.</p>
           <div>
-            <button className={knop}>Notitie toevoegen</button>
+            <button className={knop} data-uitleg="Bewaart je notitie bij deze persoon. Zij ziet dit nooit.">
+              Notitie toevoegen
+            </button>
           </div>
         </form>
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className={`text-sm font-semibold uppercase tracking-wide ${tekstZacht}`}>Geschiedenis</h2>
+        <h2 className={`text-sm font-semibold uppercase tracking-wide ${tekstZacht}`}>
+          Geschiedenis
+          <UitlegIcoon tekst="Alles wat deze persoon deed: bestellingen, berichten, nieuwsbrief. Hier kun je niets veranderen." />
+        </h2>
         {!r.email && (
           <p className={`text-sm ${tekstZacht}`}>
             Deze relatie heeft geen e-mailadres, dus bestellingen en de nieuwsbrief kunnen niet gekoppeld worden.
@@ -189,13 +203,20 @@ export default async function RelatiePagina({
       </section>
 
       <section className="flex flex-col gap-3 rounded-xl border border-black/10 p-5 dark:border-white/15">
-        <h2 className="text-lg font-semibold">Privacy (AVG)</h2>
+        <h2 className="text-lg font-semibold">
+          Privacy (AVG)
+          <UitlegIcoon tekst="Wil iemand weten wat je over haar bewaart, of wil ze gewist worden? Dat doe je hier." />
+        </h2>
         <p className={`text-sm ${tekstZacht}`}>
           Bij een inzageverzoek download je alles wat over deze persoon is opgeslagen: de gegevens in het adresboek,
           bestellingen en testresultaten, de nieuwsbrief (met ontvangen mails), contactberichten en afspraken.
         </p>
         <div>
-          <a href={`${PAD}/${r.id}/gegevens`} className={knopKlein}>
+          <a
+            href={`${PAD}/${r.id}/gegevens`}
+            className={knopKlein}
+            data-uitleg="Download een bestand met alles over deze persoon. Stuur dat zelf naar haar op. Er verandert niets."
+          >
             Gegevens downloaden (JSON)
           </a>
         </div>
@@ -210,7 +231,10 @@ export default async function RelatiePagina({
           {g.nieuwsbrief && (
             <label className="flex items-start gap-2">
               <input type="checkbox" name="nieuwsbrief" defaultChecked className="mt-1 accent-accent" />
-              <span>Ook het nieuwsbriefcontact verwijderen (het adres verdwijnt ook uit de verzendgeschiedenis)</span>
+              <span>
+                Ook het nieuwsbriefcontact verwijderen (het adres verdwijnt ook uit de verzendgeschiedenis)
+                <UitlegIcoon tekst="Met vinkje krijgt ze nooit meer de nieuwsbrief en is ze daar helemaal weg." />
+              </span>
             </label>
           )}
           {g.berichten.length > 0 && (
@@ -223,7 +247,11 @@ export default async function RelatiePagina({
             </label>
           )}
           <div>
-            <BevestigKnop bevestiging={`${naam} definitief vergeten? Dit kan niet ongedaan worden gemaakt.`} className={knopGevaarKlein}>
+            <BevestigKnop
+              bevestiging={`${naam} definitief vergeten? Dit kan niet ongedaan worden gemaakt.`}
+              className={knopGevaarKlein}
+              data-uitleg="Wist deze persoon voor altijd. Bestellingen en facturen blijven wel bewaard, dat moet van de wet."
+            >
               Vergeten (verwijderen)
             </BevestigKnop>
           </div>

@@ -13,6 +13,7 @@ import { dupliceerCampagne, nieuweCampagne, verwijderCampagne } from "./acties";
 import { VerwijderKnop } from "../_editor/VerwijderKnop";
 import { kaart, knop, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +65,9 @@ export default async function CampagnesPagina({ searchParams }: { searchParams: 
         beschrijving="Nieuwsbrieven die je eenmalig naar (een deel van) je contacten stuurt."
         acties={
           <form action={nieuweCampagne}>
-            <button className={knop}>+ Nieuwe campagne</button>
+            <button className={knop} data-uitleg="Maakt een lege nieuwsbrief om te vullen. Er wordt nog niets verstuurd.">
+              + Nieuwe campagne
+            </button>
           </form>
         }
       />
@@ -109,37 +112,64 @@ export default async function CampagnesPagina({ searchParams }: { searchParams: 
                 {!nogNietVerstuurd && t && (
                   <>
                     <div>
-                      <dt className={`text-xs ${tekstZacht}`}>Ontvangers</dt>
+                      <dt className={`text-xs ${tekstZacht}`}>
+                        Ontvangers <UitlegIcoon tekst="Aan zoveel mensen is deze nieuwsbrief verstuurd." />
+                      </dt>
                       <dd>
                         {t.verzonden.toLocaleString("nl-NL")}
                         {t.wachtrij > 0 && <span className={`text-xs ${tekstZacht}`}> (+{t.wachtrij.toLocaleString("nl-NL")} wachtend)</span>}
                       </dd>
                     </div>
                     <div>
-                      <dt className={`text-xs ${tekstZacht}`}>Geopend</dt>
+                      <dt className={`text-xs ${tekstZacht}`}>
+                        Geopend <UitlegIcoon tekst="Hoeveel procent van de ontvangers de mail opende. Dit is een schatting." />
+                      </dt>
                       <dd>{toonPercentage(t.geopend, t.verzonden)}</dd>
                     </div>
                     <div>
-                      <dt className={`text-xs ${tekstZacht}`}>Geklikt</dt>
+                      <dt className={`text-xs ${tekstZacht}`}>
+                        Geklikt <UitlegIcoon tekst="Hoeveel procent van de ontvangers op een link in de mail klikte." />
+                      </dt>
                       <dd>{toonPercentage(t.geklikt, t.verzonden)}</dd>
                     </div>
                   </>
                 )}
               </dl>
               <div className="flex flex-wrap gap-1.5">
-                <Link href={`/admin/nieuwsbrief/campagnes/${c.id}`} className={knopKlein}>
+                <Link
+                  href={`/admin/nieuwsbrief/campagnes/${c.id}`}
+                  className={knopKlein}
+                  data-uitleg={
+                    nogNietVerstuurd
+                      ? "Open de nieuwsbrief om tekst, ontvangers of tijdstip aan te passen."
+                      : "Bekijk de nieuwsbrief. Hij is al verstuurd, dus aanpassen kan niet meer."
+                  }
+                >
                   {nogNietVerstuurd ? "Bewerken" : "Bekijken"}
                 </Link>
                 {!nogNietVerstuurd && (
-                  <Link href={`/admin/nieuwsbrief/campagnes/${c.id}/rapport`} className={knopKlein}>
+                  <Link
+                    href={`/admin/nieuwsbrief/campagnes/${c.id}/rapport`}
+                    className={knopKlein}
+                    data-uitleg="Zie wie de mail opende, waarop werd geklikt en wat er misging."
+                  >
                     Rapport
                   </Link>
                 )}
                 <form action={dupliceerCampagne}>
                   <input type="hidden" name="id" value={c.id} />
-                  <button className={knopKlein}>Dupliceren</button>
+                  <button className={knopKlein} data-uitleg="Maakt een kopie om opnieuw te gebruiken. Er wordt niets verstuurd.">
+                    Dupliceren
+                  </button>
                 </form>
-                {c.status === "concept" && <VerwijderKnop id={c.id} naam={c.naam} actie={verwijderCampagne} />}
+                {c.status === "concept" && (
+                  <VerwijderKnop
+                    id={c.id}
+                    naam={c.naam}
+                    actie={verwijderCampagne}
+                    uitleg="Gooit deze nog niet verstuurde nieuwsbrief weg. Terughalen kan niet."
+                  />
+                )}
               </div>
             </li>
           );

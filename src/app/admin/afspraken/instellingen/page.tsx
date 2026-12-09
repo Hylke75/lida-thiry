@@ -16,6 +16,7 @@ import { Meldingen, NAV_AFSPRAKEN_INSTELLINGEN } from "../onderdelen";
 import { BeschikbaarheidEditor } from "./BeschikbaarheidEditor";
 import { invoer, kaart, knop, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -24,27 +25,43 @@ function SoortVelden({ s }: { s?: AfspraakSoort }) {
     <>
       {s && <input type="hidden" name="id" value={s.id} />}
       <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-        <span className={tekstZacht}>Naam *</span>
+        <span className={tekstZacht}>
+          Naam * <UitlegIcoon tekst="Deze naam ziet de klant als ze een afspraak kiest." />
+        </span>
         <input name="naam" required maxLength={120} defaultValue={s?.naam} placeholder="Bijv. Kleuradvies" className={invoer} />
       </label>
       <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-        <span className={tekstZacht}>Omschrijving (zichtbaar bij het boeken)</span>
+        <span className={tekstZacht}>
+          Omschrijving (zichtbaar bij het boeken)
+          <UitlegIcoon tekst="Korte uitleg voor de klant over deze afspraak. Staat op de website." />
+        </span>
         <textarea name="omschrijving" rows={2} maxLength={2000} defaultValue={s?.omschrijving} className={invoer} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className={tekstZacht}>Duur (minuten) *</span>
+        <span className={tekstZacht}>
+          Duur (minuten) * <UitlegIcoon tekst="Hoe lang de afspraak duurt. De klant ziet dit op de website." />
+        </span>
         <input name="duur_minuten" type="number" required min={10} max={480} step={5} defaultValue={s?.duur_minuten ?? 60} className={invoer} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className={tekstZacht}>Buffer erna (minuten)</span>
+        <span className={tekstZacht}>
+          Buffer erna (minuten)
+          <UitlegIcoon tekst="Pauze na de afspraak, bijvoorbeeld om op te ruimen. Dan kan niemand anders boeken." />
+        </span>
         <input name="buffer_minuten" type="number" min={0} max={240} step={5} defaultValue={s?.buffer_minuten ?? 15} className={invoer} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className={tekstZacht}>Prijs (€, 0 = gratis/niet tonen)</span>
+        <span className={tekstZacht}>
+          Prijs (€, 0 = gratis/niet tonen)
+          <UitlegIcoon tekst="Deze prijs ziet de klant op de website. Ze betaalt dit niet online." />
+        </span>
         <input name="prijs" inputMode="decimal" defaultValue={s ? centNaarEuroInvoer(s.prijs_cent) : ""} placeholder="0,00" className={invoer} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className={tekstZacht}>Aanbetaling (€, 0 = geen)</span>
+        <span className={tekstZacht}>
+          Aanbetaling (€, 0 = geen)
+          <UitlegIcoon tekst="Dit bedrag betaalt de klant meteen online bij het boeken. Pas daarna staat de afspraak vast." />
+        </span>
         <input
           name="aanbetaling"
           inputMode="decimal"
@@ -54,20 +71,27 @@ function SoortVelden({ s }: { s?: AfspraakSoort }) {
         />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className={tekstZacht}>Locatie</span>
+        <span className={tekstZacht}>
+          Locatie <UitlegIcoon tekst="Waar de afspraak is. De klant ziet dit bij het boeken en in de mail." />
+        </span>
         <input name="locatie" maxLength={300} defaultValue={s?.locatie} placeholder="Adres, of ‘Online (videobellen)’" className={invoer} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className={tekstZacht}>Volgorde</span>
+        <span className={tekstZacht}>
+          Volgorde
+          <UitlegIcoon tekst="Bepaalt de plek in de lijst op de website. Een lager getal staat bovenaan." />
+        </span>
         <input name="volgorde" type="number" defaultValue={s?.volgorde ?? 0} className={invoer} />
       </label>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="online" defaultChecked={s?.online ?? false} className="accent-accent" />
         Online afspraak
+        <UitlegIcoon tekst="Aanvinken als je via de computer met de klant praat, niet in het echt." />
       </label>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="actief" defaultChecked={s?.actief ?? true} className="accent-accent" />
         Actief (te boeken)
+        <UitlegIcoon tekst="Zonder vinkje kunnen klanten dit niet meer boeken. Oude afspraken blijven staan." />
       </label>
     </>
   );
@@ -104,7 +128,10 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
       <Meldingen ok={ok} fout={fout} />
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Soorten afspraken</h2>
+        <h2 className="text-lg font-semibold">
+          Soorten afspraken
+          <UitlegIcoon tekst="De afspraken die klanten kunnen kiezen. Klik op een soort om hem aan te passen." />
+        </h2>
         {soorten.length === 0 && <p className={`text-sm ${tekstZacht}`}>Nog geen soorten. Voeg er hieronder een toe.</p>}
         <ul className="flex flex-col gap-2">
           {soorten.map((s) => (
@@ -125,12 +152,19 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
                   <form action={bewaarSoort} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <SoortVelden s={s} />
                     <div className="sm:col-span-2">
-                      <button className={knop}>Opslaan</button>
+                      <button className={knop} data-uitleg="Klanten zien je wijziging meteen op de website. Gemaakte afspraken veranderen niet.">
+                        Opslaan
+                      </button>
                     </div>
                   </form>
                   <form action={verwijderSoort} className="flex justify-end">
                     <input type="hidden" name="id" value={s.id} />
-                    <button className="text-xs text-red-700 underline underline-offset-4 dark:text-red-300">Soort verwijderen</button>
+                    <button
+                      className="text-xs text-red-700 underline underline-offset-4 dark:text-red-300"
+                      data-uitleg="Lukt alleen als niemand dit ooit heeft geboekt. Anders: haal het vinkje bij ‘Actief’ weg."
+                    >
+                      Soort verwijderen
+                    </button>
                   </form>
                 </div>
               </details>
@@ -138,18 +172,25 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
           ))}
         </ul>
         <details className={kaart}>
-          <summary className="cursor-pointer font-medium">+ Nieuwe soort afspraak</summary>
+          <summary className="cursor-pointer font-medium" data-uitleg="Klik om een nieuwe soort afspraak te maken.">
+            + Nieuwe soort afspraak
+          </summary>
           <form action={bewaarSoort} className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <SoortVelden />
             <div className="sm:col-span-2">
-              <button className={knop}>Toevoegen</button>
+              <button className={knop} data-uitleg="Maakt de nieuwe soort. Staat ‘Actief’ aan, dan kunnen klanten hem meteen boeken.">
+                Toevoegen
+              </button>
             </div>
           </form>
         </details>
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Vaste beschikbaarheid</h2>
+        <h2 className="text-lg font-semibold">
+          Vaste beschikbaarheid
+          <UitlegIcoon tekst="Op deze tijden kunnen klanten zelf een afspraak maken op de website." />
+        </h2>
         <p className={`text-sm ${tekstZacht}`}>
           Per weekdag een of meer tijdblokken. Een afspraak moet helemaal binnen één blok passen; begintijden liggen op hele kwartieren.
         </p>
@@ -157,7 +198,10 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Vrije dagen en blokkades</h2>
+        <h2 className="text-lg font-semibold">
+          Vrije dagen en blokkades
+          <UitlegIcoon tekst="Dagen of uren waarop klanten niet kunnen boeken. Afspraken die er al zijn blijven staan." />
+        </h2>
         <p className={`text-sm ${tekstZacht}`}>Op deze momenten kan er niet geboekt worden (vakantie, cursus, …). Zonder tijden geldt de hele dag.</p>
         {blokkades.length > 0 && (
           <ul className="flex flex-col gap-2">
@@ -169,7 +213,12 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
                 </span>
                 <form action={verwijderBlokkade}>
                   <input type="hidden" name="id" value={b.id} />
-                  <button className="text-xs text-red-700 underline underline-offset-4 dark:text-red-300">Verwijderen</button>
+                  <button
+                    className="text-xs text-red-700 underline underline-offset-4 dark:text-red-300"
+                    data-uitleg="Haalt deze vrije dag weg. Klanten kunnen dan weer boeken op die tijd."
+                  >
+                    Verwijderen
+                  </button>
                 </form>
               </li>
             ))}
@@ -177,54 +226,78 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
         )}
         <form action={voegBlokkadeToe} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <label className="flex flex-col gap-1 text-sm">
-            <span className={tekstZacht}>Van datum *</span>
+            <span className={tekstZacht}>
+              Van datum * <UitlegIcoon tekst="De eerste dag dat klanten niet kunnen boeken." />
+            </span>
             <input type="date" name="van_datum" required min={vandaagAmsterdam(nu)} className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className={tekstZacht}>Vanaf tijd</span>
+            <span className={tekstZacht}>
+              Vanaf tijd <UitlegIcoon tekst="Leeg laten is de hele dag. Of vul in vanaf hoe laat." />
+            </span>
             <input type="time" name="van_tijd" className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className={tekstZacht}>Tot en met datum</span>
+            <span className={tekstZacht}>
+              Tot en met datum <UitlegIcoon tekst="De laatste vrije dag. Leeg laten is maar één dag." />
+            </span>
             <input type="date" name="tot_datum" min={vandaagAmsterdam(nu)} className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className={tekstZacht}>Tot tijd</span>
+            <span className={tekstZacht}>
+              Tot tijd <UitlegIcoon tekst="Tot hoe laat je niet kunt. Leeg laten is tot het eind van de dag." />
+            </span>
             <input type="time" name="tot_tijd" className={invoer} />
           </label>
           <label className="col-span-2 flex flex-col gap-1 text-sm sm:col-span-3">
-            <span className={tekstZacht}>Reden (alleen voor jezelf)</span>
+            <span className={tekstZacht}>
+              Reden (alleen voor jezelf) <UitlegIcoon tekst="Bijvoorbeeld ‘vakantie’. De klant ziet dit niet." />
+            </span>
             <input name="reden" maxLength={200} placeholder="Bijv. vakantie" className={invoer} />
           </label>
           <div className="col-span-2 flex items-end sm:col-span-1">
-            <button className={knopSecundair}>Toevoegen</button>
+            <button className={knopSecundair} data-uitleg="Klanten kunnen op deze tijd niet meer boeken. Afspraken die er al zijn blijven staan.">
+              Toevoegen
+            </button>
           </div>
         </form>
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Boekingsregels</h2>
+        <h2 className="text-lg font-semibold">
+          Boekingsregels
+          <UitlegIcoon tekst="Regels voor klanten die zelf boeken op de website. Plan jij zelf in, dan gelden ze niet." />
+        </h2>
         <form action={bewaarAlgemeen} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
-            <span className={tekstZacht}>Minimaal vooraf boeken (uren)</span>
+            <span className={tekstZacht}>
+              Minimaal vooraf boeken (uren)
+              <UitlegIcoon tekst="Bijvoorbeeld 24: dan kan niemand voor morgen om deze tijd nog boeken." />
+            </span>
             <input type="number" name="min_vooraf_uren" min={0} max={1440} required defaultValue={inst.minVoorafUren} className={invoer} />
             <span className={`text-xs ${tekstZacht}`}>Geldt ook voor zelf annuleren door de klant.</span>
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className={tekstZacht}>Maximaal vooruit boeken (dagen)</span>
+            <span className={tekstZacht}>
+              Maximaal vooruit boeken (dagen)
+              <UitlegIcoon tekst="Hoe ver vooruit klanten kunnen boeken. Bij 60 kan dat tot twee maanden vooruit." />
+            </span>
             <input type="number" name="max_vooruit_dagen" min={1} max={730} required defaultValue={inst.maxVooruitDagen} className={invoer} />
           </label>
           <label className="flex items-start gap-2 text-sm sm:col-span-2">
             <input type="checkbox" name="handmatig" defaultChecked={inst.handmatigBevestigen} className="mt-1 accent-accent" />
             <span>
               Afspraken zonder aanbetaling handmatig bevestigen
+              <UitlegIcoon tekst="Aan: jij zegt eerst ja voor de afspraak doorgaat. Uit: de afspraak staat meteen vast." />
               <span className={`block text-xs ${tekstZacht}`}>
                 De klant krijgt dan eerst een ontvangstbevestiging; jij bevestigt de afspraak in het beheer. Met aanbetaling is een afspraak na betaling altijd bevestigd.
               </span>
             </span>
           </label>
           <div className="sm:col-span-2">
-            <button className={knop}>Opslaan</button>
+            <button className={knop} data-uitleg="Bewaart deze regels. Ze gelden meteen voor nieuwe boekingen op de website.">
+              Opslaan
+            </button>
           </div>
         </form>
       </section>

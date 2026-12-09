@@ -8,11 +8,14 @@ export function VerwijderKnop({
   naam,
   actie,
   extra,
+  uitleg,
 }: {
   id: string;
   naam: string;
   actie: (formData: FormData) => Promise<void>;
   extra?: string;
+  /** Uitlegwolkje bij de knop (optioneel). */
+  uitleg?: string;
 }) {
   return (
     <form
@@ -22,7 +25,9 @@ export function VerwijderKnop({
       }}
     >
       <input type="hidden" name="id" value={id} />
-      <button className={`${knopKlein} text-red-700 dark:text-red-300`}>Verwijderen</button>
+      <button className={`${knopKlein} text-red-700 dark:text-red-300`} data-uitleg={uitleg}>
+        Verwijderen
+      </button>
     </form>
   );
 }

@@ -8,6 +8,7 @@ import { toonDatumTijd } from "@/lib/datum";
 import { RijActies, RolKeuze, ToevoegFormulier } from "./Formulieren";
 import { kaart } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,9 @@ export default async function BeheerdersPagina({ searchParams }: { searchParams:
       />
 
       <section className={kaart}>
-        <h2 className="text-lg">Rollen</h2>
+        <h2 className="text-lg">
+          Rollen <UitlegIcoon tekst="Wat iemand mag doen hangt af van de rol. Hier zie je wat elke rol mag." />
+        </h2>
         <dl className="grid gap-2 text-sm sm:grid-cols-[8rem_1fr]">
           {ROLLEN.map((r) => (
             <div key={r} className="contents">
@@ -52,7 +55,9 @@ export default async function BeheerdersPagina({ searchParams }: { searchParams:
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg">Huidige beheerders</h2>
+        <h2 className="text-lg">
+          Huidige beheerders <UitlegIcoon tekst="Iedereen die nu in dit beheer mag. Klanten zien deze lijst niet." />
+        </h2>
         <ul className="flex flex-col divide-y divide-black/5 dark:divide-white/10">
           {beheerders.map((b) => (
             <li key={b.gebruiker_id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between">
@@ -97,7 +102,9 @@ export default async function BeheerdersPagina({ searchParams }: { searchParams:
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg">Beheerder toevoegen</h2>
+        <h2 className="text-lg">
+          Beheerder toevoegen <UitlegIcoon tekst="Geef iemand toegang tot dit beheer. Die persoon krijgt een mail." />
+        </h2>
         <div className="flex flex-col gap-1 text-sm text-foreground/70">
           <p>
             <strong>Nieuw e-mailadres:</strong> de nieuwe beheerder krijgt een e-mail met een uitnodigingslink. Na een

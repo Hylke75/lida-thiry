@@ -55,6 +55,15 @@ export default async function BerichtenPagina({
     ...BERICHT_STATUSSEN.map((s) => ({ weergave: s, label: BERICHT_STATUS_LABEL[s], aantal: tellingen?.[s] ?? null })),
   ];
 
+  const tabUitleg: Record<BerichtWeergave, string> = {
+    inbox: "Alle berichten behalve het archief en spam.",
+    nieuw: "Berichten die je nog niet hebt geopend.",
+    gelezen: "Berichten die je hebt geopend, maar nog niet beantwoord.",
+    beantwoord: "Berichten waarop je vanuit hier hebt geantwoord.",
+    gearchiveerd: "Berichten die je hebt opgeborgen. Je kunt ze terugzetten.",
+    spam: "Reclame of rommel. Hierop kun je niet antwoorden.",
+  };
+
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-6 sm:p-8">
       <AdminNav actief="/admin/berichten" />
@@ -82,6 +91,7 @@ export default async function BerichtenPagina({
               key={t.weergave}
               href={link({ weergave: t.weergave, q: filter.q })}
               aria-current={actief ? "page" : undefined}
+              data-uitleg={tabUitleg[t.weergave]}
               className={`flex items-baseline gap-2 rounded-lg border px-3 py-2 ${
                 actief
                   ? "border-accent/50 bg-accent-zacht"
@@ -114,7 +124,9 @@ export default async function BerichtenPagina({
           aria-label="Zoeken"
           className={`${invoer} flex-1`}
         />
-        <button className={knop}>Zoeken</button>
+        <button className={knop} data-uitleg="Zoekt in de berichten van dit tabblad. Er verandert niets.">
+          Zoeken
+        </button>
       </form>
       <p className="-mt-3 text-sm text-foreground/70">
         {totaal} bericht{totaal === 1 ? "" : "en"}

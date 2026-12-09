@@ -137,9 +137,17 @@ export default async function CadeaubonnenPage({
       >
         <p className="text-sm">
           {alles ? (
-            <Link href={PAD} className="underline underline-offset-4">Alleen betaalde bonnen tonen</Link>
+            <Link href={PAD} className="underline underline-offset-4" data-uitleg="Verbergt bonnen die nooit betaald zijn.">
+              Alleen betaalde bonnen tonen
+            </Link>
           ) : (
-            <Link href={`${PAD}?alles=1`} className="underline underline-offset-4">Ook onbetaalde pogingen tonen</Link>
+            <Link
+              href={`${PAD}?alles=1`}
+              className="underline underline-offset-4"
+              data-uitleg="Laat ook bonnen zien waarbij iemand begon, maar niet betaalde."
+            >
+              Ook onbetaalde pogingen tonen
+            </Link>
           )}
           <span className={`ml-3 ${tekstZacht}`}>Totaal betaald (in deze lijst): {formatteerBedrag(totaal)}</span>
         </p>
@@ -220,12 +228,23 @@ export default async function CadeaubonnenPage({
                       )}
                     </span>
                     <span className="flex flex-wrap items-center gap-3">
-                      <Link href={`${PAD}/${b.id}`} className={linkKlein}>
+                      <Link
+                        href={`${PAD}/${b.id}`}
+                        className={linkKlein}
+                        data-uitleg="Open deze bon: namen verbeteren, code aan- of uitzetten of geld teruggeven."
+                      >
                         Beheren
                       </Link>
                       <form action={verstuurOpnieuw}>
                         <input type="hidden" name="id" value={b.id} />
-                        <button className={linkKlein}>
+                        <button
+                          className={linkKlein}
+                          data-uitleg={
+                            b.bezorging === "ontvanger" && b.ontvanger_email
+                              ? "De ontvanger krijgt de cadeaubon nu meteen per mail."
+                              : "De koper krijgt de cadeaubon nu meteen per mail."
+                          }
+                        >
                           {b.status === "verzonden" ? "Bon opnieuw versturen" : "Bon nu versturen"}
                         </button>
                       </form>
@@ -233,7 +252,12 @@ export default async function CadeaubonnenPage({
                         <form action={verstuurOpnieuw}>
                           <input type="hidden" name="id" value={b.id} />
                           <input type="hidden" name="kopie" value="1" />
-                          <button className={linkKlein}>Kopie naar koper</button>
+                          <button
+                            className={linkKlein}
+                            data-uitleg="De koper krijgt zelf ook de cadeaubon per mail. De ontvanger krijgt niets."
+                          >
+                            Kopie naar koper
+                          </button>
                         </form>
                       )}
                     </span>

@@ -28,7 +28,12 @@ export function ExporteerSelectie({ className }: { className?: string }) {
   };
   return (
     <>
-      <button type="button" onClick={klik} className={className}>
+      <button
+        type="button"
+        onClick={klik}
+        className={className}
+        data-uitleg="Download de aangevinkte mensen als lijst voor Excel. Er verandert niets."
+      >
         Exporteren (CSV)
       </button>
       {melding && (
@@ -41,12 +46,23 @@ export function ExporteerSelectie({ className }: { className?: string }) {
 }
 
 /** Kopieert tekst (bijv. het adres) naar het klembord. */
-export function KopieerKnop({ tekst, children, className }: { tekst: string; children: React.ReactNode; className?: string }) {
+export function KopieerKnop({
+  tekst,
+  children,
+  className,
+  uitleg,
+}: {
+  tekst: string;
+  children: React.ReactNode;
+  className?: string;
+  uitleg?: string;
+}) {
   const [gekopieerd, setGekopieerd] = useState(false);
   return (
     <button
       type="button"
       className={className}
+      data-uitleg={uitleg}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(tekst);
