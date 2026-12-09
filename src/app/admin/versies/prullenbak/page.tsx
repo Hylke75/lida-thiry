@@ -59,7 +59,10 @@ export default async function Prullenbak({ searchParams }: { searchParams: Promi
             >
               <div className="flex min-w-0 flex-col gap-0.5">
                 <p className="break-words font-medium">
-                  <span className="mr-2 rounded-full bg-black/5 px-2 py-0.5 text-xs font-normal dark:bg-white/10">{i.soort === "pagina" ? "Pagina" : "Blog"}</span>
+                  <span
+                    className="mr-2 rounded-full bg-black/5 px-2 py-0.5 text-xs font-normal dark:bg-white/10"
+                    data-uitleg={i.soort === "pagina" ? "Dit was een pagina van je website." : "Dit was een blogbericht."}
+                  >{i.soort === "pagina" ? "Pagina" : "Blog"}</span>
                   {i.titel}
                 </p>
                 <p className="break-all text-xs text-foreground/70">

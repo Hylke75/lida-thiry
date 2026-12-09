@@ -36,6 +36,7 @@ export function TagInvoer({
                 type="button"
                 onClick={() => onChange(waarde.filter((x) => x !== t))}
                 aria-label={`Tag ${t} verwijderen`}
+                data-uitleg="Haalt deze tag weg bij dit bericht."
                 className="rounded-full px-1.5 hover:bg-black/10 dark:hover:bg-white/10"
               >
                 ×
@@ -66,7 +67,10 @@ export function TagInvoer({
           className={invoerBreed}
           placeholder="Typ een tag en druk op Enter"
         />
-        <button type="button" onClick={() => voegToe(nieuw)} disabled={!nieuw.trim()} className={knopSecundair}>
+        <button type="button" onClick={() => voegToe(nieuw)} disabled={!nieuw.trim()}
+          className={knopSecundair}
+          data-uitleg="Voegt het getypte woord toe als tag."
+        >
           Toevoegen
         </button>
       </div>

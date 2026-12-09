@@ -11,6 +11,7 @@ import { AiBadge, BlogKop, ZichtbaarheidBadge } from "./_editor/onderdelen";
 import { dupliceerBericht, nieuwBericht, verwijderBericht } from "./acties";
 import { invoerBreed, kaart, knop, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { MetUitleg, UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -82,14 +83,24 @@ export default async function BlogOverzicht({
         beschrijving="Schrijf berichten voor je website, zelf of met hulp van AI."
         acties={
           <>
-            <Link href="/admin/versies/prullenbak" className={knopSecundair}>
+            <Link
+              href="/admin/versies/prullenbak"
+              className={knopSecundair}
+              data-uitleg="Hier staan berichten die je hebt weggegooid. Je kunt ze daar terugzetten."
+            >
               Prullenbak
             </Link>
-            <Link href="/admin/blog/ai" className={knopSecundair}>
+            <Link
+              href="/admin/blog/ai"
+              className={knopSecundair}
+              data-uitleg="De computer schrijft een eerste versie voor je. Jij leest en verbetert hem."
+            >
               ✨ Schrijven met AI
             </Link>
             <form action={nieuwBericht}>
-              <button className={knop}>+ Nieuw bericht</button>
+              <button className={knop} data-uitleg="Maakt een leeg bericht. Bezoekers zien het pas na Publiceren.">
+                + Nieuw bericht
+              </button>
             </form>
           </>
         }
@@ -109,7 +120,10 @@ export default async function BlogOverzicht({
 
       {gebruik && (ai || gebruik.aanroepen > 0) && (
         <p className={`rounded-lg bg-black/[0.03] px-4 py-3 text-sm dark:bg-white/5 ${tekstZacht}`}>
-          <span className="font-medium text-foreground">AI-gebruik deze maand:</span> {gebruik.aanroepen} keer gebruikt, geschatte kosten {toonDollar(gebruik.dollarcent)}{" "}
+          <span className="font-medium text-foreground">
+            AI-gebruik deze maand
+            <UitlegIcoon tekst="Hoe vaak je deze maand de computer liet schrijven. En wat dat ongeveer kostte." />:
+          </span> {gebruik.aanroepen} keer gebruikt, geschatte kosten {toonDollar(gebruik.dollarcent)}{" "}
           <span className="text-xs">(in dollars, op basis van het aantal verwerkte woorden; de echte rekening kan iets afwijken)</span>.
           {gebruik.laatsteUur > 0 && (
             <span className="text-xs">
@@ -124,6 +138,7 @@ export default async function BlogOverzicht({
         <div className="flex min-w-0 flex-1 flex-col gap-1 sm:min-w-48">
           <label htmlFor="zoek" className="text-sm font-medium">
             Zoeken op titel
+            <UitlegIcoon tekst="Typ een woord uit de titel. Klik dan op Filteren." />
           </label>
           <input id="zoek" name="zoek" type="search" defaultValue={sp.zoek ?? ""} className={invoerBreed} placeholder="Bijv. jurken" />
         </div>
@@ -131,6 +146,7 @@ export default async function BlogOverzicht({
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="status" className="text-sm font-medium">
               Status
+              <UitlegIcoon tekst="Concept: alleen jij ziet het. Ingepland: komt later online. Online: iedereen ziet het." />
             </label>
             <select id="status" name="status" defaultValue={sp.status ?? ""} className={invoerBreed}>
               <option value="">Alle</option>
@@ -167,9 +183,11 @@ export default async function BlogOverzicht({
           </div>
         </div>
         <div className="flex gap-2">
-          <button className={knopSecundair}>Filteren</button>
+          <button className={knopSecundair} data-uitleg="Laat alleen de berichten zien die passen bij je keuzes.">
+            Filteren
+          </button>
           {gefilterd && (
-            <Link href="/admin/blog" className={`${knopSecundair} text-center`}>
+            <Link href="/admin/blog" className={`${knopSecundair} text-center`} data-uitleg="Laat weer alle berichten zien.">
               Wissen
             </Link>
           )}
@@ -200,10 +218,17 @@ export default async function BlogOverzicht({
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {b.uitgelicht && (
-                    <span className="rounded-full bg-accent-zacht px-2 py-0.5 text-xs font-medium text-accent">Uitgelicht</span>
+                    <span
+                      className="rounded-full bg-accent-zacht px-2 py-0.5 text-xs font-medium text-accent"
+                      data-uitleg="Dit bericht mag groot bovenaan de blogpagina staan."
+                    >
+                      Uitgelicht
+                    </span>
                   )}
                   {b.ai_gegenereerd && <AiBadge />}
-                  <ZichtbaarheidBadge status={status} />
+                  <MetUitleg tekst="Concept: alleen jij ziet het. Ingepland: komt later online. Online: iedereen ziet het.">
+                    <ZichtbaarheidBadge status={status} />
+                  </MetUitleg>
                 </div>
               </div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
@@ -225,28 +250,42 @@ export default async function BlogOverzicht({
                 </div>
               </dl>
               <div className="flex flex-wrap gap-1.5">
-                <Link href={`/admin/blog/${b.id}`} className={knopKlein}>
+                <Link href={`/admin/blog/${b.id}`} className={knopKlein} data-uitleg="Open het bericht om de tekst en foto te veranderen.">
                   Bewerken
                 </Link>
                 {status === "online" ? (
-                  <a href={`/blog/${b.slug}`} target="_blank" rel="noopener noreferrer" className={knopKlein}>
+                  <a
+                    href={`/blog/${b.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={knopKlein}
+                    data-uitleg="Opent het bericht op je website. Zo zien bezoekers het."
+                  >
                     Bekijken ↗
                   </a>
                 ) : (
-                  <Link href={`/admin/blog/${b.id}/voorbeeld`} className={knopKlein}>
+                  <Link
+                    href={`/admin/blog/${b.id}/voorbeeld`}
+                    className={knopKlein}
+                    data-uitleg="Kijk hoe het bericht eruit gaat zien. Alleen jij ziet dit."
+                  >
                     Voorbeeld
                   </Link>
                 )}
                 <form action={dupliceerBericht}>
                   <input type="hidden" name="id" value={b.id} />
-                  <button className={knopKlein}>Dupliceren</button>
+                  <button className={knopKlein} data-uitleg="Maakt een kopie als concept. Het echte bericht verandert niet.">
+                    Dupliceren
+                  </button>
                 </form>
-                <VerwijderKnop
-                  id={b.id}
-                  naam={b.titel}
-                  actie={verwijderBericht}
-                  extra={status === "online" ? "Het bericht verdwijnt ook van je website." : undefined}
-                />
+                <MetUitleg tekst="Haalt het bericht weg van de website. Het gaat naar de prullenbak; daar kun je het terugzetten.">
+                  <VerwijderKnop
+                    id={b.id}
+                    naam={b.titel}
+                    actie={verwijderBericht}
+                    extra={status === "online" ? "Het bericht verdwijnt ook van je website." : undefined}
+                  />
+                </MetUitleg>
               </div>
             </li>
           );

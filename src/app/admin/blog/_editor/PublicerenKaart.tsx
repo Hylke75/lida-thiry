@@ -4,6 +4,7 @@ import { toonDatumTijd } from "@/lib/datum";
 import { Draaier } from "@/components/admin/editor/onderdelen";
 import { invoerBreed, kaart, knop, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { alsNieuwsbrief } from "../acties";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { ZichtbaarheidBadge } from "./badges";
 import type { BlogEditorStaat } from "./useBlogEditor";
 
@@ -13,7 +14,10 @@ export function PublicerenKaart({ editor }: { editor: BlogEditorStaat }) {
   return (
     <section className={kaart}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Publiceren</h2>
+        <h2 className="text-lg font-semibold">
+          Publiceren
+          <UitlegIcoon tekst="Hier zet je het bericht op je website. Nu meteen, of later op een tijd die jij kiest." />
+        </h2>
         <ZichtbaarheidBadge status={zichtbaar} />
       </div>
       <p className={`text-sm ${tekstZacht}`}>
@@ -42,7 +46,12 @@ export function PublicerenKaart({ editor }: { editor: BlogEditorStaat }) {
                 {plekken.slice(0, 12).map((p) => (
                   <li key={p.start} className="flex min-w-0 items-center justify-between gap-2 text-xs">
                     <code className="min-w-0 truncate">{p.tekst}</code>
-                    <button type="button" onClick={() => editor.tekst.selecteer(p.start, p.eind)} className={`${knopKlein} shrink-0`}>
+                    <button
+                      type="button"
+                      onClick={() => editor.tekst.selecteer(p.start, p.eind)}
+                      className={`${knopKlein} shrink-0`}
+                      data-uitleg="Laat zien waar deze plek in je tekst staat."
+                    >
                       Aanwijzen
                     </button>
                   </li>
@@ -68,7 +77,13 @@ export function PublicerenKaart({ editor }: { editor: BlogEditorStaat }) {
 
       <div className="flex flex-col gap-3">
         {zichtbaar !== "online" && (
-          <button type="button" onClick={editor.nuPubliceren} disabled={!kanPubliceren} className={`${knop} w-fit`}>
+          <button
+            type="button"
+            onClick={editor.nuPubliceren}
+            disabled={!kanPubliceren}
+            className={`${knop} w-fit`}
+            data-uitleg="Zet het bericht nu op je website. Iedereen kan het dan meteen lezen."
+          >
             {bezig === "publiceren" ? (
               <>
                 <Draaier /> Publiceren…
@@ -82,10 +97,14 @@ export function PublicerenKaart({ editor }: { editor: BlogEditorStaat }) {
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="moment" className="text-sm font-medium">
               {zichtbaar === "ingepland" ? "Ander moment kiezen" : "Of inplannen voor later"}
+              <UitlegIcoon tekst="Kies een dag en tijd. Dan komt het bericht vanzelf online." />
             </label>
             <div className="flex flex-wrap gap-2">
               <input id="moment" type="datetime-local" value={moment} onChange={(e) => setMoment(e.target.value)} className={`${invoerBreed} w-auto`} />
-              <button type="button" onClick={editor.inplannen} disabled={!kanPubliceren || !moment} className={knopSecundair}>
+              <button type="button" onClick={editor.inplannen} disabled={!kanPubliceren || !moment}
+                className={knopSecundair}
+                data-uitleg="Bewaart het bericht en de gekozen tijd. Op die tijd komt het vanzelf online."
+              >
                 {bezig === "inplannen" ? "Bezig…" : zichtbaar === "ingepland" ? "Planning wijzigen" : "Inplannen"}
               </button>
             </div>
@@ -93,7 +112,13 @@ export function PublicerenKaart({ editor }: { editor: BlogEditorStaat }) {
           </div>
         )}
         {zichtbaar !== "concept" && (
-          <button type="button" onClick={editor.terugNaarConcept} disabled={Boolean(bezig)} className={`${knopSecundair} w-fit`}>
+          <button
+            type="button"
+            onClick={editor.terugNaarConcept}
+            disabled={Boolean(bezig)}
+            className={`${knopSecundair} w-fit`}
+            data-uitleg="Bezoekers zien het bericht dan niet meer. Je tekst blijft bewaard."
+          >
             {zichtbaar === "online" ? "Offline halen (terug naar concept)" : "Planning annuleren (terug naar concept)"}
           </button>
         )}
@@ -108,7 +133,10 @@ export function NieuwsbriefKaart({ editor }: { editor: Pick<BlogEditorStaat, "id
   const { id, zichtbaar, gewijzigd, bezig } = editor;
   return (
     <section className={kaart}>
-      <h2 className="text-lg font-semibold">Als nieuwsbrief versturen</h2>
+      <h2 className="text-lg font-semibold">
+        Als nieuwsbrief versturen
+        <UitlegIcoon tekst="Maak van dit bericht een mail voor je lezers. Er gaat nog niets weg." />
+      </h2>
       <p className={`text-sm ${tekstZacht}`}>
         Maakt een nieuwe campagne met de omslagfoto, de titel, de samenvatting, het begin van de tekst en een knop &quot;Lees verder&quot; naar dit bericht. Je
         kunt de campagne daarna nog aanpassen en kiest zelf wanneer en naar wie hij gaat.
@@ -118,7 +146,11 @@ export function NieuwsbriefKaart({ editor }: { editor: Pick<BlogEditorStaat, "id
       ) : (
         <form action={alsNieuwsbrief} className="flex flex-col gap-1">
           <input type="hidden" name="id" value={id} />
-          <button disabled={gewijzigd || Boolean(bezig)} className={`${knopSecundair} w-fit`}>
+          <button
+            disabled={gewijzigd || Boolean(bezig)}
+            className={`${knopSecundair} w-fit`}
+            data-uitleg="Maakt een nieuwe nieuwsbrief met dit bericht. Jij kiest later wanneer hij verstuurd wordt."
+          >
             Nieuwsbrief maken van dit bericht
           </button>
           {gewijzigd && <p className={`text-xs ${tekstZacht}`}>Sla eerst je wijzigingen op.</p>}

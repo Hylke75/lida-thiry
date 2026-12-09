@@ -3,6 +3,7 @@
 import { normaliseerTags } from "@/lib/blog/regels";
 import { Draaier } from "@/components/admin/editor/onderdelen";
 import { kaart, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import type { AiHulp } from "./useAiHulp";
 import type { BlogEditorStaat } from "./useBlogEditor";
 
@@ -13,8 +14,17 @@ export function AiSuggestiesKaart({ ai, editor }: { ai: AiHulp; editor: Pick<Blo
   return (
     <section className={kaart}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">✨ Titels &amp; SEO voorstellen</h2>
-        <button type="button" onClick={() => void ai.aiSuggesties()} disabled={Boolean(aiBezig) || !v.inhoud.trim()} className={knopSecundair}>
+        <h2 className="text-lg font-semibold">
+          ✨ Titels &amp; SEO voorstellen
+          <UitlegIcoon tekst="De computer bedenkt titels en teksten voor Google. Jij kiest wat je wilt gebruiken." />
+        </h2>
+        <button
+          type="button"
+          onClick={() => void ai.aiSuggesties()}
+          disabled={Boolean(aiBezig) || !v.inhoud.trim()}
+          className={knopSecundair}
+          data-uitleg="Laat de computer je tekst lezen en ideeën geven. Er verandert nog niets."
+        >
           {aiBezig === "Titels & SEO bedenken" ? (
             <>
               <Draaier /> Bezig…
@@ -80,7 +90,13 @@ function Suggestie({ tekst, gebruikt, label = "Gebruiken", onGebruik }: { tekst:
   return (
     <div className="flex min-w-0 items-start justify-between gap-2 rounded-lg bg-black/[0.03] px-3 py-2 dark:bg-white/5">
       <span className="min-w-0 break-words">{tekst}</span>
-      <button type="button" onClick={onGebruik} disabled={gebruikt} className={`${knopKlein} shrink-0`}>
+      <button
+        type="button"
+        onClick={onGebruik}
+        disabled={gebruikt}
+        className={`${knopKlein} shrink-0`}
+        data-uitleg="Zet dit voorstel in het goede veld. Klik daarna op Opslaan."
+      >
         {gebruikt ? "✓ Gebruikt" : label}
       </button>
     </div>

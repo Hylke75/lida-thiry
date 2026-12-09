@@ -9,6 +9,7 @@ import { ImporteerKnop, UploadPaneel } from "./MediaOverzicht";
 import { Paginering } from "@/components/admin/Paginering";
 import { invoerBreed, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -57,11 +58,17 @@ export default async function MediaBibliotheek({ searchParams }: { searchParams:
 
       <form method="get" className="flex flex-col gap-2 sm:flex-row sm:items-end" role="search">
         <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-black/70 dark:text-white/70">
-          Zoeken
+          <span>
+            Zoeken
+            <UitlegIcoon tekst="Typ een deel van de naam of de beschrijving van een plaatje." />
+          </span>
           <input type="search" name="q" defaultValue={filters.q} placeholder="Naam of omschrijving…" className={invoerBreed} />
         </label>
         <label className="flex flex-col gap-1 text-xs font-medium text-black/70 dark:text-white/70 sm:w-44">
-          Map
+          <span>
+            Map
+            <UitlegIcoon tekst="Laat alleen plaatjes uit één map zien. Een map is een groepje plaatjes." />
+          </span>
           <select name="map" defaultValue={filters.map} className={invoerBreed}>
             <option value="">Alle mappen</option>
             {mappen.map((m) => (
@@ -72,7 +79,10 @@ export default async function MediaBibliotheek({ searchParams }: { searchParams:
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs font-medium text-black/70 dark:text-white/70 sm:w-40">
-          Type
+          <span>
+            Type
+            <UitlegIcoon tekst="Laat alleen één soort zien. Bijvoorbeeld alleen foto's of alleen logo's." />
+          </span>
           <select name="type" defaultValue={filters.type} className={invoerBreed}>
             {Object.entries(TYPE_FILTERS).map(([k, f]) => (
               <option key={k} value={k}>
@@ -82,9 +92,11 @@ export default async function MediaBibliotheek({ searchParams }: { searchParams:
           </select>
         </label>
         <div className="flex gap-2">
-          <button className={knopSecundair}>Zoeken</button>
+          <button className={knopSecundair} data-uitleg="Laat de plaatjes zien die passen bij je keuzes.">
+            Zoeken
+          </button>
           {gefilterd && (
-            <Link href="/admin/media" className={knopSecundair}>
+            <Link href="/admin/media" className={knopSecundair} data-uitleg="Laat weer alle plaatjes zien.">
               Wissen
             </Link>
           )}
@@ -123,7 +135,14 @@ export default async function MediaBibliotheek({ searchParams }: { searchParams:
                         {m.map} · {formatGrootte(m.grootte)}
                         {formatAfmetingen(m.breedte, m.hoogte) && ` · ${formatAfmetingen(m.breedte, m.hoogte)}`}
                       </span>
-                      {!m.alt && <span className="truncate text-[11px] text-amber-700 dark:text-amber-400">Geen omschrijving</span>}
+                      {!m.alt && (
+                        <span
+                          className="truncate text-[11px] text-amber-700 dark:text-amber-400"
+                          data-uitleg="Dit plaatje heeft nog geen beschrijving. Klik erop om er een te schrijven."
+                        >
+                          Geen omschrijving
+                        </span>
+                      )}
                     </span>
                   </Link>
                 </li>

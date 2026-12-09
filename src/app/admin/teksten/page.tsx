@@ -35,7 +35,10 @@ export default async function TekstenPagina() {
               >
                 <span className="text-lg font-semibold">{g.titel}</span>
                 <span className="text-sm text-foreground/70">{g.omschrijving}</span>
-                <span className="mt-auto pt-2 text-xs text-foreground/70">
+                <span
+                  className="mt-auto pt-2 text-xs text-foreground/70"
+                  data-uitleg="Hoeveel blokken er zijn. En bij hoeveel je zelf een tekst hebt geschreven."
+                >
                   {g.secties.length} onderdelen · {aangepast} met eigen tekst
                 </span>
               </Link>

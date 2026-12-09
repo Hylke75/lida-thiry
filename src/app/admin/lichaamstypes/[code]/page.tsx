@@ -113,8 +113,8 @@ export default async function LichaamstypeBewerken({
               2. Het figuur {type.naam} ↓
             </a>
             <span className="text-foreground/70">
-              Naam, omschrijving, kenmerken, tekening en foto. Komt op de website, in de uitslag van de test en in alle 12
-              hand-outs.
+              Naam, omschrijving, kenmerken, tekening en foto. Komt in de uitslag van de test. De naam en bijnaam staan ook in
+              alle 12 hand-outs.
             </span>
           </li>
           <li className="flex flex-col gap-1 rounded-xl bg-accent-zacht/60 p-3">
@@ -160,11 +160,11 @@ export default async function LichaamstypeBewerken({
       <div id="figuur" className="flex scroll-mt-6 flex-col gap-2 pt-2">
         <h2 className="text-xl">
           2. Het figuur {type.naam}
-          <UitlegIcoon tekst="Wat je hieronder verandert, geldt voor alle 12 hand-outs van dit figuur." />
+          <UitlegIcoon tekst="Wat je hieronder verandert, geldt voor het hele figuur. De klant ziet het bij de uitslag van de test." />
         </h2>
         <p className="text-sm text-foreground/70">
-          Deze gegevens gelden voor het hele figuur: ze staan op de website, in de uitslag van de test en in alle 12
-          hand-outs hierboven.
+          Deze gegevens gelden voor het hele figuur. De klant ziet ze bij de uitslag van de test. Alleen de naam en de bijnaam
+          staan ook in de 12 hand-outs hierboven.
         </p>
       </div>
       <LichaamstypeFormulier type={type} foto={foto} />

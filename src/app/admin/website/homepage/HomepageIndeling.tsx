@@ -62,7 +62,11 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="font-medium">{info.naam}</span>
                   {info.uitleg && <span className="text-xs text-foreground/70">{info.uitleg}</span>}
-                  <Link href={info.tekstenHref} className="w-fit text-xs text-accent underline underline-offset-4">
+                  <Link
+                    href={info.tekstenHref}
+                    className="w-fit text-xs text-accent underline underline-offset-4"
+                    data-uitleg="Hier verander je de teksten van dit blok."
+                  >
                     Teksten bewerken
                   </Link>
                 </div>
@@ -70,6 +74,11 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
               <div className="flex items-center gap-2 sm:shrink-0">
                 <label
                   htmlFor={id}
+                  data-uitleg={
+                    vast
+                      ? "Het bovenste blok met de grote titel blijft altijd staan."
+                      : "Zonder vinkje zien bezoekers dit blok niet op de homepage. De tekst blijft bewaard."
+                  }
                   className={`flex items-center gap-2 rounded-full border border-black/10 px-3 py-1.5 text-sm dark:border-white/15 ${
                     vast ? "cursor-not-allowed" : "cursor-pointer"
                   }`}
@@ -90,7 +99,7 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
                   disabled={vast || i <= 1}
                   onClick={() => wijzig(verschuifBlok(indeling, item.blok, "omhoog"))}
                   aria-label={`${info.naam} omhoog`}
-                  title="Omhoog"
+                  data-uitleg="Zet dit blok hoger op de homepage. Klik daarna op Opslaan."
                 >
                   ↑
                 </button>
@@ -100,7 +109,7 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
                   disabled={vast || i === indeling.length - 1}
                   onClick={() => wijzig(verschuifBlok(indeling, item.blok, "omlaag"))}
                   aria-label={`${info.naam} omlaag`}
-                  title="Omlaag"
+                  data-uitleg="Zet dit blok lager op de homepage. Klik daarna op Opslaan."
                 >
                   ↓
                 </button>
@@ -126,6 +135,7 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
           onClick={opslaan}
           disabled={bezig || !gewijzigd}
           className={knop}
+          data-uitleg="Bewaart de volgorde. Daarna zien bezoekers de homepage zo."
         >
           {bezig ? "Bezig met opslaan…" : "Opslaan"}
         </button>
@@ -134,10 +144,17 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
           onClick={() => wijzig(standaardIndeling())}
           disabled={bezig || isStandaardIndeling(indeling)}
           className={knopSecundair}
+          data-uitleg="Zet alle blokken terug zoals ze eerst stonden. Klik daarna op Opslaan."
         >
           Standaardvolgorde
         </button>
-        <a href="/" target="_blank" rel="noopener noreferrer" className="text-sm text-accent underline underline-offset-4">
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm text-accent underline underline-offset-4"
+          data-uitleg="Opent de homepage, zoals bezoekers hem nu zien."
+        >
           Bekijk de homepage ↗
         </a>
         {gewijzigd && !bezig && <span className="text-xs text-foreground/70">Niet-opgeslagen wijzigingen</span>}

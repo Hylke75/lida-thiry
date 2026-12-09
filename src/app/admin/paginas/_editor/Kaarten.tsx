@@ -3,6 +3,7 @@
 import { MENU_LABEL_MAX, slugSuggestie } from "@/lib/paginas/beheer";
 import { Draaier, Teller, Veld, Vinkje } from "@/components/admin/editor/onderdelen";
 import { invoerBreed, kaart, knop, knopSecundair, tekstFout, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { StatusBadge } from "./onderdelen";
 import type { PaginaEditorStaat } from "./usePaginaEditor";
 import { schoonSlug, slugTijdensTypen } from "./velden";
@@ -12,11 +13,15 @@ export function WebadresKaart({ editor }: { editor: PaginaEditorStaat }) {
   const { v, zet, url, slugMelding, online, opgeslagen, slugAuto, setSlugAuto } = editor;
   return (
     <section className={kaart}>
-      <h2 className="text-lg font-semibold">Webadres en menu</h2>
+      <h2 className="text-lg font-semibold">
+        Webadres en menu
+        <UitlegIcoon tekst="Het adres van de pagina. En of hij in het menu staat." />
+      </h2>
       <Veld
         label="Webadres"
         htmlFor="slug"
         uitlegAls="div"
+        info="Het laatste stukje van het webadres, zoals over-mij. Gebruik kleine letters en streepjes."
         uitleg={
           <>
             <span className="break-all">{url}</span>
@@ -46,19 +51,37 @@ export function WebadresKaart({ editor }: { editor: PaginaEditorStaat }) {
             className={invoerBreed}
           />
           {!slugAuto && slugSuggestie(v.titel) !== v.slug && (
-            <button type="button" onClick={() => zet({ slug: slugSuggestie(v.titel) })} className={`${knopSecundair} shrink-0`} title="Webadres opnieuw maken uit de titel">
+            <button type="button" onClick={() => zet({ slug: slugSuggestie(v.titel) })} className={`${knopSecundair} shrink-0`}
+              data-uitleg="Maakt het webadres opnieuw van de titel."
+            >
               Uit titel
             </button>
           )}
         </div>
       </Veld>
-      <Vinkje checked={v.in_menu} onChange={(b) => zet({ in_menu: b })} titel="In het menu bovenaan" uitleg="Alleen zichtbaar zolang de pagina online staat." />
-      <Vinkje checked={v.in_footer} onChange={(b) => zet({ in_footer: b })} titel="In de footer (onderaan elke pagina)" />
+      <Vinkje checked={v.in_menu} onChange={(b) => zet({ in_menu: b })} titel="In het menu bovenaan"
+        uitleg="Alleen zichtbaar zolang de pagina online staat."
+        info="Aangevinkt: de pagina staat in het menu bovenaan de website."
+      />
+      <Vinkje checked={v.in_footer} onChange={(b) => zet({ in_footer: b })} titel="In de footer (onderaan elke pagina)"
+        info="Aangevinkt: de pagina staat in de strook onderaan elke pagina."
+      />
       <div className="grid min-w-0 gap-4 sm:grid-cols-[1fr_8rem]">
-        <Veld label="Naam in het menu" htmlFor="menu-label" uitlegAls="div" teller={<Teller waarde={v.menu_label} max={MENU_LABEL_MAX} />} uitleg="Leeg = de titel.">
+        <Veld
+          label="Naam in het menu"
+          htmlFor="menu-label"
+          uitlegAls="div"
+          info="Een korte naam voor in het menu. Bijvoorbeeld 'Over mij'."
+          teller={<Teller waarde={v.menu_label} max={MENU_LABEL_MAX} />} uitleg="Leeg = de titel.">
           <input id="menu-label" value={v.menu_label} maxLength={MENU_LABEL_MAX} onChange={(e) => zet({ menu_label: e.target.value })} className={invoerBreed} placeholder={v.titel} />
         </Veld>
-        <Veld label="Volgorde" htmlFor="volgorde" uitlegAls="div" uitleg="Laag = eerst.">
+        <Veld
+          label="Volgorde"
+          htmlFor="volgorde"
+          uitlegAls="div"
+          uitleg="Laag = eerst."
+          info="Bepaalt de plek in het menu. Een laag getal staat vooraan."
+        >
           <input id="volgorde" type="number" inputMode="numeric" step={1} value={v.volgorde} onChange={(e) => zet({ volgorde: e.target.value })} className={invoerBreed} />
         </Veld>
       </div>
@@ -72,7 +95,10 @@ export function PublicerenKaart({ editor }: { editor: PaginaEditorStaat }) {
   return (
     <section className={kaart}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Publiceren</h2>
+        <h2 className="text-lg font-semibold">
+          Publiceren
+          <UitlegIcoon tekst="Publiceren zet de pagina op je website. Een concept zie alleen jij." />
+        </h2>
         <StatusBadge status={opgeslagen.status} />
       </div>
       <p className={`text-sm ${tekstZacht}`}>
@@ -98,7 +124,10 @@ export function PublicerenKaart({ editor }: { editor: PaginaEditorStaat }) {
       )}
       <div className="flex flex-wrap gap-3">
         {!online && (
-          <button type="button" onClick={editor.nuPubliceren} disabled={!kanPubliceren} className={`${knop} w-fit`}>
+          <button type="button" onClick={editor.nuPubliceren} disabled={!kanPubliceren}
+            className={`${knop} w-fit`}
+            data-uitleg="Zet de pagina op de website. Iedereen kan hem dan meteen zien."
+          >
             {bezig === "publiceren" ? (
               <>
                 <Draaier /> Publiceren…
@@ -109,7 +138,10 @@ export function PublicerenKaart({ editor }: { editor: PaginaEditorStaat }) {
           </button>
         )}
         {online && (
-          <button type="button" onClick={editor.offline} disabled={Boolean(bezig)} className={`${knopSecundair} w-fit`}>
+          <button type="button" onClick={editor.offline} disabled={Boolean(bezig)}
+            className={`${knopSecundair} w-fit`}
+            data-uitleg="Bezoekers zien de pagina dan niet meer. Je tekst blijft bewaard."
+          >
             Offline halen (terug naar concept)
           </button>
         )}

@@ -25,7 +25,13 @@ export default async function GroepPagina({ params }: { params: Promise<{ groep:
         beschrijving={groep.omschrijving}
         acties={
           groep.bekijkUrl && (
-            <a href={groep.bekijkUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-accent underline underline-offset-4">
+            <a
+              href={groep.bekijkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-accent underline underline-offset-4"
+              data-uitleg="Opent de pagina op je website waar deze teksten staan."
+            >
               Bekijk op de site ↗
             </a>
           )
@@ -38,6 +44,7 @@ export default async function GroepPagina({ params }: { params: Promise<{ groep:
             <a
               key={s.sleutel}
               href={`#${s.sleutel.replace(/\./g, "-")}`}
+              data-uitleg="Spring naar dit blok verderop op deze pagina."
               className="rounded-full border border-black/10 px-3 py-1 text-black/70 hover:border-accent/40 dark:border-white/15 dark:text-white/70"
             >
               {s.titel}

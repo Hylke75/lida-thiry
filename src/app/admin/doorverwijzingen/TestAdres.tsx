@@ -82,7 +82,11 @@ export function TestAdres() {
           aria-label="Adres om te testen"
           className={`${invoer} flex-1 font-mono`}
         />
-        <button disabled={bezig || !adres.trim()} className={knopKlein}>
+        <button
+          disabled={bezig || !adres.trim()}
+          className={knopKlein}
+          data-uitleg="Kijkt waar dit adres heen gaat. Er verandert niets."
+        >
           {bezig ? "Bezig…" : "Test"}
         </button>
       </form>

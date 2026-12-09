@@ -25,11 +25,21 @@ export default async function PaginaVoorbeeldPagina({ params }: { params: Promis
         </span>
         <span className="flex flex-wrap gap-3">
           {p.status === "gepubliceerd" && (
-            <a href={`/${p.slug}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+            <a
+              href={`/${p.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4"
+              data-uitleg="Opent de echte pagina op je website in een nieuw tabblad."
+            >
               Op de site bekijken ↗
             </a>
           )}
-          <Link href={`/admin/paginas/${p.id}`} className="font-medium underline underline-offset-4">
+          <Link
+            href={`/admin/paginas/${p.id}`}
+            className="font-medium underline underline-offset-4"
+            data-uitleg="Terug naar het scherm waar je de pagina verandert."
+          >
             ← Terug naar bewerken
           </Link>
         </span>

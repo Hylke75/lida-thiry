@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { LENGTES, TONEN, type Lengte, type Toon } from "@/lib/blog/ai-prompt";
 import { schrijfMetAi } from "./acties";
 import { invoerBreed, kaart, knop, knopKlein, tekstFout, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 const TOON_LABEL: Record<Toon, string> = {
   warm: "Warm en persoonlijk",
@@ -77,10 +78,14 @@ export function SchrijfFormulier({ figuurtypes }: { figuurtypes: string[] }) {
     >
       <fieldset disabled={bezig} className="flex min-w-0 flex-col gap-6">
         <section className={kaart}>
-          <h2 className="text-lg font-semibold">Waar gaat het over?</h2>
+          <h2 className="text-lg font-semibold">
+            Waar gaat het over?
+            <UitlegIcoon tekst="Vertel de computer waar je bericht over moet gaan." />
+          </h2>
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="steekwoord" className="text-sm font-medium">
               Steekwoorden <span className={tekstFout}>*</span>
+              <UitlegIcoon tekst="Belangrijke woorden die in het bericht moeten komen. Dit moet je invullen." />
             </label>
             {steekwoorden.length > 0 && (
               <ul className="flex flex-wrap gap-1.5">
@@ -91,6 +96,7 @@ export function SchrijfFormulier({ figuurtypes }: { figuurtypes: string[] }) {
                       type="button"
                       onClick={() => setSteekwoorden((oud) => oud.filter((x) => x !== s))}
                       aria-label={`${s} verwijderen`}
+                      data-uitleg="Haalt dit woord weg."
                       className="rounded-full px-1.5 hover:bg-black/10 dark:hover:bg-white/10"
                     >
                       ×
@@ -120,6 +126,7 @@ export function SchrijfFormulier({ figuurtypes }: { figuurtypes: string[] }) {
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="onderwerp" className="text-sm font-medium">
               Onderwerp of werktitel <span className={`font-normal ${tekstZacht}`}>(optioneel)</span>
+              <UitlegIcoon tekst="Een idee voor de titel of het onderwerp. Je kunt het later nog veranderen." />
             </label>
             <input
               id="onderwerp"
@@ -133,6 +140,7 @@ export function SchrijfFormulier({ figuurtypes }: { figuurtypes: string[] }) {
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="doelgroep" className="text-sm font-medium">
               Voor wie <span className={`font-normal ${tekstZacht}`}>(optioneel)</span>
+              <UitlegIcoon tekst="Voor wie je schrijft. Dan past de computer de woorden daarop aan." />
             </label>
             <input
               id="doelgroep"
@@ -147,6 +155,7 @@ export function SchrijfFormulier({ figuurtypes }: { figuurtypes: string[] }) {
             <fieldset className="flex min-w-0 flex-col gap-1">
               <legend className="text-sm font-medium">
                 Figuurtypes <span className={`font-normal ${tekstZacht}`}>(optioneel)</span>
+                <UitlegIcoon tekst="Kies figuren als het bericht daarover moet gaan. Niets kiezen mag ook." />
               </legend>
               <div className="flex flex-wrap gap-x-4 gap-y-2 pt-1">
                 {figuurtypes.map((t) => (
@@ -166,11 +175,15 @@ export function SchrijfFormulier({ figuurtypes }: { figuurtypes: string[] }) {
         </section>
 
         <section className={kaart}>
-          <h2 className="text-lg font-semibold">Hoe moet het klinken?</h2>
+          <h2 className="text-lg font-semibold">
+            Hoe moet het klinken?
+            <UitlegIcoon tekst="Kies hoe het bericht moet klinken en hoe lang het wordt." />
+          </h2>
           <div className="grid min-w-0 gap-4 sm:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="toon" className="text-sm font-medium">
                 Toon
+                <UitlegIcoon tekst="De manier van schrijven. Bijvoorbeeld warm en persoonlijk, of luchtig." />
               </label>
               <select id="toon" value={toon} onChange={(e) => setToon(e.target.value as Toon)} className={invoerBreed}>
                 {(Object.keys(TONEN) as Toon[]).map((t) => (
@@ -184,6 +197,7 @@ export function SchrijfFormulier({ figuurtypes }: { figuurtypes: string[] }) {
             <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="lengte" className="text-sm font-medium">
                 Lengte
+                <UitlegIcoon tekst="Hoe lang het bericht ongeveer wordt." />
               </label>
               <select id="lengte" value={lengte} onChange={(e) => setLengte(e.target.value as Lengte)} className={invoerBreed}>
                 {(Object.keys(LENGTES) as Lengte[]).map((l) => (
@@ -197,6 +211,7 @@ export function SchrijfFormulier({ figuurtypes }: { figuurtypes: string[] }) {
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="extra" className="text-sm font-medium">
               Extra wensen <span className={`font-normal ${tekstZacht}`}>(optioneel)</span>
+              <UitlegIcoon tekst="Wat de computer nog meer moet weten. Schrijf het gewoon op, in je eigen woorden." />
             </label>
             <textarea
               id="extra"
@@ -229,11 +244,20 @@ export function SchrijfFormulier({ figuurtypes }: { figuurtypes: string[] }) {
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <button className={knop} disabled={!alleSteekwoorden.length}>
+          <button
+            className={knop}
+            disabled={!alleSteekwoorden.length}
+            data-uitleg="De computer schrijft een eerste versie. Die wordt een concept: nog niet op de website."
+          >
             ✨ Concept laten schrijven
           </button>
           {steekwoorden.length > 0 && (
-            <button type="button" onClick={() => setSteekwoorden([])} className={knopKlein}>
+            <button
+              type="button"
+              onClick={() => setSteekwoorden([])}
+              className={knopKlein}
+              data-uitleg="Haalt alle steekwoorden weg, zodat je opnieuw kunt beginnen."
+            >
               Steekwoorden wissen
             </button>
           )}

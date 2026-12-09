@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { invoerBreed, kaart, tekstZacht } from "../stijl";
+import { UitlegIcoon } from "../Uitleg";
 import { SEO_OMSCHRIJVING_MAX, SEO_TITEL_MAX } from "@/lib/blog/beheer";
 import { Teller, Veld } from "./onderdelen";
 import { googleAdres, kortAf } from "./regels";
@@ -45,12 +46,25 @@ export function SeoKaart({
 }) {
   return (
     <section className={kaart}>
-      <h2 className="text-lg font-semibold">Vindbaarheid in Google</h2>
+      <h2 className="text-lg font-semibold">
+        Vindbaarheid in Google
+        <UitlegIcoon tekst="Hoe je pagina in Google staat. Bezoekers op je site zien dit niet." />
+      </h2>
       <p className={`text-xs ${tekstZacht}`}>{leegUitleg}</p>
-      <Veld label="SEO-titel" htmlFor="seo-titel" teller={<Teller waarde={seoTitel} max={SEO_TITEL_MAX} />}>
+      <Veld
+        label="SEO-titel"
+        htmlFor="seo-titel"
+        info="De blauwe titel in Google. Leeg laten mag: dan gebruikt Google de gewone titel."
+        teller={<Teller waarde={seoTitel} max={SEO_TITEL_MAX} />}
+      >
         <input id="seo-titel" value={seoTitel} maxLength={70} onChange={(e) => onSeoTitel(e.target.value)} className={invoerBreed} placeholder={titel} />
       </Veld>
-      <Veld label="SEO-omschrijving" htmlFor="seo-omschrijving" teller={<Teller waarde={seoOmschrijving} max={SEO_OMSCHRIJVING_MAX} />}>
+      <Veld
+        label="SEO-omschrijving"
+        htmlFor="seo-omschrijving"
+        info="Het korte stukje tekst onder de titel in Google. Leeg laten mag."
+        teller={<Teller waarde={seoOmschrijving} max={SEO_OMSCHRIJVING_MAX} />}
+      >
         <textarea id="seo-omschrijving" value={seoOmschrijving} maxLength={170} rows={3} onChange={(e) => onSeoOmschrijving(e.target.value)} className={invoerBreed} />
       </Veld>
       {children}

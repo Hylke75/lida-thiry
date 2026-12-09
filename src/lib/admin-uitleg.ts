@@ -335,7 +335,8 @@ const DETAIL_UITLEG: readonly { patroon: RegExp; uitleg: PaginaUitleg }[] = [
       punten: [
         "Bovenaan staan de 12 adviezen van dit figuur.",
         "Klik 'Bewerken' om een advies te veranderen. Klik 'PDF' om het te bekijken.",
-        "Daaronder staan de naam en de uitleg van het figuur. Die staan in alle 12 adviezen.",
+        "Daaronder staan de naam en de uitleg van het figuur. De klant ziet die bij de uitslag van de test.",
+        "De naam en bijnaam staan ook in alle 12 adviezen.",
       ],
     },
   },

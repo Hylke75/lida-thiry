@@ -11,6 +11,7 @@ import { PaginaKop } from "./_editor/PaginaKop";
 import { dupliceerPagina, maakStartpagina, nieuwePagina, verplaatsPagina, verwijderPagina } from "./acties";
 import { kaart, knop, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { MetUitleg, UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -54,11 +55,17 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
         beschrijving={<>Vaste pagina&apos;s op je website, zoals &quot;Over mij&quot; en &quot;Contact&quot;, met hun plek in het menu en de footer.</>}
         acties={
           <>
-            <Link href="/admin/versies/prullenbak" className={knopSecundair}>
+            <Link
+              href="/admin/versies/prullenbak"
+              className={knopSecundair}
+              data-uitleg="Hier staan pagina's die je hebt weggegooid. Je kunt ze daar terugzetten."
+            >
               Prullenbak
             </Link>
             <form action={nieuwePagina}>
-              <button className={knop}>+ Nieuwe pagina</button>
+              <button className={knop} data-uitleg="Maakt een lege pagina. Bezoekers zien hem pas als je op Publiceren klikt.">
+                + Nieuwe pagina
+              </button>
             </form>
           </>
         }
@@ -94,9 +101,15 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                   <p className={`break-all text-xs ${tekstZacht}`}>/{p.slug}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Plek aan={p.in_menu} label="Menu" />
-                  <Plek aan={p.in_footer} label="Footer" />
-                  <StatusBadge status={p.status} />
+                  <MetUitleg tekst="Gekleurd: deze pagina staat in het menu bovenaan de website. Doorgestreept: niet.">
+                    <Plek aan={p.in_menu} label="Menu" />
+                  </MetUitleg>
+                  <MetUitleg tekst="Gekleurd: deze pagina staat in de strook onderaan de website. Doorgestreept: niet.">
+                    <Plek aan={p.in_footer} label="Footer" />
+                  </MetUitleg>
+                  <MetUitleg tekst="Online: bezoekers kunnen de pagina zien. Concept: alleen jij ziet hem.">
+                    <StatusBadge status={p.status} />
+                  </MetUitleg>
                 </div>
               </div>
               <p className={`text-xs ${tekstZacht}`}>
@@ -107,7 +120,9 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                 <form action={verplaatsPagina}>
                   <input type="hidden" name="id" value={p.id} />
                   <input type="hidden" name="richting" value="omhoog" />
-                  <button className={knopKlein} disabled={i === 0} aria-label={`${p.titel} eerder in het menu zetten`} title="Eerder in menu en footer">
+                  <button className={knopKlein} disabled={i === 0} aria-label={`${p.titel} eerder in het menu zetten`}
+                    data-uitleg="Zet deze pagina eerder in het menu en de strook onderaan. Dat zie je meteen op de site."
+                  >
                     ↑
                   </button>
                 </form>
@@ -118,33 +133,47 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                     className={knopKlein}
                     disabled={i === paginas.length - 1}
                     aria-label={`${p.titel} later in het menu zetten`}
-                    title="Later in menu en footer"
+                    data-uitleg="Zet deze pagina later in het menu en de strook onderaan. Dat zie je meteen op de site."
                   >
                     ↓
                   </button>
                 </form>
-                <Link href={`/admin/paginas/${p.id}`} className={knopKlein}>
+                <Link href={`/admin/paginas/${p.id}`} className={knopKlein} data-uitleg="Open de pagina om de tekst, foto en plek in het menu te veranderen.">
                   Bewerken
                 </Link>
                 {p.status === "gepubliceerd" ? (
-                  <a href={`/${p.slug}`} target="_blank" rel="noopener noreferrer" className={knopKlein}>
+                  <a
+                    href={`/${p.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={knopKlein}
+                    data-uitleg="Opent de pagina op je website in een nieuw tabblad. Zo zien bezoekers hem."
+                  >
                     Bekijken ↗
                   </a>
                 ) : (
-                  <Link href={`/admin/paginas/${p.id}/voorbeeld`} className={knopKlein}>
+                  <Link
+                    href={`/admin/paginas/${p.id}/voorbeeld`}
+                    className={knopKlein}
+                    data-uitleg="Kijk hoe de pagina eruit gaat zien. Alleen jij ziet dit."
+                  >
                     Voorbeeld
                   </Link>
                 )}
                 <form action={dupliceerPagina}>
                   <input type="hidden" name="id" value={p.id} />
-                  <button className={knopKlein}>Dupliceren</button>
+                  <button className={knopKlein} data-uitleg="Maakt een kopie als concept. De echte pagina verandert niet.">
+                    Dupliceren
+                  </button>
                 </form>
-                <VerwijderKnop
-                  id={p.id}
-                  naam={p.titel}
-                  actie={verwijderPagina}
-                  extra={p.status === "gepubliceerd" ? "De pagina verdwijnt ook van je website en uit het menu." : undefined}
-                />
+                <MetUitleg tekst="Haalt de pagina weg van de website. Hij gaat naar de prullenbak; daar kun je hem terugzetten.">
+                  <VerwijderKnop
+                    id={p.id}
+                    naam={p.titel}
+                    actie={verwijderPagina}
+                    extra={p.status === "gepubliceerd" ? "De pagina verdwijnt ook van je website en uit het menu." : undefined}
+                  />
+                </MetUitleg>
               </div>
             </li>
           ))}
@@ -154,7 +183,10 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
       {startpaginas.length > 0 && !error && (
         <section className={kaart}>
           <div>
-            <h2 className="text-lg font-semibold">Startpagina&apos;s</h2>
+            <h2 className="text-lg font-semibold">
+              Startpagina&apos;s
+              <UitlegIcoon tekst="Kant-en-klare pagina's met een begin van de tekst. Jij vult ze verder aan." />
+            </h2>
             <p className={`text-sm ${tekstZacht}`}>
               Maak met één klik een concept met een opzet die je zelf aanvult. Plekken met [aan te vullen: …] vul je in met je eigen gegevens; pas
               daarna kun je publiceren.
@@ -167,7 +199,9 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                 <p className={`flex-1 text-sm ${tekstZacht}`}>{s.omschrijving}</p>
                 <form action={maakStartpagina}>
                   <input type="hidden" name="sjabloon" value={s.sleutel} />
-                  <button className={knopSecundair}>Aanmaken als concept</button>
+                  <button className={knopSecundair} data-uitleg="Maakt deze pagina voor je klaar. Bezoekers zien hem pas na Publiceren.">
+                    Aanmaken als concept
+                  </button>
                 </form>
               </li>
             ))}

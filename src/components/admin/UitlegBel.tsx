@@ -39,6 +39,8 @@ export function UitlegBel() {
       if (el) toon(el, false);
     };
     const uit = (e: PointerEvent) => {
+      // Na een tik volgt direct een "pointerout": dan moet het wolkje juist blijven staan.
+      if (e.pointerType === "touch") return;
       const el = zoek(e);
       const naar = (e.relatedTarget as Element | null)?.closest?.("[data-uitleg]");
       if (el && naar !== el) verberg();
@@ -48,7 +50,10 @@ export function UitlegBel() {
       // Alleen bij toetsenbordgebruik: na een muisklik blijft de focus anders hangen.
       if (el && (e.target as Element).matches?.(":focus-visible")) toon(el, true);
     };
-    const blur = () => verberg();
+    // Alleen sluiten als het element met uitleg zelf de focus verliest.
+    const blur = (e: FocusEvent) => {
+      if (zoek(e)) verberg();
+    };
     // Aantikken op een telefoon: wolkje aan bij een uitleg-element, uit bij al het andere.
     const tik = (e: PointerEvent) => {
       if (e.pointerType !== "touch") return;

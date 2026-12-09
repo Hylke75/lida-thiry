@@ -7,6 +7,7 @@ import { MAP_SUGGESTIES, normaliseerMap, STANDAARD_MAP } from "@/lib/media/regel
 import { Melding } from "../Melding";
 import { importeerBestaandeMedia } from "@/lib/media/acties";
 import { invoerBreed, kaart, knopSecundair, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 /** Uploadvak met een map-veld; ververst daarna het overzicht. */
 export function UploadPaneel({ mappen }: { mappen: string[] }) {
@@ -20,9 +21,13 @@ export function UploadPaneel({ mappen }: { mappen: string[] }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id={`${id}-kop`} className="text-lg font-semibold">
           Uploaden
+          <UitlegIcoon tekst="Zet plaatjes van je computer in de bibliotheek. Daarna kun je ze overal kiezen." />
         </h2>
         <label className="flex w-full flex-col gap-1 text-xs font-medium text-black/70 sm:w-56 dark:text-white/70">
-          In map
+          <span>
+            In map
+            <UitlegIcoon tekst="In welk groepje de nieuwe plaatjes komen. Alleen om ze terug te vinden." />
+          </span>
           <input
             list={`${id}-mappen`}
             value={map}
@@ -75,7 +80,9 @@ export function ImporteerKnop() {
 
   return (
     <div className="flex max-w-sm flex-col items-start gap-2 sm:items-end">
-      <button type="button" onClick={importeer} disabled={bezig} className={knopSecundair} title="Zoekt afbeeldingen die eerder bij blog, pagina's en nieuwsbrief zijn geüpload">
+      <button type="button" onClick={importeer} disabled={bezig} className={knopSecundair}
+        data-uitleg="Zoekt plaatjes die je eerder bij blog, pagina's of nieuwsbrief gebruikte. Die komen er dan ook bij."
+      >
         {bezig ? "Bezig met importeren…" : "Importeer bestaande afbeeldingen"}
       </button>
       {melding && <Melding soort={melding.soort}>{melding.tekst}</Melding>}
