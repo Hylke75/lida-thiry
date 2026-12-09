@@ -64,9 +64,9 @@ export default async function LichaamstypesPagina({
             De figuurtypes die de test kan uitwijzen. Hier beheer je per type de naam, omschrijving, uitleg, kenmerken,
             tekening en foto. Bij elk lichaamstype horen 12 hand-outs (één per categorie lengte/gewicht), die je onder{" "}
             <Link href="/admin/types" className="text-accent underline underline-offset-2">
-              Adviestypes
+              Hand-outs
             </Link>{" "}
-            bewerkt.
+            bewerkt, of door een lichaamstype te openen.
           </>
         }
         acties={

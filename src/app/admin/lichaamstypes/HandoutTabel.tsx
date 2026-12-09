@@ -1,0 +1,102 @@
+import Link from "next/link";
+import { knopKlein, tekstZacht } from "@/components/admin/stijl";
+
+/** Rijen en kolommen van de 12 categorieën: categorie = rij × 4 + kolom + 1. */
+export const LENGTES = ["Korte lengte", "Gemiddelde lengte", "Lange lengte"] as const;
+export const POSTUREN = ["Tenger", "Gemiddelde maat", "Volle maat", "Plus size"] as const;
+
+/** Rij (lengte) en kolom (postuur) van een categorie 1–12. */
+export function plekVanCategorie(categorie: number): { rij: number; kolom: number } {
+  return { rij: Math.floor((categorie - 1) / 4), kolom: (categorie - 1) % 4 };
+}
+
+export interface HandoutStatus {
+  sleutel: string;
+  categorie: number;
+  /** Velden met tekst of een beeld. */
+  ingevuld: number;
+  /** Alle vaste velden van de hand-out. */
+  velden: number;
+  beelden: number;
+}
+
+function Voortgang({ deel, totaal }: { deel: number; totaal: number }) {
+  const pct = totaal ? Math.round((deel / totaal) * 100) : 0;
+  return (
+    <span className="flex items-center gap-2">
+      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/10 dark:bg-white/15" aria-hidden="true">
+        <span className={`block h-full rounded-full ${pct === 100 ? "bg-emerald-600" : "bg-accent"}`} style={{ width: `${pct}%` }} />
+      </span>
+      <span className={`text-xs tabular-nums ${tekstZacht}`}>{pct}%</span>
+    </span>
+  );
+}
+
+function Cel({ h }: { h: HandoutStatus | undefined }) {
+  if (!h) return <div className="rounded-xl border border-dashed border-black/15 p-3 text-xs text-foreground/60 dark:border-white/20">Ontbreekt</div>;
+  const href = `/admin/types/${encodeURIComponent(h.sleutel)}`;
+  return (
+    <div className="flex h-full flex-col gap-2 rounded-xl border border-black/10 bg-kaart p-3 dark:border-white/15">
+      <Link href={href} className="font-serif text-xl leading-none text-accent hover:underline">
+        {h.sleutel}
+      </Link>
+      <Voortgang deel={h.ingevuld} totaal={h.velden} />
+      <span className={`text-xs ${tekstZacht}`}>
+        {h.ingevuld} van {h.velden} onderdelen · {h.beelden} {h.beelden === 1 ? "beeld" : "beelden"}
+      </span>
+      <span className="mt-auto flex flex-wrap gap-1.5">
+        <Link href={href} className={knopKlein} aria-label={`Hand-out ${h.sleutel} bewerken`}>
+          Bewerken
+        </Link>
+        <a
+          href={`${href}/voorbeeld`}
+          target="_blank"
+          rel="noopener"
+          className={knopKlein}
+          aria-label={`Voorbeeld-PDF van ${h.sleutel} bekijken (nieuw venster)`}
+        >
+          PDF ↗
+        </a>
+      </span>
+    </div>
+  );
+}
+
+/** De 12 hand-outs van één lichaamstype als tabel: lengte (rijen) × postuur (kolommen). */
+export function HandoutTabel({ handouts }: { handouts: HandoutStatus[] }) {
+  const op = (rij: number, kolom: number) =>
+    handouts.find((h) => {
+      const p = plekVanCategorie(h.categorie);
+      return p.rij === rij && p.kolom === kolom;
+    });
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[40rem] border-separate border-spacing-2 text-left">
+        <thead>
+          <tr>
+            <td />
+            {POSTUREN.map((p) => (
+              <th key={p} scope="col" className={`px-1 text-xs font-semibold uppercase tracking-wide ${tekstZacht}`}>
+                {p}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {LENGTES.map((l, rij) => (
+            <tr key={l}>
+              <th scope="row" className={`w-24 px-1 align-middle text-xs font-semibold uppercase tracking-wide ${tekstZacht}`}>
+                {l}
+              </th>
+              {POSTUREN.map((p, kolom) => (
+                <td key={p} className="h-full align-top">
+                  <Cel h={op(rij, kolom)} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
