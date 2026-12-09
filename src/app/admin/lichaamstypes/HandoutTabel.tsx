@@ -41,11 +41,16 @@ function Cel({ h }: { h: HandoutStatus | undefined }) {
         {h.sleutel}
       </Link>
       <Voortgang deel={h.ingevuld} totaal={h.velden} />
-      <span className={`text-xs ${tekstZacht}`}>
+      <span className={`text-xs ${tekstZacht}`} data-uitleg="Hoeveel stukken van deze hand-out al zijn ingevuld. Lege stukken ziet de klant niet.">
         {h.ingevuld} van {h.velden} onderdelen · {h.beelden} {h.beelden === 1 ? "beeld" : "beelden"}
       </span>
       <span className="mt-auto flex flex-wrap gap-1.5">
-        <Link href={href} className={knopKlein} aria-label={`Hand-out ${h.sleutel} bewerken`}>
+        <Link
+          href={href}
+          className={knopKlein}
+          aria-label={`Hand-out ${h.sleutel} bewerken`}
+          data-uitleg="Pas de teksten en foto's van deze hand-out aan."
+        >
           Bewerken
         </Link>
         <a
@@ -54,6 +59,7 @@ function Cel({ h }: { h: HandoutStatus | undefined }) {
           rel="noopener"
           className={knopKlein}
           aria-label={`Voorbeeld-PDF van ${h.sleutel} bekijken (nieuw venster)`}
+          data-uitleg="Laat zien hoe de klant deze hand-out krijgt. Er wordt niets verstuurd."
         >
           PDF ↗
         </a>

@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { FFIT_TYPES } from "@/lib/lichaamstype-regels";
 import { slaExtraFiguurtypesOp, slaToewijzingOp, verwijderLichaamstype, type Status } from "./acties";
 import { invoerBreed, knop, knopGevaar, toon } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 function Uitkomst({ status }: { status: Status | null }) {
   if (!status) return null;
@@ -35,7 +36,10 @@ export function ToewijzingFormulier({
       <div className="grid gap-3 sm:grid-cols-2">
         {FFIT_TYPES.map((f) => (
           <label key={f} className="flex flex-col gap-1 text-sm font-medium">
-            Uitkomst &ldquo;{f}&rdquo;
+            <span>
+              Uitkomst &ldquo;{f}&rdquo;
+              <UitlegIcoon tekst={`Komt de test uit op "${f}"? Dan krijgt de klant het figuur dat je hier kiest.`} />
+            </span>
             <select name={`ffit_${f}`} defaultValue={toewijzing[f] ?? ""} required className={invoerBreed}>
               <option value="" disabled>
                 Kies een lichaamstype
@@ -55,6 +59,7 @@ export function ToewijzingFormulier({
         <button
           disabled={bezig}
           className={knop}
+          data-uitleg="Bewaart de keuzes. Klanten die vanaf nu de test doen, krijgen dit figuur."
         >
           {bezig ? "Bezig…" : "Koppeling opslaan"}
         </button>
@@ -98,7 +103,10 @@ export function ExtraFiguurtypesFormulier({
         </ul>
       )}
       <fieldset className="flex flex-col gap-2 text-sm">
-        <legend className="mb-1 font-medium">Extra figuurtypes I en O in de berekening</legend>
+        <legend className="mb-1 font-medium">
+          Extra figuurtypes I en O in de berekening
+          <UitlegIcoon tekst="Aan: de test kan ook I of O geven en vraagt dan naar de bh-maat." />
+        </legend>
         <label className="flex items-center gap-2">
           <input type="radio" name="extra_figuurtypes" value="uit" defaultChecked={!aan} />
           Uit (standaard): de test geeft alleen de gewone types en vraagt niet naar de bandmaat
@@ -110,7 +118,11 @@ export function ExtraFiguurtypesFormulier({
       </fieldset>
       <Uitkomst status={status} />
       <div>
-        <button disabled={bezig} className={knop}>
+        <button
+          disabled={bezig}
+          className={knop}
+          data-uitleg="Bewaart aan of uit. Dit geldt voor klanten die vanaf nu de test doen."
+        >
           {bezig ? "Bezig…" : "Schakelaar opslaan"}
         </button>
       </div>
@@ -131,7 +143,10 @@ export function VerwijderFormulier({ code, naam }: { code: string; naam: string 
     >
       <input type="hidden" name="code" value={code} />
       <label className="flex flex-col gap-1 text-sm font-medium">
-        Typ ter bevestiging de code <span className="font-mono">{code}</span>
+        <span>
+          Typ ter bevestiging de code <span className="font-mono">{code}</span>
+          <UitlegIcoon tekst="Zo weet je zeker dat je het goede figuur weggooit." />
+        </span>
         <input name="bevestiging" autoComplete="off" className={`${invoerBreed} max-w-40 uppercase`} />
       </label>
       <Uitkomst status={status} />
@@ -139,6 +154,7 @@ export function VerwijderFormulier({ code, naam }: { code: string; naam: string 
         <button
           disabled={bezig}
           className={knopGevaar}
+          data-uitleg="Gooit dit figuur en zijn 12 hand-outs weg. Dit kun je niet terugdraaien."
         >
           {bezig ? "Bezig…" : "Lichaamstype verwijderen"}
         </button>

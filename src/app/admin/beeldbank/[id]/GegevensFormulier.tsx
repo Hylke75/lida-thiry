@@ -6,6 +6,7 @@ import { STATUSSEN, STATUS_LABELS } from "@/lib/beeldbank-beheer";
 import type { Beeld } from "@/lib/beeldbank";
 import { slaGegevensOp, type FormulierStatus } from "../acties";
 import { invoerBreed, knop, label, tekstSucces, tekstUitleg } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 const BEGIN: FormulierStatus = { ok: false, fouten: [] };
 
@@ -36,6 +37,7 @@ export function GegevensFormulier({
         <div className="flex flex-col gap-1.5">
           <label htmlFor="onderdeel" className={label}>
             Onderdeel
+            <UitlegIcoon tekst="Bij welke kleding hoort dit plaatje, zoals tops of broeken? Zo vind je het makkelijk terug." />
           </label>
           <select
             id="onderdeel"
@@ -62,6 +64,7 @@ export function GegevensFormulier({
         <div className="flex flex-col gap-1.5">
           <label htmlFor="omschrijving" className={label}>
             Omschrijving
+            <UitlegIcoon tekst="Een paar woorden over wat je ziet. Alleen voor jou, om te zoeken." />
           </label>
           <input
             id="omschrijving"
@@ -77,6 +80,7 @@ export function GegevensFormulier({
         <div className="flex flex-col gap-1.5">
           <label htmlFor="figuur" className={label}>
             Figuur
+            <UitlegIcoon tekst="Voor welk figuur is dit plaatje? Alleen voor jou, om te zoeken." />
           </label>
           <select id="figuur" name="figuur" value={figuur} onChange={(e) => setFiguur(e.target.value)} className={invoerBreed}>
             <option value="">Alle lichaamstypes</option>
@@ -91,6 +95,7 @@ export function GegevensFormulier({
         <div className="flex flex-col gap-1.5">
           <label htmlFor="advies" className={label}>
             Advies
+            <UitlegIcoon tekst="Is dit iets om te dragen of juist niet? Alleen voor jou, om te zoeken." />
           </label>
           <select id="advies" name="advies" value={advies} onChange={(e) => setAdvies(e.target.value)} className={invoerBreed}>
             <option value="">—</option>
@@ -103,6 +108,7 @@ export function GegevensFormulier({
       <div className="flex flex-col gap-1.5">
         <label htmlFor="naam" className={label}>
           Naam
+          <UitlegIcoon tekst="Een naam om het plaatje terug te vinden. De klant ziet hem niet." />
         </label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
@@ -118,6 +124,7 @@ export function GegevensFormulier({
             type="button"
             disabled={!voorstel}
             onClick={() => setNaam(voorstel)}
+            data-uitleg="Maakt zelf een naam uit wat je hierboven hebt ingevuld."
             className="whitespace-nowrap rounded-full border border-black/20 px-4 py-2 text-sm hover:border-accent disabled:opacity-40 dark:border-white/25"
           >
             Naam voorstellen
@@ -135,6 +142,7 @@ export function GegevensFormulier({
       <div className="flex flex-col gap-1.5">
         <label htmlFor="bijschrift" className={label}>
           Bijschrift
+          <UitlegIcoon tekst="Dit zinnetje staat onder de foto, in elk advies waar hij in zit." />
         </label>
         <textarea
           id="bijschrift"
@@ -151,6 +159,7 @@ export function GegevensFormulier({
       <div className="flex flex-col gap-1.5">
         <label htmlFor="status" className={label}>
           Status
+          <UitlegIcoon tekst="Een briefje voor jezelf: is deze tekening al goed? De klant ziet dit niet." />
         </label>
         <select id="status" name="status" defaultValue={beeld.status} className={`${invoerBreed} sm:max-w-xs`}>
           {STATUSSEN.map((s) => (
@@ -184,6 +193,7 @@ export function GegevensFormulier({
         <button
           disabled={bezig}
           className={knop}
+          data-uitleg="Bewaart de gegevens. Het bijschrift verandert dan in alle hand-outs met deze foto."
         >
           {bezig ? "Bezig met opslaan…" : "Gegevens opslaan"}
         </button>

@@ -58,6 +58,11 @@ export function FotoUpload({ sleutel, heeftFoto }: { sleutel: string; heeftFoto:
         disabled={bezig}
         onClick={() => invoer.current?.click()}
         className={`${knop} w-fit`}
+        data-uitleg={
+          heeftFoto
+            ? "Kies een andere foto van je computer. De klant ziet die meteen in de test."
+            : "Kies een foto van je computer. De klant ziet die in de test in plaats van de tekening."
+        }
       >
         {bezig ? "Bezig met uploaden…" : heeftFoto ? "Andere foto kiezen" : "Foto uploaden"}
       </button>

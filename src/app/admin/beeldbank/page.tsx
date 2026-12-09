@@ -21,6 +21,7 @@ import { StatusBadge, TeKleinBadge, VergrootBadge } from "./badges";
 import { Paginering } from "@/components/admin/Paginering";
 import { invoer, kaart, kaartVlak, knop } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 // Afmetingen bepalen en uploads verwerken (sharp) kan even duren.
@@ -53,7 +54,7 @@ async function leesAlleBeelden(): Promise<Rij[]> {
   return rijen;
 }
 
-function Teller({ label, waarde, href }: { label: string; waarde: number; href?: string }) {
+function Teller({ label, waarde, href, uitleg }: { label: string; waarde: number; href?: string; uitleg: string }) {
   const inhoud = (
     <>
       <span className="text-2xl font-semibold tabular-nums">{waarde}</span>
@@ -62,18 +63,25 @@ function Teller({ label, waarde, href }: { label: string; waarde: number; href?:
   );
   const klasse = "flex flex-col rounded-xl border border-black/10 bg-kaart px-4 py-3 dark:border-white/15";
   return href ? (
-    <Link href={href} className={`${klasse} hover:border-accent`}>
+    <Link href={href} className={`${klasse} hover:border-accent`} data-uitleg={uitleg}>
       {inhoud}
     </Link>
   ) : (
-    <div className={klasse}>{inhoud}</div>
+    <div className={klasse} data-uitleg={uitleg}>
+      {inhoud}
+    </div>
   );
 }
 
 function Werkwijze() {
   return (
     <details className={`${kaartVlak} text-sm`}>
-      <summary className="cursor-pointer font-medium">Werkwijze: zo houd je de beeldbank netjes</summary>
+      <summary
+        className="cursor-pointer font-medium"
+        data-uitleg="Klik hier voor tips over namen en tekenen. Je verandert hier niets."
+      >
+        Werkwijze: zo houd je de beeldbank netjes
+      </summary>
       <div className="mt-4 flex flex-col gap-4 leading-relaxed text-black/75 dark:text-white/75">
         <section>
           <h3 className="font-medium text-black dark:text-white">Naamgeving</h3>
@@ -207,7 +215,10 @@ export default async function BeeldbankPagina({
             beelden (dat duurt even).
           </p>
           <form action={bepaalAfmetingen}>
-            <button className={`${knop} whitespace-nowrap`}>
+            <button
+              className={`${knop} whitespace-nowrap`}
+              data-uitleg="Meet hoe groot de foto's zijn. Er verandert niets aan de foto's zelf."
+            >
               Afmetingen bepalen
             </button>
           </form>
@@ -233,16 +244,36 @@ export default async function BeeldbankPagina({
             maximaal 25 (dat duurt even).
           </p>
           <form action={vergrootTeKleine}>
-            <button className={`${knop} whitespace-nowrap`}>Te kleine beelden vergroten</button>
+            <button
+              className={`${knop} whitespace-nowrap`}
+              data-uitleg="De computer maakt te kleine foto's groter. Per foto kun je terug naar de oude."
+            >
+              Te kleine beelden vergroten
+            </button>
           </form>
         </div>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Teller label="beelden in totaal" waarde={telling.totaal} href="/admin/beeldbank" />
-        <Teller label="te klein" waarde={telling.teKlein} href={filterHref(leesFilters({}), { teKlein: true })} />
-        <Teller label="nog geen naam" waarde={telling.zonderNaam} />
         <Teller
+          label="beelden in totaal"
+          waarde={telling.totaal}
+          href="/admin/beeldbank"
+          uitleg="Alle foto's en tekeningen in de beeldbank. Klik om ze allemaal te zien."
+        />
+        <Teller
+          label="te klein"
+          waarde={telling.teKlein}
+          href={filterHref(leesFilters({}), { teKlein: true })}
+          uitleg="Foto's die in het advies wazig kunnen worden. Klik om ze te zien."
+        />
+        <Teller
+          label="nog geen naam"
+          waarde={telling.zonderNaam}
+          uitleg="Foto's zonder naam. Een naam helpt je om ze terug te vinden."
+        />
+        <Teller
+          uitleg="Foto's die je al goed hebt gevonden. Klik om ze te zien."
           label="goedgekeurd"
           waarde={telling.goedgekeurd}
           href={filterHref(leesFilters({}), { status: "goedgekeurd" })}
@@ -258,7 +289,10 @@ export default async function BeeldbankPagina({
       >
         <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_1fr]">
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Zoeken
+            <span>
+              Zoeken
+              <UitlegIcoon tekst="Typ een nummer of een woord om een foto te vinden." />
+            </span>
             <input
               name="zoek"
               defaultValue={filters.zoek}
@@ -267,7 +301,10 @@ export default async function BeeldbankPagina({
             />
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Onderdeel
+            <span>
+              Onderdeel
+              <UitlegIcoon tekst="Laat alleen foto's van één soort kleding zien, zoals broeken." />
+            </span>
             <select name="onderdeel" defaultValue={filters.onderdeel} className={invoer}>
               <option value="">Alle onderdelen</option>
               {ONDERDELEN.map((o) => (
@@ -284,7 +321,10 @@ export default async function BeeldbankPagina({
             </select>
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Status
+            <span>
+              Status
+              <UitlegIcoon tekst="Laat alleen foto's zien die al goed zijn, of juist nog niet." />
+            </span>
             <select name="status" defaultValue={filters.status} className={invoer}>
               <option value="">Alle statussen</option>
               {STATUSSEN.map((s) => (
@@ -295,7 +335,10 @@ export default async function BeeldbankPagina({
             </select>
           </label>
           <label className="flex flex-col gap-1 text-xs font-medium">
-            Gebruikt bij type
+            <span>
+              Gebruikt bij type
+              <UitlegIcoon tekst="Laat alleen de foto's zien die in één hand-out staan, zoals 6A." />
+            </span>
             <select name="type" defaultValue={filters.type} className={invoer}>
               <option value="">Alle types</option>
               {alleTypes.map((t) => (
@@ -310,6 +353,7 @@ export default async function BeeldbankPagina({
           <label className="flex items-center gap-2">
             <input type="checkbox" name="teklein" value="1" defaultChecked={filters.teKlein} className="accent-accent" />
             Alleen te kleine beelden
+            <UitlegIcoon tekst="Foto's die te klein zijn. In het advies kunnen ze wazig worden." />
           </label>
           <label className="flex items-center gap-2">
             <input
@@ -320,14 +364,19 @@ export default async function BeeldbankPagina({
               className="accent-accent"
             />
             Alleen beelden die nergens gebruikt worden
+            <UitlegIcoon tekst="Foto's die in geen enkele hand-out staan. De klant ziet ze dus nooit." />
           </label>
           <div className="flex items-center gap-3 sm:ml-auto">
             {filtersActief && (
-              <Link href="/admin/beeldbank" className="text-foreground/70 underline underline-offset-4">
+              <Link
+                href="/admin/beeldbank"
+                className="text-foreground/70 underline underline-offset-4"
+                data-uitleg="Laat weer alle foto's zien."
+              >
                 Filters wissen
               </Link>
             )}
-            <button className={knop}>
+            <button className={knop} data-uitleg="Laat de foto's zien die passen bij je keuzes.">
               Zoeken
             </button>
           </div>
@@ -359,6 +408,7 @@ export default async function BeeldbankPagina({
               <li key={b.id}>
                 <Link
                   href={`/admin/beeldbank/${b.id}`}
+                  data-uitleg="Klik om deze foto te bekijken, te vervangen of de gegevens aan te passen."
                   className="flex h-full flex-col overflow-hidden rounded-xl border border-black/10 bg-kaart hover:border-accent dark:border-white/15"
                 >
                   <div className="flex aspect-square items-center justify-center bg-white p-2">

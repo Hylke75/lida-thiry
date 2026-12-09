@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { knopKlein } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 /** Gebeurtenis na elke opgeslagen wijziging in de hand-out-editor. */
 const OPGESLAGEN = "hand-out-opgeslagen";
@@ -74,21 +75,49 @@ export function PdfVoorbeeld({
   const src = `/admin/types/${encodeURIComponent(sleutel)}/voorbeeld?v=${bezoek}-${versie}`;
   const knoppen = (
     <span className="flex flex-wrap gap-1.5">
-      <button type="button" className={knopKlein} onClick={() => setVersie((v) => v + 1)}>
+      <button
+        type="button"
+        className={knopKlein}
+        onClick={() => setVersie((v) => v + 1)}
+        data-uitleg="Laadt het voorbeeld opnieuw. Na opslaan gebeurt dit ook vanzelf."
+      >
         Vernieuwen
       </button>
       {veld && (
-        <button type="button" className={knopKlein} onClick={() => setVeld(null)}>
+        <button
+          type="button"
+          className={knopKlein}
+          onClick={() => setVeld(null)}
+          data-uitleg="Gaat terug naar de eerste bladzijde."
+        >
           Naar begin
         </button>
       )}
-      <button type="button" className={knopKlein} onClick={() => setGroot((g) => !g)} aria-pressed={groot}>
+      <button
+        type="button"
+        className={knopKlein}
+        onClick={() => setGroot((g) => !g)}
+        aria-pressed={groot}
+        data-uitleg="Maakt het voorbeeld zo groot als je scherm. Nog een keer klikken maakt het weer klein."
+      >
         {groot ? "Sluiten ✕" : "Groot bekijken ⤢"}
       </button>
-      <a href={`${src}${pdfHash(veld)}`} target="_blank" rel="noopener" className={knopKlein}>
+      <a
+        href={`${src}${pdfHash(veld)}`}
+        target="_blank"
+        rel="noopener"
+        className={knopKlein}
+        data-uitleg="Opent het voorbeeld apart, om te bewaren of te printen. Er gaat niets naar een klant."
+      >
         Nieuw tabblad ↗
       </a>
     </span>
+  );
+  const kop = (
+    <h2 className="text-sm font-medium">
+      Voorbeeld van de hand-out
+      <UitlegIcoon tekst="Zo krijgt de klant deze hand-out. Na elke keer opslaan wordt het vanzelf bijgewerkt." />
+    </h2>
   );
   const pdf = (
     <iframe
@@ -115,7 +144,7 @@ export function PdfVoorbeeld({
         }}
       >
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-4 py-2">
-          <h2 className="text-sm font-medium">Voorbeeld van de hand-out</h2>
+          {kop}
           {knoppen}
         </div>
         <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1">{pdf}</div>
@@ -128,7 +157,7 @@ export function PdfVoorbeeld({
   if (compact) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-black/10 px-4 py-3 dark:border-white/15">
-        <h2 className="text-sm font-medium">Voorbeeld van de hand-out</h2>
+        {kop}
         {knoppen}
       </div>
     );
@@ -137,7 +166,7 @@ export function PdfVoorbeeld({
   return (
     <div className="flex h-full flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-medium">Voorbeeld van de hand-out</h2>
+        {kop}
         {knoppen}
       </div>
       {pdf}

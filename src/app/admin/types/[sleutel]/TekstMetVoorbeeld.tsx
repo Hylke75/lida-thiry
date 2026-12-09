@@ -5,6 +5,7 @@ import { blokken, inlineDelen, type Blok } from "@/lib/pdf/opmaak";
 import { GroeiendTekstvak } from "../ActieFormulier";
 import { KOP_IN_PDF } from "@/lib/pdf/plekken";
 import { invoerBreed } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import type { SectieBeeld } from "./regels";
 
 /** Een alinea die helemaal cursief is: een tip (roze in de PDF). */
@@ -83,7 +84,10 @@ export function TekstMetVoorbeeld({
   return (
     <>
       <label className="flex flex-col gap-1 text-sm font-medium">
-        Tekst
+        <span>
+          Tekst
+          <UitlegIcoon tekst="De klant leest dit in haar advies. Onder het vak zie je meteen hoe het eruitziet." />
+        </span>
         <GroeiendTekstvak
           name="tekst"
           value={tekst}

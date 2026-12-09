@@ -8,6 +8,7 @@ import { STANDAARD_VORM, VORM_GRENZEN, type Lichaamstype } from "@/lib/lichaamst
 import type { Lichaamsvorm } from "@/lib/test-config";
 import { maakLichaamstype, slaLichaamstypeOp, zoekFotos, type FotoKeuze, type Status } from "./acties";
 import { invoerBreed, kaart, kaartVlak, knop, label, tekstUitleg, toon } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 const VORM_VELDEN: { sleutel: keyof Lichaamsvorm; label: string }[] = [
   { sleutel: "schouder", label: "Schouders" },
@@ -44,10 +45,16 @@ export function LichaamstypeFormulier({
       <input type="hidden" name="beeld_id" value={gekozenFoto?.id ?? ""} />
 
       <section className={`${kaartVlak} grid gap-4 sm:grid-cols-2`}>
-        <h2 className="text-lg font-semibold sm:col-span-2">Naam en omschrijving</h2>
+        <h2 className="text-lg font-semibold sm:col-span-2">
+          Naam en omschrijving
+          <UitlegIcoon tekst="Dit geldt voor het hele figuur. De klant ziet het in de test en bij haar uitslag." />
+        </h2>
         {nieuw ? (
           <label className={label}>
-            Code
+            <span>
+              Code
+              <UitlegIcoon tekst="Een korte letter voor dit figuur, zoals A. Kies goed: je kunt hem later niet veranderen." />
+            </span>
             <input
               name="code"
               required
@@ -62,28 +69,43 @@ export function LichaamstypeFormulier({
           </label>
         ) : (
           <div className={label}>
-            Code
+            <span>
+              Code
+              <UitlegIcoon tekst="De letter van dit figuur. Die staat in de code van elke hand-out, zoals 6A." />
+            </span>
             <p className="rounded-lg bg-accent-zacht px-3 py-2 font-mono">{type.code}</p>
             <span className={tekstUitleg}>Vast: hoort bij de typecodes 1{type.code} t/m 12{type.code}.</span>
           </div>
         )}
         <label className={label}>
-          Naam
+          <span>
+            Naam
+            <UitlegIcoon tekst="De naam van het figuur. De klant ziet hem bij haar uitslag en in haar advies." />
+          </span>
           <input name="naam" required value={naam} onChange={(e) => setNaam(e.target.value)} className={invoerBreed} />
           <span className={tekstUitleg}>Zoals de klant het ziet, bijv. &ldquo;Zandloper&rdquo;.</span>
         </label>
         <label className={label}>
-          Ook wel genoemd
+          <span>
+            Ook wel genoemd
+            <UitlegIcoon tekst="Een tweede naam voor het figuur. De klant ziet hem bij haar uitslag en in haar advies." />
+          </span>
           <input name="alias" defaultValue={type?.alias ?? ""} placeholder="bijv. de Driehoek of de Peer" className={invoerBreed} />
           <span className={tekstUitleg}>Wordt gebruikt in zinnen als &ldquo;Je hebt het A-silhouet, ook wel …&rdquo;.</span>
         </label>
         <label className={label}>
-          Volgorde
+          <span>
+            Volgorde
+            <UitlegIcoon tekst="Een nummer. Een laag nummer staat vooraan, een hoog nummer achteraan." />
+          </span>
           <input name="volgorde" type="number" min={0} defaultValue={type?.volgorde ?? ""} className={invoerBreed} />
           <span className={tekstUitleg}>Bepaalt de volgorde in de test, op de website en in de lijsten.</span>
         </label>
         <label className={`${label} sm:col-span-2`}>
-          Korte omschrijving
+          <span>
+            Korte omschrijving
+            <UitlegIcoon tekst="Eén zin over dit figuur. De klant ziet die als ze in de test zelf een figuur kiest." />
+          </span>
           <input
             name="korte_omschrijving"
             maxLength={160}
@@ -94,12 +116,18 @@ export function LichaamstypeFormulier({
           <span className={tekstUitleg}>Eén zin onder het silhouet bij de keuze in de test en op de website.</span>
         </label>
         <label className={`${label} sm:col-span-2`}>
-          Uitleg bij de uitslag
+          <span>
+            Uitleg bij de uitslag
+            <UitlegIcoon tekst="De klant leest dit als de test haar figuur laat zien." />
+          </span>
           <textarea name="uitleg" rows={5} defaultValue={type?.uitleg ?? ""} className={`${invoerBreed} leading-relaxed`} />
-          <span className={tekstUitleg}>2–3 zinnen: wat betekent dit figuur voor je kleding. Staat op het uitslagscherm en het PDF-voorblad.</span>
+          <span className={tekstUitleg}>2–3 zinnen: wat betekent dit figuur voor je kleding. Staat op het uitslagscherm.</span>
         </label>
         <label className={`${label} sm:col-span-2`}>
-          Kenmerken
+          <span>
+            Kenmerken
+            <UitlegIcoon tekst="Een lijstje met vinkjes bij de uitslag. Zo herkent de klant haar figuur." />
+          </span>
           <textarea
             name="kenmerken"
             rows={5}
@@ -112,19 +140,25 @@ export function LichaamstypeFormulier({
         <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2">
           <input type="checkbox" name="actief" defaultChecked={type?.actief ?? true} className="h-4 w-4 accent-[var(--accent)]" />
           Actief: kiesbaar in de test en zichtbaar op de website
+          <UitlegIcoon tekst="Vinkje weg? Dan kan de test dit figuur niet meer geven. Oude adviezen blijven gewoon werken." />
         </label>
       </section>
 
       <section className={`${kaartVlak} grid gap-5 sm:grid-cols-[1fr_200px]`}>
         <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Tekening van het silhouet</h2>
+          <h2 className="text-lg font-semibold">
+            Tekening van het silhouet
+            <UitlegIcoon tekst="Een getekend poppetje van dit figuur. De klant ziet het in de test als er geen foto is." />
+          </h2>
           <p className={tekstUitleg}>
-            Met de schuifjes bepaal je de verhoudingen van de getekende figuur (gebruikt als er geen foto is gekoppeld en op
-            het PDF-voorblad).
+            Met de schuifjes bepaal je de verhoudingen van de getekende figuur (gebruikt als er geen foto is gekoppeld).
           </p>
           {VORM_VELDEN.map((v) => (
             <label key={v.sleutel} className="grid grid-cols-[100px_1fr_40px] items-center gap-3 text-sm">
-              {v.label}
+              <span>
+                {v.label}
+                <UitlegIcoon tekst={`Schuif om ${v.label.toLowerCase()} van het poppetje breder of smaller te maken.`} />
+              </span>
               <input
                 type="range"
                 name={`vorm_${v.sleutel}`}
@@ -147,7 +181,10 @@ export function LichaamstypeFormulier({
 
       {nieuw && bronnen && bronnen.length > 0 && (
         <section className={`${kaartVlak} flex flex-col gap-2`}>
-          <h2 className="text-lg font-semibold">Startinhoud van de hand-outs</h2>
+          <h2 className="text-lg font-semibold">
+            Startinhoud van de hand-outs
+            <UitlegIcoon tekst="Kies een figuur om de teksten en foto's van te lenen. Daarna pas je ze zelf aan." />
+          </h2>
           <p className={tekstUitleg}>
             Er worden automatisch 12 adviestypes aangemaakt (één per categorie lengte/gewicht). Kies een bestaand type om de
             teksten en beelden daarvan als startpunt over te nemen, of begin leeg.
@@ -179,6 +216,11 @@ export function LichaamstypeFormulier({
         <button
           disabled={bezig}
           className={knop}
+          data-uitleg={
+            nieuw
+              ? "Maakt het nieuwe figuur aan, met 12 hand-outs erbij."
+              : "Bewaart alles op deze pagina. Nieuwe klanten zien het meteen."
+          }
         >
           {bezig ? "Bezig…" : nieuw ? "Lichaamstype aanmaken" : "Opslaan"}
         </button>
@@ -197,7 +239,10 @@ function FotoKiezer({ gekozen, kies }: { gekozen: FotoKeuze | null; kies: (f: Fo
 
   return (
     <section className={kaart}>
-      <h2 className="text-lg font-semibold">Foto of illustratie (optioneel)</h2>
+      <h2 className="text-lg font-semibold">
+        Foto of illustratie (optioneel)
+        <UitlegIcoon tekst="Een foto in plaats van het getekende poppetje. Hoeft niet." />
+      </h2>
       <p className={tekstUitleg}>
         Kies een beeld uit de beeldbank. Het verschijnt in plaats van de tekening bij de keuze in de test en op het
         uitslagscherm. Een nieuw beeld voeg je eerst toe in de{" "}
@@ -215,7 +260,12 @@ function FotoKiezer({ gekozen, kies }: { gekozen: FotoKeuze | null; kies: (f: Fo
             <div className="text-sm">
               <p className="font-medium">{gekozen.code}</p>
               <p className="text-foreground/70">{gekozen.naam ?? gekozen.omschrijving ?? ""}</p>
-              <button type="button" onClick={() => kies(null)} className="mt-1 text-xs text-red-700 underline dark:text-red-300">
+              <button
+                type="button"
+                onClick={() => kies(null)}
+                className="mt-1 text-xs text-red-700 underline dark:text-red-300"
+                data-uitleg="Haalt de foto hier weg, dan komt het poppetje terug. Klik daarna op Opslaan."
+              >
                 Foto loskoppelen (tekening gebruiken)
               </button>
             </div>
@@ -230,6 +280,7 @@ function FotoKiezer({ gekozen, kies }: { gekozen: FotoKeuze | null; kies: (f: Fo
             if (!open && resultaten.length === 0) zoekNu("");
           }}
           className="rounded-full border border-black/15 px-4 py-1.5 text-sm hover:border-accent hover:text-accent dark:border-white/20"
+          data-uitleg="Kies een foto uit de beeldbank. Klik daarna op Opslaan om hem te bewaren."
         >
           {open ? "Sluiten" : gekozen ? "Andere foto kiezen" : "Foto kiezen"}
         </button>
@@ -253,6 +304,7 @@ function FotoKiezer({ gekozen, kies }: { gekozen: FotoKeuze | null; kies: (f: Fo
               type="button"
               onClick={() => zoekNu(zoek)}
               className="rounded-full bg-foreground px-4 text-sm text-background"
+              data-uitleg="Zoekt foto's in de beeldbank met dit woord."
             >
               Zoeken
             </button>

@@ -14,6 +14,7 @@ import { haalLichaamstypes } from "@/lib/lichaamstypes";
 import { VerwijderKnop } from "./VerwijderKnop";
 import { kaart, knop, tekstFout, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 // Afmetingen bepalen en uploads verwerken (sharp) kan even duren.
@@ -123,7 +124,11 @@ export default async function BeeldPagina({
               {isTeKlein(beeld) && <TeKleinBadge />}
             </span>
             {download && (
-              <a href={download} className="text-accent underline underline-offset-4">
+              <a
+                href={download}
+                className="text-accent underline underline-offset-4"
+                data-uitleg="Bewaart deze foto op je computer."
+              >
                 Origineel downloaden
               </a>
             )}
@@ -139,7 +144,10 @@ export default async function BeeldPagina({
                 Vergroot het automatisch: het wordt scherp vergroot (met lichte verscherping) en de huidige versie blijft
                 bewaard. Het beste resultaat geeft nog steeds een grotere foto (hiernaast vervangen).
               </p>
-              <button className={`${knop} w-fit`}>
+              <button
+                className={`${knop} w-fit`}
+                data-uitleg="De computer maakt de foto groter. De oude foto bewaren we, dus je kunt terug."
+              >
                 Vergroten naar {STANDAARD_EISEN.min_breedte} × {STANDAARD_EISEN.min_hoogte} px
               </button>
             </form>
@@ -152,7 +160,10 @@ export default async function BeeldPagina({
         </section>
 
         <section className={kaart}>
-          <h2 className="text-lg font-semibold">Beeld vervangen</h2>
+          <h2 className="text-lg font-semibold">
+            Beeld vervangen
+            <UitlegIcoon tekst="Zet een nieuwe foto in plaats van deze. Hij verandert dan in alle hand-outs tegelijk." />
+          </h2>
           <div className="rounded-xl bg-accent-zacht p-4 text-sm leading-relaxed">
             <p className="mb-2 font-medium">Zo lever je een beeld aan</p>
             <ul className="list-disc space-y-1 pl-5">
@@ -186,7 +197,10 @@ export default async function BeeldPagina({
                   Niet tevreden met de nieuwe versie? Zet de vorige versie terug.
                 </p>
               </div>
-              <button className="w-fit rounded-full border border-black/20 px-5 py-2 text-sm hover:border-accent dark:border-white/25">
+              <button
+                className="w-fit rounded-full border border-black/20 px-5 py-2 text-sm hover:border-accent dark:border-white/25"
+                data-uitleg="Zet de foto van vóór de laatste wijziging terug, in alle hand-outs."
+              >
                 Vorige versie terugzetten
               </button>
             </form>
@@ -195,7 +209,10 @@ export default async function BeeldPagina({
       </div>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Gegevens</h2>
+        <h2 className="text-lg font-semibold">
+          Gegevens
+          <UitlegIcoon tekst="Hiermee vind je de foto terug. Alleen het bijschrift ziet de klant." />
+        </h2>
         <GegevensFormulier
           beeld={beeld}
           figuren={(await haalLichaamstypes()).map((t) => ({ code: t.code, naam: t.naam }))}
@@ -204,7 +221,10 @@ export default async function BeeldPagina({
 
       <section className={kaart} id="gebruik">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">Waar wordt dit beeld gebruikt?</h2>
+          <h2 className="text-lg font-semibold">
+            Waar wordt dit beeld gebruikt?
+            <UitlegIcoon tekst="In deze hand-outs staat de foto. Klik op een naam om daarheen te gaan." />
+          </h2>
           <p className="text-sm text-foreground/70">
             {gebruik.length === 0
               ? "Dit beeld wordt (nog) in geen enkel adviestype gebruikt."
@@ -240,7 +260,10 @@ export default async function BeeldPagina({
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Beeld verwijderen</h2>
+        <h2 className="text-lg font-semibold">
+          Beeld verwijderen
+          <UitlegIcoon tekst="Weggooien kan alleen als geen enkele hand-out de foto nog gebruikt." />
+        </h2>
         {gebruik.length === 0 ? (
           <>
             <p className="text-sm text-foreground/70">

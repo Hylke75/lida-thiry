@@ -3,6 +3,7 @@ import { letterNaam, type LetterKeuze } from "@/lib/adviestypes-beheer";
 import { toonDatumTijd } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { knop, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import type { Type } from "./regels";
 
 /** Navigatie naar het vorige/volgende type. */
@@ -20,6 +21,7 @@ export function TypeNavigatie({ vorige, volgende }: { vorige: { sleutel: string 
           <Link
             href={`/admin/types/${vorige.sleutel}`}
             className="underline-offset-4 hover:underline"
+            data-uitleg="Ga naar de vorige hand-out in de lijst."
           >
             ← {vorige.sleutel}
           </Link>
@@ -28,6 +30,7 @@ export function TypeNavigatie({ vorige, volgende }: { vorige: { sleutel: string 
           <Link
             href={`/admin/types/${volgende.sleutel}`}
             className="underline-offset-4 hover:underline"
+            data-uitleg="Ga naar de volgende hand-out in de lijst."
           >
             {volgende.sleutel} →
           </Link>
@@ -61,7 +64,13 @@ export function TypeKop({
           </>
         }
         acties={
-          <a href={`/admin/types/${type.sleutel}/voorbeeld`} target="_blank" rel="noopener" className={knop}>
+          <a
+            href={`/admin/types/${type.sleutel}/voorbeeld`}
+            target="_blank"
+            rel="noopener"
+            className={knop}
+            data-uitleg="Laat zien hoe de klant deze hand-out krijgt. Er wordt niets verstuurd."
+          >
             Voorbeeld-PDF bekijken ↗
           </a>
         }
@@ -69,6 +78,7 @@ export function TypeKop({
         <p className={`text-xs ${tekstZacht}`}>
           {ingevuld} van {aantalVelden} velden ingevuld · {aantalBeelden} beelden · laatst bewerkt{" "}
           {toonDatumTijd(type.bijgewerkt_op)}
+          <UitlegIcoon tekst="Lege stukken ziet de klant niet. Een lege bladzijde valt helemaal weg." />
         </p>
       </AdminKop>
 

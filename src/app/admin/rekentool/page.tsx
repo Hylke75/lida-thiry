@@ -3,6 +3,7 @@ import { haalRekenmodel } from "@/lib/lichaamstypes";
 import { AdminNav } from "../AdminNav";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { kaart } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { Proefberekening, RekenmodelFormulier } from "./Formulieren";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,10 @@ export default async function RekentoolPagina() {
       />
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Proefberekening</h2>
+        <h2 className="text-lg font-semibold">
+          Proefberekening
+          <UitlegIcoon tekst="Probeer de maten van een klant uit. Er wordt niets bewaard en de klant merkt niets." />
+        </h2>
         <p className="text-sm text-foreground/70">
           Vul de maten van een klant in en zie wat beide methodes zeggen, met de grenzen die nu zijn opgeslagen. Er wordt
           niets bewaard.
@@ -40,7 +44,10 @@ export default async function RekentoolPagina() {
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Methode en grenzen</h2>
+        <h2 className="text-lg font-semibold">
+          Methode en grenzen
+          <UitlegIcoon tekst="Hier stel je in hoe de test rekent. Dit verandert welk figuur nieuwe klanten krijgen." />
+        </h2>
         <p className="text-sm text-foreground/70">
           De zandloper-grens (25% kleiner) is van jou; de andere grenzen zijn een voorstel. Pas ze aan tot de
           proefberekening klopt met jouw oordeel. Wijzigingen gelden voor nieuwe tests.
