@@ -2,7 +2,7 @@ import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { beeldUrls, gebruikPerBeeld, sorteerSleutel } from "@/lib/beeldbank";
-import { ONDERDELEN, isTeKlein, verhoudingLabel } from "@/lib/beeldbank-regels";
+import { ONDERDELEN, STANDAARD_EISEN, isTeKlein, isVergroot, verhoudingLabel } from "@/lib/beeldbank-regels";
 import {
   STATUSSEN,
   STATUS_LABELS,
@@ -16,8 +16,8 @@ import {
 } from "@/lib/beeldbank-beheer";
 import { AdminNav, Melding } from "../AdminNav";
 import { BeeldUpload } from "./BeeldUpload";
-import { bepaalAfmetingen } from "./acties";
-import { StatusBadge, TeKleinBadge } from "./badges";
+import { bepaalAfmetingen, vergrootTeKleine } from "./acties";
+import { StatusBadge, TeKleinBadge, VergrootBadge } from "./badges";
 import { Paginering } from "@/components/admin/Paginering";
 import { invoer, kaart, kaartVlak, knop } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
@@ -175,6 +175,9 @@ export default async function BeeldbankPagina({
   const open = typeof sp.open === "string" ? Number(sp.open) : null;
   const onleesbaar = typeof sp.onleesbaar === "string" ? Number(sp.onleesbaar) || 0 : 0;
   const verwijderd = typeof sp.verwijderd === "string" ? sp.verwijderd : null;
+  const netVergroot = typeof sp.vergroot === "string" ? Number(sp.vergroot) || 0 : null;
+  const nogKlein = typeof sp.nogklein === "string" ? Number(sp.nogklein) || 0 : 0;
+  const mislukt = typeof sp.mislukt === "string" ? sp.mislukt.split(",").filter(Boolean) : [];
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-6 sm:p-8">
@@ -207,6 +210,30 @@ export default async function BeeldbankPagina({
             <button className={`${knop} whitespace-nowrap`}>
               Afmetingen bepalen
             </button>
+          </form>
+        </div>
+      )}
+
+      {netVergroot != null && (
+        <Melding soort={mislukt.length ? "fout" : "ok"}>
+          {netVergroot} {netVergroot === 1 ? "beeld is" : "beelden zijn"} vergroot.{" "}
+          {nogKlein > 0 ? `Er zijn er nog ${nogKlein} te klein; klik nog een keer op de knop.` : "Er zijn geen te kleine beelden meer."}
+          {mislukt.length > 0 && ` Niet gelukt bij: ${mislukt.join(", ")}. Vervang die via de detailpagina.`}
+        </Melding>
+      )}
+
+      {telling.teKlein > 0 && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            <span className="font-medium">
+              {telling.teKlein} {telling.teKlein === 1 ? "beeld is" : "beelden zijn"} te klein voor een scherpe PDF
+            </span>{" "}
+            (minimaal {STANDAARD_EISEN.min_breedte} × {STANDAARD_EISEN.min_hoogte} px). Vergroot ze automatisch: scherp
+            vergroot met lichte verscherping, de huidige versie blijft per beeld terug te zetten. Elke klik verwerkt er
+            maximaal 25 (dat duurt even).
+          </p>
+          <form action={vergrootTeKleine}>
+            <button className={`${knop} whitespace-nowrap`}>Te kleine beelden vergroten</button>
           </form>
         </div>
       )}
@@ -357,6 +384,7 @@ export default async function BeeldbankPagina({
                     <span className="flex flex-wrap items-center gap-1.5 text-foreground/70">
                       {afmetingTekst(b.breedte, b.hoogte)}
                       {isTeKlein(b) && <TeKleinBadge />}
+                      {isVergroot(b.pad) && <VergrootBadge />}
                     </span>
                     {types.length === 0 ? (
                       <span className="mt-auto pt-1 text-black/45 dark:text-white/45">nergens gebruikt</span>

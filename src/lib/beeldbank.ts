@@ -10,8 +10,11 @@ import {
   kaderAfmetingen,
   IDEAAL_FORMAAT,
   STANDAARD_EISEN,
+  isTeKlein,
+  vergrotingDoel,
   type Eisen,
 } from "./beeldbank-regels";
+import { alles } from "./supabase/alles";
 
 /** Thumbnail-hoogte voor beheer (2:3 -> 267 × 400). */
 const THUMB_HOOGTE = 400;
@@ -331,4 +334,173 @@ export async function bepaalOntbrekendeAfmetingen(
     .select("id", { count: "exact", head: true })
     .is("breedte", null);
   return { verwerkt, onleesbaar, open: count ?? 0 };
+}
+
+export type VergrootUitkomst = { ok: true; factor: number } | { ok: false; fout: string };
+
+/**
+ * Vergroot een te klein beeld tot het minimum van de beeldbank (600 × 900 px),
+ * vanuit de grootste versie die er is (het origineel als dat er is). Vergroot met
+ * Lanczos (de scherpste gewone methode) en verscherpt daarna licht, zodat de
+ * randen niet zacht worden. De vorige versie blijft bewaard: "Vorige versie
+ * terugzetten" maakt het ongedaan. Het nieuwe bestand eindigt op -vergroot.jpg,
+ * zodat het beheer kan laten zien dat het om een vergroting gaat.
+ */
+export async function vergrootBeeld(beeldId: string): Promise<VergrootUitkomst> {
+  const supabase = adminClient();
+  const { data } = await supabase.from("beelden").select(BEELD_KOLOMMEN).eq("id", beeldId).maybeSingle();
+  const b = data as Beeld | null;
+  if (!b) return { ok: false, fout: "Beeld niet gevonden." };
+  if (!isTeKlein(b)) return { ok: false, fout: "Dit beeld is al groot genoeg." };
+
+  const opslag = supabase.storage.from(BEELD_BUCKET);
+  // De grootste bron: het origineel als dat er is en groter is, anders de huidige versie.
+  const bronnen = [b.origineel_pad, b.pad].filter((p): p is string => Boolean(p));
+  let invoer: Buffer | null = null;
+  let afm: { breedte: number; hoogte: number } | null = null;
+  for (const pad of bronnen) {
+    const { data: blob } = await opslag.download(pad);
+    if (!blob) continue;
+    const buf = Buffer.from(await blob.arrayBuffer());
+    try {
+      const m = await sharp(buf).metadata();
+      if (!m.width || !m.height) continue;
+      const gedraaid = (m.orientation ?? 1) >= 5;
+      const kandidaat = gedraaid ? { breedte: m.height, hoogte: m.width } : { breedte: m.width, hoogte: m.height };
+      if (!afm || kandidaat.breedte * kandidaat.hoogte > afm.breedte * afm.hoogte) {
+        invoer = buf;
+        afm = kandidaat;
+      }
+    } catch {
+      // Onleesbaar bestand: probeer de volgende bron.
+    }
+  }
+  if (!invoer || !afm) return { ok: false, fout: "Het bestand van dit beeld is niet te lezen." };
+
+  const eisen = {
+    min_breedte: b.min_breedte ?? STANDAARD_EISEN.min_breedte,
+    min_hoogte: b.min_hoogte ?? STANDAARD_EISEN.min_hoogte,
+  };
+  const kader = kaderAfmetingen(afm.breedte, afm.hoogte);
+  const doel = vergrotingDoel(afm.breedte, afm.hoogte, eisen);
+  // Al groot genoeg in de bron (alleen de PDF-versie was klein): niet groter dan het ideale formaat maken.
+  const schaal =
+    doel.factor > 1
+      ? { width: doel.breedte, height: doel.hoogte, fit: "fill" as const }
+      : {
+          width: IDEAAL_FORMAAT.breedte,
+          height: IDEAAL_FORMAAT.hoogte,
+          fit: "inside" as const,
+          withoutEnlargement: true,
+        };
+  const opKader = await sharp(invoer)
+    .rotate()
+    .flatten({ background: "#ffffff" })
+    .resize({
+      width: kader.breedte,
+      height: kader.hoogte,
+      fit: "contain",
+      background: "#ffffff",
+    })
+    .toBuffer();
+  const pdfVersie = await sharp(opKader)
+    .resize({ ...schaal, kernel: "lanczos3" })
+    // Lichte verscherping, iets sterker naarmate er meer vergroot is.
+    .sharpen({
+      sigma: Math.min(1.2, 0.5 + 0.5 * (doel.factor - 1)),
+      m1: 0.5,
+      m2: 2,
+    })
+    .jpeg({ quality: 90, mozjpeg: true })
+    .toBuffer({ resolveWithObject: true });
+  const thumb = await sharp(pdfVersie.data)
+    .resize({ height: THUMB_HOOGTE, withoutEnlargement: true })
+    .jpeg({ quality: 80 })
+    .toBuffer();
+
+  const stempel = Date.now();
+  const map = `beeldbank/${b.code}`;
+  const pad = `${map}/${stempel}-vergroot.jpg`;
+  const thumbPad = `${map}/${stempel}-vergroot-thumb.jpg`;
+  const r1 = await opslag.upload(pad, pdfVersie.data, {
+    contentType: "image/jpeg",
+  });
+  const r2 = await opslag.upload(thumbPad, thumb, {
+    contentType: "image/jpeg",
+  });
+  if (r1.error || r2.error) {
+    await opslag.remove([pad, thumbPad]);
+    return { ok: false, fout: "Opslaan van de vergrote versie mislukte." };
+  }
+
+  const { error } = await supabase
+    .from("beelden")
+    .update({
+      pad,
+      thumb_pad: thumbPad,
+      vorige_pad: b.pad,
+      breedte: pdfVersie.info.width,
+      hoogte: pdfVersie.info.height,
+    })
+    .eq("id", b.id);
+  if (error) {
+    await opslag.remove([pad, thumbPad]);
+    return { ok: false, fout: "Bijwerken van het beeld mislukte." };
+  }
+
+  // Opruimen wat nergens meer naar verwijst: de oude miniatuur en de versie van vóór de vorige.
+  const inGebruik = new Set([pad, thumbPad, b.pad, b.origineel_pad]);
+  const weg = [b.thumb_pad, b.vorige_pad].filter((p): p is string =>
+    Boolean(p && p.startsWith("beeldbank/") && !inGebruik.has(p)),
+  );
+  if (weg.length) await opslag.remove(weg);
+  return { ok: true, factor: doel.factor };
+}
+
+/**
+ * Vergroot een deel van de te kleine beelden (maximaal `aantal` per aanroep, in
+ * kleine groepen parallel), de langst niet bijgewerkte eerst. Geeft terug hoeveel er vergroot zijn, welke codes
+ * mislukten en hoeveel er nog te klein zijn.
+ */
+export async function vergrootTeKleineBeelden(
+  aantal = 25,
+): Promise<{ vergroot: number; mislukt: string[]; open: number }> {
+  const supabase = adminClient();
+  const rijen = await alles<{
+    id: string;
+    code: string;
+    breedte: number | null;
+    hoogte: number | null;
+    min_breedte: number | null;
+    min_hoogte: number | null;
+  }>((van, tot) =>
+    supabase
+      .from("beelden")
+      .select("id, code, breedte, hoogte, min_breedte, min_hoogte")
+      // Langst niet bijgewerkt eerst: een beeld dat mislukt schuift achteraan (zie hieronder).
+      .order("bijgewerkt_op", { ascending: true })
+      .order("id", { ascending: true })
+      .range(van, tot),
+  );
+  const teKlein = rijen.filter((r) => isTeKlein(r));
+  const nu = teKlein.slice(0, aantal);
+  let vergroot = 0;
+  const mislukt: string[] = [];
+  for (let i = 0; i < nu.length; i += 5) {
+    await Promise.all(
+      nu.slice(i, i + 5).map(async (r) => {
+        const u = await vergrootBeeld(r.id).catch(() => ({
+          ok: false as const,
+          fout: "onbekende fout",
+        }));
+        if (u.ok) vergroot++;
+        else {
+          mislukt.push(r.code);
+          // Achteraan de rij, zodat de volgende klik met de andere beelden verdergaat.
+          await supabase.from("beelden").update({ bijgewerkt_op: new Date().toISOString() }).eq("id", r.id);
+        }
+      }),
+    );
+  }
+  return { vergroot, mislukt, open: teKlein.length - vergroot };
 }

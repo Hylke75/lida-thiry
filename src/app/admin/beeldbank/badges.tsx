@@ -23,3 +23,15 @@ export function TeKleinBadge() {
     </span>
   );
 }
+
+/** Automatisch vergroot (zie vergrootBeeld): kan iets zachter zijn dan een echt groot beeld. */
+export function VergrootBadge() {
+  return (
+    <span
+      title="Automatisch vergroot tot het minimumformaat. Oogt het onscherp, vervang het dan door een grotere versie."
+      className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${toon.amber}`}
+    >
+      vergroot
+    </span>
+  );
+}

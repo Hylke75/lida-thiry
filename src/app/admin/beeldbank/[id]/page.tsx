@@ -3,16 +3,16 @@ import { notFound } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { BEELD_KOLOMMEN, beeldUrls, downloadUrl, gebruikVan, type Beeld } from "@/lib/beeldbank";
-import { IDEAAL_FORMAAT, STANDAARD_EISEN, isTeKlein, verhoudingLabel } from "@/lib/beeldbank-regels";
+import { IDEAAL_FORMAAT, STANDAARD_EISEN, isTeKlein, isVergroot, verhoudingLabel } from "@/lib/beeldbank-regels";
 import { afmetingTekst, gebruikZin, groepeerGebruik } from "@/lib/beeldbank-beheer";
 import { AdminNav, Melding } from "../../AdminNav";
 import { BeeldUpload } from "../BeeldUpload";
-import { StatusBadge, TeKleinBadge } from "../badges";
-import { zetTerug } from "../acties";
+import { StatusBadge, TeKleinBadge, VergrootBadge } from "../badges";
+import { vergroot, zetTerug } from "../acties";
 import { GegevensFormulier } from "./GegevensFormulier";
 import { haalLichaamstypes } from "@/lib/lichaamstypes";
 import { VerwijderKnop } from "./VerwijderKnop";
-import { kaart, tekstFout, tekstZacht } from "@/components/admin/stijl";
+import { kaart, knop, tekstFout, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,7 @@ const FOUTEN: Record<string, string> = {
   terugzetten: "De vorige versie kon niet worden teruggezet.",
   "in-gebruik": "Dit beeld wordt nog gebruikt en kan daarom niet worden verwijderd.",
   verwijderen: "Verwijderen is niet gelukt. Probeer het opnieuw.",
+  vergroten: "Vergroten is niet gelukt. Probeer het opnieuw, of vervang het beeld door een grotere versie.",
 };
 
 export default async function BeeldPagina({
@@ -32,11 +33,11 @@ export default async function BeeldPagina({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ nieuw?: string; teruggezet?: string; fout?: string }>;
+  searchParams: Promise<{ nieuw?: string; teruggezet?: string; fout?: string; vergroot?: string }>;
 }) {
   await vereisBeheerder("advies");
   const { id } = await params;
-  const { nieuw, teruggezet, fout } = await searchParams;
+  const { nieuw, teruggezet, fout, vergroot: isNetVergroot } = await searchParams;
   if (!UUID.test(id)) notFound();
 
   const { data } = await adminClient().from("beelden").select(BEELD_KOLOMMEN).eq("id", id).maybeSingle();
@@ -64,6 +65,7 @@ export default async function BeeldPagina({
           <>
             <StatusBadge status={beeld.status} />
             {isTeKlein(beeld) && <TeKleinBadge />}
+            {isVergroot(beeld.pad) && <VergrootBadge />}
           </>
         }
       >
@@ -97,6 +99,12 @@ export default async function BeeldPagina({
         </Melding>
       )}
       {teruggezet && <Melding soort="ok">De vorige versie is teruggezet.</Melding>}
+      {isNetVergroot && (
+        <Melding soort="ok">
+          Het beeld is vergroot tot {afmetingTekst(beeld.breedte, beeld.hoogte)} en staat zo in alle hand-outs. Niet
+          tevreden? Zet hieronder de vorige versie terug.
+        </Melding>
+      )}
       {fout && FOUTEN[fout] && <Melding soort="fout">{FOUTEN[fout]}</Melding>}
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -121,9 +129,24 @@ export default async function BeeldPagina({
             )}
           </div>
           {isTeKlein(beeld) && (
-            <p className={`text-sm ${tekstFout}`}>
-              Dit beeld is kleiner dan het minimum en kan in de PDF onscherp worden. Vervang het door een grotere
-              versie.
+            <form action={vergroot} className="flex flex-col gap-2 rounded-xl border border-red-200 p-3 dark:border-red-900">
+              <input type="hidden" name="id" value={beeld.id} />
+              <p className={`text-sm ${tekstFout}`}>
+                Dit beeld is kleiner dan het minimum ({STANDAARD_EISEN.min_breedte} × {STANDAARD_EISEN.min_hoogte} px) en
+                kan in de PDF onscherp worden.
+              </p>
+              <p className="text-sm text-foreground/70">
+                Vergroot het automatisch: het wordt scherp vergroot (met lichte verscherping) en de huidige versie blijft
+                bewaard. Het beste resultaat geeft nog steeds een grotere foto (hiernaast vervangen).
+              </p>
+              <button className={`${knop} w-fit`}>
+                Vergroten naar {STANDAARD_EISEN.min_breedte} × {STANDAARD_EISEN.min_hoogte} px
+              </button>
+            </form>
+          )}
+          {isVergroot(beeld.pad) && (
+            <p className="text-sm text-foreground/70">
+              Dit beeld is automatisch vergroot. Oogt het in de PDF onscherp, vervang het dan door een grotere versie.
             </p>
           )}
         </section>

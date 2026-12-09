@@ -3,6 +3,8 @@ import {
   minFormaat,
   STANDAARD_EISEN,
   isTeKlein,
+  isVergroot,
+  vergrotingDoel,
   naamSuggestie,
   slug,
   NAAM_PATROON,
@@ -67,5 +69,31 @@ describe("naamgeving", () => {
   it("slug en patroon passen bij elkaar", () => {
     expect(NAAM_PATROON.test(slug("  Jasjes & Mantels  "))).toBe(true);
     expect(NAAM_PATROON.test("Tops_V")).toBe(false);
+  });
+});
+
+describe("te kleine beelden vergroten", () => {
+  it("vergroot zo weinig mogelijk tot het minimum (2:3)", () => {
+    const klein = vergrotingDoel(587, 880); // kader 587 × 881
+    expect([klein.breedte, klein.hoogte]).toEqual([600, 900]);
+    expect(klein.factor).toBeCloseTo(600 / 587);
+    const d = vergrotingDoel(300, 450);
+    expect([d.breedte, d.hoogte, d.factor]).toEqual([600, 900, 2]);
+  });
+
+  it("zet een liggend beeld eerst op het 2:3-kader", () => {
+    const d = vergrotingDoel(500, 400); // kader 500 × 750
+    expect([d.breedte, d.hoogte]).toEqual([600, 900]);
+    expect(d.factor).toBeCloseTo(1.2);
+  });
+
+  it("vergroot niet als het kader al groot genoeg is", () => {
+    expect(vergrotingDoel(1200, 1800).factor).toBe(1);
+  });
+
+  it("herkent een vergroot bestand aan de naam", () => {
+    expect(isVergroot("beeldbank/B0003/1765000000000-vergroot.jpg")).toBe(true);
+    expect(isVergroot("beeldbank/B0003/import.jpg")).toBe(false);
+    expect(isVergroot(null)).toBe(false);
   });
 });

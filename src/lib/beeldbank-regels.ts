@@ -142,3 +142,29 @@ export function naamSuggestie(b: {
     .filter(Boolean)
     .join("-");
 }
+
+/**
+ * Doelformaat om een te klein beeld te vergroten: het 2:3-kader van het bronbeeld,
+ * zo weinig mogelijk vergroot dat het aan het minimum voldoet (600 × 900 px).
+ * `factor` is 1 als het kader al groot genoeg is (dan wordt er niet vergroot).
+ */
+export function vergrotingDoel(
+  breedte: number,
+  hoogte: number,
+  eisen: Pick<Eisen, "min_breedte" | "min_hoogte"> = STANDAARD_EISEN,
+): { breedte: number; hoogte: number; factor: number } {
+  const k = kaderAfmetingen(breedte, hoogte);
+  const factor = Math.max(1, eisen.min_breedte / k.breedte, eisen.min_hoogte / k.hoogte);
+  // De hoogte volgt uit de breedte, zodat het resultaat precies 2:3 is (geen afrondingspixel extra).
+  const doelBreedte = Math.max(eisen.min_breedte, Math.round(k.breedte * factor));
+  const doelHoogte = Math.max(
+    eisen.min_hoogte,
+    Math.round((doelBreedte * STANDAARD_VERHOUDING[1]) / STANDAARD_VERHOUDING[0]),
+  );
+  return { breedte: doelBreedte, hoogte: doelHoogte, factor };
+}
+
+/** Herkent een beeld dat automatisch is vergroot (aan de bestandsnaam). */
+export function isVergroot(pad: string | null | undefined): boolean {
+  return /-vergroot\.jpg$/.test(pad ?? "");
+}
