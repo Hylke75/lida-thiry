@@ -9,6 +9,7 @@ export function VerwijderKnop({
   actie,
   extra,
   uitleg,
+  terugTeZetten = false,
 }: {
   id: string;
   naam: string;
@@ -16,12 +17,17 @@ export function VerwijderKnop({
   extra?: string;
   /** Uitlegwolkje bij de knop (optioneel). */
   uitleg?: string;
+  /** Gaat het naar de prullenbak (terug te zetten)? Dan zegt de bevestiging dat, in plaats van "niet ongedaan maken". */
+  terugTeZetten?: boolean;
 }) {
+  const slot = terugTeZetten
+    ? "Het gaat naar de prullenbak; daar kun je het terugzetten."
+    : "Dit kun je niet ongedaan maken.";
   return (
     <form
       action={actie}
       onSubmit={(e) => {
-        if (!confirm(`"${naam}" verwijderen? ${extra ? `${extra} ` : ""}Dit kun je niet ongedaan maken.`)) e.preventDefault();
+        if (!confirm(`"${naam}" verwijderen? ${extra ? `${extra} ` : ""}${slot}`)) e.preventDefault();
       }}
     >
       <input type="hidden" name="id" value={id} />

@@ -7,6 +7,7 @@ import { MailEditor, type EditorStaat } from "../../_editor/MailEditor";
 import type { MailInhoud } from "../../_editor/regels";
 import { zetActief } from "../acties";
 import { kaart, knopSecundair, tekstZacht, toon } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 function AanUit({ id, staat }: { id: string; staat: EditorStaat }) {
   const router = useRouter();
@@ -28,7 +29,9 @@ function AanUit({ id, staat }: { id: string; staat: EditorStaat }) {
     <section className={`${kaart} border-accent/30`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-lg font-semibold">Status</h2>
+          <h2 className="text-lg font-semibold">
+            Status <UitlegIcoon tekst="Aan: de mail gaat vanzelf weg naar nieuwe mensen. Uit: er gaat niets weg." />
+          </h2>
           <p className={`text-sm ${tekstZacht}`}>
             {staat.actief ? "Deze mail staat aan en wordt automatisch verstuurd." : "Deze mail staat uit; er wordt niets verstuurd."}
           </p>
@@ -40,6 +43,11 @@ function AanUit({ id, staat }: { id: string; staat: EditorStaat }) {
           onClick={wissel}
           disabled={bezig || (!staat.actief && !kanAanzetten)}
           className="flex items-center gap-3 rounded-full disabled:opacity-40"
+          data-uitleg={
+            staat.actief
+              ? "Zet de mail uit. Daarna gaat hij naar niemand meer."
+              : "Zet de mail aan. Nieuwe aanmeldingen krijgen hem dan vanzelf."
+          }
         >
           <span className={`relative h-7 w-12 rounded-full transition-colors ${staat.actief ? "bg-accent" : "bg-black/20 dark:bg-white/20"}`}>
             <span
@@ -70,7 +78,11 @@ function AanUit({ id, staat }: { id: string; staat: EditorStaat }) {
       <p className={`text-xs ${tekstZacht}`}>
         Automatische mails tellen mee voor de daglimiet en worden in dezelfde verzendrondes verstuurd als campagnes.
       </p>
-      <Link href={`/admin/nieuwsbrief/campagnes/${id}/rapport`} className={`${knopSecundair} w-fit`}>
+      <Link
+        href={`/admin/nieuwsbrief/campagnes/${id}/rapport`}
+        className={`${knopSecundair} w-fit`}
+        data-uitleg="Zie hoeveel mensen deze mail kregen, openden en klikten."
+      >
         Rapport bekijken
       </Link>
       {melding && (

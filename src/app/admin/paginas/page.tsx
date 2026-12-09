@@ -166,14 +166,14 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                     Dupliceren
                   </button>
                 </form>
-                <MetUitleg tekst="Haalt de pagina weg van de website. Hij gaat naar de prullenbak; daar kun je hem terugzetten.">
-                  <VerwijderKnop
-                    id={p.id}
-                    naam={p.titel}
-                    actie={verwijderPagina}
-                    extra={p.status === "gepubliceerd" ? "De pagina verdwijnt ook van je website en uit het menu." : undefined}
-                  />
-                </MetUitleg>
+                <VerwijderKnop
+                  uitleg="Haalt de pagina weg van de website. Hij gaat naar de prullenbak; daar kun je hem terugzetten."
+                  terugTeZetten
+                  id={p.id}
+                  naam={p.titel}
+                  actie={verwijderPagina}
+                  extra={p.status === "gepubliceerd" ? "De pagina verdwijnt ook van je website en uit het menu." : undefined}
+                />
               </div>
             </li>
           ))}

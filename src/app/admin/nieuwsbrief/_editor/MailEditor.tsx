@@ -12,6 +12,7 @@ import { Voorbeeld } from "./Voorbeeld";
 import { slaMailOp, stuurTest, telOntvangers } from "./acties";
 import { LIMIETEN, type MailInhoud, type TypeKeuze } from "./regels";
 import { invoerBreed, kaart, knop, knopSecundair, tekstZacht, toon } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 /** Wat een zijpaneel (verzenden of aan/uit) van de editor moet weten. */
 export interface EditorStaat {
@@ -73,6 +74,7 @@ function AbTestVelden({
         />
         <span>
           A/B-test met een tweede onderwerp
+          <UitlegIcoon tekst="Probeer twee onderwerpen uit. Het onderwerp dat vaker geopend wordt, krijgt de rest." />
           <span className={`block text-xs font-normal ${tekstZacht}`}>
             Een deel van de ontvangers krijgt onderwerp A, een even groot deel onderwerp B. Het onderwerp dat vaker wordt
             geopend, gaat daarna naar de rest.
@@ -85,6 +87,7 @@ function AbTestVelden({
             <div className="flex items-baseline justify-between gap-2">
               <label htmlFor="onderwerp-b" className="text-sm font-medium">
                 Onderwerp B
+                <UitlegIcoon tekst="Een tweede onderwerp om te vergelijken met het eerste." />
               </label>
               <Teller waarde={ab.onderwerpB} max={LIMIETEN.onderwerp} />
             </div>
@@ -101,6 +104,7 @@ function AbTestVelden({
             <div className="flex flex-col gap-1">
               <label htmlFor="ab-percentage" className="text-sm font-medium">
                 Testgroep
+                <UitlegIcoon tekst="Hoeveel ontvangers eerst de proef krijgen. De rest krijgt later het winnende onderwerp." />
               </label>
               <select
                 id="ab-percentage"
@@ -118,6 +122,7 @@ function AbTestVelden({
             <div className="flex flex-col gap-1">
               <label htmlFor="ab-wachten" className="text-sm font-medium">
                 Wachttijd
+                <UitlegIcoon tekst="Zo lang wachten we na de proef. Daarna kiezen we het winnende onderwerp." />
               </label>
               <select
                 id="ab-wachten"
@@ -273,11 +278,14 @@ export function MailEditor({
             )}
 
             <section className={kaart}>
-              <h2 className="text-lg font-semibold">Gegevens</h2>
+              <h2 className="text-lg font-semibold">
+                Gegevens <UitlegIcoon tekst="De naam, het onderwerp en de korte tekst bovenaan de mail." />
+              </h2>
               <div className="flex flex-col gap-1">
                 <div className="flex items-baseline justify-between gap-2">
                   <label htmlFor="naam" className="text-sm font-medium">
                     Interne naam
+                    <UitlegIcoon tekst="Zo heet de mail in je eigen lijst. Ontvangers zien dit niet." />
                   </label>
                   <Teller waarde={inhoud.naam} max={LIMIETEN.naam} />
                 </div>
@@ -288,6 +296,7 @@ export function MailEditor({
                 <div className="flex items-baseline justify-between gap-2">
                   <label htmlFor="onderwerp" className="text-sm font-medium">
                     Onderwerp
+                    <UitlegIcoon tekst="De titel van de mail. Ontvangers zien dit als eerste in hun inbox." />
                   </label>
                   <Teller waarde={inhoud.onderwerp} max={LIMIETEN.onderwerp} />
                 </div>
@@ -307,6 +316,7 @@ export function MailEditor({
                 <div className="flex items-baseline justify-between gap-2">
                   <label htmlFor="preheader" className="text-sm font-medium">
                     Voorvertoningstekst
+                    <UitlegIcoon tekst="Een kort zinnetje dat ontvangers naast het onderwerp zien, nog voor ze de mail openen." />
                   </label>
                   <Teller waarde={inhoud.preheader} max={LIMIETEN.preheader} />
                 </div>
@@ -332,13 +342,17 @@ export function MailEditor({
             </section>
 
             <section className={kaart}>
-              <h2 className="text-lg font-semibold">Inhoud</h2>
+              <h2 className="text-lg font-semibold">
+                Inhoud <UitlegIcoon tekst="De tekst en plaatjes van de mail. Rechts zie je hoe het eruitziet." />
+              </h2>
               <BlokEditor blokken={inhoud.blokken} onChange={(blokken) => zet({ blokken })} />
             </section>
 
             {soort === "campagne" ? (
               <section className={kaart}>
-                <h2 className="text-lg font-semibold">Ontvangers</h2>
+                <h2 className="text-lg font-semibold">
+                  Ontvangers <UitlegIcoon tekst="Kies wie deze nieuwsbrief krijgt. Je ziet meteen hoeveel mensen dat zijn." />
+                </h2>
                 <DoelgroepKiezer
                   doelgroep={inhoud.doelgroep}
                   onChange={(doelgroep) => zet({ doelgroep })}
@@ -350,10 +364,13 @@ export function MailEditor({
               </section>
             ) : (
               <section className={kaart}>
-                <h2 className="text-lg font-semibold">Wanneer versturen</h2>
+                <h2 className="text-lg font-semibold">
+                  Wanneer versturen <UitlegIcoon tekst="Kies wanneer deze mail vanzelf weggaat." />
+                </h2>
                 <div className="flex flex-col gap-1">
                   <label htmlFor="trigger" className="text-sm font-medium">
                     Startmoment
+                    <UitlegIcoon tekst="Na welke gebeurtenis de mail weggaat, bijvoorbeeld na aanmelden voor de nieuwsbrief." />
                   </label>
                   <select
                     id="trigger"
@@ -372,6 +389,7 @@ export function MailEditor({
                 <div className="flex flex-col gap-1">
                   <label htmlFor="vertraging" className="text-sm font-medium">
                     Aantal dagen wachten
+                    <UitlegIcoon tekst="Hoeveel dagen na het startmoment de mail weggaat." />
                   </label>
                   <input
                     id="vertraging"
@@ -398,7 +416,15 @@ export function MailEditor({
             <div className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-3 rounded-2xl border border-black/10 bg-background/95 p-3 shadow-sm backdrop-blur dark:border-white/15">
               {melding && <Melding soort={melding.soort} tekst={melding.tekst} />}
               <div className="flex flex-wrap items-center gap-3">
-                <button disabled={bezig || !gewijzigd} className={knop}>
+                <button
+                  disabled={bezig || !gewijzigd}
+                  className={knop}
+                  data-uitleg={
+                    soort === "campagne"
+                      ? "Bewaart je wijzigingen. Er wordt nog niets verstuurd."
+                      : "Bewaart je wijzigingen. Staat de mail aan, dan krijgen nieuwe ontvangers deze versie."
+                  }
+                >
                   {bezig ? "Bezig…" : "Opslaan"}
                 </button>
                 <span className={`text-xs ${tekstZacht}`}>{gewijzigd ? "Niet opgeslagen wijzigingen" : "Alles is opgeslagen"}</span>
@@ -408,7 +434,9 @@ export function MailEditor({
         </form>
 
         <section className={kaart}>
-          <h2 className="text-lg font-semibold">Testmail versturen</h2>
+          <h2 className="text-lg font-semibold">
+            Testmail versturen <UitlegIcoon tekst="Stuur de mail eerst naar jezelf om te kijken. Echte ontvangers krijgen niets." />
+          </h2>
           <p className={`text-sm ${tekstZacht}`}>
             Stuur de huidige versie (ook als die nog niet is opgeslagen) naar jezelf om te zien hoe hij in je mailprogramma
             aankomt. In de testmail wordt niets gemeten.
@@ -432,7 +460,11 @@ export function MailEditor({
               className={invoerBreed}
               placeholder="jij@voorbeeld.nl"
             />
-            <button disabled={testBezig} className={`${knopSecundair} shrink-0`}>
+            <button
+              disabled={testBezig}
+              className={`${knopSecundair} shrink-0`}
+              data-uitleg="Stuurt één mail naar het adres hiernaast. Niemand anders krijgt hem."
+            >
               {testBezig ? "Versturen…" : "Testmail sturen"}
             </button>
           </form>

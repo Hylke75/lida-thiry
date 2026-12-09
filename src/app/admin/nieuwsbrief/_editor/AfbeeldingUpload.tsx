@@ -49,7 +49,13 @@ export function AfbeeldingUpload({ heeftAfbeelding, onUrl }: { heeftAfbeelding: 
           if (bestand) void upload(bestand);
         }}
       />
-      <button type="button" disabled={bezig} onClick={() => invoer.current?.click()} className={`${knopSecundair} w-fit`}>
+      <button
+        type="button"
+        disabled={bezig}
+        onClick={() => invoer.current?.click()}
+        className={`${knopSecundair} w-fit`}
+        data-uitleg="Kies een foto van je computer of telefoon. Die komt in de mail."
+      >
         {bezig ? "Bezig met uploaden…" : heeftAfbeelding ? "Andere afbeelding uploaden" : "Afbeelding uploaden"}
       </button>
       {fout && <p className={`text-sm ${tekstFout}`}>{fout}</p>}

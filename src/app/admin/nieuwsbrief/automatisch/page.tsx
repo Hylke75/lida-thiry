@@ -10,6 +10,7 @@ import { VerwijderKnop } from "../_editor/VerwijderKnop";
 import { maakAutomatisering, verwijderAutomatisering } from "./acties";
 import { kaart, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -80,28 +81,48 @@ export default async function AutomatischOverzicht({ searchParams }: { searchPar
               {t && (
                 <dl className="grid grid-cols-3 gap-x-4 text-sm sm:max-w-md">
                   <div>
-                    <dt className={`text-xs ${tekstZacht}`}>Verzonden</dt>
+                    <dt className={`text-xs ${tekstZacht}`}>
+                      Verzonden <UitlegIcoon tekst="Zoveel mensen hebben deze mail gekregen." />
+                    </dt>
                     <dd>{t.verzonden.toLocaleString("nl-NL")}</dd>
                   </div>
                   <div>
-                    <dt className={`text-xs ${tekstZacht}`}>Geopend</dt>
+                    <dt className={`text-xs ${tekstZacht}`}>
+                      Geopend <UitlegIcoon tekst="Hoeveel procent de mail opende. Dit is een schatting." />
+                    </dt>
                     <dd>{toonPercentage(t.geopend, t.verzonden)}</dd>
                   </div>
                   <div>
-                    <dt className={`text-xs ${tekstZacht}`}>Geklikt</dt>
+                    <dt className={`text-xs ${tekstZacht}`}>
+                      Geklikt <UitlegIcoon tekst="Hoeveel procent op een link in de mail klikte." />
+                    </dt>
                     <dd>{toonPercentage(t.geklikt, t.verzonden)}</dd>
                   </div>
                 </dl>
               )}
               <div className="flex flex-wrap gap-1.5">
-                <Link href={`/admin/nieuwsbrief/automatisch/${a.id}`} className={knopKlein}>
+                <Link
+                  href={`/admin/nieuwsbrief/automatisch/${a.id}`}
+                  className={knopKlein}
+                  data-uitleg="Pas de tekst aan, of zet de mail aan of uit."
+                >
                   Bewerken
                 </Link>
-                <Link href={`/admin/nieuwsbrief/campagnes/${a.id}/rapport`} className={knopKlein}>
+                <Link
+                  href={`/admin/nieuwsbrief/campagnes/${a.id}/rapport`}
+                  className={knopKlein}
+                  data-uitleg="Zie hoeveel mensen deze mail kregen, openden en klikten."
+                >
                   Rapport
                 </Link>
                 {!a.actief && (
-                  <VerwijderKnop id={a.id} naam={a.naam} actie={verwijderAutomatisering} extra="De cijfers van deze mail verdwijnen ook." />
+                  <VerwijderKnop
+                    id={a.id}
+                    naam={a.naam}
+                    actie={verwijderAutomatisering}
+                    extra="De cijfers van deze mail verdwijnen ook."
+                    uitleg="Gooit deze mail en zijn cijfers weg. Terughalen kan niet."
+                  />
                 )}
               </div>
             </li>
@@ -110,7 +131,9 @@ export default async function AutomatischOverzicht({ searchParams }: { searchPar
       </ul>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Nieuwe automatische mail</h2>
+        <h2 className="text-lg font-semibold">
+          Nieuwe automatische mail <UitlegIcoon tekst="Maak een mail die vanzelf weggaat. Hij staat eerst uit." />
+        </h2>
         <p className={`text-sm ${tekstZacht}`}>Kies een voorbeeld om mee te beginnen. Je kunt alles daarna aanpassen; de mail staat pas aan als jij hem aanzet.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {SJABLONEN.map((s) => (
@@ -118,12 +141,19 @@ export default async function AutomatischOverzicht({ searchParams }: { searchPar
               <input type="hidden" name="sjabloon" value={s.sleutel} />
               <p className="font-medium">{s.titel}</p>
               <p className={`flex-1 text-sm ${tekstZacht}`}>{s.uitleg}</p>
-              <button className={`${knopSecundair} w-fit`}>Gebruik dit voorbeeld</button>
+              <button className={`${knopSecundair} w-fit`} data-uitleg="Maakt een nieuwe mail met deze tekst. Hij staat nog uit; er gaat niets weg.">
+                Gebruik dit voorbeeld
+              </button>
             </form>
           ))}
         </div>
         <form action={maakAutomatisering}>
-          <button className="text-sm text-accent underline underline-offset-4">Of begin met een lege mail</button>
+          <button
+            className="text-sm text-accent underline underline-offset-4"
+            data-uitleg="Maakt een lege mail die je zelf vult. Hij staat nog uit."
+          >
+            Of begin met een lege mail
+          </button>
         </form>
       </section>
     </main>

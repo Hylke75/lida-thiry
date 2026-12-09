@@ -4,6 +4,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { ontvangerVariabelen, renderNieuwsbrief, valideerBlokken, type Blok } from "@/lib/nieuwsbrief/blokken";
 import { vulIn } from "@/lib/inhoud/schema";
 import { tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 const VOORBEELD_ONTVANGER = { naam: "Anna de Vries", email: "anna@voorbeeld.nl" };
 
@@ -46,7 +47,9 @@ export function Voorbeeld({
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Voorbeeld</h2>
+        <h2 className="text-lg font-semibold">
+          Voorbeeld <UitlegIcoon tekst="Zo ziet de mail eruit. Dit verandert mee terwijl je typt." />
+        </h2>
         <div role="group" aria-label="Breedte van het voorbeeld" className="flex rounded-full border border-black/15 p-0.5 text-xs dark:border-white/20">
           {(["computer", "telefoon"] as const).map((b) => (
             <button
@@ -54,6 +57,7 @@ export function Voorbeeld({
               type="button"
               aria-pressed={breedte === b}
               onClick={() => setBreedte(b)}
+              data-uitleg={b === "computer" ? "Bekijk de mail zoals op een computer." : "Bekijk de mail zoals op een telefoon."}
               className={`rounded-full px-3 py-1 ${breedte === b ? "bg-accent text-background" : "hover:bg-black/5 dark:hover:bg-white/5"}`}
             >
               {b === "computer" ? "Computer" : "Telefoon"}

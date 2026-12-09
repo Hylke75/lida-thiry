@@ -4,6 +4,7 @@ import { BLOK_SOORTEN, MAX_BLOKKEN, nieuwBlok, type Blok, type BlokSoort } from 
 import { MediaKiezer } from "@/components/admin/MediaKiezer";
 import { AfbeeldingUpload } from "./AfbeeldingUpload";
 import { invoerBreed, knopKlein, tekstZacht } from "@/components/admin/stijl";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 const SOORT_LABEL = Object.fromEntries(BLOK_SOORTEN.map((s) => [s.soort, s.label])) as Record<BlokSoort, string>;
 
@@ -12,11 +13,25 @@ const SOORT_UITLEG: Partial<Record<BlokSoort, string>> = {
   ruimte: "Wat extra witruimte tussen twee onderdelen.",
 };
 
-function Veld({ id, label, children, uitleg }: { id: string; label: string; children: React.ReactNode; uitleg?: React.ReactNode }) {
+function Veld({
+  id,
+  label,
+  children,
+  uitleg,
+  hulp,
+}: {
+  id: string;
+  label: string;
+  children: React.ReactNode;
+  uitleg?: React.ReactNode;
+  /** Tekst voor het i-tje achter de veldnaam. */
+  hulp?: string;
+}) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <label htmlFor={id} className="text-xs font-medium text-black/70 dark:text-white/70">
         {label}
+        {hulp && <UitlegIcoon tekst={hulp} />}
       </label>
       {children}
       {uitleg && <p className={`text-xs ${tekstZacht}`}>{uitleg}</p>}
@@ -29,7 +44,7 @@ function BlokVelden({ blok, onChange }: { blok: Blok; onChange: (b: Blok) => voi
   switch (blok.soort) {
     case "kop":
       return (
-        <Veld id={id} label="Koptekst">
+        <Veld id={id} label="Koptekst" hulp="Een grote titel in de mail.">
           <input id={id} value={blok.tekst} maxLength={200} onChange={(e) => onChange({ ...blok, tekst: e.target.value })} className={invoerBreed} />
         </Veld>
       );
@@ -38,6 +53,7 @@ function BlokVelden({ blok, onChange }: { blok: Blok; onChange: (b: Blok) => voi
         <Veld
           id={id}
           label="Tekst"
+          hulp="Een stuk gewone tekst in de mail. Met de tekentjes hieronder maak je iets vet of een link."
           uitleg={
             <>
               Opmaak: <code>## Tussenkop</code> · <code>- opsomming</code> · <code>**vet**</code> ·{" "}
@@ -84,7 +100,11 @@ function BlokVelden({ blok, onChange }: { blok: Blok; onChange: (b: Blok) => voi
           <Veld id={`${id}-alt`} label="Korte omschrijving (verplicht)" uitleg="Voor wie afbeeldingen niet ziet of een schermlezer gebruikt.">
             <input id={`${id}-alt`} value={blok.alt} maxLength={300} onChange={(e) => onChange({ ...blok, alt: e.target.value })} className={invoerBreed} />
           </Veld>
-          <Veld id={`${id}-link`} label="Link bij klikken (optioneel)">
+          <Veld
+            id={`${id}-link`}
+            label="Link bij klikken (optioneel)"
+            hulp="Klikt iemand op de afbeelding, dan opent deze webpagina."
+          >
             <input
               id={`${id}-link`}
               type="url"
@@ -100,10 +120,10 @@ function BlokVelden({ blok, onChange }: { blok: Blok; onChange: (b: Blok) => voi
     case "knop":
       return (
         <div className="grid gap-3 sm:grid-cols-2">
-          <Veld id={`${id}-tekst`} label="Tekst op de knop">
+          <Veld id={`${id}-tekst`} label="Tekst op de knop" hulp="Het woord op de knop, bijvoorbeeld ‘Bekijk de test’.">
             <input id={`${id}-tekst`} value={blok.tekst} maxLength={80} onChange={(e) => onChange({ ...blok, tekst: e.target.value })} className={invoerBreed} />
           </Veld>
-          <Veld id={`${id}-url`} label="Link">
+          <Veld id={`${id}-url`} label="Link" hulp="De webpagina die opent als iemand op de knop klikt.">
             <input
               id={`${id}-url`}
               type="url"
@@ -155,7 +175,14 @@ export function BlokEditor({ blokken, onChange }: { blokken: Blok[]; onChange: (
               {i + 1}. {SOORT_LABEL[b.soort]}
             </legend>
             <div className="flex flex-wrap gap-1">
-              <button type="button" onClick={() => verplaats(i, -1)} disabled={i === 0} className={knopKlein} aria-label={`Blok ${i + 1} omhoog`}>
+              <button
+                type="button"
+                onClick={() => verplaats(i, -1)}
+                disabled={i === 0}
+                className={knopKlein}
+                aria-label={`Blok ${i + 1} omhoog`}
+                data-uitleg="Zet dit blok een plek hoger in de mail."
+              >
                 ↑
               </button>
               <button
@@ -164,13 +191,25 @@ export function BlokEditor({ blokken, onChange }: { blokken: Blok[]; onChange: (
                 disabled={i === blokken.length - 1}
                 className={knopKlein}
                 aria-label={`Blok ${i + 1} omlaag`}
+                data-uitleg="Zet dit blok een plek lager in de mail."
               >
                 ↓
               </button>
-              <button type="button" onClick={() => dupliceer(i)} disabled={vol} className={knopKlein}>
+              <button
+                type="button"
+                onClick={() => dupliceer(i)}
+                disabled={vol}
+                className={knopKlein}
+                data-uitleg="Maakt een kopie van dit blok, er direct onder."
+              >
                 Dupliceren
               </button>
-              <button type="button" onClick={() => verwijder(i)} className={`${knopKlein} text-red-700 dark:text-red-300`}>
+              <button
+                type="button"
+                onClick={() => verwijder(i)}
+                className={`${knopKlein} text-red-700 dark:text-red-300`}
+                data-uitleg="Haalt dit blok uit de mail. Pas na Opslaan is het echt weg."
+              >
                 Verwijderen
               </button>
             </div>
@@ -187,6 +226,7 @@ export function BlokEditor({ blokken, onChange }: { blokken: Blok[]; onChange: (
               type="button"
               disabled={vol}
               onClick={() => onChange([...blokken, nieuwBlok(s.soort)])}
+              data-uitleg="Zet onderaan de mail een nieuw blok van deze soort."
               className="rounded-full border border-accent/40 px-3 py-1.5 text-sm text-accent hover:bg-accent-zacht disabled:opacity-40"
             >
               + {s.label}

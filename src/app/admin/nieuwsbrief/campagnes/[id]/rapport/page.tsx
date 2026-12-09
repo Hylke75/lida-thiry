@@ -23,6 +23,7 @@ import { veiligeZoekterm } from "@/lib/zoeken/regels";
 import { Paginering } from "@/components/admin/Paginering";
 import { invoerBreed, kaart, knopKlein, knopSecundair, tekstFout, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -45,10 +46,26 @@ interface Ontvanger {
 
 type Zoek = { q?: string; filter?: string; pagina?: string; opnieuw?: string; winnaar?: string };
 
-function Cijfer({ label, waarde, van, uitleg }: { label: string; waarde: number; van?: number; uitleg?: string }) {
+function Cijfer({
+  label,
+  waarde,
+  van,
+  uitleg,
+  hulp,
+}: {
+  label: string;
+  waarde: number;
+  van?: number;
+  uitleg?: string;
+  /** Tekst voor het i-tje achter het label. */
+  hulp: string;
+}) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-black/10 p-3 dark:border-white/15">
-      <dt className={`text-xs ${tekstZacht}`}>{label}</dt>
+      <dt className={`text-xs ${tekstZacht}`}>
+        {label}
+        <UitlegIcoon tekst={hulp} />
+      </dt>
       <dd className="text-xl font-semibold">
         {waarde.toLocaleString("nl-NL")}
         {van !== undefined && <span className={`ml-1.5 text-sm font-normal ${tekstZacht}`}>{toonPercentage(waarde, van)}</span>}
@@ -146,16 +163,38 @@ export default async function RapportPagina({ params, searchParams }: { params: 
       )}
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Resultaten</h2>
+        <h2 className="text-lg font-semibold">
+          Resultaten <UitlegIcoon tekst="Hoe het met deze mail ging. Alleen om te bekijken." />
+        </h2>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Cijfer label="Verzonden" waarde={t.verzonden} />
-          <Cijfer label="Geopend (uniek)" waarde={t.geopend} van={t.verzonden} />
-          <Cijfer label="Geklikt (uniek)" waarde={t.geklikt} van={t.verzonden} />
-          <Cijfer label="Afgemeld" waarde={t.afgemeld} van={t.verzonden} />
-          <Cijfer label="Nog in de wachtrij" waarde={t.wachtrij} />
-          <Cijfer label="Mislukt" waarde={t.mislukt} />
-          <Cijfer label="Overgeslagen" waarde={t.overgeslagen} uitleg="Afgemeld vóór het versturen." />
-          <Cijfer label="Onbestelbaar" waarde={t.gebounced} van={t.verzonden} />
+          <Cijfer label="Verzonden" waarde={t.verzonden} hulp="Zoveel mails zijn echt weggestuurd." />
+          <Cijfer
+            label="Geopend (uniek)"
+            waarde={t.geopend}
+            van={t.verzonden}
+            hulp="Zoveel mensen openden de mail. Iemand die vaker opent, telt één keer."
+          />
+          <Cijfer
+            label="Geklikt (uniek)"
+            waarde={t.geklikt}
+            van={t.verzonden}
+            hulp="Zoveel mensen klikten op een link. Iedereen telt één keer."
+          />
+          <Cijfer label="Afgemeld" waarde={t.afgemeld} van={t.verzonden} hulp="Zoveel mensen meldden zich via deze mail af." />
+          <Cijfer label="Nog in de wachtrij" waarde={t.wachtrij} hulp="Deze mails moeten nog weg. Dat gaat vanzelf." />
+          <Cijfer label="Mislukt" waarde={t.mislukt} hulp="Deze mails konden niet verstuurd worden. Je kunt ze hieronder opnieuw proberen." />
+          <Cijfer
+            label="Overgeslagen"
+            waarde={t.overgeslagen}
+            uitleg="Afgemeld vóór het versturen."
+            hulp="Deze mensen kregen de mail niet, omdat ze zich eerder afmeldden."
+          />
+          <Cijfer
+            label="Onbestelbaar"
+            waarde={t.gebounced}
+            van={t.verzonden}
+            hulp="Het mailadres werkte niet. De mail kwam niet aan."
+          />
         </dl>
         <p className={`text-xs ${tekstZacht}`}>
           Percentages zijn ten opzichte van het aantal verzonden mails. Openen wordt niet altijd gemeten (veel
@@ -166,13 +205,17 @@ export default async function RapportPagina({ params, searchParams }: { params: 
         {t.mislukt > 0 && (
           <form action={probeerOpnieuw}>
             <input type="hidden" name="id" value={id} />
-            <button className={knopSecundair}>Mislukte mails opnieuw proberen ({t.mislukt})</button>
+            <button className={knopSecundair} data-uitleg="Zet de mislukte mails weer klaar. Ze gaan bij de volgende ronde opnieuw weg.">
+              Mislukte mails opnieuw proberen ({t.mislukt})
+            </button>
           </form>
         )}
       </section>
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Kliks per link</h2>
+        <h2 className="text-lg font-semibold">
+          Kliks per link <UitlegIcoon tekst="Op welke links in de mail mensen klikten, en hoe vaak." />
+        </h2>
         {links.length === 0 ? (
           <p className={`text-sm ${tekstZacht}`}>Er is nog niet op links geklikt.</p>
         ) : (
@@ -195,8 +238,15 @@ export default async function RapportPagina({ params, searchParams }: { params: 
       {magOntvangers && (
         <section className={kaart}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">Ontvangers</h2>
-            <a href={`${pad}/csv`} className={knopKlein} download>
+            <h2 className="text-lg font-semibold">
+              Ontvangers <UitlegIcoon tekst="Iedereen die deze mail kreeg, met wat ze ermee deden." />
+            </h2>
+            <a
+              href={`${pad}/csv`}
+              className={knopKlein}
+              download
+              data-uitleg="Download de lijst met ontvangers voor Excel. Er verandert niets."
+            >
               Exporteren (CSV)
             </a>
           </div>
@@ -206,7 +256,9 @@ export default async function RapportPagina({ params, searchParams }: { params: 
               Zoek op e-mailadres
             </label>
             <input id="q" name="q" defaultValue={q} placeholder="Zoek op e-mailadres" className={invoerBreed} />
-            <button className={`${knopSecundair} shrink-0`}>Zoeken</button>
+            <button className={`${knopSecundair} shrink-0`} data-uitleg="Zoek een ontvanger op mailadres. Er verandert niets.">
+              Zoeken
+            </button>
           </form>
           <nav aria-label="Filter" className="flex flex-wrap gap-1.5">
             {(Object.keys(ONTVANGER_FILTERS) as OntvangerFilter[]).map((f) => (

@@ -83,40 +83,44 @@ export function TypeKop({
       </AdminKop>
 
       <div className="rounded-xl bg-accent-zacht px-4 py-3 text-sm leading-relaxed">
-        <p>
-          <strong>Goed om te weten:</strong> wijzigingen gelden voor PDF&rsquo;s
-          die vanaf nu worden gemaakt. PDF&rsquo;s die al zijn verstuurd,
-          veranderen niet.
+        <p className="font-medium">Zo werkt het</p>
+        <ol className="mt-1 list-decimal pl-5">
+          <li>Verander een tekst of kies een plaatje.</li>
+          <li>
+            Klik op <em>Opslaan</em> bij dat stukje.
+          </li>
+          <li>Kijk rechts: daar zie je het advies zoals de klant het krijgt.</li>
+        </ol>
+        <p className="mt-2">
+          Adviezen die al verstuurd zijn, veranderen niet. Alleen nieuwe adviezen krijgen je wijziging.
         </p>
-        <p className="mt-1">
-          Elke hand-out heeft dezelfde vaste velden, per pagina van de PDF. Bij elk veld zie je in een kleine pagina
-          waar het in de PDF staat; bovenaan staat de opbouw van de hele PDF. Teksten bewerk je in het tekstvak (met
-          een voorbeeld eronder), foto&rsquo;s kies je uit de beeldbank. Sla elk veld op met <em>Opslaan</em>; op een
-          breed scherm ververst de echte PDF ernaast dan vanzelf.
-        </p>
-        <p className="mt-1">
-          <strong>Alleen voor {type.sleutel}:</strong> de titel, de teksten en de keuze van de beelden op deze pagina.
-          Bij elke tekst zie je of precies dezelfde tekst ook in andere hand-outs staat; via{" "}
-          <Link href="/admin/types/velden" className="underline underline-offset-2">
-            Teksten per onderdeel
-          </Link>{" "}
-          pas je zo&rsquo;n tekst in één keer overal aan. Bij elk beeld zie je in welke andere hand-outs het ook staat.
-        </p>
-        <p className="mt-1">
-          <strong>Voor alle hand-outs met figuur {type.letter}:</strong> de naam en bijnaam van het figuur bij{" "}
-          <Link href={`/admin/lichaamstypes/${encodeURIComponent(type.letter)}`} className="underline underline-offset-2">
-            Lichaamstypes → {letterNaam(type.letter, letters)}
-          </Link>
-          .
-        </p>
-        <p className="mt-1">
-          <strong>Voor alle hand-outs:</strong> wat in elke hand-out hetzelfde is (titel op de voorpagina, aanhef, paginatitels, titels van de tipvakken,
-          de regels onderaan) staat bij{" "}
-          <Link href="/admin/teksten" className="underline underline-offset-2">
-            Beheer → Teksten → PDF-advies
-          </Link>
-          .
-        </p>
+        <p className="mt-2 font-medium">Wat verander je waar?</p>
+        <ul className="mt-1 list-disc pl-5">
+          <li>
+            <strong>Alleen in dit advies ({type.sleutel}):</strong> alles op deze pagina.
+          </li>
+          <li>
+            <strong>Dezelfde tekst in veel adviezen tegelijk:</strong>{" "}
+            <Link href="/admin/types/velden" className="underline underline-offset-2">
+              Teksten per onderdeel
+            </Link>
+            .
+          </li>
+          <li>
+            <strong>De naam van het figuur ({letterNaam(type.letter, letters)}):</strong>{" "}
+            <Link href={`/admin/lichaamstypes/${encodeURIComponent(type.letter)}`} className="underline underline-offset-2">
+              Lichaamstypes → {letterNaam(type.letter, letters)}
+            </Link>
+            .
+          </li>
+          <li>
+            <strong>Wat in elk advies hetzelfde is</strong> (zoals de voorkant, de aanhef en de regels onderaan):{" "}
+            <Link href="/admin/teksten" className="underline underline-offset-2">
+              Teksten → PDF-advies
+            </Link>
+            .
+          </li>
+        </ul>
       </div>
     </>
   );

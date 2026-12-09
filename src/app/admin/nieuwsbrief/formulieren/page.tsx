@@ -10,15 +10,25 @@ import { FormulierenKop } from "./Kop";
 import { Kopieer } from "./onderdelen";
 import { kaart, knop, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
 const PAD = "/admin/nieuwsbrief/formulieren";
 
+const GETAL_HULP: Record<string, string> = {
+  Aanmeldingen: "Zoveel mensen meldden zich via dit formulier aan.",
+  "Laatste 30 dagen": "Zoveel aanmeldingen kwamen er de laatste 30 dagen bij.",
+  Bevestigd: "Hoeveel procent ook op de link in de bevestigingsmail klikte.",
+};
+
 function Getal({ label, waarde }: { label: string; waarde: string | number }) {
   return (
     <div>
-      <dt className={`text-xs ${tekstZacht}`}>{label}</dt>
+      <dt className={`text-xs ${tekstZacht}`}>
+        {label}
+        {GETAL_HULP[label] && <UitlegIcoon tekst={GETAL_HULP[label]} />}
+      </dt>
       <dd className="font-semibold tabular-nums">{typeof waarde === "number" ? waarde.toLocaleString("nl-NL") : waarde}</dd>
     </div>
   );
@@ -45,7 +55,7 @@ export default async function FormulierenOverzicht({ searchParams }: { searchPar
         titel="Aanmeldformulieren"
         beschrijving="Eigen aanmeldformulieren voor de nieuwsbrief, bijvoorbeeld voor een actie of een workshop. Elk formulier kan een eigen pagina krijgen en je zet het op elke pagina met de blokcode. Nieuwe aanmelders krijgen automatisch de tags van het formulier, zodat je ze later apart kunt mailen."
         acties={
-          <Link href={`${PAD}/nieuw`} className={knop}>
+          <Link href={`${PAD}/nieuw`} className={knop} data-uitleg="Maak een nieuw formulier waarmee bezoekers zich aanmelden voor je nieuwsbrief.">
             Nieuw formulier
           </Link>
         }
@@ -89,7 +99,9 @@ export default async function FormulierenOverzicht({ searchParams }: { searchPar
               </dl>
 
               <div className="flex flex-col gap-1.5 text-sm">
-                <p className={`text-xs font-medium ${tekstZacht}`}>Waar staat het?</p>
+                <p className={`text-xs font-medium ${tekstZacht}`}>
+                  Waar staat het? <UitlegIcoon tekst="Op welke pagina’s van je website bezoekers dit formulier zien." />
+                </p>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   {f.eigen_pagina ? (
                     <a href={`/nieuwsbrief/${f.slug}`} target="_blank" rel="noopener" className="text-accent underline underline-offset-4">
@@ -120,17 +132,30 @@ export default async function FormulierenOverzicht({ searchParams }: { searchPar
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <Link href={`${PAD}/${f.id}`} className={knopKlein}>
+                <Link href={`${PAD}/${f.id}`} className={knopKlein} data-uitleg="Pas de teksten en instellingen van dit formulier aan.">
                   Bewerken
                 </Link>
-                <Link href={`/admin/nieuwsbrief/contacten?formulier=${f.id}`} className={knopKlein}>
+                <Link
+                  href={`/admin/nieuwsbrief/contacten?formulier=${f.id}`}
+                  className={knopKlein}
+                  data-uitleg="Zie wie zich via dit formulier heeft aangemeld."
+                >
                   Contacten bekijken
                 </Link>
                 <form action={zetFormulierActief}>
                   <input type="hidden" name="id" value={f.id} />
                   <input type="hidden" name="actief" value={String(!f.actief)} />
                   <input type="hidden" name="terug" value="lijst" />
-                  <button className={knopKlein}>{f.actief ? "Uitzetten" : "Aanzetten"}</button>
+                  <button
+                    className={knopKlein}
+                    data-uitleg={
+                      f.actief
+                        ? "Haalt het formulier van de website. Aanmelden ermee kan dan niet meer."
+                        : "Zet het formulier op de website, zodat mensen zich kunnen aanmelden."
+                    }
+                  >
+                    {f.actief ? "Uitzetten" : "Aanzetten"}
+                  </button>
                 </form>
               </div>
             </li>

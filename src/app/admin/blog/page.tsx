@@ -278,14 +278,14 @@ export default async function BlogOverzicht({
                     Dupliceren
                   </button>
                 </form>
-                <MetUitleg tekst="Haalt het bericht weg van de website. Het gaat naar de prullenbak; daar kun je het terugzetten.">
-                  <VerwijderKnop
-                    id={b.id}
-                    naam={b.titel}
-                    actie={verwijderBericht}
-                    extra={status === "online" ? "Het bericht verdwijnt ook van je website." : undefined}
-                  />
-                </MetUitleg>
+                <VerwijderKnop
+                  uitleg="Haalt het bericht weg van de website. Het gaat naar de prullenbak; daar kun je het terugzetten."
+                  terugTeZetten
+                  id={b.id}
+                  naam={b.titel}
+                  actie={verwijderBericht}
+                  extra={status === "online" ? "Het bericht verdwijnt ook van je website." : undefined}
+                />
               </div>
             </li>
           );

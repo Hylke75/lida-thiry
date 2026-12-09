@@ -13,6 +13,7 @@ import { Paginering } from "@/components/admin/Paginering";
 import { invoer, kaart, knop, knopKlein } from "@/components/admin/stijl";
 import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
 
 export const dynamic = "force-dynamic";
 
@@ -55,10 +56,18 @@ export default async function ContactenPagina({
         titel="Contacten"
         acties={
           <>
-            <Link href={`${PAD}/import`} className={knopKlein}>
+            <Link
+              href={`${PAD}/import`}
+              className={knopKlein}
+              data-uitleg="Zet in één keer veel mensen op de nieuwsbrief vanuit een lijst uit Excel."
+            >
               CSV importeren
             </Link>
-            <a href={`${PAD}/export${exportQuery ? `?${exportQuery}` : ""}`} className={knopKlein}>
+            <a
+              href={`${PAD}/export${exportQuery ? `?${exportQuery}` : ""}`}
+              className={knopKlein}
+              data-uitleg="Download de contacten als lijst voor Excel. Er verandert niets."
+            >
               CSV exporteren{gefilterd ? " (huidig filter)" : ""}
             </a>
           </>
@@ -74,6 +83,7 @@ export default async function ContactenPagina({
             key={s}
             href={link({ status: filter.status === s ? undefined : s })}
             aria-current={filter.status === s ? "true" : undefined}
+            data-uitleg="Klik om alleen contacten met deze status te zien."
             className={`flex items-baseline gap-2 rounded-lg border px-3 py-2 ${
               filter.status === s
                 ? "border-accent/50 bg-accent-zacht"
@@ -113,7 +123,9 @@ export default async function ContactenPagina({
           ))}
         </select>
         {filter.formulier && <input type="hidden" name="formulier" value={filter.formulier} />}
-        <button className={knop}>Zoeken</button>
+        <button className={knop} data-uitleg="Laat alleen contacten zien die passen bij wat je typte of koos. Er verandert niets.">
+          Zoeken
+        </button>
       </form>
       {filter.formulier && (
         <p className="-mt-3 text-sm">
@@ -148,17 +160,30 @@ export default async function ContactenPagina({
               <span>Alles</span>
             </label>
             <span className="text-black/40 dark:text-white/40">·</span>
-            <span className="text-foreground/70">Met selectie:</span>
+            <span className="text-foreground/70">
+              Met selectie:
+              <UitlegIcoon tekst="Vink contacten aan in de lijst. De knoppen hiernaast werken dan voor al die mensen tegelijk." />
+            </span>
             <input name="tag" list="bestaande-tags" placeholder="tag" aria-label="Tag voor de selectie" className={`${invoer} w-32 py-1`} />
             <datalist id="bestaande-tags">
               {tags.map((t) => (
                 <option key={t} value={t} />
               ))}
             </datalist>
-            <button name="actie" value="tag_toevoegen" className={knopKlein}>
+            <button
+              name="actie"
+              value="tag_toevoegen"
+              className={knopKlein}
+              data-uitleg="Geeft de aangevinkte contacten het label dat je links typte. Zij merken niets."
+            >
               Tag toevoegen
             </button>
-            <button name="actie" value="tag_verwijderen" className={knopKlein}>
+            <button
+              name="actie"
+              value="tag_verwijderen"
+              className={knopKlein}
+              data-uitleg="Haalt het label dat je links typte weg bij de aangevinkte contacten."
+            >
               Tag weghalen
             </button>
             <BevestigKnop
@@ -166,6 +191,7 @@ export default async function ContactenPagina({
               value="afmelden"
               bevestiging="De geselecteerde contacten afmelden? Ze ontvangen dan geen nieuwsbrieven meer."
               className={knopKlein}
+              data-uitleg="De aangevinkte contacten krijgen geen nieuwsbrief meer. Ze krijgen hier geen mail over."
             >
               Afmelden
             </BevestigKnop>
@@ -174,6 +200,7 @@ export default async function ContactenPagina({
               value="verwijderen"
               bevestiging="De geselecteerde contacten definitief verwijderen? Dit kan niet ongedaan worden gemaakt."
               className={`${knopKlein} border-red-300 text-red-700 dark:border-red-800 dark:text-red-300`}
+              data-uitleg="Gooit de aangevinkte contacten helemaal weg. Dit kun je niet terugdraaien."
             >
               Verwijderen
             </BevestigKnop>
@@ -227,31 +254,45 @@ export default async function ContactenPagina({
       />
 
       <section className={kaart}>
-        <h2 className="text-lg font-semibold">Contact toevoegen</h2>
+        <h2 className="text-lg font-semibold">
+          Contact toevoegen <UitlegIcoon tekst="Zet zelf één persoon op de nieuwsbrief." />
+        </h2>
         <form action={voegContactToe} className="grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">E-mailadres *</span>
+            <span className="text-black/70 dark:text-white/70">
+              E-mailadres * <UitlegIcoon tekst="Naar dit adres gaat de nieuwsbrief." />
+            </span>
             <input name="email" type="email" required className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-black/70 dark:text-white/70">Naam</span>
+            <span className="text-black/70 dark:text-white/70">
+              Naam <UitlegIcoon tekst="Wordt gebruikt als je {voornaam} in een mail zet." />
+            </span>
             <input name="naam" maxLength={120} className={invoer} />
           </label>
           <div className="flex flex-col gap-1 text-sm sm:col-span-2">
-            <span className="text-black/70 dark:text-white/70">Tags</span>
+            <span className="text-black/70 dark:text-white/70">
+              Tags <UitlegIcoon tekst="Labels om mensen te groeperen. Zo stuur je later een mail aan alleen die groep." />
+            </span>
             <TagInvoer name="tags" suggesties={tags} />
           </div>
           <label className="flex items-start gap-2 text-sm sm:col-span-2">
             <input type="checkbox" name="toestemming" required className="mt-1 accent-accent" />
             <span>
-              Deze persoon heeft toestemming gegeven om de nieuwsbrief te ontvangen.{" "}
+              Deze persoon heeft toestemming gegeven om de nieuwsbrief te ontvangen.
+              <UitlegIcoon tekst="Je mag alleen mailen als iemand ja heeft gezegd. Dat is de wet." />{" "}
               <span className="text-foreground/70">
                 Dit wordt met je naam en de datum vastgelegd als bewijs van toestemming.
               </span>
             </span>
           </label>
           <div className="sm:col-span-2">
-            <button className={knop}>Toevoegen</button>
+            <button
+              className={knop}
+              data-uitleg="Zet deze persoon meteen op de nieuwsbrief. Staat er een welkomstmail aan, dan krijgt ze die."
+            >
+              Toevoegen
+            </button>
           </div>
         </form>
       </section>
