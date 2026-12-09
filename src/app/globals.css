@@ -134,6 +134,16 @@
   }
 }
 
+/*
+ * Beheer op een groot scherm: de navigatie is een vaste zijbalk links
+ * (src/app/admin/AdminNav.tsx); de pagina schuift er naast.
+ */
+@media (min-width: 64rem) {
+  body:has(.beheer-zijbalk) {
+    padding-left: 16rem;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root:has([data-thema="beheer"]) {
     --background: #161514;

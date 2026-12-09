@@ -6,6 +6,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { AdminNav } from "./AdminNav";
 import { Dashboard } from "./Dashboard";
 import { Livegang } from "./Livegang";
+import { Welkom } from "./Welkom";
 import { ORDER_RIJ_KOLOMMEN, OrderRij, type OrderRijGegevens } from "./bestellingen/OrderRij";
 
 export const dynamic = "force-dynamic";
@@ -35,8 +36,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const recent = (data ?? []) as OrderRijGegevens[];
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-6 sm:p-8">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 p-6 sm:p-8">
       <AdminNav actief="/admin" />
+
+      <Welkom />
 
       <Livegang />
 
