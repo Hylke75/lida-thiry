@@ -12,6 +12,7 @@ import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { volledigheidPerType } from "@/lib/handout-volledigheid";
 import { Voortgang } from "./Voortgang";
+import { AlleHandoutsKnop } from "./AlleHandoutsKnop";
 
 export const dynamic = "force-dynamic";
 
@@ -142,6 +143,7 @@ export default async function TypesPagina({
             >
               Beeldbank
             </Link>
+            <AlleHandoutsKnop letter={letter} aantal={letter ? types.filter((t) => t.letter === letter).length : types.length} />
           </span>
         }
       />

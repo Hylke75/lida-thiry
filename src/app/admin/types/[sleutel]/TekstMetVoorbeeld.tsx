@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { blokken, inlineDelen, type Blok } from "@/lib/pdf/opmaak";
 import { GroeiendTekstvak } from "../ActieFormulier";
 import { KOP_IN_PDF } from "@/lib/pdf/plekken";
 import { invoerBreed } from "@/components/admin/stijl";
+import { ruimteTekst, ruimteVoorVeld, type VeldInhoud } from "@/lib/pdf/ruimte";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
 import type { SectieBeeld } from "./regels";
 
@@ -54,6 +55,33 @@ function Tekst({ items }: { items: Blok[] }) {
   );
 }
 
+/** Naam van het venster-event waarmee "Eerdere versies" een teruggezette tekst doorgeeft. */
+export const TERUGGEZET_EVENT = "hand-out-teruggezet";
+export interface TeruggezetDetail {
+  sectieId: string;
+  tekst: string;
+}
+
+/** Live schatting van de ruimte op de pagina: "nog ~40 tekens ruimte" of "te lang". */
+function Ruimte({ veld, tekst, kop, inhoud }: { veld: string; tekst: string; kop: string; inhoud: Record<string, VeldInhoud> }) {
+  const eigen = inhoud[veld];
+  const r = ruimteVoorVeld(veld, { ...inhoud, [veld]: { kop, beelden: eigen?.beelden ?? 0, tekst } });
+  if (!r) return null;
+  const kleur =
+    r.status === "te_lang"
+      ? "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+      : r.status === "krap"
+        ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+        : "border-black/10 text-foreground/70 dark:border-white/15";
+  return (
+    <p className={`rounded-lg border px-3 py-1.5 text-xs ${kleur}`} aria-live="polite">
+      {r.status === "te_lang" ? "⚠ " : ""}
+      {ruimteTekst(r)}
+      <UitlegIcoon tekst="Dit is een schatting. Elk onderwerp is bedoeld als één pagina. Je deelt de ruimte met de andere teksten en foto's op die pagina (zoals ze nu zijn opgeslagen). Is het te lang, dan komt de rest op een extra pagina. Kijk in het PDF-voorbeeld hoe het echt uitvalt." />
+    </p>
+  );
+}
+
 /**
  * Het tekstvak met eronder een voorbeeld in de opmaak van de PDF, dat meeloopt
  * terwijl je typt: kop, tekst, tips in een tipvak en eventuele beelden.
@@ -63,13 +91,30 @@ export function TekstMetVoorbeeld({
   kop,
   soort,
   beelden,
+  sectieId,
+  paginaInhoud,
 }: {
   defaultValue: string;
   kop: string;
   soort: string | null;
   beelden: SectieBeeld[];
+  /** Id van de sectie: om een teruggezette versie (Eerdere versies) over te nemen. */
+  sectieId?: string;
+  /** Opgeslagen inhoud van alle velden van deze hand-out, voor de ruimteschatting. */
+  paginaInhoud?: Record<string, VeldInhoud>;
 }) {
   const [tekst, setTekst] = useState(defaultValue);
+
+  // Na "Terugzetten" (Eerdere versies) de teruggezette tekst in het vak zetten.
+  useEffect(() => {
+    if (!sectieId) return;
+    const zet = (e: Event) => {
+      const d = (e as CustomEvent<TeruggezetDetail>).detail;
+      if (d?.sectieId === sectieId) setTekst(d.tekst);
+    };
+    window.addEventListener(TERUGGEZET_EVENT, zet);
+    return () => window.removeEventListener(TERUGGEZET_EVENT, zet);
+  }, [sectieId]);
   const alles = blokken(tekst);
   const gewoon = alles.filter((b) => !isTip(b));
   const tips = alles.filter(isTip).map((b) => inlineDelen(b.tekst)[0].tekst);
@@ -96,6 +141,7 @@ export function TekstMetVoorbeeld({
           className={`${invoerBreed} resize-y font-normal leading-relaxed`}
         />
       </label>
+      {soort && paginaInhoud && <Ruimte veld={soort} tekst={tekst} kop={kop} inhoud={paginaInhoud} />}
       <p className="text-xs text-foreground/70">
         Lege regel = nieuwe alinea · regel beginnen met &ldquo;- &rdquo; = opsommingsteken · **vet** (onderstreept in de
         PDF) · een hele alinea *cursief* = tip (in een kader)

@@ -5,13 +5,14 @@ import { vindSectie } from "@/lib/inhoud/register";
 import { dagenTussen, datumKortLabel, naarAmsterdam } from "@/lib/datum";
 
 /** Soorten werk die in de lijst kunnen staan. */
-export type VerderSoort = "pagina" | "blog" | "tekst" | "campagne";
+export type VerderSoort = "pagina" | "blog" | "tekst" | "campagne" | "handout";
 
 export const VERDER_LABEL: Record<VerderSoort, string> = {
   pagina: "Pagina",
   blog: "Blogbericht",
   tekst: "Tekst",
   campagne: "Nieuwsbrief",
+  handout: "Hand-out",
 };
 
 /** Eén keer dat deze beheerder iets bewerkte (uit het logboek of de versiegeschiedenis). */
@@ -53,6 +54,9 @@ export function verderLink(soort: VerderSoort, id: string): string | null {
     case "campagne":
       // Een automatische mail stuurt deze pagina zelf door naar /admin/nieuwsbrief/automatisch/….
       return UUID.test(id) ? `/admin/nieuwsbrief/campagnes/${id}` : null;
+    case "handout":
+      // Sleutel van het adviestype, bijv. "1X".
+      return /^[\w-]{1,40}$/.test(id) ? `/admin/types/${encodeURIComponent(id)}` : null;
     case "tekst": {
       const gevonden = vindSectie(id);
       // Het anker is dat van het tekstblok in SectieEditor ("website.hero" → "website-hero").

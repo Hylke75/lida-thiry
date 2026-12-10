@@ -35,6 +35,8 @@ export const BACKUP_TABELLEN: readonly BackupTabel[] = [
   { naam: "advies_velden", sleutel: ["sleutel"] },
   { naam: "adviessecties", sleutel: ID },
   { naam: "sectie_beelden", sleutel: ["sectie_id", "volgorde"] },
+  // Eerdere versies van hand-outvelden: hoort bij de inhoud (terugzetten na een herstel moet kunnen).
+  { naam: "handout_sectie_versies", sleutel: ID },
   { naam: "meetinstructie_beelden", sleutel: ["maat_sleutel"] },
   { naam: "paginas", sleutel: ID },
   { naam: "media", sleutel: ID },

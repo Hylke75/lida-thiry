@@ -11,7 +11,9 @@ import {
   verplaats,
   verwijderOp,
 } from "@/lib/adviestypes-beheer";
-import type { GevondenBeeld, Uitkomst } from "./uitkomst";
+import type { GevondenBeeld, TerugzetUitkomst, Uitkomst } from "./uitkomst";
+import { bewaarVersies, haalVersie, lijstVersies } from "@/lib/handout-versies-db";
+import { bestaandeBeelden, type HandoutVersie } from "@/lib/handout-versies";
 import { veiligeZoekterm } from "@/lib/zoeken/regels";
 import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
@@ -142,7 +144,7 @@ export async function slaTypeOp(_vorige: Uitkomst | null, fd: FormData): Promise
 // ---------------------------------------------------------------------------
 
 export async function slaSectieOp(_vorige: Uitkomst | null, fd: FormData): Promise<Uitkomst> {
-  await vereisBeheerder("advies");
+  const beheerder = await vereisBeheerder("advies");
   return veilig(async () => {
     const supabase = adminClient();
     const sleutel = tekst(fd, "sleutel");
@@ -151,6 +153,14 @@ export async function slaSectieOp(_vorige: Uitkomst | null, fd: FormData): Promi
     const kop = tekst(fd, "kop").trim() || sectie.kop;
     // Windows-regeleinden gelijktrekken; spaties aan het eind van regels weg.
     const inhoud = tekst(fd, "tekst").replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "").trim();
+    // Eerst de huidige inhoud bewaren (Eerdere versies).
+    await bewaarVersies(supabase, {
+      sectieIds: [sectie.id],
+      nieuw: { kop, tekst: inhoud },
+      metBeelden: false,
+      oorzaak: "opslaan",
+      door: beheerder.email,
+    });
     const { error } = await supabase
       .from("adviessecties")
       .update({ kop, tekst: inhoud, bijgewerkt_op: nu() })
@@ -163,12 +173,20 @@ export async function slaSectieOp(_vorige: Uitkomst | null, fd: FormData): Promi
 }
 
 export async function verwijderSectie(_vorige: Uitkomst | null, fd: FormData): Promise<Uitkomst> {
-  await vereisBeheerder("advies");
+  const beheerder = await vereisBeheerder("advies");
   return veilig(async () => {
     const supabase = adminClient();
     const sleutel = tekst(fd, "sleutel");
     const sectie = await sectieVanType(supabase, sleutel, tekst(fd, "sectie_id"));
     if (!sectie) return fout("Deze sectie bestaat niet meer. Vernieuw de pagina.");
+    // Eerst bewaren, zodat leegmaken via "Eerdere versies" terug te draaien is.
+    await bewaarVersies(supabase, {
+      sectieIds: [sectie.id],
+      nieuw: { tekst: "", beeld_ids: [] },
+      metBeelden: true,
+      oorzaak: "leegmaken",
+      door: beheerder.email,
+    });
     // De beeldkoppelingen gaan mee (de beelden zelf blijven in de beeldbank).
     const { error: e1 } = await supabase.from("sectie_beelden").delete().eq("sectie_id", sectie.id);
     if (e1) throw new Error(e1.message);
@@ -186,7 +204,7 @@ export async function verwijderSectie(_vorige: Uitkomst | null, fd: FormData): P
  * bijgewerkt; de beelden blijven zoals ze zijn.
  */
 export async function slaTekstOpVoorTypes(_vorige: Uitkomst | null, fd: FormData): Promise<Uitkomst> {
-  await vereisBeheerder("advies");
+  const beheerder = await vereisBeheerder("advies");
   return veilig(async () => {
     const supabase = adminClient();
     const veld = tekst(fd, "veld");
@@ -202,6 +220,13 @@ export async function slaTekstOpVoorTypes(_vorige: Uitkomst | null, fd: FormData
     if (secties.length !== ids.length)
       return fout("Een of meer hand-outs zijn intussen gewijzigd. Vernieuw de pagina en probeer het opnieuw.");
     const inhoud = tekst(fd, "tekst").replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "").trim();
+    await bewaarVersies(supabase, {
+      sectieIds: ids,
+      nieuw: { tekst: inhoud },
+      metBeelden: false,
+      oorzaak: "meerdere",
+      door: beheerder.email,
+    });
     const { error } = await supabase
       .from("adviessecties")
       .update({ tekst: inhoud, bijgewerkt_op: nu() })
@@ -288,15 +313,21 @@ export async function kopieerSectie(
   doelen: string[],
   metBeelden = true,
 ): Promise<Uitkomst> {
-  await vereisBeheerder("advies");
+  const beheerder = await vereisBeheerder("advies");
   try {
-    return await kopieer(sleutel, sectieId, doelen, metBeelden);
+    return await kopieer(sleutel, sectieId, doelen, metBeelden, beheerder.email);
   } catch (e) {
     return fout(vriendelijkeFout("Kopiëren", e));
   }
 }
 
-async function kopieer(sleutel: string, sectieId: string, doelen: string[], metBeelden: boolean): Promise<Uitkomst> {
+async function kopieer(
+  sleutel: string,
+  sectieId: string,
+  doelen: string[],
+  metBeelden: boolean,
+  door: string | undefined,
+): Promise<Uitkomst> {
   const supabase = adminClient();
   const bron = await sectieVanType(supabase, sleutel, sectieId);
   if (!bron) return fout("Deze sectie bestaat niet meer. Vernieuw de pagina.");
@@ -315,6 +346,14 @@ async function kopieer(sleutel: string, sectieId: string, doelen: string[], metB
     .eq("veld_sleutel", bron.veld_sleutel)
     .in("type_sleutel", typen);
   const bestaand = new Map((bestaandeSecties ?? []).map((r) => [r.type_sleutel as string, r.id as string]));
+  // Wat er nu in die hand-outs staat eerst bewaren (Eerdere versies).
+  await bewaarVersies(supabase, {
+    sectieIds: [...bestaand.values()],
+    nieuw: { kop: bron.kop, tekst: bron.tekst, beeld_ids: koppelingen.map((k) => k.beeld_id) },
+    metBeelden,
+    oorzaak: "kopie",
+    door,
+  });
 
   // Bestaande velden overschrijven, ontbrekende aanmaken.
   const teMaken = typen.filter((t) => !bestaand.has(t));
@@ -357,6 +396,108 @@ async function kopieer(sleutel: string, sectieId: string, doelen: string[], metB
   return ok(
     `'${bron.kop}' (${wat}) staat nu ook in ${typen.length} ${typen.length === 1 ? "hand-out" : "hand-outs"}${lijst}.`,
   );
+}
+
+// ---------------------------------------------------------------------------
+// Eerdere versies van een veld
+// ---------------------------------------------------------------------------
+
+/** De laatste versies van een veld van deze hand-out (nieuwste eerst), voor "Eerdere versies". */
+export async function versiesVanVeld(
+  sleutel: string,
+  veld: string,
+): Promise<{ versies: HandoutVersie[]; fout?: undefined } | { fout: string }> {
+  await vereisBeheerder("advies");
+  try {
+    return { versies: await lijstVersies(sleutel, veld) };
+  } catch (e) {
+    return { fout: vriendelijkeFout("Eerdere versies ophalen", e) };
+  }
+}
+
+/**
+ * Zet een eerdere versie van een veld terug: eerst wordt de huidige inhoud zelf als versie bewaard
+ * (zodat ook terugzetten terug te draaien is). Was het veld leeggemaakt, dan wordt het opnieuw
+ * aangemaakt. Beelden gaan alleen mee als ze bij die wijziging hoorden (kopiëren met foto's,
+ * leegmaken); beelden die niet meer in de beeldbank staan, worden overgeslagen.
+ */
+export async function zetVersieTerug(sleutel: string, versieId: string): Promise<TerugzetUitkomst> {
+  const beheerder = await vereisBeheerder("advies");
+  try {
+    const supabase = adminClient();
+    if (!(await typeBestaat(supabase, sleutel))) return fout("Deze hand-out bestaat niet (meer).");
+    const versie = await haalVersie(sleutel, versieId);
+    if (!versie) return fout("Deze versie bestaat niet meer. Vernieuw de pagina.");
+    const veld = await veldVan(supabase, versie.veld_sleutel);
+    const { data: huidig, error: leesFout } = await supabase
+      .from("adviessecties")
+      .select("id")
+      .eq("type_sleutel", sleutel)
+      .eq("veld_sleutel", versie.veld_sleutel)
+      .maybeSingle();
+    if (leesFout) throw leesFout;
+    const kop = versie.kop.trim() || veld?.kop || versie.veld_sleutel;
+
+    let sectieId = huidig?.id as string | undefined;
+    if (sectieId) {
+      await bewaarVersies(supabase, {
+        sectieIds: [sectieId],
+        nieuw: { kop, tekst: versie.tekst, beeld_ids: versie.beeld_ids },
+        metBeelden: versie.met_beelden,
+        oorzaak: "terugzetten",
+        door: beheerder.email,
+      });
+      const { error } = await supabase
+        .from("adviessecties")
+        .update({ kop, tekst: versie.tekst, bijgewerkt_op: nu() })
+        .eq("id", sectieId);
+      if (error) throw error;
+    } else {
+      // Het veld was leeggemaakt: opnieuw aanmaken op de plek van het sjabloon.
+      if (!veld) return fout("Dit veld bestaat niet meer in het sjabloon.");
+      const { data: nieuw, error } = await supabase
+        .from("adviessecties")
+        .insert({ type_sleutel: sleutel, veld_sleutel: veld.sleutel, volgorde: veld.volgorde, kop, tekst: versie.tekst })
+        .select("id")
+        .single();
+      if (error || !nieuw) throw error ?? new Error("aanmaken mislukt");
+      sectieId = nieuw.id as string;
+    }
+
+    let overgeslagen = 0;
+    if (versie.met_beelden) {
+      const gevraagd = [...new Set(versie.beeld_ids)];
+      const { data: gevonden, error: beeldFout } = gevraagd.length
+        ? await supabase.from("beelden").select("id").in("id", gevraagd)
+        : { data: [], error: null };
+      if (beeldFout) throw beeldFout;
+      const beelden = bestaandeBeelden(versie.beeld_ids, new Set((gevonden ?? []).map((b) => b.id as string)));
+      overgeslagen = gevraagd.length - beelden.length;
+      const { error: e1 } = await supabase.from("sectie_beelden").delete().eq("sectie_id", sectieId);
+      if (e1) throw e1;
+      if (beelden.length) {
+        const { error: e2 } = await supabase
+          .from("sectie_beelden")
+          .insert(beelden.map((beeld_id, volgorde) => ({ sectie_id: sectieId, volgorde, beeld_id })));
+        if (e2) throw e2;
+      }
+    }
+    await raakAan(supabase, [sleutel]);
+    ververs(sleutel);
+    revalidatePath("/admin/types/velden");
+    const wat = versie.met_beelden ? "De tekst en de foto's zijn" : "De tekst is";
+    const mist = overgeslagen
+      ? ` ${overgeslagen === 1 ? "Eén foto staat" : `${overgeslagen} foto's staan`} niet meer in de beeldbank en ontbreken.`
+      : "";
+    return {
+      ...ok(`${wat} teruggezet. Wat er stond, vind je ook weer bij Eerdere versies.${mist}`, `veld-${versie.veld_sleutel}`),
+      sectieId,
+      kop,
+      tekst: versie.tekst,
+    };
+  } catch (e) {
+    return fout(vriendelijkeFout("Terugzetten", e));
+  }
 }
 
 // ---------------------------------------------------------------------------

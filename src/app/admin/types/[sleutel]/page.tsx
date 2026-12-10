@@ -38,7 +38,21 @@ export default async function TypeEditor({
   // Per bezoek een andere voorbeeld-URL (de pagina is dynamisch, dus dit verschilt per keer).
   const bezoek = crypto.randomUUID().slice(0, 8);
   const andereTypes = alle.filter((t) => t.sleutel !== sleutel);
-  const sectieProps = { sleutel, letter: type.letter, categorie: type.categorie, andereTypes, letters, beeldTypes };
+  // Opgeslagen inhoud per veld, voor de schatting "nog ~40 tekens ruimte op deze pagina".
+  const paginaInhoud = Object.fromEntries(
+    secties
+      .filter((s) => s.veld_sleutel)
+      .map((s) => [s.veld_sleutel!, { kop: s.kop, tekst: s.tekst, beelden: s.beelden.length }]),
+  );
+  const sectieProps = {
+    sleutel,
+    letter: type.letter,
+    categorie: type.categorie,
+    andereTypes,
+    letters,
+    beeldTypes,
+    paginaInhoud,
+  };
 
   return (
     <main className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col gap-6 p-6 sm:p-8">

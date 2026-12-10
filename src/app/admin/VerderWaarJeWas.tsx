@@ -48,6 +48,23 @@ async function uitVersies(email: string | undefined): Promise<Bewerking[]> {
   return ((data ?? []) as { soort: string; ref: string; op: string }[]).map((r) => ({ soort: r.soort, id: r.ref, op: r.op }));
 }
 
+/** Recente bewerkingen van hand-outs: elke wijziging aan een veld bewaart daar eerst een versie (met wie). */
+async function uitHandouts(email: string | undefined): Promise<Bewerking[]> {
+  if (!email) return [];
+  const { data, error } = await adminClient()
+    .from("handout_sectie_versies")
+    .select("type_sleutel, op")
+    .eq("gemaakt_door", email)
+    .order("op", { ascending: false })
+    .limit(60);
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as { type_sleutel: string; op: string }[]).map((r) => ({
+    soort: "handout",
+    id: r.type_sleutel,
+    op: r.op,
+  }));
+}
+
 /** Titels van de kandidaten; wat niet (meer) bestaat, staat er niet in. */
 async function haalTitels(kandidaten: readonly VerderKandidaat[]): Promise<Map<string, string>> {
   const ids = (soort: VerderSoort) => kandidaten.filter((k) => k.soort === soort).map((k) => k.id);
@@ -63,6 +80,15 @@ async function haalTitels(kandidaten: readonly VerderKandidaat[]): Promise<Map<s
     vraag("pagina", "paginas", "titel"),
     vraag("blog", "blog_berichten", "titel"),
     vraag("campagne", "nb_campagnes", "naam"),
+    (async () => {
+      const lijst = ids("handout");
+      if (!lijst.length) return [] as [string, string][];
+      const { data, error } = await db.from("adviestypes").select("sleutel, titel").in("sleutel", lijst);
+      if (error) throw new Error(error.message);
+      return ((data ?? []) as { sleutel: string; titel: string }[]).map(
+        (r) => [`handout:${r.sleutel}`, r.titel] as [string, string],
+      );
+    })(),
   ]);
   const titels = new Map(delen.flat());
   for (const id of ids("tekst")) {
@@ -74,7 +100,7 @@ async function haalTitels(kandidaten: readonly VerderKandidaat[]): Promise<Map<s
 
 /**
  * Blok "Verder waar je was" op het overzicht: de vijf dingen die deze beheerder het laatst bewerkte (pagina's,
- * blogberichten, teksten, nieuwsbrieven), met een link ernaartoe. Alleen wat de rol mag openen. Bij een fout of
+ * blogberichten, teksten, nieuwsbrieven, hand-outs), met een link ernaartoe. Alleen wat de rol mag openen. Bij een fout of
  * als er nog niets is: niets tonen.
  */
 export async function VerderWaarJeWas() {
@@ -83,8 +109,12 @@ export async function VerderWaarJeWas() {
 
   let lijst;
   try {
-    const [log, versies] = await Promise.all([uitLogboek(ik.user.id), uitVersies(ik.user.email)]);
-    const kandidaten = kiesKandidaten([...log, ...versies], (href) => magPad(ik.rol, href));
+    const [log, versies, handouts] = await Promise.all([
+      uitLogboek(ik.user.id),
+      uitVersies(ik.user.email),
+      uitHandouts(ik.user.email),
+    ]);
+    const kandidaten = kiesKandidaten([...log, ...versies, ...handouts], (href) => magPad(ik.rol, href));
     if (!kandidaten.length) return null;
     const titels = await haalTitels(kandidaten);
     lijst = maakVerderLijst(kandidaten, (soort, id) => titels.get(`${soort}:${id}`));

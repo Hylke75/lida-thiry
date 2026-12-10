@@ -1,5 +1,19 @@
 import path from "node:path";
 import { blokken, inlineDelen, zonderOpmaak, type Blok } from "./opmaak";
+import {
+  A4,
+  BREEDTE,
+  FIGUURKOLOM,
+  HALF,
+  LINKS,
+  PAGINA_INHOUD,
+  RECHTS,
+  REGEL,
+  TUSSEN,
+  blokkenHoogte,
+  linksAlsTekst,
+  tekstEnTips,
+} from "./ruimte";
 import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
 import type { ReactNode } from "react";
@@ -13,6 +27,9 @@ import {
   PDF_ADVIES_VOORPAGINA,
   type AdviesPdfTeksten,
 } from "@/lib/inhoud/groepen/pdf-advies";
+
+// Gedeeld met de schatting in de editor (ruimte.ts).
+export { tekstEnTips };
 
 interface PdfBeeld {
   /** Data-URI van het beeld. */
@@ -70,18 +87,6 @@ const kleur = {
 
 /** De voorpagina zonder titel (baan, logo en krullen), zoals in het origineel. */
 const VOORPAGINA = path.join(process.cwd(), "src", "lib", "pdf", "beelden", "advies-voorpagina.png");
-
-const A4 = { breedte: 595.28, hoogte: 841.89 };
-const LINKS = 56;
-const RECHTS = 56;
-/** Breedte van de inhoud. */
-const BREEDTE = A4.breedte - LINKS - RECHTS;
-/** Ruimte tussen twee kolommen of vakken naast elkaar. */
-const TUSSEN = 18;
-/** Halve breedte (twee vakken naast elkaar). */
-const HALF = (BREEDTE - TUSSEN) / 2;
-/** Linkerkolom op de figuurpagina (illustratie en kenmerken). */
-const FIGUURKOLOM = 150;
 
 const styles = StyleSheet.create({
   page: {
@@ -169,14 +174,6 @@ function TitelMetAccent({ tekst, style }: { tekst: string; style: Style }) {
   );
 }
 
-/** Links uit een beheerbare tekst als leesbare tekst: "[tekst](https://x.nl)" → "tekst (x.nl)". */
-function linksAlsTekst(tekst: string): string {
-  return tekst.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t: string, url: string) => {
-    const kaal = url.replace(/^(mailto:|tel:|https?:\/\/)/i, "").replace(/\/$/, "");
-    return kaal && kaal !== t.trim() ? `${t} (${kaal})` : t;
-  });
-}
-
 /**
  * Regel met opmaak als geneste Text-delen. In het advies staat **vet** onderstreept
  * (zoals "Met rechte pijp:" in Lida's adviezen); op de losse pagina's vet.
@@ -245,13 +242,6 @@ function OpmaakTekst({ tekst }: { tekst: string }) {
       ))}
     </>
   );
-}
-
-/** Een alinea die helemaal cursief is ("*Draag kousen …*"): een tip, links in roze. */
-function isTip(b: Blok): boolean {
-  if (b.type !== "para") return false;
-  const delen = inlineDelen(b.tekst);
-  return delen.length === 1 && delen[0].cursief;
 }
 
 const RIJ_TUSSEN = 12;
@@ -375,12 +365,6 @@ function FotoVak({
   );
 }
 
-/** Splitst een tekst in gewone blokken en tips (alinea's die helemaal cursief zijn). */
-export function tekstEnTips(tekst: string): { tekst: Blok[]; tips: Blok[] } {
-  const alles = blokken(linksAlsTekst(tekst));
-  return { tekst: alles.filter((b) => !isTip(b)), tips: alles.filter(isTip) };
-}
-
 /** Tekstvak: kop (optioneel), tekst, tips in een tipvak en eventuele beelden eronder. */
 function TekstVak({
   sectie,
@@ -406,23 +390,6 @@ function TekstVak({
       {(sectie.beelden?.length ?? 0) > 0 ? <FotoVak sectie={{ ...sectie, tekst: "" }} breedte={breedte} maxHoogte={180} /> : null}
     </View>
   );
-}
-
-/** Hoogte van de tekstruimte op een pagina (A4 min de marges boven en onder). */
-const PAGINA_INHOUD = A4.hoogte - 56 - 72;
-const REGEL = 12; // 10 pt × regelafstand 1,2
-/** Gemiddelde tekenbreedte (Arial 10 pt), aan de ruime kant. */
-const TEKEN = 5.1;
-
-/** Geschatte hoogte van tekstblokken in een vak van `breedte` punten breed. */
-function blokkenHoogte(items: Blok[], breedte: number): number {
-  return items.reduce((h, b) => {
-    const ruimte = b.type === "bullet" ? breedte - 18 : breedte;
-    const regels = zonderOpmaak(b.tekst)
-      .split("\n")
-      .reduce((n, r) => n + Math.max(1, Math.ceil((r.length * TEKEN) / ruimte)), 0);
-    return h + regels * REGEL + (b.type === "bullet" ? 1 : 6);
-  }, 0);
 }
 
 /** Geschatte hoogte van de paginatitel (met subtitel) en een tekstvak zonder kop. */
