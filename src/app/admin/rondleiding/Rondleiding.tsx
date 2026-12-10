@@ -1,20 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { markeerRondleidingGezien } from "../zoBegin.actie";
+import { rondleidingBekeken } from "./bekeken";
 import { DIAS, type DiaBeeld } from "./dias";
 
 /**
  * De rondleiding: een presentatie in dia's over hoe het beheer werkt. Bladeren
  * met de knoppen, de bolletjes of ← en →. "Presenteren" zet hem over het hele
  * scherm (handig op een groot scherm of beamer).
+ *
+ * Wie de laatste dia haalt (of de helft heeft gezien), krijgt in "Zo begin je" op het overzicht het vinkje
+ * "Rondleiding bekeken". `alGezien`: dat vinkje staat er al, dan hoeft er niets meer bewaard te worden.
  */
-export function Rondleiding({ toegestaan }: { toegestaan: readonly string[] }) {
+export function Rondleiding({ toegestaan, alGezien = false }: { toegestaan: readonly string[]; alGezien?: boolean }) {
   const [nr, setNr] = useState(0);
   const [vol, setVol] = useState(false);
   const vlak = useRef<HTMLDivElement>(null);
   const dia = DIAS[nr];
   const laatste = DIAS.length - 1;
+
+  // Bijhouden welke dia's op het scherm stonden; één keer melden dat de rondleiding bekeken is.
+  const gezien = useRef(new Set<number>());
+  const gemeld = useRef(alGezien);
+  const [, start] = useTransition();
+  useEffect(() => {
+    gezien.current.add(nr);
+    if (gemeld.current || !rondleidingBekeken(gezien.current, DIAS.length)) return;
+    gemeld.current = true;
+    start(() => markeerRondleidingGezien());
+  }, [nr]);
 
   const ga = useCallback((n: number) => setNr(Math.max(0, Math.min(laatste, n))), [laatste]);
 

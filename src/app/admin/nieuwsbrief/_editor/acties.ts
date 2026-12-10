@@ -14,6 +14,7 @@ import { doelgroepMetWachttijd, normaliseerAb } from "@/lib/nieuwsbrief/ab-test"
 import { AFBEELDING_MAX_BYTES, AFBEELDING_TYPES, BUCKET, LIMIETEN, type MailInhoud } from "./regels";
 import type { FormulierUitkomst } from "@/lib/uitkomst";
 import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
+import { logActie } from "@/lib/beheer-log";
 
 const tekst = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
@@ -44,7 +45,7 @@ export type OpslaanResultaat = FormulierUitkomst<{ bericht: string; inhoud: Mail
 
 /** Slaat naam, onderwerp, inhoud en doelgroep (of het moment, bij een automatische mail) op. */
 export async function slaMailOp(id: string, ruw: unknown): Promise<OpslaanResultaat> {
-  await vereisBeheerder("nieuwsbrief");
+  const ik = await vereisBeheerder("nieuwsbrief");
   if (!UUID_PATROON.test(id)) return { ok: false, fouten: ["Onbekende mail."] };
   const c = await haalCampagne(id);
   if (!c) return { ok: false, fouten: ["Deze mail bestaat niet meer."] };
@@ -102,6 +103,14 @@ export async function slaMailOp(id: string, ruw: unknown): Promise<OpslaanResult
     if (c.actief && !actief) bericht = "Opgeslagen. De automatische mail is uitgezet, omdat er nog iets ontbreekt.";
   }
 
+  // Ook voor "Verder waar je was" op het overzicht.
+  await logActie({
+    actie: "campagne.opslaan",
+    onderwerpSoort: "campagne",
+    onderwerpId: id,
+    omschrijving: `${c.soort === "campagne" ? "Campagne" : "Automatische mail"} ‘${inhoud.naam}’ opgeslagen`,
+    gebruiker: ik,
+  });
   revalidatePath("/admin/nieuwsbrief", "layout");
   return { ok: true, bericht, inhoud, problemen, actief };
 }

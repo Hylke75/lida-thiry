@@ -13,6 +13,9 @@ import { slaMailOp, stuurTest, telOntvangers } from "./acties";
 import { LIMIETEN, type MailInhoud, type TypeKeuze } from "./regels";
 import { invoerBreed, kaart, knop, knopSecundair, tekstZacht, toon } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { ConceptMelding } from "@/components/admin/editor/ConceptMelding";
+import { useConceptBewaren } from "@/components/admin/editor/useConceptBewaren";
+import { OPSLAAN_ATTRIBUUT } from "@/components/admin/sneltoetsen";
 
 /** Wat een zijpaneel (verzenden of aan/uit) van de editor moet weten. */
 export interface EditorStaat {
@@ -168,6 +171,7 @@ export function MailEditor({
   soort,
   beginInhoud,
   beginActief = false,
+  opgeslagenOp,
   alleenLezen,
   afzender,
   tags,
@@ -179,6 +183,8 @@ export function MailEditor({
   soort: "campagne" | "automatisch";
   beginInhoud: MailInhoud;
   beginActief?: boolean;
+  /** Wanneer de mail voor het laatst is opgeslagen (bijgewerkt_op), voor de reservekopie in de browser. */
+  opgeslagenOp: string | null;
   alleenLezen: boolean;
   afzender: { naam: string; adres: string | null };
   tags: string[];
@@ -187,6 +193,8 @@ export function MailEditor({
   zijpaneel?: (s: EditorStaat) => ReactNode;
 }) {
   const [inhoud, setInhoud] = useState<MailInhoud>(beginInhoud);
+  // De laatst opgeslagen versie: daarmee vergelijkt de reservekopie in de browser.
+  const [opgeslagen, setOpgeslagen] = useState<MailInhoud>(beginInhoud);
   const [gewijzigd, setGewijzigd] = useState(false);
   const [actief, setActief] = useState(beginActief);
   const [melding, setMelding] = useState<{ soort: "ok" | "fout"; tekst: string[] } | null>(null);
@@ -233,14 +241,27 @@ export function MailEditor({
     setMelding(null);
   };
 
+  // Reservekopie in de browser van wat nog niet is opgeslagen (voor als de browser vastloopt).
+  const concept = useConceptBewaren({
+    soort: "nieuwsbrief",
+    id,
+    waarden: inhoud,
+    gewijzigd: gewijzigd && !alleenLezen,
+    opgeslagen,
+    opgeslagenOp,
+    herstel: (w) => zet(w),
+  });
+
   const opslaan = () =>
     start(async () => {
       const r = await slaMailOp(id, inhoud);
       if (r.ok) {
         // Alleen overnemen wat de server heeft opgeschoond; ids blijven gelijk.
         setInhoud(r.inhoud);
+        setOpgeslagen(r.inhoud);
         setActief(r.actief);
         setGewijzigd(false);
+        concept.wis();
         setMelding({ soort: "ok", tekst: [r.bericht] });
         router.refresh();
       } else {
@@ -260,14 +281,18 @@ export function MailEditor({
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
       <div className="flex min-w-0 flex-col gap-6">
+        {!alleenLezen && <ConceptMelding concept={concept} />}
+
         {zijpaneel?.(staat)}
 
+        {/* Ctrl+S / ⌘S verstuurt dit formulier (zie Sneltoetsen in het beheer). */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             opslaan();
           }}
           className="flex min-w-0 flex-col gap-6"
+          {...(alleenLezen ? {} : { [OPSLAAN_ATTRIBUUT]: "", "data-gewijzigd": gewijzigd ? "ja" : "nee" })}
         >
           <fieldset disabled={alleenLezen} className="flex min-w-0 flex-col gap-6">
             {alleenLezen && (
@@ -421,8 +446,8 @@ export function MailEditor({
                   className={knop}
                   data-uitleg={
                     soort === "campagne"
-                      ? "Bewaart je wijzigingen. Er wordt nog niets verstuurd."
-                      : "Bewaart je wijzigingen. Staat de mail aan, dan krijgen nieuwe ontvangers deze versie."
+                      ? "Bewaart je wijzigingen. Er wordt nog niets verstuurd.\nSneltoets: Ctrl+S (op een Mac ⌘S)."
+                      : "Bewaart je wijzigingen. Staat de mail aan, dan krijgen nieuwe ontvangers deze versie.\nSneltoets: Ctrl+S (op een Mac ⌘S)."
                   }
                 >
                   {bezig ? "Bezig…" : "Opslaan"}

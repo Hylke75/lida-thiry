@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
+import { magPad } from "@/lib/rollen";
 import { markeer, MIN_ZOEKTERM, normaliseerZoekterm } from "@/lib/zoeken/regels";
 import { zoekOveral, type ZoekGroep } from "@/lib/zoeken/zoeken";
 import { AdminNav, Melding } from "../AdminNav";
@@ -86,10 +87,10 @@ export default async function ZoekPagina({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await vereisBeheerder("overzicht");
+  const ik = await vereisBeheerder("overzicht");
   const q = normaliseerZoekterm((await searchParams).q);
   const teKort = q.length > 0 && q.length < MIN_ZOEKTERM;
-  const { woorden, groepen } = q && !teKort ? await zoekOveral(q) : { woorden: [], groepen: [] };
+  const { woorden, groepen } = q && !teKort ? await zoekOveral(q, (pad) => magPad(ik.rol, pad)) : { woorden: [], groepen: [] };
   const totaal = groepen.reduce((n, g) => n + g.totaal, 0);
 
   return (
@@ -99,8 +100,8 @@ export default async function ZoekPagina({
         titel="Zoeken"
         beschrijving={
           <>
-            Zoekt in bestellingen, adresboek, berichten, afspraken, nieuwsbrief, pagina&apos;s, blog, kortingscodes en
-            media. Tip: druk op <kbd className="rounded border border-black/15 px-1 text-xs dark:border-white/20">/</kbd> of{" "}
+            Zoekt in bestellingen (ook op factuurnummer), cadeaubonnen, terugbetalingen, adresboek, berichten,
+            afspraken, reviews, nieuwsbrief, pagina&apos;s, blog, kortingscodes en media. Tip: druk op <kbd className="rounded border border-black/15 px-1 text-xs dark:border-white/20">/</kbd> of{" "}
             <kbd className="rounded border border-black/15 px-1 text-xs dark:border-white/20">Ctrl K</kbd> om vanaf elke
             beheerpagina te zoeken.
           </>
@@ -113,11 +114,11 @@ export default async function ZoekPagina({
           name="q"
           defaultValue={q}
           autoFocus={!q}
-          placeholder="Naam, e-mail, bestelnummer, code, titel…"
+          placeholder="Naam, e-mail, telefoon, bestel- of factuurnummer, code, titel…"
           aria-label="Zoekterm"
           className={`${invoer} flex-1`}
         />
-        <button className={knop}>
+        <button className={knop} data-uitleg="Zoekt overal tegelijk. Typ bijvoorbeeld een achternaam, e-mailadres of factuurnummer.">
           Zoeken
         </button>
       </form>

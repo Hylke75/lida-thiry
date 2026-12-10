@@ -265,6 +265,8 @@ export function CampagneEditor(props: {
   maxPerDag: number;
   standaardMoment: string;
   beginInhoud: MailInhoud;
+  /** Moment van de laatste keer opslaan (voor de reservekopie in de browser). */
+  opgeslagenOp: string | null;
   afzender: { naam: string; adres: string | null };
   tags: string[];
   typen: TypeKeuze[];
@@ -277,6 +279,7 @@ export function CampagneEditor(props: {
       id={props.id}
       soort="campagne"
       beginInhoud={props.beginInhoud}
+      opgeslagenOp={props.opgeslagenOp}
       alleenLezen={alleenLezen}
       afzender={props.afzender}
       tags={props.tags}

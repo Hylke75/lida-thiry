@@ -6,10 +6,18 @@ import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 import { BEELD_BUCKET, MAX_UPLOAD_BYTES, TOEGESTANE_TYPES } from "@/lib/beeldbank-regels";
-import { controleerMetadata } from "@/lib/beeldbank-beheer";
+import {
+  controleerMetadata,
+  leesBulkWijziging,
+  leesSelectie,
+  verwijderSamenvatting,
+  wijzigSamenvatting,
+} from "@/lib/beeldbank-beheer";
 import {
   bepaalOntbrekendeAfmetingen,
   maakUploadUrl,
+  meetVergrotingenNa,
+  verwijderBeelden,
   vergrootBeeld,
   vergrootTeKleineBeelden,
   verwerkUpload,
@@ -165,27 +173,54 @@ export async function verwijderBeeld(fd: FormData) {
   await vereisBeheerder("advies");
   const id = String(fd.get("id") ?? "");
   if (!UUID.test(id)) redirect("/admin/beeldbank");
-  const supabase = adminClient();
-
-  const { count } = await supabase
-    .from("sectie_beelden")
-    .select("beeld_id", { count: "exact", head: true })
-    .eq("beeld_id", id);
-  if ((count ?? 0) > 0) redirect(`/admin/beeldbank/${id}?fout=in-gebruik`);
-
-  const { data: b } = await supabase
-    .from("beelden")
-    .select("code, pad, thumb_pad, origineel_pad, vorige_pad")
-    .eq("id", id)
-    .maybeSingle();
-  if (!b) redirect("/admin/beeldbank");
-
-  const { error } = await supabase.from("beelden").delete().eq("id", id);
-  if (error) redirect(`/admin/beeldbank/${id}?fout=verwijderen`);
-
-  const paden = [b.pad, b.thumb_pad, b.origineel_pad, b.vorige_pad].filter((p): p is string => Boolean(p));
-  if (paden.length) await supabase.storage.from(BEELD_BUCKET).remove([...new Set(paden)]);
-
+  const u = await verwijderBeelden([id]);
+  if (u.inGebruik.length) redirect(`/admin/beeldbank/${id}?fout=in-gebruik`);
+  if (u.mislukt.length) redirect(`/admin/beeldbank/${id}?fout=verwijderen`);
   revalidatePath("/admin/beeldbank");
-  redirect(`/admin/beeldbank?verwijderd=${encodeURIComponent(b.code)}`);
+  redirect(u.verwijderd.length ? `/admin/beeldbank?verwijderd=${encodeURIComponent(u.verwijderd[0])}` : "/admin/beeldbank");
+}
+
+/** Meet de vergrotingsfactor na van beelden die vergroot zijn voordat die factor werd bewaard. */
+export async function meetVergrotingen() {
+  await vereisBeheerder("advies");
+  const { gemeten, onleesbaar, open } = await meetVergrotingenNa(40, 90_000);
+  revalidatePath("/admin/beeldbank");
+  const p = new URLSearchParams({ nagemeten: String(gemeten), nogtemeten: String(open) });
+  if (onleesbaar) p.set("nietgemeten", String(onleesbaar));
+  redirect(`/admin/beeldbank?${p.toString()}`);
+}
+
+export type BulkStatus = { ok: boolean; melding: string };
+
+/**
+ * Meerdere beelden tegelijk: weggooien (alleen wat nergens gebruikt wordt) of onderdeel/status aanpassen.
+ * `actie` is "verwijder" (de aangevinkte beelden), "verwijder-alle" (alle beelden van het filter "nergens
+ * gebruikt") of "wijzig".
+ */
+export async function bulkBeelden(_vorige: BulkStatus | null, fd: FormData): Promise<BulkStatus> {
+  await vereisBeheerder("advies");
+  const actie = String(fd.get("actie") ?? "");
+  const ids = leesSelectie(fd.getAll(actie === "verwijder-alle" ? "alleId" : "id"));
+  if (!ids.length) return { ok: false, melding: "Kies eerst een of meer beelden door het vakje aan te vinken." };
+
+  try {
+    if (actie === "verwijder" || actie === "verwijder-alle") {
+      const u = await verwijderBeelden(ids);
+      revalidatePath("/admin/beeldbank");
+      return { ok: u.mislukt.length === 0 && u.verwijderd.length > 0, melding: verwijderSamenvatting(u) };
+    }
+    if (actie === "wijzig") {
+      const wijziging = leesBulkWijziging(fd);
+      if (!Object.keys(wijziging).length) {
+        return { ok: false, melding: "Kies eerst een nieuw onderdeel of een nieuwe status." };
+      }
+      const { data, error } = await adminClient().from("beelden").update(wijziging).in("id", ids).select("id");
+      if (error) return { ok: false, melding: vriendelijkeFout("Aanpassen", error) };
+      revalidatePath("/admin/beeldbank");
+      return { ok: true, melding: wijzigSamenvatting(data?.length ?? 0, wijziging) };
+    }
+  } catch (e) {
+    return { ok: false, melding: vriendelijkeFout(actie === "wijzig" ? "Aanpassen" : "Weggooien", e) };
+  }
+  return { ok: false, melding: "Onbekende actie. Vernieuw de pagina en probeer het opnieuw." };
 }

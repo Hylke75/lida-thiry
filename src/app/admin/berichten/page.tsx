@@ -108,6 +108,7 @@ export default async function BerichtenPagina({
                   }`}
                 >
                   {t.aantal}
+                  <span className="sr-only"> {t.aantal === 1 ? "bericht" : "berichten"}</span>
                 </span>
               )}
             </Link>
@@ -174,8 +175,13 @@ export default async function BerichtenPagina({
                     </span>
                     {b.onderwerp && <span className={ongelezen ? "font-semibold" : ""}>{b.onderwerp}</span>}
                     <span className="truncate text-foreground/70">{voorproef(b.bericht)}</span>
+                    {/* Telefoon: datum en status onder de tekst, zodat naam en onderwerp de hele breedte krijgen. */}
+                    <span className="mt-1 flex flex-wrap items-center gap-2 sm:hidden">
+                      <span className="text-xs text-foreground/70">{datumTijd(b.aangemaakt_op)}</span>
+                      {filter.weergave === "inbox" && b.status !== "nieuw" && <BerichtStatusLabel status={b.status} />}
+                    </span>
                   </span>
-                  <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
                     <span className="text-xs text-foreground/70">{datumTijd(b.aangemaakt_op)}</span>
                     {filter.weergave === "inbox" && b.status !== "nieuw" && <BerichtStatusLabel status={b.status} />}
                   </span>

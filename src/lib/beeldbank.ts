@@ -11,11 +11,16 @@ import {
   IDEAAL_FORMAAT,
   STANDAARD_EISEN,
   isTeKlein,
+  isFactorTeMeten,
   isVergrotingTeruggezet,
+  factorNagemeten,
+  getoondeAfmetingen,
+  rondFactor,
   vergrotingDoel,
   type Eisen,
 } from "./beeldbank-regels";
 import { alles } from "./supabase/alles";
+import { bestandenVan, inStukken, verdeelVoorVerwijderen } from "./beeldbank-beheer";
 
 /** Thumbnail-hoogte voor beheer (2:3 -> 267 × 400). */
 const THUMB_HOOGTE = 400;
@@ -366,10 +371,9 @@ export async function vergrootBeeld(beeldId: string): Promise<VergrootUitkomst> 
     if (!blob) continue;
     const buf = Buffer.from(await blob.arrayBuffer());
     try {
-      const m = await sharp(buf).metadata();
-      if (!m.width || !m.height) continue;
-      const gedraaid = (m.orientation ?? 1) >= 5;
-      const kandidaat = gedraaid ? { breedte: m.height, hoogte: m.width } : { breedte: m.width, hoogte: m.height };
+      const kandidaat = getoondeAfmetingen(await sharp(buf).metadata());
+      if (!kandidaat) continue;
+      // Zelfde keuze als grootsteBron (en dus als factorNagemeten): meeste pixels, bij gelijkspel de eerste.
       if (!afm || kandidaat.breedte * kandidaat.hoogte > afm.breedte * afm.hoogte) {
         invoer = buf;
         afm = kandidaat;
@@ -447,7 +451,7 @@ export async function vergrootBeeld(beeldId: string): Promise<VergrootUitkomst> 
       breedte: pdfVersie.info.width,
       hoogte: pdfVersie.info.height,
       // Bewaard zodat het beheer sterk vergrote (mogelijk wazige) beelden kan aanwijzen.
-      vergroot_factor: Math.round(doel.factor * 1000) / 1000,
+      vergroot_factor: rondFactor(doel.factor),
     })
     .eq("id", b.id)
     .eq("pad", b.pad)
@@ -515,4 +519,122 @@ export async function vergrootTeKleineBeelden(
     );
   }
   return { vergroot, mislukt, open: teKlein.length - vergroot };
+}
+
+/** Breedte en hoogte (zoals getoond) van een bestand in de beeldbank; null als het ontbreekt of onleesbaar is. */
+async function getoondeAfmetingenVan(pad: string | null): Promise<{ breedte: number; hoogte: number } | null> {
+  if (!pad) return null;
+  const { data } = await adminClient().storage.from(BEELD_BUCKET).download(pad);
+  if (!data) return null;
+  try {
+    // Alleen de kop van het bestand lezen (metadata); er wordt niets omgerekend.
+    return getoondeAfmetingen(await sharp(Buffer.from(await data.arrayBuffer())).metadata());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Meet achteraf de vergrotingsfactor na van beelden die automatisch zijn vergroot vóór de kolom vergroot_factor
+ * bestond. Per beeld: de versie van vóór de vergroting (vorige_pad) en het origineel lezen, en daaruit de factor
+ * berekenen zoals vergrootBeeld dat doet. Werkt in kleine groepen en stopt na `aantal` beelden of na `maxMs`
+ * milliseconden. Idempotent: alleen beelden zonder factor, en alleen zolang het huidige bestand die vergroting
+ * nog is. Is de oude versie onleesbaar, dan schuift het beeld achteraan de rij (de volgende keer de andere eerst).
+ */
+export async function meetVergrotingenNa(
+  aantal = 40,
+  maxMs = 60_000,
+): Promise<{ gemeten: number; onleesbaar: number; open: number }> {
+  const start = Date.now();
+  const supabase = adminClient();
+  const open = () =>
+    supabase
+      .from("beelden")
+      .select("id", { count: "exact", head: true })
+      .like("pad", "%-vergroot.jpg")
+      .is("vergroot_factor", null)
+      .not("vorige_pad", "is", null);
+  const { data, error } = await supabase
+    .from("beelden")
+    .select("id, pad, vorige_pad, origineel_pad, min_breedte, min_hoogte, vergroot_factor")
+    .like("pad", "%-vergroot.jpg")
+    .is("vergroot_factor", null)
+    .not("vorige_pad", "is", null)
+    .order("bijgewerkt_op", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(aantal);
+  if (error) throw new Error(`beelden lezen: ${error.message}`);
+  const rijen = (data ?? []).filter(isFactorTeMeten);
+
+  let gemeten = 0;
+  let onleesbaar = 0;
+  for (let i = 0; i < rijen.length && Date.now() - start < maxMs; i += 5) {
+    await Promise.all(
+      rijen.slice(i, i + 5).map(async (r) => {
+        const vorige = await getoondeAfmetingenVan(r.vorige_pad);
+        if (!vorige) {
+          onleesbaar++;
+          await supabase.from("beelden").update({ bijgewerkt_op: new Date().toISOString() }).eq("id", r.id);
+          return;
+        }
+        // Het origineel telt mee als het groter is (vergrootBeeld vergroot vanuit de grootste bron).
+        const origineel = r.origineel_pad && r.origineel_pad !== r.vorige_pad
+          ? await getoondeAfmetingenVan(r.origineel_pad)
+          : null;
+        const factor = factorNagemeten([origineel, vorige], r);
+        if (factor == null) return;
+        const { data: bijgewerkt } = await supabase
+          .from("beelden")
+          .update({ vergroot_factor: factor })
+          .eq("id", r.id)
+          .eq("pad", r.pad)
+          .is("vergroot_factor", null)
+          .select("id");
+        if (bijgewerkt?.length) gemeten++;
+      }),
+    );
+  }
+  const { count } = await open();
+  return { gemeten, onleesbaar, open: count ?? 0 };
+}
+
+/**
+ * Gooit beelden weg die nergens gebruikt worden, inclusief hun bestanden (huidige versie, miniatuur, origineel
+ * en vorige versie). Een beeld dat in een hand-out staat of de foto van een lichaamstype is, blijft staan.
+ * Geeft de codes terug van wat weg is, wat bleef omdat het gebruikt wordt en wat niet lukte.
+ */
+export async function verwijderBeelden(
+  ids: string[],
+): Promise<{ verwijderd: string[]; inGebruik: string[]; mislukt: string[] }> {
+  const supabase = adminClient();
+  const uit = { verwijderd: [] as string[], inGebruik: [] as string[], mislukt: [] as string[] };
+  // In stukken: de id's gaan in de URL van het verzoek.
+  for (const stuk of inStukken([...new Set(ids)], 100)) {
+    const [{ data: rijen, error }, { data: inHandout }, { data: alsFoto }] = await Promise.all([
+      supabase.from("beelden").select("id, code, pad, thumb_pad, origineel_pad, vorige_pad").in("id", stuk),
+      supabase.from("sectie_beelden").select("beeld_id").in("beeld_id", stuk),
+      supabase.from("lichaamstypes").select("beeld_id").in("beeld_id", stuk),
+    ]);
+    if (error) throw new Error(`beelden lezen: ${error.message}`);
+    const gebruikt = new Set([...(inHandout ?? []), ...(alsFoto ?? [])].map((r) => r.beeld_id as string));
+    const { weg, blijft } = verdeelVoorVerwijderen(rijen ?? [], gebruikt);
+    uit.inGebruik.push(...blijft.map((r) => r.code));
+    if (!weg.length) continue;
+
+    const { data: verwijderd, error: fout } = await supabase
+      .from("beelden")
+      .delete()
+      .in("id", weg.map((r) => r.id))
+      .select("id");
+    if (fout) {
+      console.error("[beeldbank] verwijderen mislukt:", fout);
+      uit.mislukt.push(...weg.map((r) => r.code));
+      continue;
+    }
+    const echtWeg = new Set((verwijderd ?? []).map((r) => r.id as string));
+    const paden = bestandenVan(weg.filter((r) => echtWeg.has(r.id)));
+    if (paden.length) await supabase.storage.from(BEELD_BUCKET).remove(paden);
+    for (const r of weg) (echtWeg.has(r.id) ? uit.verwijderd : uit.mislukt).push(r.code);
+  }
+  return uit;
 }

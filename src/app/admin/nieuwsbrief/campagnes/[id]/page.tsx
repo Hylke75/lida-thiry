@@ -63,6 +63,7 @@ export default async function CampagnePagina({
         maxPerDag={context.maxPerDag}
         standaardMoment={standaardInplanmoment()}
         beginInhoud={alsInhoud(c)}
+        opgeslagenOp={c.bijgewerkt_op}
         afzender={context.afzender}
         tags={context.tags}
         typen={context.typen}

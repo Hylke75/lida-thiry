@@ -501,7 +501,10 @@ export default async function KortingscodesPage({
                       {c.aantal_gebruikt}
                       {c.max_gebruik !== null ? ` / ${c.max_gebruik}` : ""} gebruikt
                     </span>
-                    <span className={`${badge} ${toon[st.kleur]}`}>{st.label}</span>
+                    <span className={`${badge} ${toon[st.kleur]}`}>
+                      <span className="sr-only">Status: </span>
+                      {st.label}
+                    </span>
                     {magBeheren && (
                       <ActieFormulier
                         actie={verwijderCode}
@@ -514,6 +517,7 @@ export default async function KortingscodesPage({
                           data-uitleg="Gooit de code weg. Is hij al gebruikt, dan wordt hij alleen uitgezet."
                         >
                           Verwijderen
+                          <span className="sr-only"> (code {c.code})</span>
                         </button>
                       </ActieFormulier>
                     )}
@@ -530,6 +534,7 @@ export default async function KortingscodesPage({
                           }
                         >
                           {c.actief ? "Uitzetten" : "Weer aanzetten"}
+                          <span className="sr-only"> (code {c.code})</span>
                         </WachtKnop>
                       </form>
                     )}
@@ -538,6 +543,7 @@ export default async function KortingscodesPage({
                     <details className="basis-full">
                       <summary className={`w-fit cursor-pointer ${knopKlein}`} data-uitleg="Klik om deze code aan te passen.">
                         Wijzigen
+                        <span className="sr-only"> (code {c.code})</span>
                       </summary>
                       <ActieFormulier actie={wijzigCode} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <input type="hidden" name="id" value={c.id} />

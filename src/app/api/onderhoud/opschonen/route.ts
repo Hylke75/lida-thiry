@@ -12,7 +12,7 @@ import { registreerFout } from "@/lib/fouten/registreer";
 import { ruimLogboekOp } from "@/lib/beheer-log";
 import { herstelNaBetalingen } from "@/lib/bestelling-betaald";
 import { isGeldigeCron } from "@/lib/cron-auth";
-import { vergrootTeKleineBeelden } from "@/lib/beeldbank";
+import { meetVergrotingenNa, vergrootTeKleineBeelden } from "@/lib/beeldbank";
 
 const HERINNERING_NA_DAGEN = 3;
 
@@ -149,6 +149,13 @@ export async function GET(request: Request) {
     async () => (await vergrootTeKleineBeelden(25)).vergroot,
     null as number | null,
   );
+  // Oudere vergrotingen zonder bekende factor nameten (max. 40 per nacht en 60 seconden), zodat de beeldbank ook
+  // die als "sterk vergroot" kan aanwijzen.
+  const vergrotingNagemeten = await stap(
+    "Vergroting nameten",
+    async () => (await meetVergrotingenNa(40, 60_000)).gemeten,
+    null as number | null,
+  );
 
   const delen: string[] = [];
   if (mislukteStappen.length > 0) {
@@ -194,6 +201,7 @@ export async function GET(request: Request) {
     afspraak_herinneringen_verstuurd: afspraakHerinnering.verstuurd,
     logboek_opgeruimd: logboekOpgeruimd,
     beelden_vergroot: beeldenVergroot,
+    vergroting_nagemeten: vergrotingNagemeten,
   });
 }
 

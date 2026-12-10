@@ -5,6 +5,7 @@
 import {
   ADVIEZEN,
   NAAM_PATROON,
+  ONDERDELEN,
   isTeKlein,
 } from "./beeldbank-regels";
 import { CODE_PATROON } from "./lichaamstype-regels";
@@ -211,4 +212,91 @@ export function controleerMetadata(fd: FormData): { waarden: Metadata; fouten: s
     },
     fouten,
   };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Meerdere beelden tegelijk: selectie, wijzigen en weggooien.
+
+/** Hoeveel beelden er maximaal in één keer gewijzigd of weggegooid worden. */
+export const MAX_SELECTIE = 500;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Leest de gekozen beeld-id's uit het formulier: alleen geldige id's, zonder dubbele, hooguit MAX_SELECTIE. */
+export function leesSelectie(waarden: FormDataEntryValue[]): string[] {
+  const ids = waarden.filter((v): v is string => typeof v === "string" && UUID.test(v));
+  return [...new Set(ids)].slice(0, MAX_SELECTIE);
+}
+
+/** Knipt een lijst in stukken van hooguit `grootte`. */
+export function inStukken<T>(lijst: T[], grootte: number): T[][] {
+  const stukken: T[][] = [];
+  for (let i = 0; i < lijst.length; i += Math.max(1, grootte)) stukken.push(lijst.slice(i, i + Math.max(1, grootte)));
+  return stukken;
+}
+
+/** Splitst beelden in wat weg mag (nergens gebruikt) en wat moet blijven (`gebruikt` bevat de id's in gebruik). */
+export function verdeelVoorVerwijderen<T extends { id: string }>(rijen: T[], gebruikt: Set<string>) {
+  return { weg: rijen.filter((r) => !gebruikt.has(r.id)), blijft: rijen.filter((r) => gebruikt.has(r.id)) };
+}
+
+/** Alle bestanden van een of meer beelden (zonder lege en zonder dubbele), om uit de opslag te halen. */
+export function bestandenVan(
+  rijen: { pad: string | null; thumb_pad: string | null; origineel_pad: string | null; vorige_pad: string | null }[],
+): string[] {
+  const paden = rijen.flatMap((r) => [r.pad, r.thumb_pad, r.origineel_pad, r.vorige_pad]);
+  return [...new Set(paden.filter((p): p is string => Boolean(p)))];
+}
+
+/** Wat er bij meerdere beelden tegelijk verandert; alleen de velden die gekozen zijn. */
+export interface BulkWijziging {
+  onderdeel?: string | null;
+  status?: BeeldStatus;
+}
+
+/**
+ * Leest de keuzes voor "meerdere beelden tegelijk aanpassen". Leeg = niet veranderen; bij onderdeel betekent "-"
+ * "onderdeel weghalen". Onbekende waarden worden genegeerd.
+ */
+export function leesBulkWijziging(fd: FormData): BulkWijziging {
+  const w: BulkWijziging = {};
+  const onderdeel = String(fd.get("onderdeel") ?? "").trim();
+  if (onderdeel === "-") w.onderdeel = null;
+  else if ((ONDERDELEN as readonly string[]).includes(onderdeel)) w.onderdeel = onderdeel;
+  const status = String(fd.get("status") ?? "");
+  if ((STATUSSEN as readonly string[]).includes(status)) w.status = status as BeeldStatus;
+  return w;
+}
+
+function beelden(n: number): string {
+  return n === 1 ? "1 beeld" : `${n} beelden`;
+}
+
+/** Korte opsomming van codes: de eerste tien en "en n meer". */
+function codes(lijst: string[]): string {
+  const gesorteerd = [...lijst].sort(vergelijkCode);
+  return gesorteerd.length > 10
+    ? `${gesorteerd.slice(0, 10).join(", ")} en nog ${gesorteerd.length - 10}`
+    : gesorteerd.join(", ");
+}
+
+/** Eenvoudige samenvatting na het weggooien van meerdere beelden. */
+export function verwijderSamenvatting(u: { verwijderd: string[]; inGebruik: string[]; mislukt: string[] }): string {
+  const delen: string[] = [];
+  delen.push(u.verwijderd.length ? `${beelden(u.verwijderd.length)} weggegooid.` : "Er is niets weggegooid.");
+  if (u.inGebruik.length) {
+    delen.push(
+      `${beelden(u.inGebruik.length)} niet weggegooid, want ${u.inGebruik.length === 1 ? "het wordt" : "ze worden"} nog gebruikt in een hand-out of bij een lichaamstype: ${codes(u.inGebruik)}.`,
+    );
+  }
+  if (u.mislukt.length) delen.push(`Bij ${codes(u.mislukt)} lukte het niet. Probeer het nog een keer.`);
+  return delen.join(" ");
+}
+
+/** Eenvoudige samenvatting na het aanpassen van meerdere beelden. */
+export function wijzigSamenvatting(aantal: number, w: BulkWijziging, labels = STATUS_LABELS): string {
+  const wat: string[] = [];
+  if ("onderdeel" in w) wat.push(w.onderdeel ? `onderdeel ‘${w.onderdeel}’` : "geen onderdeel meer");
+  if (w.status) wat.push(`status ‘${labels[w.status]}’`);
+  return `${beelden(aantal)} aangepast: ${wat.join(" en ")}.`;
 }

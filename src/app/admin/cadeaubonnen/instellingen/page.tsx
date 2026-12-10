@@ -88,47 +88,65 @@ export default async function CadeaubonInstellingenPagina() {
         }
       />
       <ActieFormulier actie={slaOp} bewaakWijzigingen className={`${kaartVlak} flex flex-col gap-5`}>
-        <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium">
+        <div className="flex flex-col gap-1.5 text-sm">
+          <label htmlFor="cadeaubon-vaste-bedragen" className="font-medium">
             Vaste bedragen (euro){" "}
             <UitlegIcoon tekst="De bedragen waaruit kopers op de website kunnen kiezen. Ze kunnen ook zelf een bedrag typen." />
-          </span>
+          </label>
           <input
+            id="cadeaubon-vaste-bedragen"
+            aria-describedby="cadeaubon-vaste-bedragen-uitleg"
             name="vaste_bedragen"
             defaultValue={r.vasteBedragen.map(centNaarEuroInvoer).join("; ")}
             placeholder="20; 35; 50"
             className={invoerBreed}
           />
-          <span className={tekstUitleg}>
+          <span id="cadeaubon-vaste-bedragen-uitleg" className={tekstUitleg}>
             Gescheiden door een puntkomma of spatie, hooguit {g.vasteBedragen}. Bedragen vanaf de prijs van de test vallen weg;
             de prijs zelf en ‘Ander bedrag’ staan er altijd bij. Standaard: {d.vasteBedragen.map(centNaarEuroInvoer).join("; ")}.
           </span>
-        </label>
+        </div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium">
+          <div className="flex flex-col gap-1.5 text-sm">
+            <label htmlFor="cadeaubon-min" className="font-medium">
               Minimaal bedrag (euro) <UitlegIcoon tekst="Een cadeaubon kan niet goedkoper zijn dan dit." />
-            </span>
-            <input name="min" inputMode="decimal" defaultValue={centNaarEuroInvoer(r.minCent)} className={`${invoer} max-w-40`} />
-            <span className={tekstUitleg}>
+            </label>
+            <input
+              id="cadeaubon-min"
+              aria-describedby="cadeaubon-min-uitleg"
+              name="min"
+              inputMode="decimal"
+              defaultValue={centNaarEuroInvoer(r.minCent)}
+              className={`${invoer} max-w-40`}
+            />
+            <span id="cadeaubon-min-uitleg" className={tekstUitleg}>
               Tussen {formatteerBedrag(g.bedragCent.min)} en {formatteerBedrag(g.bedragCent.max)}. Standaard{" "}
               {formatteerBedrag(d.minCent)}.
             </span>
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium">
+          </div>
+          <div className="flex flex-col gap-1.5 text-sm">
+            <label htmlFor="cadeaubon-max" className="font-medium">
               Maximaal bedrag (euro) <UitlegIcoon tekst="Een cadeaubon kan niet duurder zijn dan dit, en nooit duurder dan de test." />
-            </span>
-            <input name="max" inputMode="decimal" defaultValue={centNaarEuroInvoer(r.maxCent)} className={`${invoer} max-w-40`} />
-            <span className={tekstUitleg}>
+            </label>
+            <input
+              id="cadeaubon-max"
+              aria-describedby="cadeaubon-max-uitleg"
+              name="max"
+              inputMode="decimal"
+              defaultValue={centNaarEuroInvoer(r.maxCent)}
+              className={`${invoer} max-w-40`}
+            />
+            <span id="cadeaubon-max-uitleg" className={tekstUitleg}>
               Bovengrens; het werkelijke maximum is altijd de prijs van de test. Standaard {formatteerBedrag(d.maxCent)}.
             </span>
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium">
+          </div>
+          <div className="flex flex-col gap-1.5 text-sm">
+            <label htmlFor="cadeaubon-geldig-maanden" className="font-medium">
               Geldigheid (maanden) <UitlegIcoon tekst="Zo lang kan de ontvanger de cadeaubon gebruiken. Oude bonnen veranderen niet." />
-            </span>
+            </label>
             <input
+              id="cadeaubon-geldig-maanden"
+              aria-describedby="cadeaubon-geldig-maanden-uitleg"
               name="geldig_maanden"
               type="number"
               min={g.geldigMaanden.min}
@@ -136,16 +154,18 @@ export default async function CadeaubonInstellingenPagina() {
               defaultValue={r.geldigMaanden}
               className={`${invoer} max-w-40`}
             />
-            <span className={tekstUitleg}>
+            <span id="cadeaubon-geldig-maanden-uitleg" className={tekstUitleg}>
               Na betaling, of na de geplande verzenddatum. Geldt voor nieuwe bonnen. Standaard {d.geldigMaanden}.
             </span>
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium">
+          </div>
+          <div className="flex flex-col gap-1.5 text-sm">
+            <label htmlFor="cadeaubon-max-vooruit-dagen" className="font-medium">
               Maximaal vooruit plannen (dagen){" "}
               <UitlegIcoon tekst="Een koper kan de bon later laten versturen, bijvoorbeeld op een verjaardag. Dit is hoe ver vooruit." />
-            </span>
+            </label>
             <input
+              id="cadeaubon-max-vooruit-dagen"
+              aria-describedby="cadeaubon-max-vooruit-dagen-uitleg"
               name="max_vooruit_dagen"
               type="number"
               min={g.maxVooruitDagen.min}
@@ -153,10 +173,10 @@ export default async function CadeaubonInstellingenPagina() {
               defaultValue={r.maxVooruitDagen}
               className={`${invoer} max-w-40`}
             />
-            <span className={tekstUitleg}>
+            <span id="cadeaubon-max-vooruit-dagen-uitleg" className={tekstUitleg}>
               Zo ver vooruit kan een koper de bon naar de ontvanger laten sturen. Standaard {d.maxVooruitDagen} (een half jaar).
             </span>
-          </label>
+          </div>
         </div>
         <div>
           <button className={knop} data-uitleg="Bewaart de instellingen. Kopers zien de nieuwe bedragen meteen op de website.">

@@ -201,7 +201,10 @@ export default async function CadeaubonnenPage({
                       ) : null}
                     </span>
                   </div>
-                  <span className={`${badge} ${st.klasse}`}>{st.label}</span>
+                  <span className={`${badge} ${st.klasse}`}>
+                    <span className="sr-only">Status: </span>
+                    {st.label}
+                  </span>
                 </div>
 
                 {betaald && (
@@ -239,6 +242,7 @@ export default async function CadeaubonnenPage({
                         data-uitleg="Open deze bon: namen verbeteren, code aan- of uitzetten of geld teruggeven."
                       >
                         Beheren
+                        <span className="sr-only"> (bon van {b.koper_naam})</span>
                       </Link>
                       <form action={verstuurOpnieuw}>
                         <input type="hidden" name="id" value={b.id} />
@@ -257,6 +261,7 @@ export default async function CadeaubonnenPage({
                           }
                         >
                           {b.status === "verzonden" ? "Bon opnieuw versturen" : "Bon nu versturen"}
+                          <span className="sr-only"> (bon van {b.koper_naam})</span>
                         </WachtKnop>
                       </form>
                       {b.bezorging === "ontvanger" && (
@@ -269,6 +274,7 @@ export default async function CadeaubonnenPage({
                             data-uitleg="De koper krijgt zelf ook de cadeaubon per mail. De ontvanger krijgt niets."
                           >
                             Kopie naar koper
+                            <span className="sr-only"> ({b.koper_naam})</span>
                           </WachtKnop>
                         </form>
                       )}

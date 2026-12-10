@@ -108,6 +108,8 @@ export function AutomatischEditor(props: {
   id: string;
   actief: boolean;
   beginInhoud: MailInhoud;
+  /** Moment van de laatste keer opslaan (voor de reservekopie in de browser). */
+  opgeslagenOp: string | null;
   afzender: { naam: string; adres: string | null };
   testAdres: string;
 }) {
@@ -117,6 +119,7 @@ export function AutomatischEditor(props: {
       soort="automatisch"
       beginInhoud={props.beginInhoud}
       beginActief={props.actief}
+      opgeslagenOp={props.opgeslagenOp}
       alleenLezen={false}
       afzender={props.afzender}
       tags={[]}
