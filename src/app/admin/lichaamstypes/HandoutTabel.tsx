@@ -2,8 +2,8 @@ import Link from "next/link";
 import { knopKlein, tekstZacht } from "@/components/admin/stijl";
 
 /** Rijen en kolommen van de 12 categorieën: categorie = rij × 4 + kolom + 1. */
-export const LENGTES = ["Korte lengte", "Gemiddelde lengte", "Lange lengte"] as const;
-export const POSTUREN = ["Tenger", "Gemiddelde maat", "Volle maat", "Plus size"] as const;
+const LENGTES = ["Korte lengte", "Gemiddelde lengte", "Lange lengte"] as const;
+const POSTUREN = ["Tenger", "Gemiddelde maat", "Volle maat", "Plus size"] as const;
 
 /** Rij (lengte) en kolom (postuur) van een categorie 1–12. */
 export function plekVanCategorie(categorie: number): { rij: number; kolom: number } {

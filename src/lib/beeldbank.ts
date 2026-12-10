@@ -11,6 +11,7 @@ import {
   IDEAAL_FORMAAT,
   STANDAARD_EISEN,
   isTeKlein,
+  isVergrotingTeruggezet,
   vergrotingDoel,
   type Eisen,
 } from "./beeldbank-regels";
@@ -433,7 +434,9 @@ export async function vergrootBeeld(beeldId: string): Promise<VergrootUitkomst> 
     return { ok: false, fout: "Opslaan van de vergrote versie mislukte." };
   }
 
-  const { error } = await supabase
+  // Alleen bijwerken als het beeld intussen niet is vervangen (upload, terugzetten of een
+  // gelijktijdige vergroting); anders zou die nieuwere versie stilletjes overschreven worden.
+  const { data: bijgewerkt, error } = await supabase
     .from("beelden")
     .update({
       pad,
@@ -442,10 +445,12 @@ export async function vergrootBeeld(beeldId: string): Promise<VergrootUitkomst> 
       breedte: pdfVersie.info.width,
       hoogte: pdfVersie.info.height,
     })
-    .eq("id", b.id);
-  if (error) {
+    .eq("id", b.id)
+    .eq("pad", b.pad)
+    .select("id");
+  if (error || !bijgewerkt?.length) {
     await opslag.remove([pad, thumbPad]);
-    return { ok: false, fout: "Bijwerken van het beeld mislukte." };
+    return { ok: false, fout: error ? "Bijwerken van het beeld mislukte." : "Het beeld is intussen gewijzigd." };
   }
 
   // Opruimen wat nergens meer naar verwijst: de oude miniatuur en de versie van vóór de vorige.
@@ -473,16 +478,19 @@ export async function vergrootTeKleineBeelden(
     hoogte: number | null;
     min_breedte: number | null;
     min_hoogte: number | null;
+    pad: string;
+    vorige_pad: string | null;
   }>((van, tot) =>
     supabase
       .from("beelden")
-      .select("id, code, breedte, hoogte, min_breedte, min_hoogte")
+      .select("id, code, breedte, hoogte, min_breedte, min_hoogte, pad, vorige_pad")
       // Langst niet bijgewerkt eerst: een beeld dat mislukt schuift achteraan (zie hieronder).
       .order("bijgewerkt_op", { ascending: true })
       .order("id", { ascending: true })
       .range(van, tot),
   );
-  const teKlein = rijen.filter((r) => isTeKlein(r));
+  // Een vergroting die met "Vorige versie terugzetten" ongedaan is gemaakt, niet opnieuw vergroten.
+  const teKlein = rijen.filter((r) => isTeKlein(r) && !isVergrotingTeruggezet(r));
   const nu = teKlein.slice(0, aantal);
   let vergroot = 0;
   const mislukt: string[] = [];

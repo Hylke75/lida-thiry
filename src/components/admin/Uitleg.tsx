@@ -11,18 +11,22 @@ import type { Kant } from "./uitleg-plek";
  * `<span>Titel <UitlegIcoon tekst="De kop bovenaan de pagina." /></span>`
  */
 export function UitlegIcoon({ tekst, kant, className }: { tekst: string; kant?: Kant; className?: string }) {
+  // Bewust een <span> en geen <button>: een <button> is "labelable", dus in een <label> zonder
+  // htmlFor (<label>Naam <UitlegIcoon/> <input/></label>) werd het vraagteken het veld van het label:
+  // een klik op de veldnaam kiest dan niet meer het invoerveld en dat veld verliest zijn naam.
+  // UitlegBel regelt klik (en Enter/spatie) en voorkomt dat een klik hierop het veld kiest.
   return (
-    <button
-      type="button"
+    <span
+      role="button"
+      tabIndex={0}
       data-uitleg={tekst}
       data-uitleg-kant={kant}
       data-uitleg-klik=""
       aria-label={`Uitleg: ${tekst}`}
-      // Een klik op het vraagteken in een <label> mag het veld niet kiezen of een formulier versturen.
       className={`ml-1 inline-flex size-[18px] shrink-0 cursor-help items-center justify-center rounded-full border border-current align-[-3px] font-sans text-[11px] font-bold leading-none text-foreground/55 hover:bg-accent hover:text-background focus-visible:bg-accent focus-visible:text-background ${className ?? ""}`}
     >
       ?
-    </button>
+    </span>
   );
 }
 

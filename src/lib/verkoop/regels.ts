@@ -22,8 +22,6 @@ export const VERKOOP_STANDAARD = {
   testlink_zichtbaar_uren: String(TESTLINK_ZICHTBAAR_UREN),
 } as const;
 
-export type VerkoopSleutel = keyof typeof VERKOOP_STANDAARD;
-
 /** Heel getal uit een instelling, begrensd; leeg of ongeldig = de standaard. */
 function leesGeheelGetal(waarde: string | null | undefined, standaard: number, min: number, max: number): number {
   const t = (waarde ?? "").trim();
@@ -136,7 +134,7 @@ export function terugbetaalOmschrijving(nummer: string | null, reden: string | n
 
 // Handmatige bestelling ------------------------------------------------------------
 
-export type HandmatigeSoort = "gratis" | "overboeking";
+type HandmatigeSoort = "gratis" | "overboeking";
 
 export interface HandmatigeBestelling {
   klantnaam: string;

@@ -4,6 +4,7 @@ import {
   STANDAARD_EISEN,
   isTeKlein,
   isVergroot,
+  isVergrotingTeruggezet,
   vergrotingDoel,
   naamSuggestie,
   slug,
@@ -95,5 +96,12 @@ describe("te kleine beelden vergroten", () => {
     expect(isVergroot("beeldbank/B0003/1765000000000-vergroot.jpg")).toBe(true);
     expect(isVergroot("beeldbank/B0003/import.jpg")).toBe(false);
     expect(isVergroot(null)).toBe(false);
+  });
+
+  it("herkent een teruggezette vergroting (niet automatisch opnieuw vergroten)", () => {
+    const vergroot = "beeldbank/B0003/1765000000000-vergroot.jpg";
+    expect(isVergrotingTeruggezet({ pad: "beeldbank/B0003/import.jpg", vorige_pad: vergroot })).toBe(true);
+    expect(isVergrotingTeruggezet({ pad: vergroot, vorige_pad: "beeldbank/B0003/import.jpg" })).toBe(false);
+    expect(isVergrotingTeruggezet({ pad: "beeldbank/B0003/import.jpg", vorige_pad: null })).toBe(false);
   });
 });

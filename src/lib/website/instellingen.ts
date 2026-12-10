@@ -28,7 +28,7 @@ export const BEDRIJF_TYPES = [
   { waarde: "HealthAndBeautyBusiness", label: "Schoonheid en verzorging" },
   { waarde: "Organization", label: "Organisatie (zonder vestiging)" },
 ] as const;
-export type BedrijfType = (typeof BEDRIJF_TYPES)[number]["waarde"];
+type BedrijfType = (typeof BEDRIJF_TYPES)[number]["waarde"];
 
 function isBedrijfType(w: unknown): w is BedrijfType {
   return BEDRIJF_TYPES.some((t) => t.waarde === w);

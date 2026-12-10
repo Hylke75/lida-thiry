@@ -6,7 +6,7 @@ import { Teller, Veld } from "./onderdelen";
 import { googleAdres, kortAf } from "./regels";
 
 /** Zo ongeveer toont Google het bericht of de pagina in de zoekresultaten. */
-export function GoogleVoorbeeld({ titel, url, omschrijving }: { titel: string; url: string; omschrijving: string }) {
+function GoogleVoorbeeld({ titel, url, omschrijving }: { titel: string; url: string; omschrijving: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-black/10 bg-white p-4 font-sans dark:border-white/15">
       <p className="truncate text-xs text-[#4d5156]">{googleAdres(url)}</p>

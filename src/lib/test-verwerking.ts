@@ -18,7 +18,7 @@ import { bepaalSilhouetLida } from "@/rekenkern/lida-model";
 import { REKENMODEL_FFIT, type Rekenmodel, type RekenmodelInstelling } from "./rekenmodel";
 
 /** De extra gegevens voor Lida's rekenmethode (alleen gevraagd als die aan staat). */
-export interface Proporties {
+interface Proporties {
   /** Schouderbreedte in cm, op de rug van schouderpunt tot schouderpunt. */
   schouderbreedte: number | null;
   breedste_punt: BreedstePunt | null;

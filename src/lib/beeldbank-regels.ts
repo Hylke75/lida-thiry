@@ -168,3 +168,12 @@ export function vergrotingDoel(
 export function isVergroot(pad: string | null | undefined): boolean {
   return /-vergroot\.jpg$/.test(pad ?? "");
 }
+
+/**
+ * Is een automatische vergroting met "Vorige versie terugzetten" ongedaan gemaakt?
+ * Dan is de vergrote versie de vorige versie en de huidige niet vergroot. Zo'n beeld
+ * slaat het automatisch vergroten over, anders zou het onderhoud het elke nacht opnieuw doen.
+ */
+export function isVergrotingTeruggezet(b: { pad: string | null; vorige_pad: string | null }): boolean {
+  return isVergroot(b.vorige_pad) && !isVergroot(b.pad);
+}
