@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
@@ -6,8 +7,11 @@ import { adminClient } from "@/lib/supabase/admin";
 import { AdminNav } from "./AdminNav";
 import { Dashboard } from "./Dashboard";
 import { Livegang } from "./Livegang";
+import { TeDoen } from "./TeDoen";
 import { Welkom } from "./Welkom";
 import { ORDER_RIJ_KOLOMMEN, OrderRij, type OrderRijGegevens } from "./bestellingen/OrderRij";
+
+export const metadata: Metadata = { title: "Overzicht · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +43,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 p-6 sm:p-8">
       <AdminNav actief="/admin" />
 
-      <Welkom />
+      <Welkom>
+        <TeDoen />
+      </Welkom>
 
       <Livegang />
 
@@ -53,7 +59,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </Link>
         </div>
         {recent.length === 0 ? (
-          <p className="text-sm text-foreground/70">Nog geen bestellingen.</p>
+          <p className="text-sm text-foreground/70">
+            Nog geen bestellingen. Zodra iemand op de website een advies koopt, zie je dat hier.
+          </p>
         ) : (
           <div className="flex flex-col gap-2">
             {recent.map((o) => (

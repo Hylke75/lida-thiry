@@ -19,6 +19,7 @@ import { logActie } from "@/lib/beheer-log";
 import { haalAdviesInhoud, haalLichaamstypes } from "@/lib/lichaamstypes";
 import { EXTRA_FIGUURTYPES_SLEUTEL, extraTypeFouten } from "@/lib/extra-figuurtypes";
 import { EXTRA_FIGUURTYPES } from "@/rekenkern/config/verfijning";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 export interface Status {
   ok: boolean;
@@ -68,7 +69,7 @@ export async function slaLichaamstypeOp(_vorige: Status | null, fd: FormData): P
   if (fouten.length) return fout(fouten.join(" "));
 
   const { error } = await supabase.from("lichaamstypes").update({ ...t, code: undefined }).eq("code", code);
-  if (error) return fout(`Opslaan mislukte: ${error.message}`);
+  if (error) return fout(vriendelijkeFout("Opslaan", error));
   // Titels van de adviestypes laten meelopen met de naam.
   await werkTitelsBij(code, t.naam!);
   ververs();
@@ -125,7 +126,7 @@ export async function maakLichaamstype(_vorige: Status | null, fd: FormData): Pr
   if (!t.volgorde) t.volgorde = Math.max(0, ...(bestaand ?? []).map((b) => b.volgorde as number)) + 1;
 
   const { error } = await supabase.from("lichaamstypes").insert(t);
-  if (error) return fout(`Aanmaken mislukte: ${error.message}`);
+  if (error) return fout(vriendelijkeFout("Aanmaken", error));
 
   // Labels (lengte/maat) per categorie overnemen van een bestaand adviestype.
   const { data: labels } = await supabase.from("adviestypes").select("categorie, lengte_label, maat_label");
@@ -142,7 +143,7 @@ export async function maakLichaamstype(_vorige: Status | null, fd: FormData): Pr
   );
   if (e2) {
     await supabase.from("lichaamstypes").delete().eq("code", t.code!);
-    return fout(`De adviestypes konden niet worden aangemaakt: ${e2.message}`);
+    return fout(vriendelijkeFout("De hand-outs voor dit type aanmaken", e2));
   }
 
   const bron = tekst(fd, "bron_code");
@@ -201,7 +202,7 @@ export async function slaToewijzingOp(_vorige: Status | null, fd: FormData): Pro
   const { error } = await supabase
     .from("ffit_toewijzing")
     .upsert(rijen.map((r) => ({ ...r, bijgewerkt_op: new Date().toISOString() })));
-  if (error) return fout(`Opslaan mislukte: ${error.message}`);
+  if (error) return fout(vriendelijkeFout("Opslaan", error));
   ververs();
   return ok("De koppeling is opgeslagen. Nieuwe tests gebruiken deze indeling direct.");
 }
@@ -221,7 +222,7 @@ export async function slaExtraFiguurtypesOp(_vorige: Status | null, fd: FormData
     omschrijving: "Extra figuurtypes I en O in de berekening: aan of uit (standaard uit). VOORLOPIG.",
     bijgewerkt_op: new Date().toISOString(),
   });
-  if (error) return fout(`Opslaan mislukte: ${error.message}`);
+  if (error) return fout(vriendelijkeFout("Opslaan", error));
   await logActie({
     actie: "instellingen.wijzigen",
     onderwerpSoort: "instellingen",
@@ -277,9 +278,9 @@ export async function verwijderLichaamstype(_vorige: Status | null, fd: FormData
     );
   }
   const { error: e1 } = await supabase.from("adviestypes").delete().eq("letter", code);
-  if (e1) return fout(`Verwijderen mislukte: ${e1.message}`);
+  if (e1) return fout(vriendelijkeFout("Verwijderen", e1));
   const { error: e2 } = await supabase.from("lichaamstypes").delete().eq("code", code);
-  if (e2) return fout(`Verwijderen mislukte: ${e2.message}`);
+  if (e2) return fout(vriendelijkeFout("Verwijderen", e2));
   ververs();
   redirect("/admin/lichaamstypes?verwijderd=" + encodeURIComponent(code));
 }

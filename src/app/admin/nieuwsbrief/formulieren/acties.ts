@@ -8,6 +8,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
 import { registreerSlugWijziging } from "@/lib/doorverwijzingen/beheer";
 import { FORMULIER_VELDEN, kopieSlug, valideerFormulier, type Formulier } from "@/lib/nieuwsbrief/formulierregels";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 const PAD = "/admin/nieuwsbrief/formulieren";
 
@@ -61,7 +62,7 @@ export async function bewaarFormulier(_vorige: BewaarStaat, fd: FormData): Promi
     if (!oud) return { fouten: ["Dit formulier bestaat niet (meer)."] };
     oudeSlug = oud.slug as string;
     const { error } = await supabase.from("nb_formulieren").update(v.waarden).eq("id", id);
-    if (error) return { fouten: [error.code === "23505" ? "Deze slug is al in gebruik." : `Opslaan mislukt: ${error.message}`] };
+    if (error) return { fouten: [error.code === "23505" ? "Dit webadres (slug) is al in gebruik. Kies een ander." : vriendelijkeFout("Opslaan", error)] };
     // Stond de eigen pagina online, dan verwijst het oude adres voortaan naar het nieuwe.
     if (oud.eigen_pagina && oud.actief && v.waarden.eigen_pagina && v.waarden.actief && oudeSlug !== v.waarden.slug) {
       await registreerSlugWijziging(`/nieuwsbrief/${oudeSlug}`, `/nieuwsbrief/${v.waarden.slug}`);
@@ -69,7 +70,7 @@ export async function bewaarFormulier(_vorige: BewaarStaat, fd: FormData): Promi
   } else {
     const { data, error } = await supabase.from("nb_formulieren").insert(v.waarden).select("id").single();
     if (error || !data) {
-      return { fouten: [error?.code === "23505" ? "Deze slug is al in gebruik." : `Aanmaken mislukt: ${error?.message ?? "onbekende fout"}`] };
+      return { fouten: [error?.code === "23505" ? "Dit webadres (slug) is al in gebruik. Kies een ander." : `Aanmaken mislukt: ${error?.message ?? "onbekende fout"}`] };
     }
     nieuwId = data.id as string;
   }
@@ -115,7 +116,7 @@ export async function verwijderFormulier(fd: FormData): Promise<void> {
   await vereisBeheerder("nieuwsbrief");
   const id = formulierId(fd);
   const { data, error } = await adminClient().from("nb_formulieren").delete().eq("id", id).select("slug, naam");
-  if (error) melding(`${PAD}/${id}`, `Verwijderen mislukt: ${error.message}`, "fout");
+  if (error) melding(`${PAD}/${id}`, vriendelijkeFout("Verwijderen", error), "fout");
   const weg = (data ?? [])[0] as { slug: string; naam: string } | undefined;
   ververs(weg?.slug);
   melding(
@@ -133,7 +134,7 @@ export async function zetFormulierActief(fd: FormData): Promise<void> {
   const actief = fd.get("actief") === "true";
   const terug = fd.get("terug") === "lijst" ? PAD : `${PAD}/${id}`;
   const { data, error } = await adminClient().from("nb_formulieren").update({ actief }).eq("id", id).select("slug");
-  if (error) melding(terug, `Wijzigen mislukt: ${error.message}`, "fout");
+  if (error) melding(terug, vriendelijkeFout("Wijzigen", error), "fout");
   ververs((data ?? [])[0]?.slug as string | undefined);
   melding(terug, actief ? "Formulier staat aan." : "Formulier staat uit: het verschijnt niet meer op de website.");
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
@@ -14,6 +15,10 @@ import { VerwijderKnop } from "../_editor/VerwijderKnop";
 import { kaart, knop, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+
+export const metadata: Metadata = { title: "Campagnes · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -65,16 +70,20 @@ export default async function CampagnesPagina({ searchParams }: { searchParams: 
         beschrijving="Nieuwsbrieven die je eenmalig naar (een deel van) je contacten stuurt."
         acties={
           <form action={nieuweCampagne}>
-            <button className={knop} data-uitleg="Maakt een lege nieuwsbrief om te vullen. Er wordt nog niets verstuurd.">
+            <WachtKnop
+              className={knop}
+              bezig="Even geduld…"
+              data-uitleg="Maakt een lege nieuwsbrief om te vullen. Er wordt nog niets verstuurd."
+            >
               + Nieuwe campagne
-            </button>
+            </WachtKnop>
           </form>
         }
       />
 
       {fout && <Melding soort="fout">{FOUTEN[fout] ?? "Er ging iets mis."}</Melding>}
       {verwijderd && <Melding soort="ok">De campagne is verwijderd.</Melding>}
-      {error && <Melding soort="fout">De campagnes konden niet worden geladen ({error.message}).</Melding>}
+      {error && <Melding soort="fout">{laadFoutTekst("De campagnes", error)}</Melding>}
 
       {campagnes.length === 0 && !error && (
         <p className={`rounded-2xl border border-dashed border-black/15 px-5 py-8 text-center text-sm dark:border-white/20 ${tekstZacht}`}>
@@ -158,9 +167,12 @@ export default async function CampagnesPagina({ searchParams }: { searchParams: 
                 )}
                 <form action={dupliceerCampagne}>
                   <input type="hidden" name="id" value={c.id} />
-                  <button className={knopKlein} data-uitleg="Maakt een kopie om opnieuw te gebruiken. Er wordt niets verstuurd.">
+                  <WachtKnop
+                    className={knopKlein}
+                    data-uitleg="Maakt een kopie om opnieuw te gebruiken. Er wordt niets verstuurd."
+                  >
                     Dupliceren
-                  </button>
+                  </WachtKnop>
                 </form>
                 {c.status === "concept" && (
                   <VerwijderKnop

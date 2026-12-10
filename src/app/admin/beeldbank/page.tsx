@@ -18,6 +18,7 @@ import { AdminNav, Melding } from "../AdminNav";
 import { BeeldUpload } from "./BeeldUpload";
 import { bepaalAfmetingen, vergrootTeKleine } from "./acties";
 import { StatusBadge, TeKleinBadge, VergrootBadge } from "./badges";
+import { VerzendKnop } from "../berichten/Knoppen";
 import { Paginering } from "@/components/admin/Paginering";
 import { invoer, kaart, kaartVlak, knop } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
@@ -215,12 +216,13 @@ export default async function BeeldbankPagina({
             beelden (dat duurt even).
           </p>
           <form action={bepaalAfmetingen}>
-            <button
+            <VerzendKnop
+              bezig="Bezig met meten… (dit duurt even)"
               className={`${knop} whitespace-nowrap`}
               data-uitleg="Meet hoe groot de foto's zijn. Er verandert niets aan de foto's zelf."
             >
               Afmetingen bepalen
-            </button>
+            </VerzendKnop>
           </form>
         </div>
       )}
@@ -244,12 +246,13 @@ export default async function BeeldbankPagina({
             maximaal 25 (dat duurt even).
           </p>
           <form action={vergrootTeKleine}>
-            <button
+            <VerzendKnop
+              bezig="Bezig met vergroten… (dit duurt even)"
               className={`${knop} whitespace-nowrap`}
               data-uitleg="De computer maakt te kleine foto's groter. Per foto kun je terug naar de oude."
             >
               Te kleine beelden vergroten
-            </button>
+            </VerzendKnop>
           </form>
         </div>
       )}

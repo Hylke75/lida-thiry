@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { logActie } from "@/lib/beheer-log";
 import { adminClient } from "@/lib/supabase/admin";
-import { foutTekst } from "@/lib/beheermelding";
 import { leesInstellingen } from "@/lib/instellingen";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
 import {
@@ -18,6 +17,7 @@ import { leesDatum } from "@/lib/datum";
 import { verstuurBon } from "@/lib/cadeaubon/verwerken";
 import { betaalCadeaubonTerug } from "@/lib/verkoop/terugbetalen";
 import type { Uitkomst } from "../../types/uitkomst";
+import { databaseFoutTekst, leesbareFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 const PAD = "/admin/cadeaubonnen";
 const fout = (melding: string): Uitkomst => ({ ok: false, melding, tijd: Date.now() });
@@ -52,7 +52,7 @@ export async function zetCodeActief(_v: Uitkomst | null, fd: FormData): Promise<
   const bon = await leesBon(id).catch(() => null);
   if (!bon?.kortingscode_id) return fout("Deze bon heeft (nog) geen code.");
   const { error } = await adminClient().from("kortingscodes").update({ actief }).eq("id", bon.kortingscode_id);
-  if (error) return fout(`Opslaan mislukt: ${error.message}`);
+  if (error) return fout(databaseFoutTekst("Opslaan", error));
   await logActie({
     actie: actief ? "cadeaubon.code_vrijgeven" : "cadeaubon.code_blokkeren",
     onderwerpSoort: "cadeaubon",
@@ -79,7 +79,7 @@ export async function wijzigGeldigheid(_v: Uitkomst | null, fd: FormData): Promi
     .from("kortingscodes")
     .update({ geldig_tot: eindeVanDagNl(datum) })
     .eq("id", bon.kortingscode_id);
-  if (error) return fout(`Opslaan mislukt: ${error.message}`);
+  if (error) return fout(databaseFoutTekst("Opslaan", error));
   await logActie({
     actie: "cadeaubon.geldigheid",
     onderwerpSoort: "cadeaubon",
@@ -113,7 +113,7 @@ export async function wijzigAdressen(_v: Uitkomst | null, fd: FormData): Promise
   const velden = (Object.keys(nieuw) as (keyof typeof nieuw)[]).filter((k) => (bon[k] ?? null) !== nieuw[k]);
   if (!velden.length) return goed("Er was niets gewijzigd.");
   const { error } = await adminClient().from("cadeaubon_bestellingen").update(nieuw).eq("id", id);
-  if (error) return fout(`Opslaan mislukt: ${error.message}`);
+  if (error) return fout(databaseFoutTekst("Opslaan", error));
   await logActie({
     actie: "cadeaubon.wijzigen",
     onderwerpSoort: "cadeaubon",
@@ -153,7 +153,7 @@ export async function wijzigPlanning(_v: Uitkomst | null, fd: FormData): Promise
     .update({ verzend_op: datum })
     .eq("id", id)
     .eq("status", "betaald");
-  if (error) return fout(`Opslaan mislukt: ${error.message}`);
+  if (error) return fout(databaseFoutTekst("Opslaan", error));
   await logActie({
     actie: "cadeaubon.planning",
     onderwerpSoort: "cadeaubon",
@@ -184,13 +184,13 @@ export async function annuleerPlanning(_v: Uitkomst | null, fd: FormData): Promi
     .eq("id", id)
     .eq("status", "betaald")
     .select("id");
-  if (error || !bijgewerkt?.length) return fout(`Opslaan mislukt${error ? `: ${error.message}` : "."}`);
+  if (error || !bijgewerkt?.length) return fout(error ? databaseFoutTekst("Opslaan", error) : "Opslaan is niet gelukt. Ververs de pagina en probeer het opnieuw.");
   let aan: string | null = null;
   let verzendFout: string | null = null;
   try {
     aan = await verstuurBon(id);
   } catch (e) {
-    verzendFout = foutTekst(e);
+    verzendFout = leesbareFoutTekst(e, "De mail kon niet worden verstuurd. Probeer het over een paar minuten nog een keer.");
   }
   await logActie({
     actie: "cadeaubon.planning_annuleren",
@@ -202,7 +202,7 @@ export async function annuleerPlanning(_v: Uitkomst | null, fd: FormData): Promi
   });
   ververs(id);
   return verzendFout
-    ? fout(`De planning is geannuleerd, maar versturen naar de koper mislukte: ${verzendFout}`)
+    ? fout(`De planning is geannuleerd, maar versturen naar de koper is niet gelukt. ${verzendFout}`)
     : goed(`De planning is geannuleerd en de bon is naar de koper (${aan}) gestuurd.`);
 }
 
@@ -216,7 +216,7 @@ export async function verstuur(_v: Uitkomst | null, fd: FormData): Promise<Uitko
   try {
     aan = await verstuurBon(id, { kopieNaarKoper: kopie });
   } catch (e) {
-    return fout(`Versturen mislukt: ${foutTekst(e)}`);
+    return fout(leesbareFoutTekst(e, "De mail kon niet worden verstuurd. Probeer het over een paar minuten nog een keer."));
   }
   await logActie({
     actie: "cadeaubon.opnieuw_versturen",

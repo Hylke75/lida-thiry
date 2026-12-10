@@ -5,18 +5,19 @@ import { vereisBeheerder } from "@/lib/admin-auth";
 import { logActie } from "@/lib/beheer-log";
 import { adminClient } from "@/lib/supabase/admin";
 import { formatteerBedrag } from "@/lib/prijs";
-import { foutTekst } from "@/lib/beheermelding";
 import { CADEAUBON_KOLOMMEN, verstuurBon, type CadeaubonRij } from "@/lib/cadeaubon/verwerken";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
 import { BETAALDE_STATUSSEN } from "@/lib/order-status";
 import { AdminNav } from "../AdminNav";
 import { Melding } from "../Melding";
-import { datum } from "@/lib/datum";
+import { datum, vandaagAmsterdam } from "@/lib/datum";
 import { FACTUREN } from "@/lib/opslag";
-import { badge, tekstZacht, toon } from "@/components/admin/stijl";
+import { badge, knopKlein, tekstZacht, toon } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { heeftRecht } from "@/lib/rollen";
 import { ExportFormulier } from "../bestellingen/ExportFormulier";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+import { databaseFoutTekst, leesbareFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ async function verstuurOpnieuw(formData: FormData) {
   try {
     aan = await verstuurBon(id, { kopieNaarKoper: kopie });
   } catch (e) {
-    terug(`Versturen mislukt: ${foutTekst(e)}`, "fout");
+    terug(leesbareFoutTekst(e, "De mail kon niet worden verstuurd. Probeer het over een paar minuten nog een keer."), "fout");
   }
   await logActie({
     actie: "cadeaubon.opnieuw_versturen",
@@ -119,10 +120,10 @@ export default async function CadeaubonnenPage({
     .filter((b) => b.status === "betaald" || b.status === "verzonden")
     .reduce((som, b) => som + b.bedrag_cent, 0);
 
-  const linkKlein = `text-xs ${tekstZacht} underline underline-offset-4 hover:text-foreground`;
+  const vandaag = vandaagAmsterdam(new Date());
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 p-8">
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 p-4 sm:p-8">
       <AdminNav actief="/admin/cadeaubonnen" />
       <AdminKop
         titel="Cadeaubonnen"
@@ -154,10 +155,14 @@ export default async function CadeaubonnenPage({
       </AdminKop>
 
       {ok && <Melding soort="ok">{ok}</Melding>}
-      {(fout || error) && <Melding soort="fout">{fout ?? `Cadeaubonnen laden mislukt: ${error?.message}`}</Melding>}
+      {(fout || error) && <Melding soort="fout">{fout ?? databaseFoutTekst("De cadeaubonnen laden", error)}</Melding>}
 
       {bonnen.length === 0 ? (
-        <p className="text-sm text-foreground/70">Nog geen cadeaubonnen.</p>
+        <p className="text-sm text-foreground/70">
+          {alles
+            ? "Nog geen cadeaubonnen."
+            : "Nog geen betaalde cadeaubonnen. Zodra iemand een cadeaubon koopt op de website, zie je hem hier."}
+        </p>
       ) : (
         <ul className="flex flex-col gap-3">
           {bonnen.map((b) => {
@@ -230,15 +235,21 @@ export default async function CadeaubonnenPage({
                     <span className="flex flex-wrap items-center gap-3">
                       <Link
                         href={`${PAD}/${b.id}`}
-                        className={linkKlein}
+                        className={knopKlein}
                         data-uitleg="Open deze bon: namen verbeteren, code aan- of uitzetten of geld teruggeven."
                       >
                         Beheren
                       </Link>
                       <form action={verstuurOpnieuw}>
                         <input type="hidden" name="id" value={b.id} />
-                        <button
-                          className={linkKlein}
+                        <WachtKnop
+                          className={knopKlein}
+                          bezig="Versturen…"
+                          bevestiging={
+                            b.status === "betaald" && b.verzend_op && b.verzend_op > vandaag
+                              ? `Deze bon staat gepland voor ${datum(b.verzend_op)}. Wil je hem nu al versturen?`
+                              : undefined
+                          }
                           data-uitleg={
                             b.bezorging === "ontvanger" && b.ontvanger_email
                               ? "De ontvanger krijgt de cadeaubon nu meteen per mail."
@@ -246,18 +257,19 @@ export default async function CadeaubonnenPage({
                           }
                         >
                           {b.status === "verzonden" ? "Bon opnieuw versturen" : "Bon nu versturen"}
-                        </button>
+                        </WachtKnop>
                       </form>
                       {b.bezorging === "ontvanger" && (
                         <form action={verstuurOpnieuw}>
                           <input type="hidden" name="id" value={b.id} />
                           <input type="hidden" name="kopie" value="1" />
-                          <button
-                            className={linkKlein}
+                          <WachtKnop
+                            className={knopKlein}
+                            bezig="Versturen…"
                             data-uitleg="De koper krijgt zelf ook de cadeaubon per mail. De ontvanger krijgt niets."
                           >
                             Kopie naar koper
-                          </button>
+                          </WachtKnop>
                         </form>
                       )}
                     </span>

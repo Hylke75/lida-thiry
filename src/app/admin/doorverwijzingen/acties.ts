@@ -19,6 +19,7 @@ import {
   type Doorverwijzing,
   type TestUitkomst,
 } from "@/lib/doorverwijzingen/regels";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 const PAD = "/admin/doorverwijzingen";
 const MAX_IMPORT_TEKENS = 800_000;
@@ -46,7 +47,7 @@ export async function bewaarDoorverwijzing(_vorige: BewaarStaat, fd: FormData): 
   try {
     bestaande = await alleDoorverwijzingen();
   } catch (e) {
-    return { fouten: [e instanceof Error ? e.message : String(e)] };
+    return { fouten: [vriendelijkeFout("Opslaan", e)] };
   }
   const huidig = id ? bestaande.find((r) => r.id === id) : undefined;
   if (id && !huidig) return { fouten: ["Deze doorverwijzing bestaat niet (meer)."] };
@@ -68,7 +69,7 @@ export async function bewaarDoorverwijzing(_vorige: BewaarStaat, fd: FormData): 
     ? await adminClient().from("doorverwijzingen").update(rij).eq("id", id)
     : await adminClient().from("doorverwijzingen").insert(rij);
   if (error) {
-    return { fouten: [error.code === "23505" ? `Voor ${v.waarde.van} bestaat al een doorverwijzing.` : `Opslaan mislukt: ${error.message}`] };
+    return { fouten: [error.code === "23505" ? `Voor ${v.waarde.van} bestaat al een doorverwijzing.` : vriendelijkeFout("Opslaan", error)] };
   }
   await logActie({
     actie: id ? "doorverwijzing.wijzigen" : "doorverwijzing.toevoegen",
@@ -86,7 +87,7 @@ export async function verwijderDoorverwijzing(fd: FormData): Promise<void> {
   const id = String(fd.get("id") ?? "");
   if (!UUID_PATROON.test(id)) terug("Onbekende doorverwijzing.", "fout");
   const { data, error } = await adminClient().from("doorverwijzingen").delete().eq("id", id).select("van");
-  if (error) terug(`Verwijderen mislukt: ${error.message}`, "fout");
+  if (error) terug(vriendelijkeFout("Verwijderen", error), "fout");
   if (data?.length) {
     await logActie({
       actie: "doorverwijzing.verwijderen",
@@ -106,7 +107,7 @@ export async function testDoorverwijzing(invoer: string): Promise<{ ok: true; ui
     const regels = await alleDoorverwijzingen();
     return { ok: true, uitkomst: testAdres(regels, String(invoer ?? "").slice(0, 2000)) };
   } catch (e) {
-    return { ok: false, fout: e instanceof Error ? e.message : String(e) };
+    return { ok: false, fout: vriendelijkeFout("Testen", e) };
   }
 }
 
@@ -169,7 +170,7 @@ export async function controleerImport(tekst: string): Promise<ImportUitkomst> {
     const a = await analyseer(String(tekst ?? ""));
     return a.ok ? { ok: true, voorbeeld: a.voorbeeld } : a;
   } catch (e) {
-    return { ok: false, fout: e instanceof Error ? e.message : String(e) };
+    return { ok: false, fout: vriendelijkeFout("Het bestand nakijken", e) };
   }
 }
 
@@ -185,7 +186,7 @@ export async function voerImportUit(tekst: string): Promise<ImportUitkomst> {
           a.teSchrijven.map((r) => ({ ...r, automatisch: false })),
           { onConflict: "van" },
         );
-      if (error) return { ok: false, fout: `Importeren mislukt: ${error.message}` };
+      if (error) return { ok: false, fout: vriendelijkeFout("Importeren", error) };
     }
     await logActie({
       actie: "doorverwijzing.importeren",
@@ -196,6 +197,6 @@ export async function voerImportUit(tekst: string): Promise<ImportUitkomst> {
     klaar();
     return { ok: true, voorbeeld: a.voorbeeld };
   } catch (e) {
-    return { ok: false, fout: e instanceof Error ? e.message : String(e) };
+    return { ok: false, fout: vriendelijkeFout("Importeren", e) };
   }
 }

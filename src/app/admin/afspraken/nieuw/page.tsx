@@ -9,6 +9,8 @@ import { Meldingen, NAV_AFSPRAKEN } from "../onderdelen";
 import { invoer, kaartVlak, knop, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+import { InvoerBewaarder } from "@/components/admin/InvoerBewaarder";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +43,8 @@ export default async function NieuweAfspraak({ searchParams }: { searchParams: P
         </p>
       ) : (
         <form action={maakAfspraak} className={`${kaartVlak} grid grid-cols-1 gap-4 sm:grid-cols-2`}>
+          {/* Bij een foutmelding (bijv. overlap) blijft alles wat je invulde staan. */}
+          <InvoerBewaarder sleutel="afspraak-nieuw" herstel={Boolean(fout)} />
           <label className="flex flex-col gap-1 text-sm sm:col-span-2">
             <span className={tekstZacht}>Soort afspraak *</span>
             <select name="soort" required className={invoer} defaultValue={soorten.find((s) => s.actief)?.id ?? soorten[0].id}>
@@ -61,7 +65,7 @@ export default async function NieuweAfspraak({ searchParams }: { searchParams: P
           </label>
           <label className="flex flex-col gap-1 text-sm">
             <span className={tekstZacht}>Duur in minuten (leeg = duur van de soort)</span>
-            <input type="number" name="duur" min={5} max={720} step={5} className={invoer} />
+            <input type="number" name="duur" inputMode="numeric" min={5} max={720} step={5} className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm">
             <span className={tekstZacht}>
@@ -86,7 +90,7 @@ export default async function NieuweAfspraak({ searchParams }: { searchParams: P
           </label>
           <label className="flex flex-col gap-1 text-sm">
             <span className={tekstZacht}>Telefoon</span>
-            <input name="telefoon" type="tel" maxLength={MAX.telefoon} className={invoer} />
+            <input name="telefoon" type="tel" autoComplete="off" maxLength={MAX.telefoon} className={invoer} />
           </label>
           <label className="flex flex-col gap-1 text-sm sm:col-span-2">
             <span className={tekstZacht}>Opmerking (bijv. wat de klant al vertelde)</span>
@@ -102,12 +106,13 @@ export default async function NieuweAfspraak({ searchParams }: { searchParams: P
             <UitlegIcoon tekst="Zonder vinkje krijg je een waarschuwing als die tijd al bezet is." />
           </label>
           <div className="sm:col-span-2">
-            <button
+            <WachtKnop
               className={knop}
+              bezig="Inplannen…"
               data-uitleg="Zet de afspraak in je agenda. De klant krijgt alleen een mail als je dat aanvinkt."
             >
               Inplannen
-            </button>
+            </WachtKnop>
           </div>
         </form>
       )}

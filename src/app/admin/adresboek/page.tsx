@@ -19,7 +19,7 @@ import {
   type RelatieFilter,
 } from "@/lib/relaties/zoeken";
 import { AdminNav, Melding } from "../AdminNav";
-import { BevestigKnop, SelecteerAlles } from "../nieuwsbrief/contacten/Invoer";
+import { SelecteerAlles } from "../nieuwsbrief/contacten/Invoer";
 import { bulkActie } from "./acties";
 import { ExporteerSelectie } from "./Knoppen";
 import { Badges, PAD } from "./ui";
@@ -27,6 +27,7 @@ import { Paginering } from "@/components/admin/Paginering";
 import { invoer, knop, knopGevaarKlein, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,8 @@ export default async function AdresboekPagina({
   try {
     [relaties, koppelingen] = await Promise.all([alleRelaties(), haalKoppelingen()]);
   } catch (e) {
-    laadFout = `Adresboek laden mislukt: ${e instanceof Error ? e.message : String(e)}`;
+    console.error("Adresboek laden mislukt", e);
+    laadFout = "Het adresboek laden is niet gelukt. Ververs de pagina. Lukt het weer niet? Vraag dan om hulp.";
   }
 
   const tellingen = telRelaties(relaties, koppelingen);
@@ -143,6 +145,7 @@ export default async function AdresboekPagina({
         <input
           name="q"
           defaultValue={filter.q}
+          type="search"
           placeholder="Zoek op naam, e-mail, telefoon, plaats of bedrijf"
           aria-label="Zoeken"
           className={`${invoer} col-span-2 lg:col-span-1`}
@@ -215,38 +218,59 @@ export default async function AdresboekPagina({
                 <option key={t} value={t} />
               ))}
             </datalist>
-            <button
+            <WachtKnop
               name="actie"
               value="tag_toevoegen"
               className={knopKlein}
               data-uitleg="Geeft alle aangevinkte mensen het label dat je links typte. Zij merken niets."
             >
               Tag toevoegen
-            </button>
-            <button
+            </WachtKnop>
+            <WachtKnop
               name="actie"
               value="tag_verwijderen"
               className={knopKlein}
               data-uitleg="Haalt het label dat je links typte weg bij alle aangevinkte mensen."
             >
               Tag weghalen
-            </button>
+            </WachtKnop>
             <ExporteerSelectie className={knopKlein} />
-            <BevestigKnop
+            <WachtKnop
               name="actie"
               value="verwijderen"
+              bezig="Verwijderen…"
               bevestiging="De geselecteerde relaties uit het adresboek verwijderen? Bestellingen, nieuwsbriefcontacten en berichten blijven bestaan. Dit kan niet ongedaan worden gemaakt."
               className={knopGevaarKlein}
               data-uitleg="Haalt de aangevinkte mensen uit je adresboek. Hun bestellingen en berichten blijven bestaan."
             >
               Verwijderen
-            </BevestigKnop>
+            </WachtKnop>
           </div>
         )}
 
         {zichtbaar.length === 0 ? (
           <p className={`text-sm ${tekstZacht}`}>
-            {gefilterd ? "Geen relaties gevonden." : "Het adresboek is nog leeg. Voeg een relatie toe of importeer een CSV-bestand."}
+            {gefilterd ? (
+              <>
+                Niemand gevonden met deze zoekopdracht. Probeer een ander woord, of{" "}
+                <Link href={filter.sort ? `${PAD}?sort=${filter.sort}` : PAD} className="underline underline-offset-4">
+                  wis het filter
+                </Link>
+                .
+              </>
+            ) : (
+              <>
+                Het adresboek is nog leeg.{" "}
+                <Link href={`${PAD}/nieuw`} className="underline underline-offset-4">
+                  Voeg iemand toe
+                </Link>{" "}
+                of{" "}
+                <Link href={`${PAD}/import`} className="underline underline-offset-4">
+                  zet een lijst uit Excel erin
+                </Link>
+                .
+              </>
+            )}
           </p>
         ) : (
           <div className="rounded-lg border border-black/10 bg-kaart dark:border-white/15">

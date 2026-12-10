@@ -14,9 +14,11 @@ import {
 } from "../acties";
 import { Meldingen, NAV_AFSPRAKEN_INSTELLINGEN } from "../onderdelen";
 import { BeschikbaarheidEditor } from "./BeschikbaarheidEditor";
-import { invoer, kaart, knop, knopSecundair, tekstZacht } from "@/components/admin/stijl";
+import { invoer, kaart, knop, knopGevaarKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+import { InvoerBewaarder } from "@/components/admin/InvoerBewaarder";
 
 export const dynamic = "force-dynamic";
 
@@ -41,14 +43,14 @@ function SoortVelden({ s }: { s?: AfspraakSoort }) {
         <span className={tekstZacht}>
           Duur (minuten) * <UitlegIcoon tekst="Hoe lang de afspraak duurt. De klant ziet dit op de website." />
         </span>
-        <input name="duur_minuten" type="number" required min={10} max={480} step={5} defaultValue={s?.duur_minuten ?? 60} className={invoer} />
+        <input name="duur_minuten" type="number" inputMode="numeric" required min={10} max={480} step={5} defaultValue={s?.duur_minuten ?? 60} className={invoer} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
         <span className={tekstZacht}>
           Buffer erna (minuten)
           <UitlegIcoon tekst="Pauze na de afspraak, bijvoorbeeld om op te ruimen. Dan kan niemand anders boeken." />
         </span>
-        <input name="buffer_minuten" type="number" min={0} max={240} step={5} defaultValue={s?.buffer_minuten ?? 15} className={invoer} />
+        <input name="buffer_minuten" type="number" inputMode="numeric" min={0} max={240} step={5} defaultValue={s?.buffer_minuten ?? 15} className={invoer} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
         <span className={tekstZacht}>
@@ -150,21 +152,28 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
                 </summary>
                 <div className="flex flex-col gap-3 border-t border-black/10 p-4 dark:border-white/15">
                   <form action={bewaarSoort} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <InvoerBewaarder sleutel={`afspraak-soort-${s.id}`} herstel={Boolean(fout)} />
                     <SoortVelden s={s} />
                     <div className="sm:col-span-2">
-                      <button className={knop} data-uitleg="Klanten zien je wijziging meteen op de website. Gemaakte afspraken veranderen niet.">
+                      <WachtKnop
+                        className={knop}
+                        bezig="Opslaan…"
+                        data-uitleg="Klanten zien je wijziging meteen op de website. Gemaakte afspraken veranderen niet."
+                      >
                         Opslaan
-                      </button>
+                      </WachtKnop>
                     </div>
                   </form>
                   <form action={verwijderSoort} className="flex justify-end">
                     <input type="hidden" name="id" value={s.id} />
-                    <button
-                      className="text-xs text-red-700 underline underline-offset-4 dark:text-red-300"
+                    <WachtKnop
+                      className={knopGevaarKlein}
+                      bezig="Verwijderen…"
+                      bevestiging={`De soort ‘${s.naam}’ verwijderen? Dit kun je niet terugdraaien.`}
                       data-uitleg="Lukt alleen als niemand dit ooit heeft geboekt. Anders: haal het vinkje bij ‘Actief’ weg."
                     >
                       Soort verwijderen
-                    </button>
+                    </WachtKnop>
                   </form>
                 </div>
               </details>
@@ -176,11 +185,16 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
             + Nieuwe soort afspraak
           </summary>
           <form action={bewaarSoort} className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <InvoerBewaarder sleutel="afspraak-soort-nieuw" herstel={Boolean(fout)} />
             <SoortVelden />
             <div className="sm:col-span-2">
-              <button className={knop} data-uitleg="Maakt de nieuwe soort. Staat ‘Actief’ aan, dan kunnen klanten hem meteen boeken.">
+              <WachtKnop
+                className={knop}
+                bezig="Toevoegen…"
+                data-uitleg="Maakt de nieuwe soort. Staat ‘Actief’ aan, dan kunnen klanten hem meteen boeken."
+              >
                 Toevoegen
-              </button>
+              </WachtKnop>
             </div>
           </form>
         </details>
@@ -213,18 +227,20 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
                 </span>
                 <form action={verwijderBlokkade}>
                   <input type="hidden" name="id" value={b.id} />
-                  <button
-                    className="text-xs text-red-700 underline underline-offset-4 dark:text-red-300"
+                  <WachtKnop
+                    className={knopGevaarKlein}
+                    bezig="Verwijderen…"
                     data-uitleg="Haalt deze vrije dag weg. Klanten kunnen dan weer boeken op die tijd."
                   >
                     Verwijderen
-                  </button>
+                  </WachtKnop>
                 </form>
               </li>
             ))}
           </ul>
         )}
-        <form action={voegBlokkadeToe} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <form action={voegBlokkadeToe} className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-4">
+          <InvoerBewaarder sleutel="afspraak-blokkade-nieuw" herstel={Boolean(fout)} />
           <label className="flex flex-col gap-1 text-sm">
             <span className={tekstZacht}>
               Van datum * <UitlegIcoon tekst="De eerste dag dat klanten niet kunnen boeken." />
@@ -249,16 +265,20 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
             </span>
             <input type="time" name="tot_tijd" className={invoer} />
           </label>
-          <label className="col-span-2 flex flex-col gap-1 text-sm sm:col-span-3">
+          <label className="flex flex-col gap-1 text-sm min-[420px]:col-span-2 sm:col-span-3">
             <span className={tekstZacht}>
               Reden (alleen voor jezelf) <UitlegIcoon tekst="Bijvoorbeeld ‘vakantie’. De klant ziet dit niet." />
             </span>
             <input name="reden" maxLength={200} placeholder="Bijv. vakantie" className={invoer} />
           </label>
-          <div className="col-span-2 flex items-end sm:col-span-1">
-            <button className={knopSecundair} data-uitleg="Klanten kunnen op deze tijd niet meer boeken. Afspraken die er al zijn blijven staan.">
+          <div className="flex items-end min-[420px]:col-span-2 sm:col-span-1">
+            <WachtKnop
+              className={knopSecundair}
+              bezig="Toevoegen…"
+              data-uitleg="Klanten kunnen op deze tijd niet meer boeken. Afspraken die er al zijn blijven staan."
+            >
               Toevoegen
-            </button>
+            </WachtKnop>
           </div>
         </form>
       </section>
@@ -295,9 +315,13 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
             </span>
           </label>
           <div className="sm:col-span-2">
-            <button className={knop} data-uitleg="Bewaart deze regels. Ze gelden meteen voor nieuwe boekingen op de website.">
+            <WachtKnop
+              className={knop}
+              bezig="Opslaan…"
+              data-uitleg="Bewaart deze regels. Ze gelden meteen voor nieuwe boekingen op de website."
+            >
               Opslaan
-            </button>
+            </WachtKnop>
           </div>
         </form>
       </section>

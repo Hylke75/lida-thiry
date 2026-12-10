@@ -13,6 +13,7 @@ import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
 import { doelgroepMetWachttijd, normaliseerAb } from "@/lib/nieuwsbrief/ab-test";
 import { AFBEELDING_MAX_BYTES, AFBEELDING_TYPES, BUCKET, LIMIETEN, type MailInhoud } from "./regels";
 import type { FormulierUitkomst } from "@/lib/uitkomst";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 const tekst = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
@@ -75,7 +76,7 @@ export async function slaMailOp(id: string, ruw: unknown): Promise<OpslaanResult
       .in("status", ["concept", "ingepland"])
       .select("id")
       .maybeSingle();
-    if (error) return { ok: false, fouten: [`Opslaan is niet gelukt (${error.message}).`] };
+    if (error) return { ok: false, fouten: [vriendelijkeFout("Opslaan", error)] };
     if (!data) return { ok: false, fouten: ["Deze campagne wordt al verzonden en kan niet meer worden aangepast."] };
     if (c.status === "ingepland" && problemen.length) {
       // Een ingeplande campagne die niet meer klopt, zou straks mislukken: terug naar concept.
@@ -97,7 +98,7 @@ export async function slaMailOp(id: string, ruw: unknown): Promise<OpslaanResult
         actief,
       })
       .eq("id", id);
-    if (error) return { ok: false, fouten: [`Opslaan is niet gelukt (${error.message}).`] };
+    if (error) return { ok: false, fouten: [vriendelijkeFout("Opslaan", error)] };
     if (c.actief && !actief) bericht = "Opgeslagen. De automatische mail is uitgezet, omdat er nog iets ontbreekt.";
   }
 

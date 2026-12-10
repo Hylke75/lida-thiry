@@ -52,7 +52,7 @@ export function SeoKaart({
       </h2>
       <p className={`text-xs ${tekstZacht}`}>{leegUitleg}</p>
       <Veld
-        label="SEO-titel"
+        label="Titel in Google"
         htmlFor="seo-titel"
         info="De blauwe titel in Google. Leeg laten mag: dan gebruikt Google de gewone titel."
         teller={<Teller waarde={seoTitel} max={SEO_TITEL_MAX} />}
@@ -60,7 +60,7 @@ export function SeoKaart({
         <input id="seo-titel" value={seoTitel} maxLength={70} onChange={(e) => onSeoTitel(e.target.value)} className={invoerBreed} placeholder={titel} />
       </Veld>
       <Veld
-        label="SEO-omschrijving"
+        label="Tekstje in Google"
         htmlFor="seo-omschrijving"
         info="Het korte stukje tekst onder de titel in Google. Leeg laten mag."
         teller={<Teller waarde={seoOmschrijving} max={SEO_OMSCHRIJVING_MAX} />}

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
@@ -9,6 +10,8 @@ import { RijActies, RolKeuze, ToevoegFormulier } from "./Formulieren";
 import { kaart } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+
+export const metadata: Metadata = { title: "Beheerders · Beheer" };
 
 export const dynamic = "force-dynamic";
 

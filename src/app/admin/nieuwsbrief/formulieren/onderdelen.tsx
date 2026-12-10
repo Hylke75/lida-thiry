@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import { knopKlein } from "@/components/admin/stijl";
 
 /** Toont een stukje tekst (zoals een blokcode of link) met een kopieerknop. */
@@ -32,7 +33,7 @@ export function Kopieer({ tekst, label = "Kopieer" }: { tekst: string; label?: s
   );
 }
 
-/** Verzendknop die eerst om bevestiging vraagt. */
+/** Verzendknop die eerst om bevestiging vraagt. Tijdens het verwerken staat hij uit (niet dubbel te klikken). */
 export function BevestigVerzend({
   bevestiging,
   className,
@@ -45,10 +46,13 @@ export function BevestigVerzend({
   uitleg?: string;
   children: React.ReactNode;
 }) {
+  const { pending } = useFormStatus();
   return (
     <button
       className={className}
       data-uitleg={uitleg}
+      disabled={pending}
+      aria-busy={pending || undefined}
       onClick={(e) => {
         if (!window.confirm(bevestiging)) e.preventDefault();
       }}

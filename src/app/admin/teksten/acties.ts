@@ -9,6 +9,7 @@ import { vindSectie } from "@/lib/inhoud/register";
 import { combineer, standaardWaarden, valideer } from "@/lib/inhoud/schema";
 import { bewaarVersie } from "@/lib/versies/beheer";
 import { tekstSnapshot } from "@/lib/versies/regels";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 export type SectieResultaat =
   | { ok: true; bericht: string; waarden: Record<string, unknown>; aangepast: boolean }
@@ -34,7 +35,7 @@ export async function slaSectieOp(sleutel: string, waarden: unknown): Promise<Se
   const { error } = await adminClient()
     .from("inhoud")
     .upsert({ sleutel, waarde: uitkomst.waarde }, { onConflict: "sleutel" });
-  if (error) return { ok: false, fouten: [`Opslaan mislukt: ${error.message}`] };
+  if (error) return { ok: false, fouten: [vriendelijkeFout("Opslaan", error)] };
   await logActie({ actie: "tekst.opslaan", onderwerpSoort: "tekst", onderwerpId: sleutel, omschrijving: `Teksten opgeslagen: ${sleutel}`, gebruiker: user });
 
   // Teksten worden op openbare pagina's, in de test en in e-mails gebruikt.
@@ -56,7 +57,7 @@ export async function zetSectieTerug(sleutel: string): Promise<SectieResultaat> 
 
   await bewaarHuidigeTekst(sleutel, user.email, "Voor standaardtekst", true);
   const { error } = await adminClient().from("inhoud").delete().eq("sleutel", sleutel);
-  if (error) return { ok: false, fouten: [`Terugzetten mislukt: ${error.message}`] };
+  if (error) return { ok: false, fouten: [vriendelijkeFout("Terugzetten", error)] };
   await logActie({
     actie: "tekst.standaard_terugzetten",
     onderwerpSoort: "tekst",

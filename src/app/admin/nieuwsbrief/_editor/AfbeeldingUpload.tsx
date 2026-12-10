@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { maakAfbeeldingUpload } from "./acties";
 import { AFBEELDING_MAX_BYTES, AFBEELDING_TYPES, BUCKET } from "./regels";
 import { knopSecundair, tekstFout } from "@/components/admin/stijl";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 /** Knop om een afbeelding te kiezen; geeft na het uploaden de openbare URL terug. */
 export function AfbeeldingUpload({ heeftAfbeelding, onUrl }: { heeftAfbeelding: boolean; onUrl: (url: string) => void }) {
@@ -24,7 +25,7 @@ export function AfbeeldingUpload({ heeftAfbeelding, onUrl }: { heeftAfbeelding: 
       const { error } = await createClient()
         .storage.from(BUCKET)
         .uploadToSignedUrl(u.pad, u.token, bestand, { contentType: bestand.type });
-      if (error) return setFout(`Uploaden is niet gelukt (${error.message}).`);
+      if (error) return setFout(vriendelijkeFout("Uploaden", error));
       // Ook in de mediabibliotheek zetten; de server maakt daarbij een verkleinde
       // versie zonder EXIF/GPS. Die voegen we in; lukt dat niet, dan het origineel.
       const webUrl = await registreerEditorUpload(bestand, "nieuwsbrief", u.pad, "nieuwsbrief");

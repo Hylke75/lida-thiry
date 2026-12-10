@@ -6,7 +6,6 @@ import { vernieuwPubliekeData } from "@/lib/cache/vernieuw";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { logActie } from "@/lib/beheer-log";
 import { adminClient } from "@/lib/supabase/admin";
-import { foutTekst } from "@/lib/beheermelding";
 import { koppelRelatie } from "@/lib/relaties/koppel";
 import { AFSPRAAK_VELDEN, haalBezetting, haalBlokkades, haalSoort, type AfspraakRij } from "@/lib/afspraken/data";
 import { stuurAnnulering, stuurBevestiging } from "@/lib/afspraken/mails";
@@ -24,6 +23,7 @@ import {
   valideerBoeking,
   valideerSoort,
 } from "@/lib/afspraken/regels";
+import { databaseFoutTekst, leesbareFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 const PAD = "/admin/afspraken";
 const INSTELLINGEN = `${PAD}/instellingen`;
@@ -46,7 +46,7 @@ function afspraakId(fd: FormData): string {
 
 async function haal(id: string): Promise<AfspraakRij> {
   const { data, error } = await adminClient().from("afspraken").select(AFSPRAAK_VELDEN).eq("id", id).maybeSingle();
-  if (error) terug(`${PAD}/${id}`, `Laden mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, databaseFoutTekst("Laden", error), "fout");
   if (!data) terug(PAD, "Deze afspraak bestaat niet (meer).", "fout");
   return data as AfspraakRij;
 }
@@ -73,7 +73,7 @@ export async function wijzigStatus(fd: FormData): Promise<void> {
     .eq("id", id)
     .eq("status", a.status)
     .select(AFSPRAAK_VELDEN);
-  if (error) terug(`${PAD}/${id}`, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, databaseFoutTekst("Opslaan", error), "fout");
   const rij = (data as AfspraakRij[] | null)?.[0];
   if (!rij) terug(`${PAD}/${id}`, "De afspraak is intussen gewijzigd. Bekijk hem opnieuw.", "fout");
   await logActie({
@@ -92,7 +92,9 @@ export async function wijzigStatus(fd: FormData): Promise<void> {
       else await stuurAnnulering(rij, reden || null);
       melding += ` De klant heeft een mail gekregen.`;
     } catch (e) {
-      terug(`${PAD}/${id}`, `${melding} Maar de mail kon niet worden verstuurd: ${foutTekst(e)}`, "fout");
+      console.error("Mail bij statuswijziging afspraak mislukt", e);
+      const tip = nieuw === "bevestigd" ? "Probeer later ‘Bevestiging opnieuw sturen’, of mail de klant zelf." : "Mail de klant zelf even.";
+      terug(`${PAD}/${id}`, `${melding} Maar de mail aan de klant kon niet worden verstuurd. ${tip}`, "fout");
     }
   }
   terug(`${PAD}/${id}`, melding);
@@ -106,7 +108,7 @@ export async function stuurBevestigingOpnieuw(fd: FormData): Promise<void> {
   try {
     await stuurBevestiging(a);
   } catch (e) {
-    terug(`${PAD}/${id}`, `Versturen mislukt: ${foutTekst(e)}`, "fout");
+    terug(`${PAD}/${id}`, leesbareFoutTekst(e, "De mail kon niet worden verstuurd. Probeer het over een paar minuten nog een keer."), "fout");
   }
   terug(`${PAD}/${id}`, `Bevestiging opnieuw verstuurd naar ${a.email}.`);
 }
@@ -116,7 +118,7 @@ export async function bewaarNotitie(fd: FormData): Promise<void> {
   const id = afspraakId(fd);
   const notitie = String(fd.get("notitie") ?? "").replace(/\r\n?/g, "\n").trim().slice(0, MAX.notitie);
   const { error } = await adminClient().from("afspraken").update({ notitie }).eq("id", id);
-  if (error) terug(`${PAD}/${id}`, `Notitie opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, databaseFoutTekst("Notitie opslaan", error), "fout");
   revalidatePath(`${PAD}/${id}`);
   terug(`${PAD}/${id}`, "Notitie opgeslagen.");
 }
@@ -128,7 +130,7 @@ export async function koppelAanAdresboek(fd: FormData): Promise<void> {
   const relatie = await koppelRelatie({ email: a.email, naam: a.naam, telefoon: a.telefoon, bron: "handmatig", tags: ["afspraak"] });
   if (!relatie) terug(`${PAD}/${id}`, "Koppelen aan het adresboek is niet gelukt.", "fout");
   const { error } = await adminClient().from("afspraken").update({ relatie_id: relatie.id }).eq("id", id);
-  if (error) terug(`${PAD}/${id}`, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, databaseFoutTekst("Opslaan", error), "fout");
   terug(`${PAD}/${id}`, "Gekoppeld aan het adresboek.");
 }
 
@@ -136,7 +138,7 @@ export async function verwijderAfspraak(fd: FormData): Promise<void> {
   const ik = await vereisBeheerder("afspraken");
   const id = afspraakId(fd);
   const { data: weg, error } = await adminClient().from("afspraken").delete().eq("id", id).select("email, start_op").maybeSingle();
-  if (error) terug(`${PAD}/${id}`, `Verwijderen mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, databaseFoutTekst("Verwijderen", error), "fout");
   if (weg) {
     await logActie({
       actie: "afspraak.verwijderen",
@@ -211,14 +213,15 @@ export async function maakAfspraak(fd: FormData): Promise<void> {
     })
     .select(AFSPRAAK_VELDEN)
     .single();
-  if (error || !data) terug(NIEUW, `Opslaan mislukt: ${error?.message ?? "geen rij"}`, "fout");
+  if (error || !data) terug(NIEUW, databaseFoutTekst("Opslaan", error), "fout");
   const rij = data as AfspraakRij;
   revalidatePath(PAD);
   if (status === "bevestigd" && fd.get("mail") === "on") {
     try {
       await stuurBevestiging(rij);
     } catch (e) {
-      terug(`${PAD}/${rij.id}`, `Afspraak ingepland, maar de bevestiging kon niet worden verstuurd: ${foutTekst(e)}`, "fout");
+      console.error("Bevestiging nieuwe afspraak mislukt", e);
+      terug(`${PAD}/${rij.id}`, "Afspraak ingepland, maar de bevestigingsmail kon niet worden verstuurd. Probeer het later met ‘Bevestiging opnieuw sturen’.", "fout");
     }
     terug(`${PAD}/${rij.id}`, "Afspraak ingepland en bevestiging verstuurd.");
   }
@@ -236,7 +239,7 @@ export async function bewaarSoort(fd: FormData): Promise<void> {
   const { error } = geldigeUuid(id)
     ? await supabase.from("afspraak_soorten").update(v.waarde).eq("id", id)
     : await supabase.from("afspraak_soorten").insert(v.waarde);
-  if (error) terug(INSTELLINGEN, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(INSTELLINGEN, databaseFoutTekst("Opslaan", error), "fout");
   vernieuwPubliekeData("afspraak_soorten");
   revalidatePath(INSTELLINGEN);
   revalidatePath("/afspraak");
@@ -253,7 +256,7 @@ export async function verwijderSoort(fd: FormData): Promise<void> {
     terug(INSTELLINGEN, `Er zijn ${count} afspraak/afspraken van deze soort. Zet de soort op inactief in plaats van hem te verwijderen.`, "fout");
   }
   const { error } = await supabase.from("afspraak_soorten").delete().eq("id", id);
-  if (error) terug(INSTELLINGEN, `Verwijderen mislukt: ${error.message}`, "fout");
+  if (error) terug(INSTELLINGEN, databaseFoutTekst("Verwijderen", error), "fout");
   vernieuwPubliekeData("afspraak_soorten");
   revalidatePath(INSTELLINGEN);
   terug(INSTELLINGEN, "Soort verwijderd.");
@@ -276,15 +279,15 @@ export async function bewaarBeschikbaarheid(fd: FormData): Promise<void> {
   // Eerst de nieuwe blokken toevoegen en dan pas de oude weghalen: mislukt er
   // iets, dan is de planning nooit ineens leeg.
   const { data: oud, error: leesFout } = await supabase.from("beschikbaarheid").select("id");
-  if (leesFout) terug(INSTELLINGEN, `Opslaan mislukt: ${leesFout.message}`, "fout");
+  if (leesFout) terug(INSTELLINGEN, databaseFoutTekst("Opslaan", leesFout), "fout");
   if (v.waarde.length) {
     const { error } = await supabase.from("beschikbaarheid").insert(v.waarde);
-    if (error) terug(INSTELLINGEN, `Opslaan mislukt: ${error.message}`, "fout");
+    if (error) terug(INSTELLINGEN, databaseFoutTekst("Opslaan", error), "fout");
   }
   const oudeIds = (oud ?? []).map((r) => r.id as string);
   if (oudeIds.length) {
     const { error } = await supabase.from("beschikbaarheid").delete().in("id", oudeIds);
-    if (error) terug(INSTELLINGEN, `Oude planning opruimen mislukt: ${error.message}`, "fout");
+    if (error) terug(INSTELLINGEN, databaseFoutTekst("Oude planning opruimen", error), "fout");
   }
   revalidatePath(INSTELLINGEN);
   terug(INSTELLINGEN, "Beschikbaarheid opgeslagen.");
@@ -295,7 +298,7 @@ export async function voegBlokkadeToe(fd: FormData): Promise<void> {
   const v = valideerBlokkade(Object.fromEntries(fd.entries()));
   if (!v.ok) terug(INSTELLINGEN, v.fout, "fout");
   const { error } = await adminClient().from("afspraak_blokkades").insert(v.waarde);
-  if (error) terug(INSTELLINGEN, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(INSTELLINGEN, databaseFoutTekst("Opslaan", error), "fout");
   revalidatePath(INSTELLINGEN);
   terug(INSTELLINGEN, "Blokkade toegevoegd.");
 }
@@ -305,7 +308,7 @@ export async function verwijderBlokkade(fd: FormData): Promise<void> {
   const id = String(fd.get("id") ?? "");
   if (!geldigeUuid(id)) terug(INSTELLINGEN, "Onbekende blokkade.", "fout");
   const { error } = await adminClient().from("afspraak_blokkades").delete().eq("id", id);
-  if (error) terug(INSTELLINGEN, `Verwijderen mislukt: ${error.message}`, "fout");
+  if (error) terug(INSTELLINGEN, databaseFoutTekst("Verwijderen", error), "fout");
   revalidatePath(INSTELLINGEN);
   terug(INSTELLINGEN, "Blokkade verwijderd.");
 }
@@ -337,7 +340,7 @@ export async function bewaarAlgemeen(fd: FormData): Promise<void> {
     ),
   ]);
   const error = a.error ?? b.error;
-  if (error) terug(INSTELLINGEN, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(INSTELLINGEN, databaseFoutTekst("Opslaan", error), "fout");
   vernieuwPubliekeData("instellingen");
   revalidatePath(INSTELLINGEN);
   terug(INSTELLINGEN, "Instellingen opgeslagen.");

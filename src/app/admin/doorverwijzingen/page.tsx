@@ -12,6 +12,8 @@ import { badge, invoer, kaart, knopKlein, tekstZacht, toon } from "@/components/
 import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { MetUitleg, UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
 
 const PAD = "/admin/doorverwijzingen";
 
@@ -36,7 +38,7 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
   try {
     rijen = await alleDoorverwijzingen();
   } catch (e) {
-    laadFout = e instanceof Error ? e.message : String(e);
+    laadFout = laadFoutTekst("De doorverwijzingen", e);
   }
   const lus = vanInLus(rijen);
   const vanSet = new Set(rijen.map((r) => r.van));
@@ -44,7 +46,7 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
   const bewerkRij = bewerk ? rijen.find((r) => r.id === bewerk) : undefined;
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 p-8">
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 p-4 sm:p-8">
       {/* Cast: de link "Doorverwijzingen" komt in het menu onder Website. */}
       <AdminNav actief="/admin/doorverwijzingen" />
       <AdminKop
@@ -59,7 +61,7 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
 
       {ok && <Melding soort="ok">{ok}</Melding>}
       {fout && <Melding soort="fout">{fout}</Melding>}
-      {laadFout && <Melding soort="fout">Doorverwijzingen laden mislukt: {laadFout}</Melding>}
+      {laadFout && <Melding soort="fout">{laadFout}</Melding>}
 
       <section className={kaart}>
         <h2 className="text-lg font-semibold">
@@ -111,7 +113,9 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
         </form>
 
         {gefilterd.length === 0 ? (
-          <p className={`text-sm ${tekstZacht}`}>{q ? "Geen doorverwijzingen gevonden." : "Nog geen doorverwijzingen."}</p>
+          <p className={`text-sm ${tekstZacht}`}>{q
+              ? "Geen doorverwijzingen gevonden. Probeer een ander stukje van het adres, of klik op Wissen."
+              : "Nog geen doorverwijzingen. Maak er bovenaan een, of zet er veel tegelijk in met CSV importeren hieronder."}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {gefilterd.slice(0, MAX_TONEN).map((r) => {
@@ -172,12 +176,14 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
                     </Link>
                     <form action={verwijderDoorverwijzing}>
                       <input type="hidden" name="id" value={r.id} />
-                      <button
+                      <WachtKnop
+                        bevestiging={`De doorverwijzing vanaf ${r.van} weghalen? Het oude adres stuurt dan niet meer door.`}
+                        bezig="Bezig…"
                         className={`${knopKlein} border-red-300 text-red-700 dark:border-red-800 dark:text-red-300`}
-                        data-uitleg="Haalt deze doorverwijzing meteen weg, zonder extra vraag. Het oude adres stuurt dan niet meer door."
+                        data-uitleg="Haalt deze doorverwijzing weg. Je krijgt eerst nog een vraag. Het oude adres stuurt dan niet meer door."
                       >
                         Verwijderen
-                      </button>
+                      </WachtKnop>
                     </form>
                   </span>
                 </li>

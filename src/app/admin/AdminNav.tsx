@@ -5,6 +5,7 @@ import { magPad, type Rol } from "@/lib/rollen";
 import { BerichtenTeller } from "./BerichtenTeller";
 import { PreviewWaarschuwing } from "./PreviewWaarschuwing";
 import { PwaRegistratie } from "./PwaRegistratie";
+import { UitklapMenu } from "./UitklapMenu";
 import { ZoekVeld } from "./ZoekVeld";
 import { UitlegBel } from "@/components/admin/UitlegBel";
 import { PaginaUitleg } from "@/components/admin/PaginaUitleg";
@@ -167,7 +168,7 @@ function groepIsActief(g: NavGroep, actief: string | undefined): boolean {
 }
 
 function pil(actief: boolean): string {
-  return `rounded-full px-3 py-1.5 ${
+  return `inline-flex min-h-10 items-center rounded-full px-3 py-2 ${
     actief
       ? "bg-accent-zacht font-medium text-accent"
       : "text-foreground/70 hover:bg-black/5 dark:hover:bg-white/5"
@@ -245,7 +246,7 @@ function Icoon({ naam }: { naam: IcoonNaam | "uit" }) {
 function Uitloggen({ className }: { className?: string }) {
   return (
     <form action="/auth/uitloggen" method="post" className={className}>
-      <button className="px-2 py-1.5 text-foreground/70 underline underline-offset-4 hover:text-black/80 dark:hover:text-white/80">
+      <button className="min-h-10 px-2 py-2 text-foreground/70 underline underline-offset-4 hover:text-black/80 dark:hover:text-white/80">
         Uitloggen
       </button>
     </form>
@@ -383,7 +384,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
         <PwaRegistratie />
         <PreviewWaarschuwing />
         {/* Telefoon en tablet: compacte balk met uitklapmenu. */}
-        <details className="group lg:hidden">
+        <UitklapMenu className="group lg:hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 items-baseline gap-2">
               <span className="font-serif text-xl tracking-tight">Beheer</span>
@@ -394,9 +395,13 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
                 </span>
               )}
             </span>
-            <span className="shrink-0 rounded-full border border-black/15 px-3 py-1.5 text-sm dark:border-white/20">
-              <span className="group-open:hidden">Menu ☰</span>
-              <span className="hidden group-open:inline">Sluiten ✕</span>
+            <span className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-black/15 px-4 py-2 text-sm dark:border-white/20">
+              <span className="group-open:hidden">
+                Menu <span aria-hidden="true">☰</span>
+              </span>
+              <span className="hidden group-open:inline">
+                Sluiten <span aria-hidden="true">✕</span>
+              </span>
             </span>
           </summary>
           <nav aria-label="Beheer" className="mt-3 flex flex-col gap-3 text-sm">
@@ -408,7 +413,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
                   href={g.links[0].href}
                   aria-current={actief === g.links[0].href ? "page" : undefined}
                   data-uitleg={linkUitleg(g.links[0].href)}
-                  className={`${pil(actief === g.links[0].href)} flex w-fit items-center gap-2`}
+                  className={`${pil(actief === g.links[0].href)} w-fit gap-2`}
                 >
                   <Icoon naam={g.icoon} />
                   {g.label}
@@ -438,7 +443,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
             )}
             <Uitloggen className="border-t border-black/10 pt-2 dark:border-white/15" />
           </nav>
-        </details>
+        </UitklapMenu>
         {metUitleg && <div className="lg:hidden"><PaginaUitleg /></div>}
 
         {/* Groot scherm: waar je bent en het zoekvak (de menu-items staan in de zijbalk). */}

@@ -6,6 +6,8 @@ import { menuLabel, sorteerPaginas, type Pagina } from "@/lib/paginas/beheer";
 import { STARTPAGINAS } from "@/lib/paginas/sjablonen";
 import { Melding } from "../AdminNav";
 import { VerwijderKnop } from "../nieuwsbrief/_editor/VerwijderKnop";
+import { VerzendKnop } from "../berichten/Knoppen";
+import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
 import { StatusBadge } from "./_editor/onderdelen";
 import { PaginaKop } from "./_editor/PaginaKop";
 import { dupliceerPagina, maakStartpagina, nieuwePagina, verplaatsPagina, verwijderPagina } from "./acties";
@@ -17,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 const FOUTEN: Record<string, string> = {
   aanmaken: "De pagina kon niet worden aangemaakt. Probeer het opnieuw.",
-  sjabloon: "Onbekende startpagina.",
+  sjabloon: "Deze startpagina bestaat niet. Kies een van de startpagina's onderaan deze pagina.",
   dupliceren: "Dupliceren is niet gelukt. Probeer het opnieuw.",
   verwijderen: "Verwijderen is niet gelukt. Misschien was de pagina al verwijderd.",
   volgorde: "De volgorde kon niet worden aangepast. Probeer het opnieuw.",
@@ -63,15 +65,19 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
               Prullenbak
             </Link>
             <form action={nieuwePagina}>
-              <button className={knop} data-uitleg="Maakt een lege pagina. Bezoekers zien hem pas als je op Publiceren klikt.">
+              <VerzendKnop
+                bezig="Bezig…"
+                className={knop}
+                data-uitleg="Maakt een lege pagina. Bezoekers zien hem pas als je op Publiceren klikt."
+              >
                 + Nieuwe pagina
-              </button>
+              </VerzendKnop>
             </form>
           </>
         }
       />
 
-      {sp.fout && <Melding soort="fout">{FOUTEN[sp.fout] ?? "Er ging iets mis."}</Melding>}
+      {sp.fout && <Melding soort="fout">{FOUTEN[sp.fout] ?? "Er ging iets mis. Probeer het nog een keer."}</Melding>}
       {sp.verwijderd && (
         <Melding soort="ok">
           De pagina is verwijderd. Per ongeluk? Zet hem terug via de{" "}
@@ -81,7 +87,7 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
           .
         </Melding>
       )}
-      {error && <Melding soort="fout">De pagina&apos;s konden niet worden geladen ({error.message}).</Melding>}
+      {error && <Melding soort="fout">{laadFoutTekst("De pagina's", error)}</Melding>}
 
       {paginas.length === 0 && !error && (
         <p className={`rounded-2xl border border-dashed border-black/15 px-5 py-8 text-center text-sm dark:border-white/20 ${tekstZacht}`}>
@@ -120,23 +126,28 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                 <form action={verplaatsPagina}>
                   <input type="hidden" name="id" value={p.id} />
                   <input type="hidden" name="richting" value="omhoog" />
-                  <button className={knopKlein} disabled={i === 0} aria-label={`${p.titel} eerder in het menu zetten`}
+                  <VerzendKnop
+                    bezig="…"
+                    className={knopKlein}
+                    disabled={i === 0}
+                    aria-label={`${p.titel} eerder in het menu zetten`}
                     data-uitleg="Zet deze pagina eerder in het menu en de strook onderaan. Dat zie je meteen op de site."
                   >
                     ↑
-                  </button>
+                  </VerzendKnop>
                 </form>
                 <form action={verplaatsPagina}>
                   <input type="hidden" name="id" value={p.id} />
                   <input type="hidden" name="richting" value="omlaag" />
-                  <button
+                  <VerzendKnop
+                    bezig="…"
                     className={knopKlein}
                     disabled={i === paginas.length - 1}
                     aria-label={`${p.titel} later in het menu zetten`}
                     data-uitleg="Zet deze pagina later in het menu en de strook onderaan. Dat zie je meteen op de site."
                   >
                     ↓
-                  </button>
+                  </VerzendKnop>
                 </form>
                 <Link href={`/admin/paginas/${p.id}`} className={knopKlein} data-uitleg="Open de pagina om de tekst, foto en plek in het menu te veranderen.">
                   Bewerken
@@ -162,9 +173,13 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                 )}
                 <form action={dupliceerPagina}>
                   <input type="hidden" name="id" value={p.id} />
-                  <button className={knopKlein} data-uitleg="Maakt een kopie als concept. De echte pagina verandert niet.">
+                  <VerzendKnop
+                    bezig="Bezig…"
+                    className={knopKlein}
+                    data-uitleg="Maakt een kopie als concept. De echte pagina verandert niet."
+                  >
                     Dupliceren
-                  </button>
+                  </VerzendKnop>
                 </form>
                 <VerwijderKnop
                   uitleg="Haalt de pagina weg van de website. Hij gaat naar de prullenbak; daar kun je hem terugzetten."
@@ -199,9 +214,13 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                 <p className={`flex-1 text-sm ${tekstZacht}`}>{s.omschrijving}</p>
                 <form action={maakStartpagina}>
                   <input type="hidden" name="sjabloon" value={s.sleutel} />
-                  <button className={knopSecundair} data-uitleg="Maakt deze pagina voor je klaar. Bezoekers zien hem pas na Publiceren.">
+                  <VerzendKnop
+                    bezig="Bezig met aanmaken…"
+                    className={knopSecundair}
+                    data-uitleg="Maakt deze pagina voor je klaar. Bezoekers zien hem pas na Publiceren."
+                  >
                     Aanmaken als concept
-                  </button>
+                  </VerzendKnop>
                 </form>
               </li>
             ))}

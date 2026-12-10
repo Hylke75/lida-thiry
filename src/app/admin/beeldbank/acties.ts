@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 import { BEELD_BUCKET, MAX_UPLOAD_BYTES, TOEGESTANE_TYPES } from "@/lib/beeldbank-regels";
 import { controleerMetadata } from "@/lib/beeldbank-beheer";
 import {
@@ -137,7 +138,7 @@ export async function slaGegevensOp(_vorige: FormulierStatus, fd: FormData): Pro
     if (error.code === "23505") {
       return { ok: false, fouten: [`De naam ‘${waarden.naam}’ is al in gebruik. Kies een andere naam.`] };
     }
-    return { ok: false, fouten: [`Opslaan is niet gelukt (${error.message}).`] };
+    return { ok: false, fouten: [vriendelijkeFout("Opslaan", error)] };
   }
   revalidatePath("/admin/beeldbank");
   revalidatePath(`/admin/beeldbank/${id}`);

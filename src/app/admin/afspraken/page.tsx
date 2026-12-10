@@ -19,6 +19,7 @@ import {
 import { Meldingen, NAV_AFSPRAKEN, StatusLabel } from "./onderdelen";
 import { kaart, knop, knopSecundair, tekstFout, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { databaseFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 export const dynamic = "force-dynamic";
 
@@ -160,7 +161,7 @@ async function Lijst({ weergave, status, nu }: { weergave: "komend" | "voorbij";
         </button>
       </form>
 
-      {error && <p className={`text-sm ${tekstFout}`}>Laden mislukt: {error.message}</p>}
+      {error && <p className={`text-sm ${tekstFout}`}>{databaseFoutTekst("De afspraken laden", error)}</p>}
       {!error && rijen.length === 0 && (
         <p className={`text-sm ${tekstZacht}`}>{weergave === "komend" ? "Geen komende afspraken." : "Geen afspraken gevonden."}</p>
       )}
@@ -232,7 +233,7 @@ async function Week({ week, nu }: { week?: string; nu: Date }) {
           </Link>
         </div>
       </div>
-      {res.error && <p className={`text-sm ${tekstFout}`}>Laden mislukt: {res.error.message}</p>}
+      {res.error && <p className={`text-sm ${tekstFout}`}>{databaseFoutTekst("De afspraken laden", res.error)}</p>}
       <div className="grid gap-3 md:grid-cols-7 md:gap-2">
         {dagen.map((dag) => {
           const middag = vanAmsterdam(dag, 720);

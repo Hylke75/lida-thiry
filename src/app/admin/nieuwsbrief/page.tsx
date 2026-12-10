@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
 import { vereisBeheerder } from "@/lib/admin-auth";
@@ -20,6 +21,8 @@ import { verwerkWachtrijNu } from "./acties";
 import { kaartVlak, knop, knopSecundair } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+
+export const metadata: Metadata = { title: "Nieuwsbrief · Beheer" };
 
 export const dynamic = "force-dynamic";
 // Ook de verzendronde na het laden (after) en de knop "Wachtrij nu verwerken"

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { factorNaam, normaliseerCode } from "@/lib/mfa-regels";
 import { meldTweestapWijziging } from "./acties";
 import { invoerBreed, knop, knopKlein, tekstFout, tekstSucces } from "@/components/admin/stijl";
+import { vriendelijkeFout, laadFoutTekst } from "@/components/admin/editor/foutmelding";
 
 interface Factor {
   id: string;
@@ -27,7 +28,7 @@ function datum(iso: string): string {
 
 async function haalFactoren(): Promise<{ factoren: Factor[]; fout: string | null }> {
   const { data, error } = await createClient().auth.mfa.listFactors();
-  if (error) return { factoren: [], fout: `De gekoppelde apps konden niet worden geladen: ${error.message}` };
+  if (error) return { factoren: [], fout: laadFoutTekst("De gekoppelde apps", error) };
   return { factoren: (data?.all ?? []) as Factor[], fout: null };
 }
 
@@ -75,7 +76,7 @@ export function TweestapBeheer({ verplicht }: { verplicht: boolean }) {
     });
     setBezig(false);
     if (error || !data) {
-      setFout(`Koppelen kon niet worden gestart: ${error?.message ?? "onbekende fout"}`);
+      setFout(vriendelijkeFout("Het koppelen starten", error));
       return;
     }
     setKoppeling({ factorId: data.id, qr: data.totp.qr_code, geheim: data.totp.secret });
@@ -128,7 +129,7 @@ export function TweestapBeheer({ verplicht }: { verplicht: boolean }) {
     const { error } = await createClient().auth.mfa.unenroll({ factorId: f.id });
     if (error) {
       setBezig(false);
-      setFout(`Verwijderen mislukt: ${error.message}`);
+      setFout(vriendelijkeFout("Verwijderen", error));
       return;
     }
     await meldTweestapWijziging("uit").catch(() => undefined);
@@ -168,7 +169,10 @@ export function TweestapBeheer({ verplicht }: { verplicht: boolean }) {
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-foreground/70">Je hebt nog geen authenticator-app gekoppeld.</p>
+        <p className="text-sm text-foreground/70">
+          Je hebt nog geen authenticator-app gekoppeld. Zo&rsquo;n app op je telefoon geeft je bij het inloggen een extra
+          code. Dan kan niemand anders inloggen, ook niet als hij je wachtwoord weet.
+        </p>
       )}
 
       {koppeling ? (

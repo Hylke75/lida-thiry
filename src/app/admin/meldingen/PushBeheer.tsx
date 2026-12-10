@@ -13,6 +13,7 @@ import { Melding } from "../Melding";
 import { bewaarSoorten, meldApparaatAan, meldApparaatAf, stuurTest, verwijderApparaat, type ActieUitkomst } from "./acties";
 import { kaart, knop, knopSecundair } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 export interface Apparaat {
   id: string;
@@ -127,7 +128,7 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
         setToestand(u.ok ? "aan" : "uit");
         klaar(u);
       } catch (e) {
-        setUitkomst({ ok: false, bericht: `Aanzetten is niet gelukt${e instanceof Error ? `: ${e.message}` : "."}` });
+        setUitkomst({ ok: false, bericht: vriendelijkeFout("Aanzetten", e) });
       }
     });
   }
@@ -143,7 +144,7 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
         setToestand("uit");
         klaar(adres ? await meldApparaatAf(adres) : { ok: true, bericht: "Pushmeldingen staan uit op dit apparaat." });
       } catch (e) {
-        setUitkomst({ ok: false, bericht: `Uitzetten is niet gelukt${e instanceof Error ? `: ${e.message}` : "."}` });
+        setUitkomst({ ok: false, bericht: vriendelijkeFout("Uitzetten", e) });
       }
     });
   }
@@ -161,6 +162,9 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
   }
 
   function verwijder(id: string) {
+    if (!window.confirm("Dit apparaat verwijderen? Het krijgt dan geen meldingen meer. Je kunt het later weer aanzetten.")) {
+      return;
+    }
     startBezig(async () => {
       const u = await verwijderApparaat(id);
       if (u.ok && ditApparaat?.id === id) {
@@ -186,10 +190,13 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
         </h2>
 
         {!publiekeSleutel ? (
-          <p className="text-sm text-foreground/70">
-            Pushmeldingen zijn nog niet ingesteld op de server. Zet VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY en VAPID_SUBJECT
-            in Vercel (maak een sleutelpaar met <code>node scripts/vapid-sleutels.mjs</code>) en publiceer opnieuw.
-          </p>
+          <div className="flex flex-col gap-1 text-sm text-foreground/70">
+            <p>Pushmeldingen zijn nog niet klaargezet. Vraag je websitebouwer om dit aan te zetten.</p>
+            <p className="text-xs">
+              Voor de websitebouwer: zet VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY en VAPID_SUBJECT in Vercel (maak een
+              sleutelpaar met <code>node scripts/vapid-sleutels.mjs</code>) en publiceer opnieuw.
+            </p>
+          </div>
         ) : toestand === "laden" ? (
           <p className="text-sm text-foreground/70">Even kijken wat dit apparaat kan…</p>
         ) : toestand === "ios-installeren" ? (
@@ -252,7 +259,7 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
                   className={knop}
                   data-uitleg="Je krijgt een melding op dit apparaat, bijvoorbeeld bij een nieuwe bestelling. Je browser vraagt eerst toestemming."
                 >
-                  Pushmeldingen aanzetten
+                  {bezig ? "Bezig met aanzetten…" : "Pushmeldingen aanzetten"}
                 </button>
               )}
             </div>
@@ -295,7 +302,9 @@ export function PushBeheer({ publiekeSleutel, apparaten }: { publiekeSleutel: st
           <UitlegIcoon tekst="Alle telefoons en computers waarop jij meldingen krijgt." />
         </h2>
         {apparaten.length === 0 ? (
-          <p className="text-sm text-foreground/70">Nog geen apparaten aangemeld.</p>
+          <p className="text-sm text-foreground/70">
+            Nog geen apparaten. Klik hierboven op &lsquo;Pushmeldingen aanzetten&rsquo; om dit apparaat toe te voegen.
+          </p>
         ) : (
           <ul className="flex flex-col divide-y divide-black/5 dark:divide-white/10">
             {apparaten.map((a) => (

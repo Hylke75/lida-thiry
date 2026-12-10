@@ -214,7 +214,13 @@ export default async function TypesPagina({
       </div>
 
       {zichtbaar.length === 0 ? (
-        <p className="text-sm text-foreground/70">Geen types gevonden.</p>
+        <p className="text-sm text-foreground/70">
+          Geen hand-outs gevonden. Probeer een andere code of een ander woord, of{" "}
+          <Link href="/admin/types" className="underline underline-offset-2">
+            wis de filters
+          </Link>
+          .
+        </p>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-black/10 bg-kaart dark:border-white/15">
           <table className="w-full text-left text-sm">

@@ -1,5 +1,19 @@
 import Link from "next/link";
 import { statusLabel } from "@/lib/admin/status";
+import { datum } from "@/lib/datum";
+import { toon, type Toon } from "@/components/admin/stijl";
+
+/** Kleur per status: groen = klaar, amber = er moet nog iets gebeuren, rood = misgegaan of terugbetaald. */
+const STATUS_TOON: Record<string, Toon> = {
+  aangemaakt: "grijs",
+  betaald: "amber",
+  test_afgerond: "blauw",
+  advies_verzonden: "groen",
+  betaling_mislukt: "rood",
+  verlopen: "grijs",
+  handmatige_beoordeling: "grijs",
+  terugbetaald: "rood",
+};
 
 export interface OrderRijGegevens {
   id: string;
@@ -22,14 +36,23 @@ export function OrderRij({ o }: { o: OrderRijGegevens }) {
       <span className="flex min-w-0 flex-col">
         <span className="font-medium">{o.klantnaam}</span>
         <span className="truncate text-foreground/70">{o.email}</span>
-        <span className="text-xs text-black/40 dark:text-white/40">
-          {new Date(o.aangemaakt_op).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })}
+        <span className="text-xs text-foreground/70">
+          {datum(o.aangemaakt_op)}
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-3">
+      <span className="flex max-w-[50%] shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
         {o.toegekend_type && <span className="font-mono text-xs">{o.toegekend_type}</span>}
-        <span className="rounded-full bg-black/5 px-2.5 py-1 text-xs dark:bg-white/10">{statusLabel(o.status)}</span>
+        <OrderStatusLabel status={o.status} />
       </span>
     </Link>
+  );
+}
+
+/** Status van een bestelling als gekleurd label. */
+export function OrderStatusLabel({ status }: { status: string }) {
+  return (
+    <span className={`inline-block rounded-full px-2.5 py-0.5 text-right text-xs ${toon[STATUS_TOON[status] ?? "grijs"]}`}>
+      {statusLabel(status)}
+    </span>
   );
 }

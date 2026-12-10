@@ -14,6 +14,9 @@ import { Melding } from "../../Melding";
 import { invoer, invoerBreed, kaartVlak, knop, tekstUitleg } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+import { InvoerBewaarder } from "@/components/admin/InvoerBewaarder";
+import { databaseFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +60,7 @@ async function maakBestelling(formData: FormData) {
     .select("id")
     .single();
   if (error || !order) {
-    redirect(`${PAD}?fout=${encodeURIComponent(`Aanmaken mislukt: ${error?.message ?? "onbekend"}`)}`);
+    redirect(`${PAD}?fout=${encodeURIComponent(`${databaseFoutTekst("Aanmaken", error)} Er is geen mail gestuurd.`)}`);
   }
   // Factuur (bij een bedrag), bevestigingsmail met testlink, adresboek. Gooit nooit;
   // bij een fout krijgt de beheerder een melding en herhaalt de nachtelijke ronde het.
@@ -98,6 +101,8 @@ export default async function NieuweBestellingPagina({ searchParams }: { searchP
       {fout && <Melding soort="fout">{fout}</Melding>}
 
       <form action={maakBestelling} className={`${kaartVlak} grid grid-cols-1 gap-4 sm:grid-cols-2`}>
+        {/* Bij een foutmelding blijft alles wat je invulde staan. */}
+        <InvoerBewaarder sleutel="bestelling-nieuw" herstel={Boolean(fout)} />
         <label className="flex flex-col gap-1 text-sm">
           <span>
             Naam * <UitlegIcoon tekst="De naam van de klant. Die staat in de mail en op de factuur." />
@@ -108,7 +113,7 @@ export default async function NieuweBestellingPagina({ searchParams }: { searchP
           <span>
             E-mail * <UitlegIcoon tekst="Hier gaat meteen een mail met de link naar de test naartoe. Kijk goed of het klopt." />
           </span>
-          <input name="email" type="email" required className={invoerBreed} />
+          <input name="email" type="email" required autoComplete="off" className={invoerBreed} />
         </label>
 
         <fieldset className="flex flex-col gap-2 text-sm sm:col-span-2">
@@ -176,12 +181,13 @@ export default async function NieuweBestellingPagina({ searchParams }: { searchP
           <input name="notitie" maxLength={500} placeholder="Bijv. compensatie voor …" className={invoerBreed} />
         </label>
         <div className="sm:col-span-2">
-          <button
+          <WachtKnop
             className={knop}
+            bezig="Bestelling wordt aangemaakt…"
             data-uitleg="De klant krijgt meteen een mail met de link naar de test. Dit kun je niet terugdraaien."
           >
             Bestelling aanmaken en mail sturen
-          </button>
+          </WachtKnop>
         </div>
       </form>
     </main>

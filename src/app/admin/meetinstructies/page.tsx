@@ -10,6 +10,7 @@ import { verwijderFoto } from "./acties";
 import { kaartVlak, knopSecundair } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
 
 export const dynamic = "force-dynamic";
 
@@ -75,12 +76,14 @@ export default async function MeetinstructiesPagina({
                   {beeld && (
                     <form action={verwijderFoto}>
                       <input type="hidden" name="sleutel" value={v.sleutel} />
-                      <button
+                      <WachtKnop
+                        bevestiging={`De foto bij '${label}' weggooien? De klant ziet dan weer de tekening.`}
+                        bezig="Bezig met weggooien…"
                         className={knopSecundair}
                         data-uitleg="Gooit je foto weg. De klant ziet dan weer de tekening."
                       >
                         Foto verwijderen
-                      </button>
+                      </WachtKnop>
                     </form>
                   )}
                 </div>

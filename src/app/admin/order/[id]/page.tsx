@@ -14,13 +14,14 @@ import { tokenVerlooptOp } from "@/lib/tokens";
 import { leesSectieVers } from "@/lib/inhoud/lees";
 import { TEST_VRAGEN } from "@/lib/inhoud/groepen/test";
 import { AdminNav, Melding } from "../../AdminNav";
-import { BETAALDE_STATUSSEN, statusLabel } from "@/lib/admin/status";
+import { BETAALDE_STATUSSEN } from "@/lib/admin/status";
 import { isOpen, OPEN_STATUSSEN } from "@/lib/order-status";
 import { geefKortingsclaimVrij } from "@/lib/bestelling-betaald";
 import { ADVIEZEN_PDF } from "@/lib/opslag";
 import { invoer, invoerBreed, knop, knopGevaar, knopSecundair, tekstUitleg } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
 import { FACTUREN } from "@/lib/opslag";
 import { formatteerBedrag } from "@/lib/prijs";
 import { datum, vandaagAmsterdam } from "@/lib/datum";
@@ -28,6 +29,7 @@ import { TERUGBETAALD_STATUS } from "@/lib/order-status";
 import { betaalwijzeLabel } from "@/lib/verkoop/export";
 import { ActieFormulier } from "../../types/ActieFormulier";
 import { betaalTerug, herstelToegang, wijzigOrder } from "./acties";
+import { OrderStatusLabel } from "../../bestellingen/OrderRij";
 
 export const dynamic = "force-dynamic";
 
@@ -222,8 +224,10 @@ export default async function OrderDetail({
     return (
       <main className="mx-auto flex max-w-2xl flex-col gap-6 p-6 sm:p-8">
         <AdminNav actief="/admin/bestellingen" />
-        <p>Bestelling niet gevonden.</p>
-        <Link href="/admin/bestellingen" className="text-sm underline">← Terug</Link>
+        <p>Deze bestelling bestaat niet (meer). Misschien is hij verwijderd.</p>
+        <Link href="/admin/bestellingen" className="text-sm underline underline-offset-4">
+          ← Terug naar bestellingen
+        </Link>
       </main>
     );
   }
@@ -281,11 +285,11 @@ export default async function OrderDetail({
 
       <section className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
         <Regel label="E-mail" waarde={order.email} />
-        <Regel label="Status" waarde={statusLabel(order.status)} />
+        <Regel label="Status" waarde={<OrderStatusLabel status={order.status} />} />
         <Regel label="Toegekend type" waarde={order.toegekend_type ?? "–"} />
-        <Regel label="Bedrag" waarde={order.bedrag_cent ? `€ ${(order.bedrag_cent / 100).toFixed(2)}` : "–"} />
+        <Regel label="Bedrag" waarde={order.bedrag_cent ? formatteerBedrag(order.bedrag_cent, valuta) : "–"} />
         {order.kortingscode && (
-          <Regel label="Kortingscode" waarde={`${order.kortingscode} (− € ${((order.korting_cent ?? 0) / 100).toFixed(2)})`} />
+          <Regel label="Kortingscode" waarde={`${order.kortingscode} (− ${formatteerBedrag(order.korting_cent ?? 0, valuta)})`} />
         )}
         <Regel
           label="Factuur"
@@ -301,7 +305,7 @@ export default async function OrderDetail({
         />
         <Regel
           label="Testlink geldig tot"
-          waarde={order.token_verloopt_op ? new Date(order.token_verloopt_op).toLocaleDateString("nl-NL") : "–"}
+          waarde={order.token_verloopt_op ? datum(order.token_verloopt_op) : "–"}
         />
         {(betaald || terugbetaaldStatus) && <Regel label="Betaalwijze" waarde={betaalwijzeLabel(order) || "–"} />}
         {alTerug > 0 && <Regel label="Terugbetaald" waarde={formatteerBedrag(alTerug, valuta)} />}
@@ -399,7 +403,7 @@ export default async function OrderDetail({
           </summary>
           <ActieFormulier
             actie={betaalTerug}
-            bevestig="Weet je zeker dat je wilt terugbetalen? Dit kan niet ongedaan worden gemaakt."
+            bevestig="Weet je zeker dat je geld wilt terugbetalen aan de klant? Dit kan niet ongedaan worden gemaakt."
             className="mt-4 flex flex-col gap-3 text-sm"
           >
             <input type="hidden" name="id" value={order.id} />
@@ -506,12 +510,13 @@ export default async function OrderDetail({
         {betaald && order.testtoken && (
           <form action={stuurTestlinkOpnieuw} className="flex flex-col gap-1">
             <input type="hidden" name="id" value={order.id} />
-            <button
+            <WachtKnop
               className={`w-fit ${knopSecundair}`}
+              bezig="Versturen…"
               data-uitleg="De klant krijgt nog een mail met de link naar de test. Er gaat niets verloren."
             >
               Testlink opnieuw sturen
-            </button>
+            </WachtKnop>
             <span className="text-xs text-foreground/70">
               Stuurt de klant opnieuw de e-mail met de link naar de test. Is de link verlopen, dan wordt hij verlengd.
             </span>
@@ -521,12 +526,13 @@ export default async function OrderDetail({
         {order.toegekend_type && (
           <form action={verstuurOpnieuw} className="flex flex-col gap-1">
             <input type="hidden" name="id" value={order.id} />
-            <button
+            <WachtKnop
               className={`w-fit ${knopSecundair}`}
+              bezig="Versturen… (dit duurt even)"
               data-uitleg="De klant krijgt het advies nog een keer per mail. Met je nieuwste teksten."
             >
               Advies-PDF opnieuw versturen
-            </button>
+            </WachtKnop>
             <span className="text-xs text-foreground/70">Maakt de PDF opnieuw en mailt die naar de klant.</span>
           </form>
         )}
@@ -547,14 +553,18 @@ export default async function OrderDetail({
                   name="sleutel"
                   defaultValue={order.toegekend_type ?? ""}
                   maxLength={3}
+                  autoCapitalize="characters"
+                  autoComplete="off"
                   className={`${invoer} w-28 font-mono uppercase`}
                 />
-                <button
+                <WachtKnop
                   className={knop}
+                  bezig="Bezig…"
+                  bevestiging="Het type wijzigen? De klant krijgt meteen een mail met het nieuwe advies."
                   data-uitleg="Zet dit type bij de klant. Ze krijgt meteen een mail met het nieuwe advies."
                 >
-                  Wijzigen + versturen
-                </button>
+                  Wijzigen en versturen
+                </WachtKnop>
               </span>
             </label>
           </form>
@@ -563,12 +573,14 @@ export default async function OrderDetail({
         {heeftRecht(ik.rol, "bestellingen_verwijderen") && isOpen(order.status) && !order.factuurnummer && (
           <form action={verwijderBestelling} className="border-t border-black/5 pt-4 dark:border-white/10">
             <input type="hidden" name="id" value={order.id} />
-            <button
+            <WachtKnop
               className={knopGevaar}
+              bezig="Verwijderen…"
+              bevestiging={`De bestelling van ${order.klantnaam} voor altijd verwijderen? Dit kun je niet terugdraaien.`}
               data-uitleg="De bestelling is dan voor altijd weg. Kan alleen als er niet betaald is."
             >
               Bestelling verwijderen
-            </button>
+            </WachtKnop>
           </form>
         )}
       </section>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { aanmeldStatistiek, alleFormulieren, blokGebruik } from "@/lib/nieuwsbrief/formulieren";
@@ -11,6 +12,9 @@ import { Kopieer } from "./onderdelen";
 import { kaart, knop, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+
+export const metadata: Metadata = { title: "Aanmeldformulieren · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -146,7 +150,7 @@ export default async function FormulierenOverzicht({ searchParams }: { searchPar
                   <input type="hidden" name="id" value={f.id} />
                   <input type="hidden" name="actief" value={String(!f.actief)} />
                   <input type="hidden" name="terug" value="lijst" />
-                  <button
+                  <WachtKnop
                     className={knopKlein}
                     data-uitleg={
                       f.actief
@@ -155,7 +159,7 @@ export default async function FormulierenOverzicht({ searchParams }: { searchPar
                     }
                   >
                     {f.actief ? "Uitzetten" : "Aanzetten"}
-                  </button>
+                  </WachtKnop>
                 </form>
               </div>
             </li>

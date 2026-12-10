@@ -117,13 +117,20 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
 
   const opslaan = () =>
     start(async () => {
-      const r = await slaWebsiteOp(w);
-      if (r.ok) {
-        setW(r.waarden);
-        setGewijzigd(false);
-        setMelding({ soort: "ok", tekst: [r.bericht] });
-      } else {
-        setMelding({ soort: "fout", tekst: r.fouten });
+      try {
+        const r = await slaWebsiteOp(w);
+        if (r.ok) {
+          setW(r.waarden);
+          setGewijzigd(false);
+          setMelding({ soort: "ok", tekst: [r.bericht] });
+        } else {
+          setMelding({ soort: "fout", tekst: r.fouten });
+        }
+      } catch {
+        setMelding({
+          soort: "fout",
+          tekst: ["Opslaan is niet gelukt. Controleer je internetverbinding en probeer het opnieuw. Je wijzigingen staan er nog."],
+        });
       }
     });
 
@@ -590,7 +597,9 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
         >
           {bezig ? "Bezig met opslaan…" : "Opslaan"}
         </button>
-        {gewijzigd && !bezig && <span className="text-xs text-foreground/70">Niet-opgeslagen wijzigingen</span>}
+        {gewijzigd && !bezig && (
+          <span className="text-xs font-medium text-amber-700 dark:text-amber-300">● Niet opgeslagen</span>
+        )}
       </div>
     </form>
   );

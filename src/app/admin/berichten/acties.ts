@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { logActie } from "@/lib/beheer-log";
 import { adminClient } from "@/lib/supabase/admin";
-import { foutTekst } from "@/lib/beheermelding";
 import { BERICHT_VELDEN, verstuurAntwoord, type ContactBericht } from "@/lib/contact/berichten";
 import { MAX, valideerAntwoord, type BerichtStatus } from "@/lib/contact/regels";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
+import { databaseFoutTekst, leesbareFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 const PAD = "/admin/berichten";
 
@@ -50,7 +50,7 @@ export async function wijzigStatus(fd: FormData): Promise<void> {
     if (count) status = "beantwoord";
   }
   const { error } = await supabase.from("contact_berichten").update({ status }).eq("id", id);
-  if (error) terug(`${PAD}/${id}`, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, databaseFoutTekst("Opslaan", error), "fout");
   revalidatePath(PAD);
   // Na archiveren, spam of ongelezen terug naar de lijst; anders blijven we op het bericht.
   if (status === "gearchiveerd" || status === "spam" || status === "nieuw") terug(PAD, actie.melding);
@@ -62,7 +62,7 @@ export async function bewaarNotitie(fd: FormData): Promise<void> {
   const id = berichtId(fd);
   const notitie = String(fd.get("notitie") ?? "").replace(/\r\n?/g, "\n").trim().slice(0, 5_000);
   const { error } = await adminClient().from("contact_berichten").update({ notitie }).eq("id", id);
-  if (error) terug(`${PAD}/${id}`, `Notitie opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, databaseFoutTekst("Notitie opslaan", error), "fout");
   revalidatePath(`${PAD}/${id}`);
   terug(`${PAD}/${id}`, "Notitie opgeslagen.");
 }
@@ -71,7 +71,7 @@ export async function verwijderBericht(fd: FormData): Promise<void> {
   const ik = await vereisBeheerder("berichten");
   const id = berichtId(fd);
   const { data: weg, error } = await adminClient().from("contact_berichten").delete().eq("id", id).select("email").maybeSingle();
-  if (error) terug(`${PAD}/${id}`, `Verwijderen mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, databaseFoutTekst("Verwijderen", error), "fout");
   await logActie({
     actie: "bericht.verwijderen",
     onderwerpSoort: "bericht",
@@ -99,7 +99,7 @@ export async function beantwoord(fd: FormData): Promise<void> {
     resendId = await verstuurAntwoord(bericht, v.tekst);
   } catch (e) {
     console.error("Antwoord versturen mislukt", e);
-    terug(`${PAD}/${id}`, `Het antwoord is niet verstuurd: ${foutTekst(e)}`, "fout");
+    terug(`${PAD}/${id}`, leesbareFoutTekst(e, "Het antwoord is niet verstuurd. Je tekst staat er nog; probeer het over een paar minuten nog een keer."), "fout");
   }
 
   const [opslaan, status] = await Promise.all([
@@ -123,7 +123,7 @@ export async function beantwoord(fd: FormData): Promise<void> {
   if (opslaan.error || status.error) {
     terug(
       `${PAD}/${id}`,
-      `Het antwoord is verstuurd naar ${bericht.email}, maar niet (helemaal) opgeslagen: ${opslaan.error?.message ?? status.error?.message}`,
+      `Het antwoord is verstuurd naar ${bericht.email}, maar niet (helemaal) bewaard in het beheer. Je hoeft het niet opnieuw te sturen.`,
       "fout",
     );
   }

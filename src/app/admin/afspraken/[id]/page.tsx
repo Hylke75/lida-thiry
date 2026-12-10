@@ -11,6 +11,7 @@ import { Meldingen, NAV_AFSPRAKEN, StatusLabel } from "../onderdelen";
 import { invoer, kaart, knop, knopGevaar, knopSecundair, tekstFout, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
 import { heeftRecht } from "@/lib/rollen";
 import { ActieFormulier } from "../../types/ActieFormulier";
 import { betaalAanbetalingTerugActie } from "./terugbetalen";
@@ -110,12 +111,13 @@ export default async function AfspraakDetail({
             ) : (
               <form action={koppelAanAdresboek}>
                 <input type="hidden" name="id" value={a.id} />
-                <button
+                <WachtKnop
                   className="text-accent underline underline-offset-4"
+                  bezig="Koppelen…"
                   data-uitleg="Zet deze klant in je adresboek. De klant merkt hier niets van."
                 >
                   Koppelen aan adresboek
-                </button>
+                </WachtKnop>
               </form>
             )}
           </dd>
@@ -150,7 +152,7 @@ export default async function AfspraakDetail({
                 <form key={s} action={wijzigStatus} className="flex flex-wrap items-center gap-3 text-sm">
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="status" value={s} />
-                  <button
+                  <WachtKnop
                     className={s === "bevestigd" ? knop : knopSecundair}
                     data-uitleg={
                       s === "bevestigd"
@@ -159,7 +161,7 @@ export default async function AfspraakDetail({
                     }
                   >
                     {KNOP_LABEL[s]}
-                  </button>
+                  </WachtKnop>
                   {s === "bevestigd" && (
                     <label className="flex items-center gap-2">
                       <input type="checkbox" name="mail" defaultChecked className="accent-accent" />
@@ -197,12 +199,14 @@ export default async function AfspraakDetail({
                       Er is een aanbetaling gedaan. Terugbetalen kan hieronder (of in het Mollie-dashboard).
                     </p>
                   )}
-                  <button
-                    className="w-fit rounded-full bg-red-700 px-5 py-2 text-sm font-medium text-white hover:opacity-90"
+                  <WachtKnop
+                    className="w-fit rounded-full bg-red-700 px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                    bezig="Annuleren…"
+                    bevestiging={`De afspraak van ${a.naam} echt annuleren? Dit kun je niet terugdraaien.`}
                     data-uitleg="De afspraak gaat niet door en de tijd is weer vrij. Betaald geld gaat niet vanzelf terug."
                   >
-                    Annuleren
-                  </button>
+                    Afspraak annuleren
+                  </WachtKnop>
                 </form>
               </details>
             )}
@@ -214,14 +218,15 @@ export default async function AfspraakDetail({
       )}
 
       {a.status === "bevestigd" && (
-        <form action={stuurBevestigingOpnieuw} className="flex items-center gap-3 text-sm">
+        <form action={stuurBevestigingOpnieuw} className="flex flex-wrap items-center gap-3 text-sm">
           <input type="hidden" name="id" value={a.id} />
-          <button
+          <WachtKnop
             className={knopSecundair}
+            bezig="Versturen…"
             data-uitleg="De klant krijgt de bevestigingsmail nog een keer. Verder verandert er niets."
           >
             Bevestiging opnieuw sturen
-          </button>
+          </WachtKnop>
           <span className={tekstZacht}>De klant kan tot {inst.minVoorafUren} uur vooraf zelf annuleren.</span>
         </form>
       )}
@@ -240,7 +245,7 @@ export default async function AfspraakDetail({
           {restAanbetaling > 0 && (
             <ActieFormulier
               actie={betaalAanbetalingTerugActie}
-              bevestig="Weet je zeker dat je wilt terugbetalen? Dit kan niet ongedaan worden gemaakt."
+              bevestig="Weet je zeker dat je geld wilt terugbetalen aan de klant? Dit kan niet ongedaan worden gemaakt."
               className="flex flex-col gap-3 text-sm"
             >
               <input type="hidden" name="id" value={a.id} />
@@ -278,9 +283,9 @@ export default async function AfspraakDetail({
         <form action={bewaarNotitie} className="flex flex-col gap-3">
           <input type="hidden" name="id" value={a.id} />
           <textarea name="notitie" rows={4} defaultValue={a.notitie} maxLength={MAX.notitie} className={invoer} aria-label="Interne notitie" />
-          <button className={`${knop} w-fit`} data-uitleg="Bewaart je notitie. De klant krijgt niets.">
+          <WachtKnop className={`${knop} w-fit`} bezig="Opslaan…" data-uitleg="Bewaart je notitie. De klant krijgt niets.">
             Notitie opslaan
-          </button>
+          </WachtKnop>
         </form>
         <p className={`text-xs ${tekstZacht}`}>Alleen zichtbaar in het beheer. Status nu: {STATUS_LABEL[a.status]}.</p>
       </section>
@@ -292,12 +297,14 @@ export default async function AfspraakDetail({
         <form action={verwijderAfspraak} className="mt-2 flex flex-wrap items-center gap-3">
           <input type="hidden" name="id" value={a.id} />
           <span className={tekstZacht}>Verwijdert de afspraak definitief (zonder mail). Annuleren is meestal beter.</span>
-          <button
+          <WachtKnop
             className={knopGevaar}
+            bezig="Verwijderen…"
+            bevestiging="Deze afspraak voor altijd verwijderen? Dit kun je niet terugdraaien. De klant krijgt geen mail."
             data-uitleg="De afspraak is dan voor altijd weg. De klant krijgt geen mail."
           >
             Definitief verwijderen
-          </button>
+          </WachtKnop>
         </form>
       </details>
     </main>

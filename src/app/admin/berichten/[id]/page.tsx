@@ -8,12 +8,14 @@ import { MAX, voornaamVan } from "@/lib/contact/regels";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
 import { AdminNav, Melding } from "../../AdminNav";
 import { beantwoord, bewaarNotitie, verwijderBericht, wijzigStatus } from "../acties";
-import { BevestigKnop, Tekstvak, VerzendKnop } from "../Knoppen";
+import { Tekstvak, VerzendKnop } from "../Knoppen";
 import { BerichtStatusLabel } from "../StatusLabel";
 import { invoer, kaart, kaartVlak, knop, knopGevaarKlein, knopKlein } from "@/components/admin/stijl";
 import { datumTijd } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+import { InvoerBewaarder } from "@/components/admin/InvoerBewaarder";
 
 export const dynamic = "force-dynamic";
 
@@ -41,9 +43,9 @@ function ActieKnop({ id, actie, children, className = knopKlein }: { id: string;
   return (
     <form action={wijzigStatus}>
       <input type="hidden" name="id" value={id} />
-      <button name="actie" value={actie} className={className} data-uitleg={ACTIE_UITLEG[actie]}>
+      <WachtKnop name="actie" value={actie} className={className} data-uitleg={ACTIE_UITLEG[actie]}>
         {children}
-      </button>
+      </WachtKnop>
     </form>
   );
 }
@@ -129,13 +131,14 @@ export default async function BerichtPagina({
         )}
         <form action={verwijderBericht}>
           <input type="hidden" name="id" value={id} />
-          <BevestigKnop
+          <WachtKnop
+            bezig="Verwijderen…"
             bevestiging="Dit bericht en de antwoorden definitief verwijderen? Dit kan niet ongedaan worden gemaakt."
             className={knopGevaarKlein}
             data-uitleg="Het bericht en je antwoorden zijn dan voor altijd weg. Dit kun je niet terugdraaien."
           >
             Verwijderen
-          </BevestigKnop>
+          </WachtKnop>
         </form>
       </div>
 
@@ -207,6 +210,8 @@ export default async function BerichtPagina({
           </p>
           <form action={beantwoord} className="flex flex-col gap-3">
             <input type="hidden" name="id" value={id} />
+            {/* Mislukt het versturen, dan staat je antwoord er na de foutmelding gewoon weer. */}
+            <InvoerBewaarder sleutel={`bericht-antwoord-${id}`} herstel={Boolean(fout)} />
             <label htmlFor="antwoord" className="sr-only">
               Je antwoord
             </label>
@@ -251,9 +256,9 @@ export default async function BerichtPagina({
             className={`${invoer} w-full resize-y`}
           />
           <div>
-            <button className={knopKlein} data-uitleg="Bewaart je notitie. Er gaat geen mail weg.">
+            <WachtKnop className={knopKlein} bezig="Opslaan…" data-uitleg="Bewaart je notitie. Er gaat geen mail weg.">
               Notitie opslaan
-            </button>
+            </WachtKnop>
           </div>
         </form>
       </section>

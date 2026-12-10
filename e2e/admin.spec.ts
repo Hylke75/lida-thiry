@@ -13,7 +13,7 @@ test.describe("zonder inlog", () => {
     test(`${pad} stuurt door naar de inlogpagina`, async ({ page }) => {
       await page.goto(pad);
       await expect(page).toHaveURL(/\/admin\/inloggen/);
-      await expect(page.getByRole("heading", { level: 1, name: "Beheer — inloggen" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Inloggen in het beheer" })).toBeVisible();
     });
   }
 
@@ -35,7 +35,7 @@ test.describe("zonder inlog", () => {
     await page.getByLabel("E-mailadres").fill("niemand@example.com");
     await page.getByLabel("Wachtwoord").fill("fout-wachtwoord");
     await page.getByRole("button", { name: "Inloggen", exact: true }).click();
-    await expect(page.getByText("Inloggen mislukt. Controleer je e-mailadres en wachtwoord.")).toBeVisible();
+    await expect(page.getByText("Dit e-mailadres of wachtwoord klopt niet.", { exact: false })).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/inloggen/);
   });
 });

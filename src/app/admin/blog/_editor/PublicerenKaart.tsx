@@ -7,6 +7,7 @@ import { alsNieuwsbrief } from "../acties";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { ZichtbaarheidBadge } from "./badges";
 import type { BlogEditorStaat } from "./useBlogEditor";
+import { VerzendKnop } from "../../berichten/Knoppen";
 
 /** Kaart "Publiceren": status, wat er nog moet gebeuren, AI-controle, publiceren, inplannen en terug naar concept. */
 export function PublicerenKaart({ editor }: { editor: BlogEditorStaat }) {
@@ -146,13 +147,14 @@ export function NieuwsbriefKaart({ editor }: { editor: Pick<BlogEditorStaat, "id
       ) : (
         <form action={alsNieuwsbrief} className="flex flex-col gap-1">
           <input type="hidden" name="id" value={id} />
-          <button
+          <VerzendKnop
+            bezig="Bezig met maken…"
             disabled={gewijzigd || Boolean(bezig)}
             className={`${knopSecundair} w-fit`}
             data-uitleg="Maakt een nieuwe nieuwsbrief met dit bericht. Jij kiest later wanneer hij verstuurd wordt."
           >
             Nieuwsbrief maken van dit bericht
-          </button>
+          </VerzendKnop>
           {gewijzigd && <p className={`text-xs ${tekstZacht}`}>Sla eerst je wijzigingen op.</p>}
         </form>
       )}

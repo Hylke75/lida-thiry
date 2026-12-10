@@ -19,6 +19,7 @@ import { handmatigeToestemming, ontleedTags } from "@/lib/nieuwsbrief/contactreg
 import { MAX_IMPORT_RIJEN, type ImportRij } from "@/lib/nieuwsbrief/csv";
 import { normaliseerTag } from "@/lib/nieuwsbrief/doelgroep";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 const PAD = "/admin/nieuwsbrief/contacten";
 
@@ -125,7 +126,7 @@ export async function bewaarContact(fd: FormData): Promise<void> {
   const naam = String(fd.get("naam") ?? "").trim().slice(0, 120) || null;
   const tags = ontleedTags(String(fd.get("tags") ?? ""));
   const { error } = await adminClient().from("nb_contacten").update({ naam, tags }).eq("id", id);
-  if (error) terug(`${PAD}/${id}`, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, vriendelijkeFout("Opslaan", error), "fout");
   revalidatePath(`${PAD}/${id}`);
   terug(`${PAD}/${id}`, "Opgeslagen.");
 }
@@ -166,7 +167,7 @@ export async function meldContactOpnieuwAan(fd: FormData): Promise<void> {
     .eq("id", id)
     .in("status", ["onbevestigd", "afgemeld", "gebounced"])
     .select("id");
-  if (error) terug(`${PAD}/${id}`, `Aanmelden mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, vriendelijkeFout("Aanmelden", error), "fout");
   revalidatePath(`${PAD}/${id}`);
   terug(`${PAD}/${id}`, data?.length ? "Opnieuw aangemeld." : "Dit contact was al aangemeld.");
 }

@@ -15,6 +15,7 @@ import {
   type ExportCreditnota,
   type ExportOrder,
 } from "@/lib/verkoop/export";
+import { databaseFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,7 +51,7 @@ export async function GET(request: Request) {
       .lt("betaald_op", periode.totIso)
       .order("betaald_op", { ascending: true })
       .limit(MAX_RIJEN);
-    if (error) return new Response(`Bestellingen ophalen mislukt: ${error.message}`, { status: 500 });
+    if (error) return new Response(databaseFoutTekst("Bestellingen ophalen", error), { status: 500 });
     aantal = data?.length ?? 0;
     rijen = orderExportRijen((data ?? []) as ExportOrder[], btw);
   } else if (soort === "cadeaubonnen") {
@@ -64,7 +65,7 @@ export async function GET(request: Request) {
       .lt("betaald_op", periode.totIso)
       .order("betaald_op", { ascending: true })
       .limit(MAX_RIJEN);
-    if (error) return new Response(`Cadeaubonnen ophalen mislukt: ${error.message}`, { status: 500 });
+    if (error) return new Response(databaseFoutTekst("Cadeaubonnen ophalen", error), { status: 500 });
     const ids = (data ?? []).map((b) => b.kortingscode_id).filter((x): x is string => Boolean(x));
     const codes = new Map<string, { code: string; aantal_gebruikt: number }>();
     for (let i = 0; i < ids.length; i += 200) {
@@ -89,7 +90,7 @@ export async function GET(request: Request) {
       .lt("aangemaakt_op", periode.totIso)
       .order("aangemaakt_op", { ascending: true })
       .limit(MAX_RIJEN);
-    if (error) return new Response(`Creditnota's ophalen mislukt: ${error.message}`, { status: 500 });
+    if (error) return new Response(databaseFoutTekst("Creditnota's ophalen", error), { status: 500 });
     type Rij = Omit<ExportCreditnota, "naam" | "email"> & {
       orders: { klantnaam: string; email: string } | null;
       cadeaubon_bestellingen: { koper_naam: string; koper_email: string } | null;

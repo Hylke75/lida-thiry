@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
@@ -10,6 +11,8 @@ import { alsInhoud, laadEditorContext } from "../../_editor/laden";
 import { NieuwsbriefKop, StatusBadge } from "../../_editor/onderdelen";
 import { CampagneEditor } from "./CampagneEditor";
 import { AdminKop } from "@/components/admin/AdminKop";
+
+export const metadata: Metadata = { title: "Campagne · Beheer" };
 
 export const dynamic = "force-dynamic";
 // Verzenden start een eerste ronde mails na het antwoord (after()); geef die de tijd.

@@ -19,10 +19,10 @@ import {
 } from "@/lib/media/beheer";
 import { leesTypeFilter, SOORT_MIMES, type MediaSoort } from "@/lib/media/regels";
 import type { Uitkomst } from "@/lib/uitkomst";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 const MEDIA_PAD = "/admin/media";
 
-const foutTekst = (e: unknown) => (e instanceof Error ? e.message : "onbekende fout");
 
 export interface ZoekVraag {
   q?: string;
@@ -51,7 +51,7 @@ export async function zoekInMedia(v: ZoekVraag): Promise<Uitkomst<{ resultaat: Z
     ]);
     return { ok: true, resultaat, mappen };
   } catch (e) {
-    return { ok: false, fout: `Zoeken is niet gelukt (${foutTekst(e)}).` };
+    return { ok: false, fout: vriendelijkeFout("Zoeken", e) };
   }
 }
 
@@ -70,7 +70,7 @@ export async function registreerUpload(r: Registratie): Promise<Uitkomst<{ media
     if (u.ok) revalidatePath(MEDIA_PAD);
     return u;
   } catch (e) {
-    return { ok: false, fout: `Opslaan in de bibliotheek is niet gelukt (${foutTekst(e)}).` };
+    return { ok: false, fout: vriendelijkeFout("Opslaan in de bibliotheek", e) };
   }
 }
 
@@ -102,7 +102,7 @@ export async function verwijderMediaBestand(id: string, forceer = false): Promis
     }
     return u;
   } catch (e) {
-    return { ok: false, fout: `Verwijderen is niet gelukt (${foutTekst(e)}).` };
+    return { ok: false, fout: vriendelijkeFout("Verwijderen", e) };
   }
 }
 
@@ -114,6 +114,6 @@ export async function importeerBestaandeMedia(): Promise<Uitkomst<{ nieuw: numbe
     revalidatePath(MEDIA_PAD);
     return { ok: true, ...r };
   } catch (e) {
-    return { ok: false, fout: `Importeren is niet gelukt (${foutTekst(e)}).` };
+    return { ok: false, fout: vriendelijkeFout("Importeren", e) };
   }
 }

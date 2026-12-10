@@ -12,6 +12,7 @@ import { vergroot, zetTerug } from "../acties";
 import { GegevensFormulier } from "./GegevensFormulier";
 import { haalLichaamstypes } from "@/lib/lichaamstypes";
 import { VerwijderKnop } from "./VerwijderKnop";
+import { VerzendKnop } from "../../berichten/Knoppen";
 import { kaart, knop, tekstFout, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
@@ -23,7 +24,7 @@ export const maxDuration = 120;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const FOUTEN: Record<string, string> = {
-  terugzetten: "De vorige versie kon niet worden teruggezet.",
+  terugzetten: "De vorige versie kon niet worden teruggezet. Probeer het nog een keer.",
   "in-gebruik": "Dit beeld wordt nog gebruikt en kan daarom niet worden verwijderd.",
   verwijderen: "Verwijderen is niet gelukt. Probeer het opnieuw.",
   vergroten: "Vergroten is niet gelukt. Probeer het opnieuw, of vervang het beeld door een grotere versie.",
@@ -144,12 +145,13 @@ export default async function BeeldPagina({
                 Vergroot het automatisch: het wordt scherp vergroot (met lichte verscherping) en de huidige versie blijft
                 bewaard. Het beste resultaat geeft nog steeds een grotere foto (hiernaast vervangen).
               </p>
-              <button
+              <VerzendKnop
+                bezig="Bezig met vergroten… (dit kan even duren)"
                 className={`${knop} w-fit`}
                 data-uitleg="De computer maakt de foto groter. De oude foto bewaren we, dus je kunt terug."
               >
                 Vergroten naar {STANDAARD_EISEN.min_breedte} × {STANDAARD_EISEN.min_hoogte} px
-              </button>
+              </VerzendKnop>
             </form>
           )}
           {isVergroot(beeld.pad) && (
@@ -197,12 +199,13 @@ export default async function BeeldPagina({
                   Niet tevreden met de nieuwe versie? Zet de vorige versie terug.
                 </p>
               </div>
-              <button
-                className="w-fit rounded-full border border-black/20 px-5 py-2 text-sm hover:border-accent dark:border-white/25"
+              <VerzendKnop
+                bezig="Bezig met terugzetten…"
+                className="w-fit rounded-full border border-black/20 px-5 py-2 text-sm hover:border-accent disabled:opacity-50 dark:border-white/25"
                 data-uitleg="Zet de foto van vóór de laatste wijziging terug, in alle hand-outs."
               >
                 Vorige versie terugzetten
-              </button>
+              </VerzendKnop>
             </form>
           )}
         </section>

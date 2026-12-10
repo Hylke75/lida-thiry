@@ -9,6 +9,7 @@ import type { Lichaamsvorm } from "@/lib/test-config";
 import { maakLichaamstype, slaLichaamstypeOp, zoekFotos, type FotoKeuze, type Status } from "./acties";
 import { invoerBreed, kaart, kaartVlak, knop, label, tekstUitleg, toon } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { verstuurZonderLegen } from "@/components/admin/editor/behoudInvoer";
 
 const VORM_VELDEN: { sleutel: keyof Lichaamsvorm; label: string }[] = [
   { sleutel: "schouder", label: "Schouders" },
@@ -40,7 +41,7 @@ export function LichaamstypeFormulier({
   const [naam, setNaam] = useState(type?.naam ?? "");
 
   return (
-    <form action={actie} className="flex flex-col gap-6">
+    <form onSubmit={verstuurZonderLegen(actie)} className="flex flex-col gap-6">
       {!nieuw && <input type="hidden" name="code" value={type.code} />}
       <input type="hidden" name="beeld_id" value={gekozenFoto?.id ?? ""} />
 
@@ -298,6 +299,7 @@ function FotoKiezer({ gekozen, kies }: { gekozen: FotoKeuze | null; kies: (f: Fo
                 }
               }}
               placeholder="Zoek op code, naam of omschrijving (leeg = silhouetten)"
+              aria-label="Zoek een foto in de beeldbank"
               className={invoerBreed}
             />
             <button
@@ -312,7 +314,7 @@ function FotoKiezer({ gekozen, kies }: { gekozen: FotoKeuze | null; kies: (f: Fo
           {bezig ? (
             <p className="text-sm text-foreground/70">Zoeken…</p>
           ) : resultaten.length === 0 ? (
-            <p className="text-sm text-foreground/70">Niets gevonden.</p>
+            <p className="text-sm text-foreground/70">Geen foto gevonden. Probeer een ander woord, of laat het vak leeg.</p>
           ) : (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {resultaten.map((r) => (

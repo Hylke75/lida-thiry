@@ -13,6 +13,7 @@ import {
   type IndelingItem,
 } from "@/lib/website/homepage";
 import { knop, knopSecundair } from "@/components/admin/stijl";
+import { useWaarschuwBijWeggaan } from "@/components/admin/editor/useTekstvak";
 
 const KNOP =
   "flex h-9 w-9 items-center justify-center rounded-full border border-black/15 text-base hover:border-accent/40 disabled:cursor-not-allowed disabled:opacity-30 dark:border-white/20";
@@ -22,6 +23,8 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
   const [gewijzigd, setGewijzigd] = useState(false);
   const [melding, setMelding] = useState<{ soort: "ok" | "fout"; tekst: string[] } | null>(null);
   const [bezig, start] = useTransition();
+  // Waarschuwen bij weggaan met niet-opgeslagen wijzigingen.
+  useWaarschuwBijWeggaan(gewijzigd);
 
   const wijzig = (nieuw: IndelingItem[]) => {
     setIndeling(nieuw);
@@ -31,13 +34,20 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
 
   const opslaan = () =>
     start(async () => {
-      const r = await slaIndelingOp(indeling);
-      if (r.ok) {
-        setIndeling(r.indeling);
-        setGewijzigd(false);
-        setMelding({ soort: "ok", tekst: [r.bericht] });
-      } else {
-        setMelding({ soort: "fout", tekst: r.fouten });
+      try {
+        const r = await slaIndelingOp(indeling);
+        if (r.ok) {
+          setIndeling(r.indeling);
+          setGewijzigd(false);
+          setMelding({ soort: "ok", tekst: [r.bericht] });
+        } else {
+          setMelding({ soort: "fout", tekst: r.fouten });
+        }
+      } catch {
+        setMelding({
+          soort: "fout",
+          tekst: ["Opslaan is niet gelukt. Controleer je internetverbinding en probeer het opnieuw. Je wijzigingen staan er nog."],
+        });
       }
     });
 
@@ -157,7 +167,9 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
         >
           Bekijk de homepage ↗
         </a>
-        {gewijzigd && !bezig && <span className="text-xs text-foreground/70">Niet-opgeslagen wijzigingen</span>}
+        {gewijzigd && !bezig && (
+          <span className="text-xs font-medium text-amber-700 dark:text-amber-300">● Niet opgeslagen</span>
+        )}
       </div>
     </div>
   );

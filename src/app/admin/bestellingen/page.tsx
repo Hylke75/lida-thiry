@@ -13,9 +13,11 @@ import { gratisTestAan } from "@/lib/order-status";
 import { ORDER_RIJ_KOLOMMEN, OrderRij, type OrderRijGegevens } from "./OrderRij";
 import { veiligeZoekterm } from "@/lib/zoeken/regels";
 import { ADVIEZEN_PDF } from "@/lib/opslag";
-import { invoer, knop, knopSecundair } from "@/components/admin/stijl";
+import { invoer, knop, knopGevaar } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { ExportFormulier } from "./ExportFormulier";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+import { Melding } from "../Melding";
 
 export const dynamic = "force-dynamic";
 
@@ -72,9 +74,10 @@ async function verwijderAlle() {
   });
   revalidatePath(PAD);
   revalidatePath("/admin");
+  redirect(`${PAD}?ok=${encodeURIComponent(`Alle ${data?.length ?? 0} testbestellingen zijn verwijderd.`)}`);
 }
 
-type Zoek = { q?: string; status?: string };
+type Zoek = { q?: string; status?: string; ok?: string };
 
 /** Bouwt een link naar deze pagina met de huidige filters, met enkele waarden aangepast. */
 function lijstLink(huidig: Zoek, wijziging: Partial<Zoek>): string {
@@ -90,6 +93,7 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
   const q = (zoek.q ?? "").trim();
   const status = zoek.status && zoek.status in STATUS_LABEL ? zoek.status : undefined;
   const huidig: Zoek = { q: q || undefined, status };
+  const ok = typeof zoek.ok === "string" ? zoek.ok : null;
 
   let query = adminClient()
     .from("orders")
@@ -126,24 +130,32 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
         }
       />
 
+      {ok && <Melding soort="ok">{ok}</Melding>}
+
       {testmodus && (
         <section className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-black/15 p-4 dark:border-white/20">
           <span className="text-sm font-medium" data-uitleg="De site staat in proefstand. Bestellingen zijn hier niet echt.">
             Testmodus
           </span>
           <form action={nieuweTest}>
-            <button className={knop} data-uitleg="Maakt een nep-bestelling en opent de test. Zo kun je de test zelf proberen.">
+            <WachtKnop
+              className={knop}
+              bezig="Even geduld…"
+              data-uitleg="Maakt een nep-bestelling en opent de test. Zo kun je de test zelf proberen."
+            >
               Nieuwe test starten
-            </button>
+            </WachtKnop>
           </form>
           {heeftRecht(ik.rol, "bestellingen_verwijderen") && (
             <form action={verwijderAlle}>
-              <button
-                className={knopSecundair}
+              <WachtKnop
+                className={knopGevaar}
+                bezig="Verwijderen…"
+                bevestiging="Echt ALLE bestellingen verwijderen, met hun adviezen? Dit kun je niet terugdraaien."
                 data-uitleg="Let op: dit gooit álle bestellingen weg. Dit kun je niet terugdraaien."
               >
                 Alle testbestellingen verwijderen
-              </button>
+              </WachtKnop>
             </form>
           )}
         </section>
@@ -154,6 +166,7 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
           <input
             name="q"
             defaultValue={q}
+            type="search"
             placeholder="Zoek op naam, e-mail of type (bijv. 8X)"
             aria-label="Zoeken"
             className={`${invoer} flex-1`}
@@ -186,7 +199,17 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
         )}
         {lijst.length === 0 ? (
           <p className="text-sm text-foreground/70">
-            {gefilterd ? "Geen bestellingen gevonden." : "Nog geen bestellingen."}
+            {gefilterd ? (
+              <>
+                Geen bestellingen gevonden. Probeer een ander woord, of{" "}
+                <Link href={lijstLink(huidig, { q: undefined, status: undefined })} className="underline underline-offset-4">
+                  wis het filter
+                </Link>
+                .
+              </>
+            ) : (
+              "Nog geen bestellingen. Zodra iemand de test koopt, zie je de bestelling hier."
+            )}
           </p>
         ) : (
           <div className="flex flex-col gap-2">
@@ -196,7 +219,7 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
           </div>
         )}
         {lijst.length === MAX && (
-          <p className="text-xs text-black/40 dark:text-white/40">
+          <p className="text-xs text-foreground/70">
             Alleen de nieuwste {MAX} worden getoond. Gebruik zoeken om verder te kijken.
           </p>
         )}

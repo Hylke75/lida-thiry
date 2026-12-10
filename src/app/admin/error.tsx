@@ -39,8 +39,8 @@ export default function BeheerFout({ error, retry }: { error: Error & { digest?:
       <div role="alert" className="flex flex-col gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-200">
         <h1 className="text-xl font-semibold">Er ging iets mis op deze beheerpagina</h1>
         <p className="text-sm leading-relaxed">
-          Probeer het opnieuw. Blijft dit gebeuren, geef dan de foutcode hieronder door aan wie de website onderhoudt:
-          daarmee is de fout in de serverlogs terug te vinden.
+          Dat is niet jouw schuld. Klik op &lsquo;Opnieuw proberen&rsquo;. Blijft het misgaan? Stuur dan de foutcode
+          hieronder naar je websitebouwer. Daarmee kan die zien wat er misging.
         </p>
         {error.message && process.env.NODE_ENV !== "production" && (
           <p className="rounded-lg bg-white/60 px-3 py-2 font-mono text-xs break-words dark:bg-black/30">{error.message}</p>
@@ -51,11 +51,11 @@ export default function BeheerFout({ error, retry }: { error: Error & { digest?:
             <>
               <code className="rounded bg-white/70 px-2 py-1 font-mono text-xs select-all dark:bg-black/30">{error.digest}</code>
               <button type="button" onClick={kopieer} className="text-xs underline underline-offset-4">
-                {gekopieerd ? "Gekopieerd" : "Kopiëren"}
+                {gekopieerd ? "Gekopieerd ✓" : "Kopiëren"}
               </button>
             </>
           ) : (
-            <span className="text-red-900/70 dark:text-red-200/70">niet beschikbaar (fout in de browser; zie de console)</span>
+            <span className="text-red-900/70 dark:text-red-200/70">geen (de fout is wel bewaard; noem het tijdstip hieronder)</span>
           )}
         </div>
         {/* De tijd helpt bij het zoeken in de logs. */}

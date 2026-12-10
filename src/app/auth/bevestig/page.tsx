@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { veiligVervolg } from "@/lib/beheerder-regels";
+import { BevestigKnop } from "./BevestigKnop";
+
+export const metadata: Metadata = { title: "Inloglink · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -40,9 +44,9 @@ export default async function BevestigPagina({
       <h1 className="text-2xl font-semibold tracking-tight">Beheer</h1>
       {fout || !geldig ? (
         <>
-          <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
-            Deze link is niet (meer) geldig. Een link werkt één keer en is beperkt geldig. Vraag een andere beheerder om
-            een nieuwe link.
+          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
+            Deze link werkt niet meer. Een link werkt maar één keer en maar kort. Vraag een andere beheerder om een nieuwe
+            link, of log in met je wachtwoord.
           </p>
           <Link href="/admin/inloggen" className="text-sm underline underline-offset-4">
             Naar inloggen
@@ -58,9 +62,7 @@ export default async function BevestigPagina({
           <input type="hidden" name="token_hash" value={token_hash} />
           <input type="hidden" name="type" value={type} />
           <input type="hidden" name="next" value={veiligVervolg(next)} />
-          <button className="rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background hover:opacity-90">
-            {type === "invite" ? "Uitnodiging accepteren" : "Inloggen"}
-          </button>
+          <BevestigKnop>{type === "invite" ? "Uitnodiging accepteren" : "Inloggen"}</BevestigKnop>
         </form>
       )}
     </main>

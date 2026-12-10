@@ -25,6 +25,15 @@ export function CodeFormulier({ vervolg = "/admin" }: { vervolg?: string }) {
     }
     setBezig(true);
     setFout(null);
+    try {
+      await controleer(schoon);
+    } catch {
+      setBezig(false);
+      setFout("Er is geen verbinding. Controleer je internet en probeer het nog een keer.");
+    }
+  }
+
+  async function controleer(schoon: string) {
     const supabase = createClient();
     const { data, error } = await supabase.auth.mfa.listFactors();
     const factoren = (data?.all ?? []).filter((f) => f.status === "verified" && f.factor_type === "totp");
@@ -78,7 +87,7 @@ export function CodeFormulier({ vervolg = "/admin" }: { vervolg?: string }) {
         disabled={bezig}
         className={knop}
       >
-        {bezig ? "Bezig…" : "Bevestigen"}
+        {bezig ? "Bezig met controleren…" : "Bevestigen"}
       </button>
     </form>
   );

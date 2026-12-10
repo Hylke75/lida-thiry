@@ -21,6 +21,7 @@ import { bewaarVersie } from "@/lib/versies/beheer";
 import { omschrijvingVoor, paginaSnapshot } from "@/lib/versies/regels";
 import { doorverwijzingenNaOpslaan, haalPaginaBeheer, isDubbel, PAGINAS_PAD, SLUG_BEZET, vernieuwPaginas, vrijePaginaSlug } from "@/lib/paginas/editor";
 import type { FormulierUitkomst } from "@/lib/uitkomst";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 const fout = (...fouten: string[]): { ok: false; fouten: string[] } => ({ ok: false, fouten });
 
@@ -158,7 +159,7 @@ export async function slaPaginaOp(id: string, ruw: unknown): Promise<PaginaUitko
   await bewaarHuidig(huidig, user.email);
   const { data, error } = await adminClient().from("paginas").update(v.waarde).eq("id", id).select(PAGINA_VELDEN).single();
   if (isDubbel(error)) return fout(SLUG_BEZET);
-  if (error || !data) return fout(`Opslaan is niet gelukt (${error?.message ?? "onbekend"}).`);
+  if (error || !data) return fout(vriendelijkeFout("Opslaan", error));
   const waarschuwing = await doorverwijzingenNaOpslaan(huidig, data as Pagina);
   vernieuwPaginas(huidig.slug, v.waarde.slug);
   revalidatePath(`${PAGINAS_PAD}/${id}`);
@@ -182,7 +183,7 @@ export async function publiceerPagina(id: string, ruw: unknown): Promise<PaginaU
     .select(PAGINA_VELDEN)
     .single();
   if (isDubbel(error)) return fout(SLUG_BEZET);
-  if (error || !data) return fout(`Publiceren is niet gelukt (${error?.message ?? "onbekend"}).`);
+  if (error || !data) return fout(vriendelijkeFout("Publiceren", error));
   const waarschuwing = await doorverwijzingenNaOpslaan(huidig, data as Pagina);
   await logActie({
     actie: "pagina.publiceren",
@@ -204,7 +205,7 @@ export async function paginaNaarConcept(id: string): Promise<PaginaUitkomst> {
   if (!huidig) return fout("Deze pagina bestaat niet (meer).");
   await bewaarHuidig(huidig, user.email);
   const { data, error } = await adminClient().from("paginas").update({ status: "concept" }).eq("id", id).select(PAGINA_VELDEN).single();
-  if (error || !data) return fout(`Dat is niet gelukt (${error?.message ?? "onbekend"}).`);
+  if (error || !data) return fout(vriendelijkeFout("Offline halen", error));
   await logActie({
     actie: "pagina.naar_concept",
     onderwerpSoort: "pagina",

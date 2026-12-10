@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { geverifieerdeFactoren } from "@/lib/mfa-regels";
 import { AdminKop } from "@/components/admin/AdminKop";
@@ -5,6 +6,8 @@ import { tekstZacht } from "@/components/admin/stijl";
 import { Melding } from "../Melding";
 import { CodeFormulier } from "./CodeFormulier";
 import { InlogFormulier } from "./InlogFormulier";
+
+export const metadata: Metadata = { title: "Inloggen · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -26,21 +29,32 @@ async function wachtOpCode(): Promise<string | null> {
 export default async function InloggenPage({
   searchParams,
 }: {
-  searchParams: Promise<{ geen_toegang?: string; stap?: string }>;
+  searchParams: Promise<{ geen_toegang?: string; stap?: string; link_verlopen?: string }>;
 }) {
-  const { geen_toegang } = await searchParams;
+  const { geen_toegang, link_verlopen } = await searchParams;
   const codeVoor = await wachtOpCode();
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-8">
       <AdminKop
-        titel="Beheer — inloggen"
+        titel="Inloggen in het beheer"
         beschrijving={
         codeVoor !== null
         ? "Vul de code van 6 cijfers uit je authenticator-app in."
         : "Log in met je e-mailadres en wachtwoord."
         }
       />
-      {geen_toegang && <Melding soort="fout">Dit account heeft geen toegang tot het beheer.</Melding>}
+      {geen_toegang && (
+        <Melding soort="fout">
+          Dit account mag niet in het beheer. Klopt dat niet? Vraag een eigenaar om je toe te voegen (Instellingen →
+          Beheerders).
+        </Melding>
+      )}
+      {link_verlopen && (
+        <Melding soort="fout">
+          Deze inloglink werkt niet meer. Een link werkt maar één keer en maar kort. Log hieronder in met je wachtwoord,
+          of vraag een andere beheerder om een nieuwe link.
+        </Melding>
+      )}
       {codeVoor !== null ? (
         <>
           {codeVoor && (
