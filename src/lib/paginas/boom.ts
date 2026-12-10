@@ -133,3 +133,36 @@ export function hoofdpaginaKeuzes<T extends BoomKnoop>(id: string, rijen: readon
   uitgesloten.add(id);
   return alsBoom(rijen.filter((r) => !uitgesloten.has(r.id)));
 }
+
+/**
+ * De foto voor een paginakaart: de omslag, of anders de eerste foto in de tekst
+ * (`![…](https://…)`). Zo krijgt een kaart een beeld zonder dat de pagina zelf
+ * een grote omslag bovenaan krijgt. Geen foto: null (de kaart toont een rustig vlak).
+ */
+export function kaartFoto(omslag: string | null | undefined, inhoud: string | null | undefined): string | null {
+  const eigen = omslag?.trim();
+  if (eigen) return eigen;
+  const m = /!\[[^\]\n]*\]\((https:\/\/[^)\s]+)\)/.exec(inhoud ?? "");
+  return m ? m[1] : null;
+}
+
+/**
+ * De korte tekst voor een paginakaart: de intro, of anders de eerste gewone
+ * alinea van de tekst (geen kop, lijst, citaat, foto of blok), zonder opmaak.
+ * De kaart kort hem zelf in tot drie regels.
+ */
+export function kaartTekst(intro: string | null | undefined, inhoud: string | null | undefined): string {
+  const eigen = (intro ?? "").replace(/\s+/g, " ").trim();
+  if (eigen) return eigen;
+  for (const alinea of (inhoud ?? "").split(/\n\s*\n/)) {
+    const t = alinea.trim();
+    if (!t || /^(#|-\s|\d+\.\s|>|!\[|\{)/.test(t)) continue;
+    const kaal = t
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\*\*?|__/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (kaal) return kaal.length > 320 ? `${kaal.slice(0, 317).replace(/\s+\S*$/, "")}…` : kaal;
+  }
+  return "";
+}

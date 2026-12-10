@@ -19,6 +19,10 @@ export interface KaartPagina {
   titel: string;
   intro: string;
   omslag_url: string | null;
+  /** Foto voor de kaart als er geen omslag is (eerste foto in de tekst). */
+  kaart_foto?: string | null;
+  /** Tekst voor de kaart als er geen intro is (eerste alinea). */
+  kaart_tekst?: string;
 }
 
 /**
@@ -60,10 +64,11 @@ export function Kruimelpad({ items }: { items: readonly { naam: string; href: st
 export function PaginaKaart({ pagina, kop = "h3", sizes }: { pagina: KaartPagina; kop?: "h2" | "h3"; sizes: string }) {
   const Kop = kop;
   const titel = pagina.titel.replace(/\*/g, "");
+  const tekst = (pagina.intro.trim() ? pagina.intro : (pagina.kaart_tekst ?? "")).replace(/\s+/g, " ").trim();
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[8px] border border-line bg-white transition-colors hover:border-beeldrand has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-berry">
       <BeeldPlek
-        src={pagina.omslag_url}
+        src={pagina.kaart_foto ?? pagina.omslag_url}
         alt=""
         sizes={sizes}
         className="aspect-[1.35/1]"
@@ -78,7 +83,7 @@ export function PaginaKaart({ pagina, kop = "h3", sizes }: { pagina: KaartPagina
             {titel}
           </Link>
         </Kop>
-        {pagina.intro.trim() && <p className="m-0 mb-4 line-clamp-3 text-[15px] leading-[1.6] text-ink-soft">{pagina.intro.replace(/\s+/g, " ").trim()}</p>}
+        {tekst && <p className="m-0 mb-4 line-clamp-3 text-[15px] leading-[1.6] text-ink-soft">{tekst}</p>}
         <span aria-hidden="true" className="mt-auto inline-flex items-center gap-1 text-[15px] font-bold text-ink group-hover:text-berry">
           Lees meer <Pijl />
         </span>

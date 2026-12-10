@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alsBoom, hoofdpaginaFout, hoofdpaginaKeuzes, kinderen, nakomelingen, verwantePaginas, voorouders, type BoomKnoop } from "../paginas/boom";
+import { alsBoom, hoofdpaginaFout, kaartFoto, kaartTekst, hoofdpaginaKeuzes, kinderen, nakomelingen, verwantePaginas, voorouders, type BoomKnoop } from "../paginas/boom";
 import { leesBijwerkVerzoek, leesPaginaBijwerking, MAX_PAGINAS_PER_VERZOEK, samengevoegdeInvoer } from "../paginas/bijwerk-regels";
 import { valideerPagina } from "../paginas/beheer";
 import { blogCategorieBlokNaam, blokkenInTekst, onbekendeBlokken, parseerBlogCategorieBlok } from "../paginas/regels";
@@ -206,5 +206,25 @@ describe("onderhoudsroute paginas-bijwerken: verzoek lezen", () => {
     expect("hoofdpagina_id" in ruw).toBe(false);
     expect(samengevoegdeInvoer(huidig, {}, null)).toMatchObject({ hoofdpagina_id: null });
     expect(valideerPagina(ruw).ok).toBe(true);
+  });
+});
+
+describe("kaartFoto en kaartTekst", () => {
+  it("neemt de omslag, anders de eerste https-foto uit de tekst", () => {
+    expect(kaartFoto("https://x/omslag.jpg", "![a](https://x/b.jpg)")).toBe("https://x/omslag.jpg");
+    expect(kaartFoto(null, "Tekst\n\n![Het X-silhouet](https://x/b.jpg)\n\n![c](https://x/c.jpg)")).toBe("https://x/b.jpg");
+    expect(kaartFoto("  ", "![a](http://x/b.jpg)")).toBeNull();
+    expect(kaartFoto(null, "")).toBeNull();
+  });
+
+  it("neemt de intro, anders de eerste gewone alinea zonder opmaak", () => {
+    expect(kaartTekst(" Eigen  intro ", "Alinea")).toBe("Eigen intro");
+    expect(kaartTekst("", "{inhoudsopgave}\n\n## Kop\n\n- lijst\n\n![f](https://x/f.jpg)\n\nHet **X-silhouet** heeft [een taille](/een-smalle-taille).")).toBe(
+      "Het X-silhouet heeft een taille.",
+    );
+    expect(kaartTekst(null, "## Alleen een kop")).toBe("");
+    const lang = kaartTekst("", "woord ".repeat(100));
+    expect(lang.length).toBeLessThanOrEqual(320);
+    expect(lang.endsWith("…")).toBe(true);
   });
 });
