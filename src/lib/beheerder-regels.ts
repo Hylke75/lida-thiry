@@ -33,8 +33,15 @@ export function wachtwoordBezwaar(wachtwoord: unknown, herhaling: unknown): stri
   return null;
 }
 
-/** Alleen een pad binnen de site (geen //andere-site.nl), anders de standaard. */
+/**
+ * Alleen een pad binnen de site (geen //andere-site.nl), anders de standaard.
+ * Ook geen backslashes, spaties of stuurtekens: de URL-parser van browsers (en
+ * new URL) haalt tabs en regeleinden weg, zodat "/<tab>/andere-site.nl" anders
+ * als "//andere-site.nl" (een ander domein) wordt gelezen.
+ */
 export function veiligVervolg(pad: unknown, standaard = "/admin"): string {
-  if (typeof pad !== "string" || !pad.startsWith("/") || pad.startsWith("//") || pad.includes("\\")) return standaard;
+  if (typeof pad !== "string" || !pad.startsWith("/") || pad.startsWith("//") || /[\\\s\p{Cc}]/u.test(pad)) {
+    return standaard;
+  }
   return pad;
 }

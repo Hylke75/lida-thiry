@@ -15,7 +15,20 @@ const opslag = opslagPatroon(process.env.NEXT_PUBLIC_SUPABASE_URL);
 // Hetzelfde geldt voor de vaste beelden van de PDF's (src/lib/pdf/beelden).
 const LETTERTYPEN = ["./src/lib/pdf/fonts/**/*", "./src/lib/pdf/beelden/**/*"];
 
+// Beveiligingskoppen voor elk antwoord: de site (en vooral het beheer) mag niet
+// in een iframe op een andere site staan (clickjacking); eigen iframes, zoals de
+// PDF-voorbeelden in het beheer, blijven werken. nosniff: de browser houdt zich
+// aan het opgegeven Content-Type.
+const BEVEILIGINGSKOPPEN = [
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+];
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{ source: "/:path*", headers: BEVEILIGINGSKOPPEN }];
+  },
   outputFileTracingIncludes: {
     "/api/**": LETTERTYPEN,
     "/admin/**": LETTERTYPEN,
