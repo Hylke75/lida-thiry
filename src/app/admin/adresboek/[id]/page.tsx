@@ -17,7 +17,7 @@ import { REVIEW_STATUS_LABEL, type ReviewStatus } from "@/lib/reviews/regels";
 import { magPad } from "@/lib/rollen";
 import { BETAALDE_STATUSSEN, statusLabel } from "@/lib/admin/status";
 import { AdminNav, Melding } from "../../AdminNav";
-import { vergeetActie, voegNotitieToeActie } from "../acties";
+import { meldAanVoorNieuwsbriefActie, vergeetActie, voegNotitieToeActie } from "../acties";
 import { KopieerKnop } from "../Knoppen";
 import { RelatieFormulier } from "../RelatieFormulier";
 import { BERICHT_STATUS_LABEL, Badges, PAD } from "../ui";
@@ -200,6 +200,38 @@ export default async function RelatiePagina({
           </div>
         </form>
       </section>
+
+      {r.email && g.nieuwsbrief?.status !== "aangemeld" && (
+        <section className={kaart}>
+          <h2 className="text-lg font-semibold">
+            Nieuwsbrief{" "}
+            <UitlegIcoon tekst="Zet deze persoon op de nieuwsbrieflijst, net als een contact toevoegen in Mailchimp. Haar tags uit het adresboek gaan mee." />
+          </h2>
+          <p className={`text-sm ${tekstZacht}`}>
+            {g.nieuwsbrief
+              ? `Status bij de nieuwsbrief: ${NB_STATUS_LABEL[g.nieuwsbrief.status as ContactStatus] ?? g.nieuwsbrief.status}.`
+              : "Deze persoon krijgt de nieuwsbrief nog niet."}
+          </p>
+          {g.nieuwsbrief && ["afgemeld", "gebounced", "klacht"].includes(g.nieuwsbrief.status) ? (
+            <p className={`text-sm ${tekstZacht}`}>
+              Wie zich afmeldde, onbestelbaar bleek of de mail als spam meldde, kun je niet zelf weer aanmelden. Zij kan zich wel zelf opnieuw aanmelden via het formulier op de website.
+            </p>
+          ) : (
+            <form action={meldAanVoorNieuwsbriefActie} className="flex flex-col gap-2">
+              <input type="hidden" name="id" value={r.id} />
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="toestemming" required className="mt-1 accent-accent" />
+                <span>Deze persoon heeft toestemming gegeven om de nieuwsbrief te ontvangen.</span>
+              </label>
+              <div>
+                <WachtKnop className={knop} bezig="Aanmelden…" data-uitleg="Zet deze persoon op de nieuwsbrieflijst. Ze krijgt vanaf nu je campagnes.">
+                  Aanmelden voor de nieuwsbrief
+                </WachtKnop>
+              </div>
+            </form>
+          )}
+        </section>
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className={`text-sm font-semibold uppercase tracking-wide ${tekstZacht}`}>

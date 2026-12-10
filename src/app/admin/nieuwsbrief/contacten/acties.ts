@@ -66,6 +66,14 @@ export async function voegContactToe(fd: FormData): Promise<void> {
     terug(PAD, `Toevoegen mislukt: ${foutTekst(e)}`, "fout");
   }
   revalidatePath(PAD);
+  if (uitkomst.soort === "onderdrukt") {
+    terug(
+      PAD,
+      `${email} is eerder verwijderd nadat ${uitkomst.reden === "klacht" ? "de nieuwsbrief als spam werd gemeld" : uitkomst.reden === "gebounced" ? "het adres onbestelbaar bleek" : "deze persoon zich had afgemeld"}. ` +
+        "Zo iemand kun je niet zelf weer aanmelden; laat diegene zich via het aanmeldformulier op de website opnieuw aanmelden.",
+      "fout",
+    );
+  }
   if (uitkomst.soort === "aangemeld") terug(`${PAD}/${uitkomst.contact.id}`, `${email} is aangemeld.`);
   if (uitkomst.soort === "al_aangemeld" && uitkomst.contact.status === "klacht") {
     terug(`${PAD}/${uitkomst.contact.id}`, `${email} heeft de nieuwsbrief als spam gemeld en is daarom niet aangemeld.`, "fout");

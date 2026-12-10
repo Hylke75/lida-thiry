@@ -62,11 +62,14 @@ export function controleerWebhook(
 export type WebhookActie =
   | { soort: "bounce"; emailId: string }
   | { soort: "klacht"; emailId: string }
+  /** Tijdelijke bounce (volle mailbox e.d.): telt mee; na 5 keer onbestelbaar. */
+  | { soort: "zacht"; emailId: string }
   | { soort: "negeer"; reden: string };
 
 /**
  * Wat we met een Resend-gebeurtenis doen. Opens en kliks meten we zelf; een
- * tijdelijke bounce (bijv. volle mailbox) laat het contact ongemoeid.
+ * tijdelijke bounce (bijv. volle mailbox) wordt geteld: na 5 keer (zonder dat
+ * iemand intussen een mail opende) telt het adres als onbestelbaar, zoals bij Mailchimp.
  */
 export function bepaalWebhookActie(gebeurtenis: unknown): WebhookActie {
   if (!gebeurtenis || typeof gebeurtenis !== "object") return { soort: "negeer", reden: "geen object" };
@@ -78,8 +81,7 @@ export function bepaalWebhookActie(gebeurtenis: unknown): WebhookActie {
     const bounceType = typeof g.data?.bounce?.type === "string" ? g.data.bounce.type : "";
     // Resend meldt harde bounces als "Permanent"; ontbreekt het type, dan is het
     // een (oudere) melding van een permanente bounce.
-    if (bounceType && !/permanent/i.test(bounceType))
-      return { soort: "negeer", reden: `tijdelijke bounce (${bounceType})` };
+    if (bounceType && !/permanent/i.test(bounceType)) return { soort: "zacht", emailId };
     return { soort: "bounce", emailId };
   }
   if (type === "email.complained") {

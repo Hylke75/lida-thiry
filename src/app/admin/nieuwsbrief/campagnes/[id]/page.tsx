@@ -23,11 +23,11 @@ export default async function CampagnePagina({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ gekopieerd?: string }>;
+  searchParams: Promise<{ gekopieerd?: string; nietgeopend?: string }>;
 }) {
   const gebruiker = await vereisBeheerder("nieuwsbrief");
   const { id } = await params;
-  const { gekopieerd } = await searchParams;
+  const { gekopieerd, nietgeopend } = await searchParams;
   if (!UUID_PATROON.test(id)) notFound();
   const c = await haalCampagne(id);
   if (!c) notFound();
@@ -56,6 +56,11 @@ export default async function CampagnePagina({
         }
       />
       {gekopieerd && <Melding soort="ok">Kopie gemaakt. Pas de kopie aan en verstuur hem wanneer je wilt.</Melding>}
+      {nietgeopend && (
+        <Melding soort="ok">
+          Kopie gemaakt voor iedereen die de vorige campagne niet opende. Tip: geef hem een ander onderwerp, dan valt hij beter op.
+        </Melding>
+      )}
       <CampagneEditor
         id={id}
         status={c.status}

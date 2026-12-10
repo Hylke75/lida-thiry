@@ -117,12 +117,14 @@ export interface ImportAnalyse {
   /** Er stonden meer dan MAX_IMPORT_RIJEN rijen in; de rest is genegeerd. */
   teVeel: boolean;
   heeftKoprij: boolean;
-  kolommen: { email: number; naam: number | null; tags: number | null };
+  kolommen: { email: number; naam: number | null; tags: number | null; achternaam?: number | null };
 }
 
 const KOP_EMAIL = /^(e-?mail(adres)?|email address|mail)$/;
 const KOP_NAAM = /^(naam|name|voornaam|first ?name|volledige naam|full ?name)$/;
 const KOP_TAGS = /^(tags?|labels?|groep(en)?)$/;
+/** Een aparte achternaamkolom (zoals "Last Name" in een export uit Mailchimp) komt achter de voornaam. */
+const KOP_ACHTERNAAM = /^(achternaam|last ?name|surname|family ?name)$/;
 
 const kop = (c: string) => c.trim().toLowerCase().replace(/[_]/g, " ");
 
@@ -142,7 +144,8 @@ export function analyseerImport(invoer: string, max = MAX_IMPORT_RIJEN): ImportA
       const i = eerste.findIndex((c) => re.test(kop(c)));
       return i >= 0 ? i : null;
     };
-    kolommen = { email: zoek(KOP_EMAIL) ?? 0, naam: zoek(KOP_NAAM), tags: zoek(KOP_TAGS) };
+    const achternaam = zoek(KOP_ACHTERNAAM);
+    kolommen = { email: zoek(KOP_EMAIL) ?? 0, naam: zoek(KOP_NAAM), tags: zoek(KOP_TAGS), ...(achternaam !== null ? { achternaam } : {}) };
   } else {
     const email = Math.max(0, eerste.findIndex((c) => c.includes("@")));
     kolommen = {
@@ -168,7 +171,11 @@ export function analyseerImport(invoer: string, max = MAX_IMPORT_RIJEN): ImportA
       return;
     }
     gezien.add(email);
-    const naam = kolommen.naam !== null ? (cellen[kolommen.naam] ?? "").trim().slice(0, 120) || null : null;
+    const delen = [kolommen.naam, kolommen.achternaam ?? null]
+      .filter((k): k is number => k !== null)
+      .map((k) => (cellen[k] ?? "").trim())
+      .filter(Boolean);
+    const naam = delen.join(" ").slice(0, 120) || null;
     const tags = kolommen.tags !== null ? ontleedTags(cellen[kolommen.tags] ?? "") : [];
     uit.rijen.push({ regel, email, naam, tags });
   });

@@ -234,6 +234,16 @@ export default async function AdresboekPagina({
             >
               Tag weghalen
             </WachtKnop>
+            <WachtKnop
+              name="actie"
+              value="nieuwsbrief"
+              bezig="Aanmelden…"
+              bevestiging="De geselecteerde mensen aanmelden voor de nieuwsbrief? Doe dit alleen als ze daar toestemming voor gaven. Hun tags uit het adresboek gaan mee. Wie zich eerder afmeldde, wordt niet aangemeld."
+              className={knopKlein}
+              data-uitleg="Zet de aangevinkte mensen op de nieuwsbrieflijst, met hun tags, zodat je ze een campagne kunt sturen. Alleen met hun toestemming."
+            >
+              Aanmelden voor nieuwsbrief
+            </WachtKnop>
             <ExporteerSelectie className={knopKlein} />
             <WachtKnop
               name="actie"

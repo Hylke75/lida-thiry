@@ -13,7 +13,8 @@ export function geldigEmail(email: string): string | null {
 
 /** Tags uit vrije invoer, gescheiden door komma, puntkomma of |. Uniek, maximaal 20. */
 export function ontleedTags(invoer: string): string[] {
-  return [...new Set(invoer.split(/[,;|]/).map(normaliseerTag).filter(Boolean))].slice(0, 20);
+  // Mailchimp zet tags in de export als "tag1","tag2": de aanhalingstekens horen niet bij de tag.
+  return [...new Set(invoer.split(/[,;|]/).map((t) => normaliseerTag(t.trim().replace(/^"+|"+$/g, ""))).filter(Boolean))].slice(0, 20);
 }
 
 export const PER_PAGINA = 50;

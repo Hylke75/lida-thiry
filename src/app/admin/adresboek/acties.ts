@@ -13,7 +13,9 @@ import { controleerRelatieInvoer, type VeldFouten } from "@/lib/relaties/formuli
 import { planSamenvoeging, SAMENVOEG_VELDEN, voegNotitieToe, type Keuzes } from "@/lib/relaties/dubbel";
 import type { RelatieImportRij } from "@/lib/relaties/csv";
 import { weergaveNaam } from "@/lib/relaties/zoeken";
+import { handmatigeToestemming } from "@/lib/nieuwsbrief/contactregels";
 import {
+  meldRelatiesAanVoorNieuwsbrief,
   importeerRelaties,
   relatieMetEmail,
   relatieOpId,
@@ -46,14 +48,45 @@ function relatieId(fd: FormData, veld = "id"): string {
 
 // Lijst ------------------------------------------------------------------------------
 
+/** Korte uitleg van het resultaat van aanmelden voor de nieuwsbrief. */
+function aanmeldMelding(t: Awaited<ReturnType<typeof meldRelatiesAanVoorNieuwsbrief>>): string {
+  return [
+    `${t.aangemeld} aangemeld voor de nieuwsbrief`,
+    t.al ? `${t.al} stond(en) er al op` : "",
+    t.zonderEmail ? `${t.zonderEmail} zonder e-mailadres overgeslagen` : "",
+    t.geblokkeerd ? `${t.geblokkeerd} niet aangemeld omdat ze zich eerder afmeldden, onbestelbaar waren of de mail als spam meldden` : "",
+  ]
+    .filter(Boolean)
+    .join(", ") + ".";
+}
+
+/** Meldt één relatie aan voor de nieuwsbrief (alleen met toestemming). */
+export async function meldAanVoorNieuwsbriefActie(fd: FormData): Promise<void> {
+  const user = await vereisBeheerder("adresboek");
+  await vereisBeheerder("nieuwsbrief_contacten");
+  const id = relatieId(fd);
+  if (fd.get("toestemming") !== "on") {
+    terug(`${PAD}/${id}`, "Vink aan dat deze persoon toestemming gaf; zonder toestemming mag je geen nieuwsbrief sturen.", "fout");
+  }
+  let telling;
+  try {
+    telling = await meldRelatiesAanVoorNieuwsbrief([id], handmatigeToestemming("toegevoegd", user.email ?? "onbekend"));
+  } catch (e) {
+    terug(`${PAD}/${id}`, foutTekst("Aanmelden", e), "fout");
+  }
+  await logActie({ actie: "relatie.nieuwsbrief_aanmelden", onderwerpSoort: "relatie", onderwerpId: id, omschrijving: aanmeldMelding(telling) });
+  revalidatePath(`${PAD}/${id}`);
+  terug(`${PAD}/${id}`, aanmeldMelding(telling), telling.aangemeld || telling.al ? "ok" : "fout");
+}
+
 export async function bulkActie(fd: FormData): Promise<void> {
-  await vereisBeheerder("adresboek");
+  const user = await vereisBeheerder("adresboek");
   const terugNaar = String(fd.get("terug") ?? PAD);
   const gekozen = ids(fd);
   const actie = String(fd.get("actie") ?? "");
   const tag = normaliseerTag(String(fd.get("tag") ?? ""));
   if (!gekozen.length) terug(terugNaar, "Selecteer eerst een of meer relaties.", "fout");
-  if (!["tag_toevoegen", "tag_verwijderen", "verwijderen"].includes(actie)) {
+  if (!["tag_toevoegen", "tag_verwijderen", "verwijderen", "nieuwsbrief"].includes(actie)) {
     terug(terugNaar, "Kies wat je met de selectie wilt doen.", "fout");
   }
   if (actie.startsWith("tag_") && !tag) terug(terugNaar, "Vul een tag in.", "fout");
@@ -64,6 +97,9 @@ export async function bulkActie(fd: FormData): Promise<void> {
       melding = `Tag ‘${tag}’ toegevoegd bij ${await wijzigTagRelaties(gekozen, tag, "toevoegen")} relatie(s).`;
     } else if (actie === "tag_verwijderen") {
       melding = `Tag ‘${tag}’ weggehaald bij ${await wijzigTagRelaties(gekozen, tag, "verwijderen")} relatie(s).`;
+    } else if (actie === "nieuwsbrief") {
+      await vereisBeheerder("nieuwsbrief_contacten");
+      melding = aanmeldMelding(await meldRelatiesAanVoorNieuwsbrief(gekozen, handmatigeToestemming("toegevoegd", user.email ?? "onbekend")));
     } else {
       melding = `${await verwijderRelaties(gekozen)} relatie(s) uit het adresboek verwijderd.`;
     }

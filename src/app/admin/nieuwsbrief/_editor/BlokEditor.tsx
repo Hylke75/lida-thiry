@@ -136,6 +136,30 @@ function BlokVelden({ blok, onChange }: { blok: Blok; onChange: (b: Blok) => voi
           </Veld>
         </div>
       );
+    case "html":
+      return (
+        <Veld
+          id={id}
+          label="Eigen HTML"
+          hulp="Plak hier HTML, bijvoorbeeld uit Mailchimp of een ander mailprogramma. Scripts, formulieren en iframes worden bij het opslaan verwijderd."
+          uitleg={
+            <>
+              Gebruik inline-stijlen (style=&quot;…&quot;). Variabelen: <code>{"{voornaam}"}</code>, <code>{"{achternaam}"}</code>,{" "}
+              <code>{"{email}"}</code>; ook Mailchimp-codes als <code>*|FNAME|*</code>, <code>*|UNSUB|*</code> en <code>*|ARCHIVE|*</code> werken.
+            </>
+          }
+        >
+          <textarea
+            id={id}
+            value={blok.html}
+            rows={10}
+            maxLength={50_000}
+            spellCheck={false}
+            onChange={(e) => onChange({ ...blok, html: e.target.value })}
+            className={`${invoerBreed} font-mono text-xs`}
+          />
+        </Veld>
+      );
     default:
       return <p className={`text-xs ${tekstZacht}`}>{SOORT_UITLEG[blok.soort]}</p>;
   }

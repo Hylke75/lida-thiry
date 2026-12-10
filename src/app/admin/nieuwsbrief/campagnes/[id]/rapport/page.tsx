@@ -19,7 +19,7 @@ import { kliksPerLink, statistiekPerCampagne } from "@/lib/nieuwsbrief/campagne-
 import { toonDatumTijd } from "@/lib/datum";
 import { Melding } from "../../../../AdminNav";
 import { NieuwsbriefKop, StatusBadge } from "../../../_editor/onderdelen";
-import { probeerOpnieuw } from "../../acties";
+import { probeerOpnieuw, stuurNaarNietOpeners } from "../../acties";
 import { veiligeZoekterm } from "@/lib/zoeken/regels";
 import { Paginering } from "@/components/admin/Paginering";
 import { invoerBreed, kaart, knopKlein, knopSecundair, tekstFout, tekstZacht } from "@/components/admin/stijl";
@@ -205,14 +205,30 @@ export default async function RapportPagina({ params, searchParams }: { params: 
           ook als geopend.
           {t.wachtrij > 0 && " Mails in de wachtrij gaan vanzelf de deur uit binnen de daglimiet."}
         </p>
-        {t.mislukt > 0 && (
-          <form action={probeerOpnieuw}>
-            <input type="hidden" name="id" value={id} />
-            <button className={knopSecundair} data-uitleg="Zet de mislukte mails weer klaar. Ze gaan bij de volgende ronde opnieuw weg.">
-              Mislukte mails opnieuw proberen ({t.mislukt})
-            </button>
-          </form>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {t.mislukt > 0 && (
+            <form action={probeerOpnieuw}>
+              <input type="hidden" name="id" value={id} />
+              <button
+                className={knopSecundair}
+                data-uitleg="Zet de mislukte mails weer klaar. Ze gaan bij de volgende ronde opnieuw weg. Mails die misschien toch al aankwamen (verbinding weggevallen), blijven staan, zodat niemand de mail twee keer krijgt."
+              >
+                Mislukte mails opnieuw proberen ({t.mislukt})
+              </button>
+            </form>
+          )}
+          {c.status === "verzonden" && t.verzonden > t.geopend && (
+            <form action={stuurNaarNietOpeners}>
+              <input type="hidden" name="id" value={id} />
+              <button
+                className={knopSecundair}
+                data-uitleg="Maakt een kopie van deze campagne voor iedereen die hem niet opende. Pas eventueel het onderwerp aan en verstuur hem dan, net als ‘Resend to non-openers’ in Mailchimp."
+              >
+                Opnieuw sturen naar wie niet opende ({t.verzonden - t.geopend})
+              </button>
+            </form>
+          )}
+        </div>
       </section>
 
       <section className={kaart}>

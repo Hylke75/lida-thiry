@@ -9,7 +9,7 @@ import type { Merk } from "../huisstijl";
 import { renderNieuwsbrief, valideerBlokken, controleerVoorVerzenden, type Blok } from "./blokken";
 import { normaliseerDoelgroep } from "./doelgroep";
 import { zoekOntvangers, CONTACT_VELDEN, type Contact } from "./contacten";
-import { afmeldEndpoint, afmeldPagina, klikUrl, pixelUrl } from "./links";
+import { afmeldEndpoint, afmeldPagina, klikUrl, pixelUrl, webversieUrl } from "./links";
 import { beginVanDag } from "../datum";
 import { daglimietBereikt, isTijdelijkeLimiet, koppelBatchUitkomst } from "./verzendregels";
 import { registreerFout } from "../fouten/registreer";
@@ -24,7 +24,10 @@ import {
   type Variant,
   type VariantCijfers,
 } from "./ab-test";
-import { BEDRIJFSNAAM_STANDAARD } from "../site";
+import { BEDRIJFSNAAM_STANDAARD, siteUrl } from "../site";
+
+/** Begin van de foutmelding van verzendingen die mogelijk al verstuurd zijn: die nooit automatisch opnieuw. */
+export const MOGELIJK_VERZONDEN = "Mogelijk verzonden";
 
 /** Resend accepteert maximaal 100 mails per batch-aanroep. */
 const BATCH = 100;
@@ -291,6 +294,57 @@ async function beslisAbTesten(): Promise<number> {
   return n;
 }
 
+/**
+ * Herstelt campagnes die op 'bezig' bleven hangen zonder volledig gevulde
+ * wachtrij (het proces werd bijvoorbeeld gestopt tijdens het vullen). Het vullen
+ * slaat bestaande ontvangers over, dus opnieuw vullen is veilig.
+ */
+export async function herstelVastgelopen(): Promise<number> {
+  const supabase = adminClient();
+  const grens = new Date(Date.now() - 15 * 60_000).toISOString();
+  const { data } = await supabase
+    .from("nb_campagnes")
+    .select(CAMPAGNE_VELDEN)
+    .eq("soort", "campagne")
+    .eq("status", "bezig")
+    .is("wachtrij_gevuld_op", null)
+    .lt("bijgewerkt_op", grens);
+  let n = 0;
+  for (const c of (data ?? []) as Campagne[]) {
+    try {
+      const { count } = await supabase
+        .from("nb_verzendingen")
+        .select("id", { count: "exact", head: true })
+        .eq("campagne_id", c.id);
+      if (abActief(c) && !c.ab_winnaar && (count ?? 0) > 0) {
+        // Testgroep (deels) klaargezet: de test loopt verder met wie erin staat;
+        // de rest volgt als de winnaar gekozen is.
+      } else {
+        if (abActief(c) && !c.ab_winnaar) {
+          await supabase.from("nb_campagnes").update({ ab_winnaar: "a" }).eq("id", c.id).is("ab_winnaar", null);
+        }
+        const ontvangers = await zoekOntvangers(normaliseerDoelgroep(c.doelgroep));
+        await vulWachtrij(
+          c.id,
+          ontvangers.map((o) => ({ contact_id: o.id, email: o.email })),
+        );
+      }
+      const { data: gezet } = await supabase
+        .from("nb_campagnes")
+        .update({ wachtrij_gevuld_op: new Date().toISOString() })
+        .eq("id", c.id)
+        .is("wachtrij_gevuld_op", null)
+        .select("id")
+        .maybeSingle();
+      if (gezet) n++;
+    } catch (e) {
+      console.error("Vastgelopen campagne herstellen mislukt", c.id, e);
+      await registreerFout({ bron: "cron", fout: e, pad: "/api/nb/verwerk", details: { onderdeel: "campagne herstellen", campagne: c.id } });
+    }
+  }
+  return n;
+}
+
 /** Start ingeplande campagnes waarvan het moment is aangebroken. */
 async function startIngeplande(): Promise<number> {
   const { data } = await adminClient()
@@ -411,6 +465,7 @@ export async function verwerkWachtrij(opties: { max?: number } = {}): Promise<Wa
   const uit: WachtrijResultaat = { verzonden: 0, mislukt: 0, overgeslagen: 0, limietBereikt: false };
   // Elk onderdeel apart: een fout in het ene mag het verzenden niet tegenhouden.
   for (const [onderdeel, stap] of [
+    ["vastgelopen campagnes herstellen", herstelVastgelopen],
     ["ingeplande campagnes starten", startIngeplande],
     ["A/B-testen beslissen", beslisAbTesten],
     ["automatische mails inplannen", planAutomatiseringen],
@@ -500,6 +555,8 @@ export async function verwerkWachtrij(opties: { max?: number } = {}): Promise<Wa
         merk: stijl.merk,
         volgLink: stijl.meten ? (url) => klikUrl(rij.id, url) : undefined,
         pixelUrl: stijl.meten ? pixelUrl(rij.id) : undefined,
+        basisUrl: siteUrl(),
+        webversieUrl: webversieUrl(rij.id),
       });
       return {
         from: stijl.van,
@@ -521,7 +578,13 @@ export async function verwerkWachtrij(opties: { max?: number } = {}): Promise<Wa
       // 'permissive': één ongeldig adres laat niet de hele batch mislukken.
       antwoord = await resend().batch.send(mails, { idempotencyKey: `nb-${sleutel}`, batchValidation: "permissive" });
     } catch (e) {
-      antwoord = { data: null, error: { message: e instanceof Error ? e.message : String(e), statusCode: null, name: "application_error" as const } };
+      // Verbinding weggevallen of time-out: Resend kan de batch al verstuurd hebben.
+      // Niet automatisch opnieuw proberen (dat gaf dubbele mails), maar markeren.
+      const melding = `${MOGELIJK_VERZONDEN}: de verbinding met Resend viel weg (${e instanceof Error ? e.message : String(e)}). Controleer dit in Resend voordat je opnieuw verstuurt.`;
+      const { error: fout } = await supabase.from("nb_verzendingen").update({ status: "mislukt", fout: melding.slice(0, 500) }).in("id", ids);
+      if (fout) console.error("Nieuwsbrief: status 'mislukt' opslaan mislukt", fout.message);
+      uit.mislukt += deel.length;
+      continue;
     }
     if (antwoord.error) {
       const melding = antwoord.error.message;
@@ -622,7 +685,11 @@ async function rondCampagnesAf(): Promise<void> {
   }
 }
 
-/** Zet mislukte verzendingen van een campagne terug in de wachtrij. */
+/**
+ * Zet mislukte verzendingen van een campagne terug in de wachtrij. Mails die
+ * mogelijk al verstuurd zijn (onderbroken of verbinding weggevallen), blijven
+ * staan: opnieuw versturen zou de ontvanger een tweede mail geven.
+ */
 export async function probeerMisluktOpnieuw(campagneId: string): Promise<number> {
   const supabase = adminClient();
   const { data } = await supabase
@@ -630,6 +697,7 @@ export async function probeerMisluktOpnieuw(campagneId: string): Promise<number>
     .update({ status: "wachtrij", fout: null })
     .eq("campagne_id", campagneId)
     .eq("status", "mislukt")
+    .or(`fout.is.null,fout.not.ilike."${MOGELIJK_VERZONDEN}*"`)
     .select("id");
   if (data?.length) {
     await supabase.from("nb_campagnes").update({ status: "bezig" }).eq("id", campagneId).eq("status", "verzonden");
@@ -656,6 +724,7 @@ export async function stuurTestmail(
     afmeldUrl: afmeldPagina("0".repeat(64)),
     afzender: stijl.afzender,
     merk: stijl.merk,
+    basisUrl: siteUrl(),
   });
   const { error } = await resend().emails.send({
     from: stijl.van,
@@ -666,4 +735,38 @@ export async function stuurTestmail(
     ...(stijl.replyTo ? { replyTo: stijl.replyTo } : {}),
   });
   if (error) throw new Error(error.message);
+}
+
+/**
+ * De webversie van een verstuurde mail ("Bekijk in je browser"): dezelfde HTML
+ * als de ontvanger kreeg, zonder meetpixel. Null als de mail niet (meer) bestaat,
+ * bijvoorbeeld omdat het contact is verwijderd.
+ */
+export async function renderWebversie(verzendingId: string): Promise<string | null> {
+  const supabase = adminClient();
+  const { data: rij } = await supabase
+    .from("nb_verzendingen")
+    .select("id, campagne_id, contact_id, variant")
+    .eq("id", verzendingId)
+    .maybeSingle();
+  if (!rij?.contact_id) return null;
+  const [campagne, contactAntwoord, stijl] = await Promise.all([
+    haalCampagne(rij.campagne_id),
+    supabase.from("nb_contacten").select(CONTACT_VELDEN).eq("id", rij.contact_id).maybeSingle(),
+    huisstijl(),
+  ]);
+  const contact = contactAntwoord.data as Contact | null;
+  if (!campagne || !contact) return null;
+  const { blokken } = valideerBlokken(campagne.blokken);
+  return renderNieuwsbrief({
+    onderwerp: onderwerpVoor(campagne, rij.variant as Variant | null),
+    preheader: "",
+    blokken,
+    ontvanger: contact,
+    afmeldUrl: afmeldPagina(contact.token) + `?v=${rij.id}`,
+    afzender: stijl.afzender,
+    merk: stijl.merk,
+    volgLink: stijl.meten ? (url) => klikUrl(rij.id, url) : undefined,
+    basisUrl: siteUrl(),
+  }).html;
 }

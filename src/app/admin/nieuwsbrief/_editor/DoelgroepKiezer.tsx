@@ -24,6 +24,7 @@ function schoon(d: Doelgroep): Doelgroep {
   if (d.figuurtypes?.length) uit.figuurtypes = d.figuurtypes;
   if (d.besteld) uit.besteld = d.besteld;
   if (d.formulieren?.length) uit.formulieren = d.formulieren;
+  if (d.nietGeopendVan) uit.nietGeopendVan = d.nietGeopendVan;
   return uit;
 }
 
@@ -120,6 +121,15 @@ export function DoelgroepKiezer({
               : `${aantal.toLocaleString("nl-NL")} ontvangers`}
         </p>
         <p className={`text-xs ${tekstZacht}`}>{beschrijfDoelgroep(doelgroep, typeNaam, formulierNaam)}</p>
+        {doelgroep.nietGeopendVan && (
+          <button
+            type="button"
+            onClick={() => zet({ nietGeopendVan: undefined })}
+            className="mt-1 text-xs underline underline-offset-2"
+          >
+            Ook naar wie de vorige campagne wel opende
+          </button>
+        )}
       </div>
 
       <p className={`text-xs ${tekstZacht}`}>

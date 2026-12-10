@@ -4,8 +4,9 @@ import { alles } from "../supabase/alles";
 import { likeLetterlijk } from "../nieuwsbrief/contactregels";
 import { normaliseerTag } from "../nieuwsbrief/doelgroep";
 import { verwijderContacten } from "../nieuwsbrief/beheer";
+import { meldAan } from "../nieuwsbrief/contacten";
 import { BETAALDE_STATUSSEN } from "@/lib/admin/status";
-import { RELATIE_VELDEN, type Relatie } from "./regels";
+import { RELATIE_VELDEN, volledigeNaam, type Relatie } from "./regels";
 import { tagsInGebruik, type Koppelingen } from "./zoeken";
 import { planImport, type BestaandVoorImport, type ImportPlan, type RelatieImportRij } from "./csv";
 import type { SamenvoegPlan } from "./dubbel";
@@ -371,5 +372,52 @@ export async function vergeetRelatie(r: Pick<Relatie, "id" | "email">, opties: {
   }
   const { error } = await supabase.from("relaties").delete().eq("id", r.id);
   if (error) throw new Error(`Relatie verwijderen: ${error.message}`);
+  return uit;
+}
+
+export interface NieuwsbriefAanmeldTelling {
+  aangemeld: number;
+  /** Stonden al op de lijst (tags zijn wel aangevuld). */
+  al: number;
+  /** Geen e-mailadres. */
+  zonderEmail: number;
+  /** Eerder afgemeld, onbestelbaar of als spam gemeld: niet aangemeld. */
+  geblokkeerd: number;
+}
+
+/**
+ * Meldt relaties uit het adresboek aan voor de nieuwsbrief (zoals contacten in
+ * Mailchimp aan een audience toevoegen). Alleen voor mensen die toestemming
+ * gaven; de beheerder bevestigt dat. De tags uit het adresboek gaan mee, zodat
+ * je er een doelgroep mee kunt kiezen. Wie zich eerder afmeldde, onbestelbaar
+ * was of klaagde, wordt niet aangemeld.
+ */
+export async function meldRelatiesAanVoorNieuwsbrief(ids: string[], toestemmingTekst: string): Promise<NieuwsbriefAanmeldTelling> {
+  const uit: NieuwsbriefAanmeldTelling = { aangemeld: 0, al: 0, zonderEmail: 0, geblokkeerd: 0 };
+  if (!ids.length) return uit;
+  const supabase = adminClient();
+  const relaties: Relatie[] = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await supabase.from("relaties").select(RELATIE_VELDEN).in("id", ids.slice(i, i + 200));
+    if (error) throw new Error(error.message);
+    relaties.push(...((data ?? []) as Relatie[]));
+  }
+  for (const r of relaties) {
+    if (!r.email) {
+      uit.zonderEmail++;
+      continue;
+    }
+    const u = await meldAan({
+      email: r.email,
+      naam: volledigeNaam(r) || null,
+      bron: "handmatig",
+      dubbeleOptIn: false,
+      toestemmingTekst,
+      tags: r.tags,
+    });
+    if (u.soort === "aangemeld") uit.aangemeld++;
+    else if (u.soort === "al_aangemeld" && u.contact.status === "aangemeld") uit.al++;
+    else uit.geblokkeerd++;
+  }
   return uit;
 }
