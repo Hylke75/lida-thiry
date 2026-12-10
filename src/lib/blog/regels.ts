@@ -11,7 +11,10 @@ export interface BlogBericht {
   inhoud: string;
   omslag_url: string | null;
   omslag_alt: string;
+  /** Hoofdcategorie (op kaarten en in het kruimelpad); staat ook in `categorieen`. */
   categorie: string | null;
+  /** Alle categorieën van het bericht, de hoofdcategorie voorop. */
+  categorieen: string[];
   tags: string[];
   status: "concept" | "gepubliceerd";
   gepubliceerd_op: string | null;
@@ -26,7 +29,7 @@ export interface BlogBericht {
 }
 
 export const BERICHT_VELDEN =
-  "id, slug, titel, samenvatting, inhoud, omslag_url, omslag_alt, categorie, tags, status, gepubliceerd_op, seo_titel, seo_omschrijving, auteur, uitgelicht, ai_gegenereerd, ai_opdracht, aangemaakt_op, bijgewerkt_op";
+  "id, slug, titel, samenvatting, inhoud, omslag_url, omslag_alt, categorie, categorieen, tags, status, gepubliceerd_op, seo_titel, seo_omschrijving, auteur, uitgelicht, ai_gegenereerd, ai_opdracht, aangemaakt_op, bijgewerkt_op";
 
 export function geldigeSlug(slug: string): boolean {
   return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && slug.length <= 100;
@@ -62,16 +65,37 @@ export function metaOmschrijving(b: Pick<BlogBericht, "seo_omschrijving" | "same
   return bron.length > 160 ? `${bron.slice(0, 157).replace(/\s+\S*$/, "")}…` : bron;
 }
 
+/** Hoogstens zoveel tags per bericht, van hoogstens zoveel tekens (ruim genoeg voor de berichten van de oude site). */
+export const MAX_TAGS = 30;
+export const MAX_TAG_LENGTE = 60;
+export const MAX_CATEGORIEEN = 10;
+export const MAX_CATEGORIE_LENGTE = 60;
+
 export function normaliseerTags(ruw: unknown): string[] {
   if (!Array.isArray(ruw)) return [];
   return [
     ...new Set(
       ruw
         .filter((t): t is string => typeof t === "string")
-        .map((t) => t.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 40))
+        .map((t) => t.trim().toLowerCase().replace(/\s+/g, " ").slice(0, MAX_TAG_LENGTE).trim())
         .filter(Boolean),
     ),
-  ].slice(0, 15);
+  ].slice(0, MAX_TAGS);
+}
+
+/**
+ * Categorieën van een bericht: uniek (hoofdletterongevoelig, de eerste schrijfwijze
+ * blijft), ingekort, met de hoofdcategorie voorop. Is er geen (geldige)
+ * hoofdcategorie opgegeven, dan is de eerste categorie de hoofdcategorie.
+ */
+export function normaliseerCategorieen(ruw: unknown, hoofd?: unknown): { categorie: string | null; categorieen: string[] } {
+  const schoon = (t: unknown) => (typeof t === "string" ? t.replace(/\s+/g, " ").trim().slice(0, MAX_CATEGORIE_LENGTE).trim() : "");
+  const lijst = (Array.isArray(ruw) ? ruw : []).map(schoon).filter(Boolean);
+  const h = schoon(hoofd);
+  const uniek = new Map<string, string>();
+  for (const c of h ? [h, ...lijst] : lijst) if (!uniek.has(c.toLowerCase())) uniek.set(c.toLowerCase(), c);
+  const categorieen = [...uniek.values()].slice(0, MAX_CATEGORIEEN);
+  return { categorie: categorieen[0] ?? null, categorieen };
 }
 
 export interface BerichtInvoer {
@@ -82,6 +106,7 @@ export interface BerichtInvoer {
   omslag_url: string | null;
   omslag_alt: string;
   categorie: string | null;
+  categorieen: string[];
   tags: string[];
   seo_titel: string;
   seo_omschrijving: string;
@@ -113,7 +138,7 @@ export function valideerBericht(
     inhoud,
     omslag_url: omslag,
     omslag_alt: tekst(o.omslag_alt, 300),
-    categorie: tekst(o.categorie, 60) || null,
+    ...normaliseerCategorieen(o.categorieen, o.categorie),
     tags: normaliseerTags(o.tags),
     seo_titel: tekst(o.seo_titel, 70),
     seo_omschrijving: tekst(o.seo_omschrijving, 170),

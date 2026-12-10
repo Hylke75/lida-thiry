@@ -41,6 +41,8 @@ export const BACKUP_TABELLEN: readonly BackupTabel[] = [
   { naam: "paginas", sleutel: ID },
   { naam: "media", sleutel: ID },
   { naam: "doorverwijzingen", sleutel: ID },
+  // ouder verwijst naar een andere categorie: eerst leeg terugzetten, daarna invullen.
+  { naam: "blog_categorieen", sleutel: ["naam"], uitgesteld: ["ouder"] },
   { naam: "blog_berichten", sleutel: ID },
   { naam: "blog_ai_gebruik", sleutel: ID, identiteit: true },
   { naam: "versies", sleutel: ID },

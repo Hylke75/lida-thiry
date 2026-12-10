@@ -2,13 +2,24 @@
 
 import { useRef, useState } from "react";
 import type { FormulierKeuze } from "@/lib/paginas/beheer";
-import { blokVoorFormulier, PAGINA_BLOKKEN } from "@/lib/paginas/regels";
+import { BLOG_CATEGORIE_MAX, BLOG_CATEGORIE_STANDAARD, blogCategorieBlokNaam, blokVoorFormulier, PAGINA_BLOKKEN } from "@/lib/paginas/regels";
+import type { BlogCategorieKeuze } from "@/lib/paginas/editor";
 import { REVIEW_ONDERWERP_LABEL, REVIEW_ONDERWERPEN, type ReviewOnderwerp } from "@/lib/reviews/regels";
-import { REVIEWS_BLOK_MAX, REVIEWS_KEUZE_LABEL, REVIEWS_KEUZES, reviewsBlokNaam, type ReviewKeuze, type ReviewsKeuze } from "@/lib/reviews/blok";
+import { REVIEWS_ALLE_MAX, REVIEWS_BLOK_MAX, REVIEWS_KEUZE_LABEL, REVIEWS_KEUZES, reviewsBlokNaam, type ReviewKeuze, type ReviewsKeuze } from "@/lib/reviews/blok";
 import { knopKlein, tekstZacht } from "@/components/admin/stijl";
 
-/** Uitklapmenu "Blok invoegen" in de opmaakwerkbalk: vaste blokken, reviews (instelbaar) en de nieuwsbriefformulieren. */
-export function BlokMenu({ formulieren, reviews = [], onKies }: { formulieren: FormulierKeuze[]; reviews?: ReviewKeuze[]; onKies: (naam: string) => void }) {
+/** Uitklapmenu "Blok invoegen" in de opmaakwerkbalk: vaste blokken, reviews (instelbaar), blogartikelen per categorie en de nieuwsbriefformulieren. */
+export function BlokMenu({
+  formulieren,
+  reviews = [],
+  categorieen = [],
+  onKies,
+}: {
+  formulieren: FormulierKeuze[];
+  reviews?: ReviewKeuze[];
+  categorieen?: BlogCategorieKeuze[];
+  onKies: (naam: string) => void;
+}) {
   const blokMenu = useRef<HTMLDetailsElement>(null);
 
   function kies(naam: string) {
@@ -41,6 +52,7 @@ export function BlokMenu({ formulieren, reviews = [], onKies }: { formulieren: F
             </button>
           ))}
         <ReviewsInstellen reviews={reviews} onKies={kies} />
+        <BlogCategorieInstellen categorieen={categorieen} onKies={kies} />
         {formulieren.length > 0 && <p className={`px-2.5 pt-2 text-xs font-medium uppercase tracking-wide ${tekstZacht}`}>Nieuwsbriefformulieren</p>}
         {formulieren.map((f) => (
           <button
@@ -79,6 +91,7 @@ function ReviewsInstellen({ reviews, onKies }: { reviews: ReviewKeuze[]; onKies:
               {n}
             </option>
           ))}
+          <option value={REVIEWS_ALLE_MAX}>Alle (reviewspagina)</option>
         </select>
       </label>
       <label
@@ -140,6 +153,60 @@ function ReviewsInstellen({ reviews, onKies }: { reviews: ReviewKeuze[]; onKies:
         Reviews invoegen
       </button>
       <code className={`break-all text-[11px] ${tekstZacht}`}>{`{${naam}}`}</code>
+    </fieldset>
+  );
+}
+
+/** Het blok met de nieuwste blogartikelen uit één categorie: welke categorie en hoeveel artikelen. */
+function BlogCategorieInstellen({ categorieen, onKies }: { categorieen: BlogCategorieKeuze[]; onKies: (naam: string) => void }) {
+  const [slug, setSlug] = useState(categorieen[0]?.slug ?? "");
+  const [aantal, setAantal] = useState(BLOG_CATEGORIE_STANDAARD);
+  const naam = slug ? blogCategorieBlokNaam(slug, aantal) : "";
+
+  return (
+    <fieldset className="mt-1 flex flex-col gap-2 rounded-lg border border-black/10 p-2.5 dark:border-white/15">
+      <legend className={`px-1 text-xs font-medium uppercase tracking-wide ${tekstZacht}`}>Blogartikelen uit een categorie</legend>
+      <p className={`text-xs ${tekstZacht}`}>
+        De nieuwste artikelen uit één categorie als kaarten, met een link naar alle artikelen over dat onderwerp. Zijn er (nog) geen artikelen, dan
+        toont de site niets.
+      </p>
+      {categorieen.length === 0 ? (
+        <p className={`text-xs ${tekstZacht}`}>Er zijn nog geen gepubliceerde blogberichten met een categorie.</p>
+      ) : (
+        <>
+          <label className="flex items-center justify-between gap-2 text-xs" data-uitleg="Uit welke blogcategorie de artikelen komen.">
+            Categorie
+            <select value={slug} onChange={(e) => setSlug(e.target.value)} className="max-w-44 rounded border border-black/15 bg-transparent px-1 py-0.5 dark:border-white/20">
+              {categorieen.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.naam} ({c.aantal})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center justify-between gap-2 text-xs" data-uitleg="Hoeveel artikelen er hooguit komen (de nieuwste eerst).">
+            Aantal artikelen
+            <select value={aantal} onChange={(e) => setAantal(Number(e.target.value))} className="rounded border border-black/15 bg-transparent px-1 py-0.5 dark:border-white/20">
+              {Array.from({ length: BLOG_CATEGORIE_MAX }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            disabled={!naam}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onKies(naam)}
+            className={`${knopKlein} self-start`}
+            data-uitleg="Zet het blok in de tekst, op de plek van de cursor. In het voorbeeld zie je een vak; op de site de echte artikelen."
+          >
+            Artikelen invoegen
+          </button>
+          <code className={`break-all text-[11px] ${tekstZacht}`}>{`{${naam}}`}</code>
+        </>
+      )}
     </fieldset>
   );
 }

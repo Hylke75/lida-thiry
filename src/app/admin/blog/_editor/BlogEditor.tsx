@@ -17,6 +17,7 @@ import { AiUit, AiVoorstelPaneel, AiWerkbalk } from "./AiHulp";
 import { AiSuggestiesKaart } from "./AiSuggestiesKaart";
 import { ArtikelTekst } from "./Artikel";
 import { AiBadge, ZichtbaarheidBadge } from "./badges";
+import type { CategorieOptie } from "./CategorieKeuze";
 import { GegevensKaart } from "./GegevensKaart";
 import { NieuwsbriefKaart, PublicerenKaart } from "./PublicerenKaart";
 import { useAiHulp } from "./useAiHulp";
@@ -41,7 +42,7 @@ export function BlogEditor({
 }: {
   bericht: BlogBericht;
   beginZichtbaar: Zichtbaarheid;
-  categorieen: string[];
+  categorieen: CategorieOptie[];
   bekendeTags: string[];
   aiAan: boolean;
   site: string;

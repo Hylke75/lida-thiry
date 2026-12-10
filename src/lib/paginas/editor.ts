@@ -6,6 +6,8 @@ import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
 import { werkDoorverwijzingenBij } from "@/lib/doorverwijzingen/beheer";
 import { vrijeSlugIn } from "@/lib/paginas/vrije-slug";
 import type { ReviewKeuze } from "@/lib/reviews/blok";
+import { telWaarden } from "@/lib/blog/lijst";
+import { slugify } from "@/lib/slug";
 
 export { isDubbel } from "@/lib/paginas/vrije-slug";
 import { PAGINA_VELDEN, uniekePaginaSlug, type FormulierKeuze, type Pagina } from "@/lib/paginas/beheer";
@@ -17,6 +19,48 @@ export async function haalPaginaBeheer(id: string): Promise<Pagina | null> {
   const { data, error } = await adminClient().from("paginas").select(PAGINA_VELDEN).eq("id", id).maybeSingle();
   if (error) throw new Error(`Pagina lezen: ${error.message}`);
   return (data as Pagina | null) ?? null;
+}
+
+/** Een pagina in de keuzelijst "Hoofdpagina" van de editor. */
+export type StructuurRij = Pick<Pagina, "id" | "titel" | "slug" | "status" | "volgorde" | "hoofdpagina_id">;
+
+/** Alle pagina's (licht), voor de keuze van de hoofdpagina. Faalt zacht (lege lijst). */
+export async function haalPaginaStructuur(): Promise<StructuurRij[]> {
+  try {
+    const { data, error } = await adminClient().from("paginas").select("id, titel, slug, status, volgorde, hoofdpagina_id").limit(2000);
+    if (error) throw error;
+    return (data ?? []) as StructuurRij[];
+  } catch (e) {
+    console.error("Pagina's: structuur voor de hoofdpaginakeuze lezen mislukt.", e);
+    return [];
+  }
+}
+
+/** Een blogcategorie voor het blok {blog_categorie_<slug>} in "Blok invoegen". */
+export interface BlogCategorieKeuze {
+  naam: string;
+  slug: string;
+  /** Aantal zichtbare (gepubliceerde) berichten. */
+  aantal: number;
+}
+
+/** De categorieën van gepubliceerde blogberichten, meest gebruikte eerst. Faalt zacht. */
+export async function haalBlogCategorieen(): Promise<BlogCategorieKeuze[]> {
+  try {
+    const { data, error } = await adminClient()
+      .from("blog_berichten")
+      .select("categorie")
+      .eq("status", "gepubliceerd")
+      .lte("gepubliceerd_op", new Date().toISOString())
+      .limit(2000);
+    if (error) throw error;
+    return telWaarden((data ?? []).map((r) => r.categorie as string | null))
+      .map((c) => ({ ...c, slug: slugify(c.naam) }))
+      .filter((c) => c.slug);
+  } catch (e) {
+    console.error("Pagina's: blogcategorieën lezen mislukt.", e);
+    return [];
+  }
 }
 
 /** Een slug op basis van `basis` die nog door geen enkele pagina gebruikt wordt (en niet gereserveerd is). */

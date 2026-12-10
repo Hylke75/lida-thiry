@@ -1,7 +1,7 @@
 // Pure regels voor de blogeditor: de formuliervelden en de AI-voorstellen (zonder React).
 
 import type { Bewerking } from "@/lib/blog/ai-prompt";
-import type { BlogBericht, Zichtbaarheid } from "@/lib/blog/regels";
+import { normaliseerCategorieen, type BlogBericht, type Zichtbaarheid } from "@/lib/blog/regels";
 import { slugify } from "@/lib/slug";
 
 /** De velden zoals ze in de editor staan (lege tekst in plaats van null). */
@@ -12,7 +12,10 @@ export interface Velden {
   inhoud: string;
   omslag_url: string;
   omslag_alt: string;
+  /** Hoofdcategorie ("" = geen); staat ook in `categorieen`. */
   categorie: string;
+  /** Alle categorieën, de hoofdcategorie voorop. */
+  categorieen: string[];
   tags: string[];
   seo_titel: string;
   seo_omschrijving: string;
@@ -29,6 +32,7 @@ export function alsVelden(b: BlogBericht): Velden {
     omslag_url: b.omslag_url ?? "",
     omslag_alt: b.omslag_alt,
     categorie: b.categorie ?? "",
+    categorieen: b.categorieen?.length ? b.categorieen : b.categorie ? [b.categorie] : [],
     tags: b.tags,
     seo_titel: b.seo_titel,
     seo_omschrijving: b.seo_omschrijving,
@@ -37,8 +41,25 @@ export function alsVelden(b: BlogBericht): Velden {
   };
 }
 
-/** De velden zoals de server ze verwacht: lege omslag en categorie worden null. */
-export const alsInvoer = (v: Velden) => ({ ...v, omslag_url: v.omslag_url.trim() || null, categorie: v.categorie.trim() || null });
+/** De velden zoals de server ze verwacht: lege omslag en categorie worden null; de hoofdcategorie staat voorop in de lijst. */
+export const alsInvoer = (v: Velden) => ({
+  ...v,
+  omslag_url: v.omslag_url.trim() || null,
+  ...normaliseerCategorieen(v.categorieen, v.categorie),
+});
+
+/** Zet een categorie aan of uit; de eerste die aan staat wordt hoofdcategorie als er nog geen is. */
+export function wisselCategorie(v: Pick<Velden, "categorie" | "categorieen">, naam: string, aan: boolean): Pick<Velden, "categorie" | "categorieen"> {
+  const zonder = v.categorieen.filter((c) => c.toLowerCase() !== naam.toLowerCase());
+  const categorieen = aan ? [...zonder, naam] : zonder;
+  const hoofd = categorieen.find((c) => c.toLowerCase() === v.categorie.toLowerCase()) ?? categorieen[0] ?? "";
+  return { categorie: hoofd, categorieen: hoofd ? [hoofd, ...categorieen.filter((c) => c !== hoofd)] : [] };
+}
+
+/** Maakt een (al aangevinkte) categorie de hoofdcategorie. */
+export function maakHoofdcategorie(v: Pick<Velden, "categorieen">, naam: string): Pick<Velden, "categorie" | "categorieen"> {
+  return { categorie: naam, categorieen: [naam, ...v.categorieen.filter((c) => c !== naam)] };
+}
 
 /**
  * Of het webadres de titel automatisch volgt: alleen bij een concept waarvan de slug nog

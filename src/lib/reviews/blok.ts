@@ -6,6 +6,8 @@
 //   {reviews_3_nieuwste}              de 3 nieuwste
 //   {reviews_3_willekeurig_kleur}     3 willekeurige, bij voorkeur over kleur
 //   {reviews_keuze_1a2b3c4d_5e6f7a8b} precies deze reviews (begin van hun id)
+//   {reviews_alle}                    alle goedgekeurde reviews, nieuwste eerst (reviewspagina)
+//   {reviews_alle_stijl}              idem, die over het onderwerp eerst
 // Met een onderwerp gaan reviews over dat onderwerp voor; zijn het er te weinig,
 // dan vullen we aan met andere goedgekeurde reviews.
 
@@ -21,6 +23,8 @@ export const REVIEWS_KEUZE_LABEL: Readonly<Record<ReviewsKeuze, string>> = {
 };
 
 export const REVIEWS_BLOK_MAX = 6;
+/** Bovengrens voor {reviews_alle}: ruim genoeg voor een reviewspagina, maar begrensd. */
+export const REVIEWS_ALLE_MAX = 200;
 const STANDAARD_AANTAL = 3;
 
 export interface ReviewsBlok {
@@ -39,6 +43,11 @@ export function reviewSleutel(id: string): string {
 /** Leest een bloknaam als reviewsblok; null als het geen (geldig) reviewsblok is. */
 export function parseerReviewsBlok(naam: string): ReviewsBlok | null {
   if (naam === "reviews") return { aantal: STANDAARD_AANTAL, keuze: "willekeurig", onderwerp: null, ids: [] };
+  const alle = /^reviews_alle(?:_([a-z]+))?$/.exec(naam);
+  if (alle) {
+    if (alle[1] !== undefined && !isReviewOnderwerp(alle[1])) return null;
+    return { aantal: REVIEWS_ALLE_MAX, keuze: "nieuwste", onderwerp: (alle[1] as ReviewOnderwerp | undefined) ?? null, ids: [] };
+  }
   const gekozen = /^reviews_keuze((?:_[0-9a-f]{8}){1,6})$/.exec(naam);
   if (gekozen) {
     const ids = [...new Set(gekozen[1].split("_").filter(Boolean))];
@@ -61,6 +70,9 @@ export function reviewsBlokNaam(b: { aantal: number; keuze: ReviewsKeuze; onderw
     const ids = [...new Set((b.ids ?? []).map(reviewSleutel).filter((s) => /^[0-9a-f]{8}$/.test(s)))].slice(0, REVIEWS_BLOK_MAX);
     if (ids.length) return `reviews_keuze_${ids.join("_")}`;
   }
+  if (b.aantal >= REVIEWS_ALLE_MAX) {
+    return `reviews_alle${b.onderwerp && isReviewOnderwerp(b.onderwerp) ? `_${b.onderwerp}` : ""}`;
+  }
   const aantal = Math.min(REVIEWS_BLOK_MAX, Math.max(1, Math.round(b.aantal) || STANDAARD_AANTAL));
   const keuze = b.keuze === "nieuwste" ? "nieuwste" : "willekeurig";
   const onderwerp = b.onderwerp && isReviewOnderwerp(b.onderwerp) ? `_${b.onderwerp}` : "";
@@ -70,6 +82,7 @@ export function reviewsBlokNaam(b: { aantal: number; keuze: ReviewsKeuze; onderw
 /** Leesbare omschrijving voor het voorbeeld in de editor. */
 export function reviewsBlokLabel(b: ReviewsBlok): string {
   if (b.keuze === "gekozen") return `Reviews: ${b.ids.length === 1 ? "1 gekozen review" : `${b.ids.length} gekozen reviews`}`;
+  if (b.aantal >= REVIEWS_ALLE_MAX) return `Reviews: alle reviews, nieuwste eerst${b.onderwerp ? ` (die over ${REVIEW_ONDERWERP_LABEL[b.onderwerp]} eerst)` : ""}`;
   const wat = `${b.aantal === 1 ? "1 review" : `${b.aantal} reviews`}, ${b.keuze === "nieuwste" ? "de nieuwste" : "willekeurig gekozen"}`;
   return `Reviews: ${wat}${b.onderwerp ? ` (bij voorkeur over ${REVIEW_ONDERWERP_LABEL[b.onderwerp]})` : ""}`;
 }

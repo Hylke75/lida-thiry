@@ -17,6 +17,8 @@ export interface Velden {
   seo_titel: string;
   seo_omschrijving: string;
   niet_indexeren: boolean;
+  /** Id van de hoofdpagina; leeg = geen (hoogste niveau). */
+  hoofdpagina_id: string;
 }
 
 export function alsVelden(p: Pagina): Velden {
@@ -34,11 +36,17 @@ export function alsVelden(p: Pagina): Velden {
     seo_titel: p.seo_titel,
     seo_omschrijving: p.seo_omschrijving,
     niet_indexeren: p.niet_indexeren,
+    hoofdpagina_id: p.hoofdpagina_id ?? "",
   };
 }
 
-/** De velden zoals de server ze verwacht: lege omslag wordt null, de volgorde een getal (ongeldig = 0). */
-export const alsInvoer = (v: Velden) => ({ ...v, omslag_url: v.omslag_url.trim() || null, volgorde: Number(v.volgorde) || 0 });
+/** De velden zoals de server ze verwacht: lege omslag en hoofdpagina worden null, de volgorde een getal (ongeldig = 0). */
+export const alsInvoer = (v: Velden) => ({
+  ...v,
+  omslag_url: v.omslag_url.trim() || null,
+  volgorde: Number(v.volgorde) || 0,
+  hoofdpagina_id: v.hoofdpagina_id || null,
+});
 
 /**
  * Of het webadres de titel automatisch volgt: alleen bij een concept waarvan de slug nog

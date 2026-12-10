@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { publiekClient, publiekGecached } from "../cache/publiek";
 import { bouwMenu, PAGINA_VELDEN, type MenuItem, type MenuRij, type Pagina } from "./beheer";
+import { kinderen, verwantePaginas, voorouders } from "./boom";
 import { geldigePaginaSlug } from "./regels";
 
 // Gepubliceerde pagina's lezen voor de publieke site (pagina, menu, footer, sitemap).
@@ -14,19 +15,28 @@ function meld(wat: string, e: unknown) {
   console.error(`Pagina's: ${wat} mislukt; leeg resultaat gebruikt.`, e);
 }
 
-const leesPagina = publiekGecached("pagina", ["paginas"], async (slug: string): Promise<Pagina | null> => {
+/**
+ * Een pagina voor bezoekers. Zonder hoofdpagina_id: de plek in de structuur komt
+ * uit haalPlek, zodat een pagina ook zonder die kolom (migratie nog niet
+ * uitgevoerd) gewoon te zien is.
+ */
+export type PubliekePagina = Omit<Pagina, "hoofdpagina_id">;
+
+const PUBLIEKE_VELDEN = PAGINA_VELDEN.replace(", hoofdpagina_id", "");
+
+const leesPagina = publiekGecached("pagina", ["paginas"], async (slug: string): Promise<PubliekePagina | null> => {
   const { data, error } = await publiekClient()
     .from("paginas")
-    .select(PAGINA_VELDEN)
+    .select(PUBLIEKE_VELDEN)
     .eq("slug", slug)
     .eq("status", "gepubliceerd")
     .maybeSingle();
   if (error) throw error;
-  return (data as Pagina | null) ?? null;
+  return (data as PubliekePagina | null) ?? null;
 });
 
 /** Eén gepubliceerde pagina, of null (ook voor concepten en gereserveerde slugs). */
-export const haalPagina = cache(async (slug: string): Promise<Pagina | null> => {
+export const haalPagina = cache(async (slug: string): Promise<PubliekePagina | null> => {
   if (!geldigePaginaSlug(slug)) return null;
   try {
     return await leesPagina(slug);
@@ -69,4 +79,36 @@ export async function haalSitemapPaginas(): Promise<{ slug: string; bijgewerkt_o
   return (await haalIndex())
     .filter((p) => !p.niet_indexeren && geldigePaginaSlug(p.slug))
     .map((p) => ({ slug: p.slug, bijgewerkt_op: p.bijgewerkt_op }));
+}
+
+// Structuur (kennisbank) -----------------------------------------------------------------
+
+/** Een gepubliceerde pagina zoals in kruimelpad, kaarten en "Meer over …". */
+export type StructuurPagina = Pick<Pagina, "id" | "slug" | "titel" | "menu_label" | "intro" | "omslag_url" | "omslag_alt" | "volgorde" | "hoofdpagina_id">;
+
+// Los van de index hierboven: lukt dit niet (bijv. omdat de kolom hoofdpagina_id
+// nog niet bestaat), dan blijven menu, footer en sitemap gewoon werken.
+const leesStructuur = publiekGecached("paginas-structuur", ["paginas"], async (): Promise<StructuurPagina[]> => {
+  const { data, error } = await publiekClient()
+    .from("paginas")
+    .select("id, slug, titel, menu_label, intro, omslag_url, omslag_alt, volgorde, hoofdpagina_id")
+    .eq("status", "gepubliceerd")
+    .limit(1000);
+  if (error) throw error;
+  return ((data ?? []) as StructuurPagina[]).filter((p) => geldigePaginaSlug(p.slug));
+});
+
+const haalStructuur = cache(async (): Promise<StructuurPagina[]> => {
+  try {
+    return await leesStructuur();
+  } catch (e) {
+    meld("structuur lezen", e);
+    return [];
+  }
+});
+
+/** De plek van een pagina in de structuur: gepubliceerde hoofdpagina's (boven → beneden), kinderen en verwante pagina's. */
+export async function haalPlek(id: string): Promise<{ voorouders: StructuurPagina[]; kinderen: StructuurPagina[]; verwant: StructuurPagina[] }> {
+  const rijen = await haalStructuur();
+  return { voorouders: voorouders(id, rijen), kinderen: kinderen(id, rijen), verwant: verwantePaginas(id, rijen) };
 }

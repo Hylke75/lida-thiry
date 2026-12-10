@@ -66,6 +66,7 @@ export async function dupliceerBericht(formData: FormData) {
       omslag_url: b.omslag_url,
       omslag_alt: b.omslag_alt,
       categorie: b.categorie,
+      categorieen: b.categorieen,
       tags: b.tags,
       seo_titel: b.seo_titel,
       seo_omschrijving: b.seo_omschrijving,

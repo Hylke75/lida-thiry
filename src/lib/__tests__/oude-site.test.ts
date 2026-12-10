@@ -121,7 +121,9 @@ describe("HTML → opmaak (echte pagina's van de oude site)", () => {
     expect(o.opmaak).toContain("![De complete gids voor kleurencombinaties, in vier afleveringen(1)](https://x.supabase.co/storage/v1/object/public/media/paginas/kleurschakeringen-basiskleur.png)");
     expect(o.opmaak).toContain("[kleurenanalyse](/kleuradvies)");
     const blokken = parseerOpmaak(o.opmaak);
-    expect(blokken.filter((b) => b.soort === "lijst").length).toBeGreaterThanOrEqual(3);
+    // Opsommingen en (sinds <ol> een echte genummerde lijst wordt) genummerde lijsten.
+    expect(blokken.filter((b) => b.soort === "lijst" || b.soort === "genummerd").length).toBeGreaterThanOrEqual(3);
+    expect(o.opmaak).not.toMatch(/^- \d+\. /m);
   });
 
   it("analyseer-zelf-je-kleurtype: kop zonder dubbele vetzetting, <pre> in alinea's", () => {

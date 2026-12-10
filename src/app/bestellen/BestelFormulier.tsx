@@ -140,7 +140,7 @@ export function BestelFormulier({
  */
 export function VinkjeTekst({ tekst }: { tekst: string }) {
   const regels = parseerOpmaak(tekst).flatMap((b) =>
-    b.soort === "lijst" ? b.items : b.soort === "blok" || b.soort === "afbeelding" ? [] : [b.inhoud],
+    b.soort === "lijst" || b.soort === "genummerd" ? b.items : b.soort === "tip" ? b.alineas : b.soort === "blok" || b.soort === "afbeelding" ? [] : [b.inhoud],
   );
   return (
     <>

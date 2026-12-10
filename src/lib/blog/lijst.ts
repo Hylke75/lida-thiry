@@ -84,16 +84,20 @@ export function formatteerDatum(iso: string | null | undefined): string {
   return datumLang(d);
 }
 
-type Vergelijkbaar = Pick<BlogBericht, "id" | "tags" | "categorie" | "gepubliceerd_op">;
+type Vergelijkbaar = Pick<BlogBericht, "id" | "tags" | "categorie" | "gepubliceerd_op"> & { categorieen?: readonly string[] };
+
+/** Alle categorieën van een bericht in kleine letters (zonder lijst: de hoofdcategorie). */
+const categorieSet = (b: Vergelijkbaar) =>
+  new Set((b.categorieen?.length ? b.categorieen : b.categorie ? [b.categorie] : []).map((c) => c.trim().toLowerCase()).filter(Boolean));
 
 /**
  * Kiest "Lees ook"-berichten: eerst berichten met dezelfde tags (elke gedeelde
- * tag telt zwaar) of dezelfde categorie, daarna aangevuld met de nieuwste.
+ * tag telt zwaar) of een gedeelde categorie, daarna aangevuld met de nieuwste.
  * Bij gelijke score wint het nieuwste bericht.
  */
 export function kiesGerelateerd<T extends Vergelijkbaar>(bericht: Vergelijkbaar, kandidaten: readonly T[], n: number): T[] {
   const tags = new Set(bericht.tags.map((t) => t.toLowerCase()));
-  const categorie = bericht.categorie?.trim().toLowerCase() || null;
+  const categorieen = categorieSet(bericht);
   const tijd = (b: Vergelijkbaar) => (b.gepubliceerd_op ? new Date(b.gepubliceerd_op).getTime() : 0);
   return kandidaten
     .filter((k) => k.id !== bericht.id)
@@ -101,7 +105,7 @@ export function kiesGerelateerd<T extends Vergelijkbaar>(bericht: Vergelijkbaar,
       k,
       score:
         k.tags.filter((t) => tags.has(t.toLowerCase())).length * 2 +
-        (categorie && k.categorie?.trim().toLowerCase() === categorie ? 1 : 0),
+        ([...categorieSet(k)].some((c) => categorieen.has(c)) ? 1 : 0),
     }))
     .sort((a, b) => b.score - a.score || tijd(b.k) - tijd(a.k))
     .slice(0, Math.max(0, n))

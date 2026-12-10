@@ -5,17 +5,18 @@ import { Teller, Veld, Vinkje } from "@/components/admin/editor/onderdelen";
 import { invoerBreed, kaart, knopSecundair } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { TagInvoer } from "./TagInvoer";
+import { CategorieKeuze, type CategorieOptie } from "./CategorieKeuze";
 import type { BlogEditorStaat } from "./useBlogEditor";
 import { slugTijdensTypen } from "./velden";
 
-/** Kaart "Gegevens": webadres (met doorverwijzingswaarschuwing), samenvatting, categorie, auteur, tags en uitgelicht. */
+/** Kaart "Gegevens": webadres (met doorverwijzingswaarschuwing), samenvatting, categorieën, auteur, tags en uitgelicht. */
 export function GegevensKaart({
   editor,
   categorieen,
   bekendeTags,
 }: {
   editor: Pick<BlogEditorStaat, "v" | "zet" | "url" | "zichtbaar" | "opgeslagen" | "slugAuto" | "setSlugAuto">;
-  categorieen: string[];
+  categorieen: CategorieOptie[];
   bekendeTags: string[];
 }) {
   const { v, zet, url, zichtbaar, opgeslagen, slugAuto, setSlugAuto } = editor;
@@ -71,24 +72,18 @@ export function GegevensKaart({
         teller={<Teller waarde={v.samenvatting} max={500} />} uitleg="Een of twee zinnen voor het blogoverzicht (en als voorvertoning in de nieuwsbrief).">
         <textarea id="samenvatting" value={v.samenvatting} maxLength={500} rows={3} onChange={(e) => zet({ samenvatting: e.target.value })} className={invoerBreed} />
       </Veld>
-      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-        <Veld
-          label="Categorie"
-          htmlFor="categorie"
-          uitleg="Kies een bestaande of typ een nieuwe."
-          info="Het onderwerp van je bericht. Op de blogpagina kunnen bezoekers per onderwerp kijken."
-        >
-          <input id="categorie" value={v.categorie} maxLength={60} list="blog-categorieen" onChange={(e) => zet({ categorie: e.target.value })} className={invoerBreed} placeholder="Bijv. Stijladvies" />
-          <datalist id="blog-categorieen">
-            {categorieen.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
-        </Veld>
-        <Veld label="Auteur" htmlFor="auteur" info="Wie het bericht schreef. Leeg laten: de standaardnaam uit Website-instellingen.">
-          <input id="auteur" value={v.auteur} maxLength={80} onChange={(e) => zet({ auteur: e.target.value })} className={invoerBreed} />
-        </Veld>
-      </div>
+      <Veld
+        label="Categorieën"
+        htmlFor="categorieen"
+        uitlegAls="div"
+        uitleg="Vink alle onderwerpen aan waar het bericht bij hoort. Een hoofdcategorie toont op de blogpagina ook de berichten van haar subcategorieën."
+        info="Op de blogpagina kunnen bezoekers per categorie kijken. Een bericht kan in meerdere categorieën staan, net als op de oude website."
+      >
+        <CategorieKeuze id="categorieen" waarde={v} opties={categorieen} onChange={(c) => zet(c)} />
+      </Veld>
+      <Veld label="Auteur" htmlFor="auteur" info="Wie het bericht schreef. Leeg laten: de standaardnaam uit Website-instellingen.">
+        <input id="auteur" value={v.auteur} maxLength={80} onChange={(e) => zet({ auteur: e.target.value })} className={invoerBreed} />
+      </Veld>
       <Veld label="Tags" htmlFor="tags" info="Losse trefwoorden. Ze staan onderaan het bericht; bezoekers klikken erop voor meer berichten.">
         <TagInvoer id="tags" waarde={v.tags} suggesties={bekendeTags} onChange={(tags) => zet({ tags })} />
       </Veld>

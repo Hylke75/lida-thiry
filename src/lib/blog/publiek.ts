@@ -3,6 +3,7 @@ import { cache } from "react";
 import { publiekClient, publiekGecached } from "../cache/publiek";
 import { BERICHT_VELDEN, geldigeSlug, type BlogBericht } from "./regels";
 import { kiesGerelateerd, telWaarden } from "./lijst";
+import { categorieFilter, telCategorieen, type BlogCategorie, type CategorieTelling } from "./categorieen";
 
 // Gepubliceerde blogberichten lezen voor de publieke site.
 //
@@ -24,7 +25,12 @@ const LIJST_VELDEN = BERICHT_VELDEN.replace(", ai_opdracht", "");
 type Rij = Omit<BlogBericht, "ai_opdracht"> & { ai_opdracht?: null };
 
 function normaliseer(r: Rij): BlogBericht {
-  return { ...r, tags: r.tags ?? [], ai_opdracht: null };
+  return { ...r, tags: r.tags ?? [], categorieen: categorieenVan(r), ai_opdracht: null };
+}
+
+/** Alle categorieën van een rij (oudere rijen zonder lijst: alleen de hoofdcategorie). */
+function categorieenVan(r: Pick<BlogBericht, "categorie"> & { categorieen?: string[] | null }): string[] {
+  return r.categorieen?.length ? r.categorieen : r.categorie ? [r.categorie] : [];
 }
 
 function zichtbaar() {
@@ -47,16 +53,19 @@ export interface Lijstresultaat {
 interface LijstOpties {
   pagina: number;
   perPagina: number;
+  /** Categorie; een hoofdcategorie toont ook de berichten van haar subcategorieën. */
   categorie?: string;
   tag?: string;
   zonder?: string;
 }
 
-const leesGepubliceerd = publiekGecached("blog-lijst", ["blog"], async (o: LijstOpties): Promise<Lijstresultaat> => {
+type LeesOpties = Omit<LijstOpties, "categorie"> & { categorieen?: string[] };
+
+const leesGepubliceerd = publiekGecached("blog-lijst", ["blog"], async (o: LeesOpties): Promise<Lijstresultaat> => {
   const per = Math.max(1, Math.floor(o.perPagina));
   const van = (Math.max(1, Math.floor(o.pagina)) - 1) * per;
   let q = zichtbaar();
-  if (o.categorie) q = q.eq("categorie", o.categorie);
+  if (o.categorieen?.length) q = q.overlaps("categorieen", o.categorieen);
   if (o.tag) q = q.contains("tags", [o.tag.toLowerCase()]);
   if (o.zonder) q = q.neq("id", o.zonder);
   const { data, error, count } = await q
@@ -77,7 +86,7 @@ export async function haalGepubliceerd(o: LijstOpties): Promise<Lijstresultaat> 
     return await leesGepubliceerd({
       pagina: o.pagina,
       perPagina: o.perPagina,
-      categorie: o.categorie || undefined,
+      categorieen: o.categorie ? categorieFilter(o.categorie, await haalCategorieLijst()) : undefined,
       tag: o.tag || undefined,
       zonder: o.zonder || undefined,
     });
@@ -130,18 +139,38 @@ export const haalUitgelicht = cache(async (): Promise<BlogBericht | null> => {
   return (await haalLaatste(1))[0] ?? null;
 });
 
-type IndexRij = Pick<BlogBericht, "id" | "slug" | "categorie" | "tags" | "gepubliceerd_op" | "bijgewerkt_op">;
+const leesCategorieLijst = publiekGecached("blog-categorieen", ["blog"], async (): Promise<BlogCategorie[]> => {
+  const { data, error } = await publiekClient().from("blog_categorieen").select("naam, wp_slug, ouder, volgorde").limit(500);
+  if (error) throw error;
+  return (data ?? []) as BlogCategorie[];
+});
+
+/** De lijst met categorieën (met hun hoofdcategorie), of leeg als die niet te lezen is. */
+export const haalCategorieLijst = cache(async (): Promise<BlogCategorie[]> => {
+  try {
+    return await leesCategorieLijst();
+  } catch (e) {
+    meld("categorieën lezen", e);
+    return [];
+  }
+});
+
+type IndexRij = Pick<BlogBericht, "id" | "slug" | "categorie" | "categorieen" | "tags" | "gepubliceerd_op" | "bijgewerkt_op">;
 
 const leesIndex = publiekGecached("blog-index", ["blog"], async (): Promise<IndexRij[]> => {
   const { data, error } = await publiekClient()
     .from("blog_berichten")
-    .select("id, slug, categorie, tags, gepubliceerd_op, bijgewerkt_op")
+    .select("id, slug, categorie, categorieen, tags, gepubliceerd_op, bijgewerkt_op")
     .eq("status", "gepubliceerd")
     .lte("gepubliceerd_op", new Date().toISOString())
     .order("gepubliceerd_op", { ascending: false })
     .limit(1000);
   if (error) throw error;
-  return (data ?? []).map((r) => ({ ...r, tags: (r.tags as string[] | null) ?? [] })) as IndexRij[];
+  return (data ?? []).map((r) => ({
+    ...r,
+    tags: (r.tags as string[] | null) ?? [],
+    categorieen: categorieenVan(r as Pick<BlogBericht, "categorie"> & { categorieen?: string[] | null }),
+  })) as IndexRij[];
 });
 
 /** Lichte lijst van alle zichtbare berichten (voor tellingen, sitemap en "Lees ook"). */
@@ -154,9 +183,13 @@ const haalIndex = cache(async (): Promise<IndexRij[]> => {
   }
 });
 
-/** Categorieën met het aantal zichtbare berichten, meest gebruikte eerst. */
-export async function haalCategorieen(): Promise<{ naam: string; aantal: number }[]> {
-  return telWaarden((await haalIndex()).map((b) => b.categorie));
+/**
+ * Het categorieoverzicht: hoofdcategorieën met hun subcategorieën, elk met het
+ * aantal zichtbare berichten in die categorie zelf (zoals WordPress telt).
+ */
+export async function haalCategorieen(): Promise<CategorieTelling[]> {
+  const [lijst, index] = await Promise.all([haalCategorieLijst(), haalIndex()]);
+  return telCategorieen(lijst, index.map((b) => b.categorieen));
 }
 
 /** Tags met het aantal zichtbare berichten, meest gebruikte eerst. */

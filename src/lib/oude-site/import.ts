@@ -12,10 +12,10 @@ import { haalPaginaBeheer, PAGINAS_PAD, vernieuwPaginas } from "@/lib/paginas/ed
 import { publiceerBestaandePagina } from "@/lib/paginas/publiceren";
 import { opmaakNaarTekst } from "@/lib/inhoud/opmaak";
 import { normaliseerPad } from "@/lib/doorverwijzingen/regels";
-import { registreerSlugWijziging } from "@/lib/doorverwijzingen/beheer";
+import { verwijsOudPadDoor } from "@/lib/doorverwijzingen/beheer";
 import { classificeerOnderwerpen } from "@/lib/reviews/regels";
 import { reviewsBlokNaam } from "@/lib/reviews/blok";
-import { parseerHomepageReviews, parseerOudeReviews, reviewTekstHash, type OudeReview } from "@/lib/reviews/oude-site";
+import { parseerHomepageReviews, parseerOudeReviews, parseerPaginaReacties, reviewTekstHash, type OudeReview } from "@/lib/reviews/oude-site";
 import {
   beeldIdUitHash,
   controleerOudeUrl,
@@ -45,7 +45,7 @@ import {
 // Nooit overschrijven: bestaat er al een pagina met dezelfde slug, dan slaan we
 // hem over. Opnieuw draaien is dus veilig (idempotent).
 
-const OUDE_SITE = "https://lidathiry.nl";
+export const OUDE_SITE = "https://lidathiry.nl";
 const TIJDSLIMIET_MS = 20_000;
 const MAX_HTML_BYTES = 3 * 1024 * 1024;
 const MAX_DOORSTUREN = 3;
@@ -57,7 +57,7 @@ interface Antwoord {
 }
 
 /** Haalt een adres van de oude site op (zie de veiligheidsregels hierboven). */
-async function haalVeilig(adres: string, maxBytes: number, accept: string): Promise<Antwoord> {
+export async function haalVeilig(adres: string, maxBytes: number, accept: string): Promise<Antwoord> {
   let huidig = magVolgen(adres, OUDE_SITE);
   for (let stap = 0; huidig && stap <= MAX_DOORSTUREN; stap++) {
     const res = await fetch(huidig, {
@@ -107,7 +107,7 @@ async function haalTekst(adres: string, accept = "text/html"): Promise<{ status:
   return { status: a.status, tekst: new TextDecoder().decode(a.bytes) };
 }
 
-async function haalJson<T>(adres: string): Promise<T | null> {
+export async function haalJson<T>(adres: string): Promise<T | null> {
   const a = await haalTekst(adres, "application/json");
   if (a.status !== 200) return null;
   try {
@@ -272,13 +272,11 @@ async function regelDoorverwijzing(oudPad: string, slug: string, online: boolean
   if (van === naar) return { tekst: null };
   if (!online) return { tekst: null, melding: `Geen doorverwijzing ${van} → ${naar} gemaakt: de pagina is een concept. Maak hem na het publiceren onder Doorverwijzingen.` };
   if (!mag) return { tekst: null, melding: `Geen doorverwijzing ${van} → ${naar} gemaakt (daarvoor is het recht Doorverwijzingen nodig).` };
-  const { data } = await adminClient().from("doorverwijzingen").select("naar, permanent").eq("van", van).maybeSingle();
-  if (data && normaliseerPad(String(data.naar)) === naar) return { tekst: `${van} → ${naar} (bestond al)` };
-  // Een permanente doorverwijzing naar iets anders is een bewuste keuze: laten staan.
-  if (data?.permanent) return { tekst: null, melding: `Er staat al een permanente doorverwijzing ${van} → ${String(data.naar)}; niet aangepast.` };
-  const gelukt = await registreerSlugWijziging(van, naar);
-  if (!gelukt) return { tekst: null, melding: `De doorverwijzing ${van} → ${naar} kon niet worden gemaakt.` };
-  return { tekst: `${van} → ${naar}${data ? ` (was tijdelijk naar ${String(data.naar)})` : ""}` };
+  // Gedeeld met /api/onderhoud/paginas-bijwerken: tijdelijke regels worden overschreven, permanente naar iets anders blijven staan.
+  const r = await verwijsOudPadDoor(van, naar);
+  if (r.status === "bestond") return { tekst: `${r.van} → ${naar} (bestond al)` };
+  if (r.status === "gemaakt" || r.status === "bijgewerkt") return { tekst: r.melding };
+  return { tekst: null, melding: r.melding };
 }
 
 async function laatsteVolgorde(): Promise<number> {
@@ -504,6 +502,22 @@ async function reviewsVanReviewspagina(): Promise<OudeReview[]> {
   return parseerOudeReviews(h.inhoud);
 }
 
+/** Naam plus de eerste 60 tekens (zonder witruimte- en hoofdletterverschil): herkent dezelfde reactie op twee plekken. */
+function reviewBegin(naam: string, tekst: string): string {
+  return `${naam.toLowerCase()}|${tekst.replace(/\s+/g, " ").trim().toLowerCase().slice(0, 60)}`;
+}
+
+/** Klantreacties onderaan een dienstpagina van de oude site (bijv. /stijladvies-op-afstand/). */
+async function reviewsVanDienstpagina(slug: string): Promise<OudeReview[]> {
+  const lijst = await haalJson<WpItem[]>(`${OUDE_SITE}/wp-json/wp/v2/pages?slug=${encodeURIComponent(slug)}&_fields=id,link,content`).catch(() => null);
+  const item = Array.isArray(lijst) ? lijst.find((i) => padVan(i.link) === `/${slug}`) : undefined;
+  if (item?.content?.rendered) return parseerPaginaReacties(item.content.rendered);
+  const pagina = await haalTekst(`${OUDE_SITE}/${slug}/`);
+  const h = pagina.status === 200 ? uitHtmlPagina(pagina.tekst) : null;
+  if (!h) throw new Error(`pagina /${slug}/ niet te lezen (HTTP ${pagina.status})`);
+  return parseerPaginaReacties(h.inhoud);
+}
+
 async function reviewsVanHomepage(): Promise<OudeReview[]> {
   const pagina = await haalTekst(`${OUDE_SITE}/`);
   if (pagina.status !== 200) throw new Error(`homepage niet te lezen (HTTP ${pagina.status})`);
@@ -521,6 +535,8 @@ export async function importeerOudeReviews(gebruiker: ImportOpties["gebruiker"] 
   for (const [url, lees] of [
     [`${OUDE_SITE}/reviews/`, reviewsVanReviewspagina],
     [`${OUDE_SITE}/`, reviewsVanHomepage],
+    [`${OUDE_SITE}/kleuradvies-op-afstand/`, () => reviewsVanDienstpagina("kleuradvies-op-afstand")],
+    [`${OUDE_SITE}/stijladvies-op-afstand/`, () => reviewsVanDienstpagina("stijladvies-op-afstand")],
   ] as const) {
     try {
       const gevonden = await lees();
@@ -530,20 +546,28 @@ export async function importeerOudeReviews(gebruiker: ImportOpties["gebruiker"] 
       rapport.bronnen.push({ url, gevonden: 0, fout: e instanceof Error ? e.message : String(e) });
     }
   }
+  // Dezelfde reactie staat soms op twee plekken (reviewspagina en dienstpagina),
+  // met kleine verschillen in witruimte of de laatste zin: zelfde naam en zelfde
+  // begin van de tekst telt als dubbel.
   const uniek = new Map<string, OudeReview & { hash: string }>();
+  const begins = new Set<string>();
   for (const r of alle) {
     const hash = reviewTekstHash(r.tekst);
+    const begin = reviewBegin(r.naam, r.tekst);
+    if (begins.has(begin)) continue;
+    begins.add(begin);
     uniek.set(`${r.naam}|${hash}`, { ...r, hash });
   }
   rapport.gevonden = uniek.size;
   if (!uniek.size) return rapport;
 
   const db = adminClient();
-  const { data: bestaand, error } = await db.from("beoordelingen").select("naam, tekst_hash").eq("bron", "oude-website").limit(5000);
+  const { data: bestaand, error } = await db.from("beoordelingen").select("naam, tekst, tekst_hash").eq("bron", "oude-website").limit(5000);
   if (error) throw new Error(`Reviews lezen: ${error.message}`);
   const bekend = new Set((bestaand ?? []).map((b) => `${b.naam as string}|${b.tekst_hash as string}`));
+  const bekendBegin = new Set((bestaand ?? []).map((b) => reviewBegin(b.naam as string, (b.tekst as string) ?? "")));
   const nu = new Date().toISOString();
-  const nieuw = [...uniek.entries()].filter(([k]) => !bekend.has(k)).map(([, r]) => r);
+  const nieuw = [...uniek.entries()].filter(([k, r]) => !bekend.has(k) && !bekendBegin.has(reviewBegin(r.naam, r.tekst))).map(([, r]) => r);
   rapport.alAanwezig = uniek.size - nieuw.length;
   if (nieuw.length) {
     const { data, error: fout } = await db

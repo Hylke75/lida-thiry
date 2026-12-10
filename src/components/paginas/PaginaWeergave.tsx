@@ -18,7 +18,7 @@ export function BlokRuimte({ children }: { children: ReactNode }) {
  * Een beheerbare pagina zoals bezoekers hem zien: kop (warme band met titel en
  * intro), omslagfoto en de tekst in een leeskolom. De blokken ({contactformulier}, …)
  * geeft de aanroeper mee: echte componenten op de site, gemarkeerde vakken in
- * het voorbeeld in het beheer. Accentwoorden met *sterretjes* in de titel
+ * het voorbeeld in het beheer. Koppen krijgen een anker (voor {inhoudsopgave}). Accentwoorden met *sterretjes* in de titel
  * worden cursief koraal, net als op de homepage.
  */
 export function PaginaWeergave({
@@ -30,6 +30,7 @@ export function PaginaWeergave({
   blokken,
   afmetingen,
   kop = "h1",
+  kruimelpad,
 }: {
   titel: string;
   intro: string;
@@ -41,6 +42,8 @@ export function PaginaWeergave({
   afmetingen?: Readonly<Record<string, { breedte: number; hoogte: number }>>;
   /** In het live voorbeeld van de editor is de titel geen h1 van de beheerpagina. */
   kop?: "h1" | "h2";
+  /** Boven de titel, bijv. het kruimelpad (Home / Hoofdpagina / Pagina). */
+  kruimelpad?: ReactNode;
 }) {
   const Kop = kop;
   const omslag = omslagUrl && /^https:\/\//.test(omslagUrl) ? omslagUrl : null;
@@ -49,6 +52,7 @@ export function PaginaWeergave({
       {/* In het beheer (donkere modus) zonder de warme band, zodat de tekst leesbaar blijft. */}
       <header className={`${KOP_ACHTERGROND} border-b border-line dark:border-white/10 dark:bg-transparent`}>
         <div className={`${LEESKOLOM} flex flex-col gap-5 pt-12 pb-12 tablet:pt-[72px] tablet:pb-14`}>
+          {kruimelpad}
           <Kop className={H1_INHOUD}>{titel ? <KopTekst tekst={titel} /> : "(nog geen titel)"}</Kop>
           {intro && <p className={`${INTRO} whitespace-pre-line dark:text-foreground/75`}>{intro}</p>}
         </div>
@@ -63,7 +67,7 @@ export function PaginaWeergave({
       {inhoud.trim() && (
         <div className={`${LEESKOLOM} pt-10 tablet:pt-14`}>
           <InhoudProza>
-            <Opmaak tekst={inhoud} blokken={blokken} afmetingen={afmetingen} />
+            <Opmaak tekst={inhoud} blokken={blokken} afmetingen={afmetingen} ankers />
           </InhoudProza>
         </div>
       )}

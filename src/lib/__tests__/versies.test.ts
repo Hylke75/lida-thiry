@@ -154,6 +154,7 @@ describe("momentopnames", () => {
     seo_titel: "",
     seo_omschrijving: "",
     niet_indexeren: false,
+    hoofdpagina_id: null,
     aangemaakt_op: "2026-01-01T00:00:00Z",
     bijgewerkt_op: "2026-01-02T00:00:00Z",
   };

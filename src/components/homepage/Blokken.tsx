@@ -36,9 +36,11 @@ import { ervaringItems, MAX_ERVARINGEN, metAanhalingstekens, veiligeLink } from 
 // op en toont de blokken in de volgorde uit Beheer → Website → Homepage
 // (lib/website/homepage.ts).
 
-// Let op: de figuurtypes zelf (namen, tekeningen, uitleg) zijn alleen voor
-// betalende klanten (achter de testlink). Geen enkel blok hier krijgt of toont
-// gegevens van de lichaamstypes; de getekende figuur is de neutrale standaardvorm.
+// Let op: persoonlijk kledingadvies per figuurtype is voor betalende klanten
+// (achter de testlink). Een algemene uitleg per silhouet (wat het is, hoe je het
+// herkent) mag op de openbare site, maar komt uit beheerbare teksten. Geen enkel
+// blok hier krijgt of toont gegevens van de lichaamstypes; de getekende figuur
+// is de neutrale standaardvorm.
 
 export interface HomepageGegevens {
   /** Invulwaarden voor de prijzen op de dienstenkaarten ({prijs}, {afspraak_vanaf}); leeg als onbekend. */
