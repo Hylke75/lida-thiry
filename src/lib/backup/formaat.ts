@@ -76,11 +76,13 @@ export function backupBestandsnaam(nu: Date): string {
   return `${BACKUP_FORMAAT}-${d}.json.gz`;
 }
 
-interface TabelControle {
+export interface TabelControle {
   naam: string;
   inBestand: number;
   /** Aantal volgens het manifest. */
   volgensManifest: number | null;
+  /** Foutmelding uit het manifest als de tabel bij het maken niet te lezen was. */
+  leesfout?: string;
 }
 
 export type BackupControle =
@@ -149,7 +151,12 @@ export function controleerBackup(data: unknown): BackupControle {
     if (zonderSleutel.length) {
       fouten.push(`Tabel ${naam}: ${zonderSleutel.length} rij(en) zonder geldige sleutel (${m.sleutel.join(", ")}).`);
     }
-    controle.push({ naam, inBestand: rijen.length, volgensManifest: m.aantal });
+    controle.push({
+      naam,
+      inBestand: rijen.length,
+      volgensManifest: m.aantal,
+      ...(typeof m.fout === "string" ? { leesfout: m.fout } : {}),
+    });
   }
   for (const naam of perNaam.keys()) {
     if (!(naam in tabellen)) fouten.push(`Tabel ${naam} staat in het manifest, maar ontbreekt in het bestand.`);

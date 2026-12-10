@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { knopKlein } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
@@ -20,6 +20,26 @@ export function pdfHash(veld: string | null): string {
   else delen.push("view=FitH", "zoom=page-width");
   return `#${delen.join("&")}`;
 }
+
+/** Vanaf deze breedte staat het voorbeeld naast de editor (Tailwind "xl", zie de editorpagina). */
+const BREED = "(min-width: 80rem)";
+
+function volgBreedte(melding: () => void) {
+  const mq = window.matchMedia(BREED);
+  mq.addEventListener("change", melding);
+  return () => mq.removeEventListener("change", melding);
+}
+
+/**
+ * Is het scherm breed genoeg voor het voorbeeld ernaast? Op de server (en tijdens het hydrateren)
+ * altijd nee; daarna de echte stand. Zo laadt de verborgen kolom op smalle schermen geen PDF.
+ */
+const useBreedScherm = () =>
+  useSyncExternalStore(
+    volgBreedte,
+    () => window.matchMedia(BREED).matches,
+    () => false,
+  );
 
 /**
  * De echte PDF van deze hand-out naast de editor. Ververst vanzelf na elke
@@ -42,6 +62,9 @@ export function PdfVoorbeeld({
   // Het onderwerp waar je nu aan werkt (id van de kaart: "veld-broeken").
   const [veld, setVeld] = useState<string | null>(null);
   const [groot, setGroot] = useState(false);
+  // De zijkolom is op smalle schermen alleen met CSS verborgen: laad daar dan ook geen PDF.
+  const breed = useBreedScherm();
+  const laadPdf = groot || (!compact && breed);
   useEffect(() => {
     const ververs = () => setVersie((v) => v + 1);
     // Klikken of typen in een onderwerp: de PDF springt naar dat onderwerp.
@@ -119,7 +142,7 @@ export function PdfVoorbeeld({
       <UitlegIcoon tekst="Zo krijgt de klant deze hand-out. Na elke keer opslaan wordt het vanzelf bijgewerkt." />
     </h2>
   );
-  const pdf = (
+  const pdf = laadPdf ? (
     <iframe
       // Opnieuw laden met de bestemming in de URL: dat volgt elke PDF-lezer. Dezelfde
       // versie komt dan uit de browsercache (zie de voorbeeldroute), dus dat is snel.
@@ -128,6 +151,8 @@ export function PdfVoorbeeld({
       title={`Voorbeeld-PDF van ${sleutel}`}
       className="min-h-0 w-full flex-1 rounded-lg border border-black/10 bg-white dark:border-white/15"
     />
+  ) : (
+    <div className="min-h-0 w-full flex-1 rounded-lg border border-black/10 bg-white dark:border-white/15" />
   );
 
   if (groot) {

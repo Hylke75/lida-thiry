@@ -9,6 +9,8 @@ import { zetTekstVersieTerug } from "../versies/acties";
 import { slaSectieOp, zetSectieTerug } from "./acties";
 import { invoerBreed, kaartVlak, knop, knopKlein, toon } from "@/components/admin/stijl";
 import { MetUitleg, UitlegIcoon } from "@/components/admin/Uitleg";
+import { ConceptMelding } from "@/components/admin/editor/ConceptMelding";
+import { useConceptBewaren } from "@/components/admin/editor/useConceptBewaren";
 
 type Item = Record<string, string>;
 type Waarden = Record<string, string | Item[]>;
@@ -230,11 +232,27 @@ export function SectieEditor({
     setMelding(null);
   };
 
+  // Reservekopie in de browser van wat nog niet is opgeslagen (voor als de browser vastloopt).
+  const concept = useConceptBewaren({
+    soort: "tekst",
+    id: sectie.sleutel,
+    waarden,
+    gewijzigd,
+    opgeslagen: beginWaarden,
+    opgeslagenOp: null,
+    herstel: (w) => {
+      setWaarden({ ...beginWaarden, ...w });
+      setGewijzigd(true);
+      setMelding(null);
+    },
+  });
+
   const verwerk = (r: Awaited<ReturnType<typeof slaSectieOp>>) => {
     if (r.ok) {
       setWaarden(r.waarden as Waarden);
       setAangepast(r.aangepast);
       setGewijzigd(false);
+      concept.wis();
       setMelding({ soort: "ok", tekst: [r.bericht] });
     } else {
       setMelding({ soort: "fout", tekst: r.fouten });
@@ -271,6 +289,8 @@ export function SectieEditor({
   return (
     <section id={anker} className={`${kaartVlak} scroll-mt-6`}>
       <form
+        data-sneltoets-opslaan=""
+        data-gewijzigd={gewijzigd ? "ja" : "nee"}
         onSubmit={(e) => {
           e.preventDefault();
           opslaan();
@@ -307,6 +327,8 @@ export function SectieEditor({
             </span>
           </div>
         </div>
+
+        <ConceptMelding concept={concept} />
 
         {sectie.variabelen && (
           <div className="rounded-lg bg-black/[0.03] px-4 py-3 text-xs leading-relaxed text-foreground/70 dark:bg-white/5">
@@ -370,7 +392,7 @@ export function SectieEditor({
           <button
             disabled={bezig || !gewijzigd}
             className={knop}
-            data-uitleg="Bewaart de teksten van dit blok. Bezoekers zien de nieuwe tekst meteen."
+            data-uitleg={"Bewaart de teksten van dit blok. Bezoekers zien de nieuwe tekst meteen.\nSneltoets: Ctrl+S of ⌘S."}
           >
             {bezig ? "Bezig…" : "Opslaan"}
           </button>

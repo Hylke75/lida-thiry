@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { AdminNav } from "../AdminNav";
@@ -20,6 +21,8 @@ import { Meldingen, NAV_AFSPRAKEN, StatusLabel } from "./onderdelen";
 import { kaart, knop, knopSecundair, tekstFout, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { databaseFoutTekst } from "@/components/admin/databaseFoutTekst";
+import { Bladeren } from "@/components/admin/Bladeren";
+import { aantalBladen, bladBereik, bladHref, groepeer, leesBladNummer, splitsBlad } from "@/components/admin/bladeren";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +43,7 @@ interface LijstRij {
 const soortNaam = (r: LijstRij) => (Array.isArray(r.afspraak_soorten) ? r.afspraak_soorten[0]?.naam : r.afspraak_soorten?.naam) ?? "Afspraak";
 
 type Weergave = "komend" | "voorbij" | "week";
-type Zoek = Promise<{ weergave?: string; status?: string; week?: string; ok?: string; fout?: string }>;
+type Zoek = Promise<{ weergave?: string; status?: string; week?: string; pagina?: string; ok?: string; fout?: string }>;
 
 function tabUrl(w: Weergave, extra: Record<string, string | undefined> = {}): string {
   const p = new URLSearchParams({ weergave: w });
@@ -118,28 +121,54 @@ export default async function AfsprakenPagina({ searchParams }: { searchParams: 
         ))}
       </nav>
 
-      {weergave === "week" ? <Week week={zoek.week} nu={nu} /> : <Lijst weergave={weergave} status={status} nu={nu} />}
+      {weergave === "week" ? <Week week={zoek.week} nu={nu} /> : <Lijst weergave={weergave} status={status} pagina={leesBladNummer(zoek.pagina)} nu={nu} />}
     </main>
   );
 }
 
-async function Lijst({ weergave, status, nu }: { weergave: "komend" | "voorbij"; status?: AfspraakStatus; nu: Date }) {
+const LIJST_KOLOMMEN = "id, naam, email, start_op, eind_op, status, aanbetaling_cent, betaald_op, afspraak_soorten(naam)";
+
+/** Afspraken voor de lijst met het gekozen filter en de vaste volgorde (komend: eerstvolgende eerst; voorbij: nieuwste eerst). */
+function lijstQuery(weergave: "komend" | "voorbij", status: AfspraakStatus | undefined, nu: Date, tellen: "rijen" | "alleen") {
   let q = adminClient()
     .from("afspraken")
-    .select("id, naam, email, start_op, eind_op, status, aanbetaling_cent, betaald_op, afspraak_soorten(naam)")
-    .limit(300);
-  q = weergave === "komend" ? q.gte("eind_op", nu.toISOString()).order("start_op") : q.lt("eind_op", nu.toISOString()).order("start_op", { ascending: false });
+    .select(tellen === "alleen" ? "id" : LIJST_KOLOMMEN, { count: "exact", head: tellen === "alleen" });
+  q =
+    weergave === "komend"
+      ? q.gte("eind_op", nu.toISOString()).order("start_op").order("id")
+      : q.lt("eind_op", nu.toISOString()).order("start_op", { ascending: false }).order("id");
   if (status) q = q.eq("status", status);
   else if (weergave === "komend") q = q.neq("status", "geannuleerd");
-  const { data, error } = await q;
-  const rijen = (data ?? []) as unknown as LijstRij[];
+  return q;
+}
 
-  // Groeperen per Nederlandse dag.
-  const perDag = new Map<string, LijstRij[]>();
-  for (const r of rijen) {
-    const d = naarAmsterdam(new Date(r.start_op)).datum;
-    perDag.set(d, [...(perDag.get(d) ?? []), r]);
+async function Lijst({
+  weergave,
+  status,
+  pagina,
+  nu,
+}: {
+  weergave: "komend" | "voorbij";
+  status?: AfspraakStatus;
+  pagina: number;
+  nu: Date;
+}) {
+  const href = (p: number) => bladHref(PAD, { weergave, status }, p);
+  const { van, tot } = bladBereik(pagina);
+  const { data, error, count } = await lijstQuery(weergave, status, nu, "rijen").range(van, tot);
+  const blad = splitsBlad((data ?? []) as unknown as LijstRij[], pagina);
+  // Pagina bestaat niet (meer)? Dan naar de laatste pagina die wel bestaat.
+  if (pagina > 1 && blad.rijen.length === 0) {
+    const telling = await lijstQuery(weergave, status, nu, "alleen");
+    if (!telling.error) redirect(href(aantalBladen(telling.count)));
   }
+  const rijen = blad.rijen;
+  const totaal = count ?? rijen.length;
+  const paginas = aantalBladen(totaal);
+
+  // Groeperen per Nederlandse dag. Een dag kan over twee pagina's lopen; de buren
+  // van deze pagina vertellen of de dag al eerder begon of nog doorgaat.
+  const perDag = groepeer(blad, (r) => naarAmsterdam(new Date(r.start_op)).datum);
 
   return (
     <section className="flex flex-col gap-4">
@@ -166,9 +195,12 @@ async function Lijst({ weergave, status, nu }: { weergave: "komend" | "voorbij";
         <p className={`text-sm ${tekstZacht}`}>{weergave === "komend" ? "Geen komende afspraken." : "Geen afspraken gevonden."}</p>
       )}
 
-      {[...perDag.entries()].map(([dag, lijst]) => (
+      {perDag.map(({ sleutel: dag, rijen: lijst, vervolg, gaatDoor }) => (
         <div key={dag} className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold tracking-wide text-foreground/70 uppercase">{datumLabel(vanAmsterdam(dag, 720))}</h2>
+          <h2 className="text-sm font-semibold tracking-wide text-foreground/70 uppercase">
+            {datumLabel(vanAmsterdam(dag, 720))}
+            {vervolg && <span className="font-normal normal-case"> (vervolg van de vorige pagina)</span>}
+          </h2>
           <ul className="flex flex-col gap-2">
             {lijst.map((r) => (
               <li key={r.id}>
@@ -189,9 +221,12 @@ async function Lijst({ weergave, status, nu }: { weergave: "komend" | "voorbij";
               </li>
             ))}
           </ul>
+          {gaatDoor && <p className={`text-xs ${tekstZacht}`}>Deze dag gaat verder op de volgende pagina.</p>}
         </div>
       ))}
-      {rijen.length === 300 && <p className={`text-xs ${tekstZacht}`}>Alleen de eerste 300 afspraken worden getoond. Gebruik het statusfilter.</p>}
+      {!error && totaal > 0 && (
+        <Bladeren totaal={totaal} pagina={pagina} paginas={paginas} href={href} enkel="afspraak" meer="afspraken" />
+      )}
     </section>
   );
 }

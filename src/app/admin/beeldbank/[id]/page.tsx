@@ -3,11 +3,19 @@ import { notFound } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { BEELD_KOLOMMEN, beeldUrls, downloadUrl, gebruikVan, type Beeld } from "@/lib/beeldbank";
-import { IDEAAL_FORMAAT, STANDAARD_EISEN, isTeKlein, isVergroot, verhoudingLabel } from "@/lib/beeldbank-regels";
+import {
+  IDEAAL_FORMAAT,
+  STANDAARD_EISEN,
+  bronProcent,
+  isSterkVergroot,
+  isTeKlein,
+  isVergroot,
+  verhoudingLabel,
+} from "@/lib/beeldbank-regels";
 import { afmetingTekst, gebruikZin, groepeerGebruik } from "@/lib/beeldbank-beheer";
 import { AdminNav, Melding } from "../../AdminNav";
 import { BeeldUpload } from "../BeeldUpload";
-import { StatusBadge, TeKleinBadge, VergrootBadge } from "../badges";
+import { StatusBadge, SterkVergrootBadge, TeKleinBadge, VergrootBadge } from "../badges";
 import { vergroot, zetTerug } from "../acties";
 import { GegevensFormulier } from "./GegevensFormulier";
 import { haalLichaamstypes } from "@/lib/lichaamstypes";
@@ -67,7 +75,11 @@ export default async function BeeldPagina({
           <>
             <StatusBadge status={beeld.status} />
             {isTeKlein(beeld) && <TeKleinBadge />}
-            {isVergroot(beeld.pad) && <VergrootBadge />}
+            {isSterkVergroot(beeld) ? (
+              <SterkVergrootBadge procent={bronProcent(beeld.vergroot_factor)} />
+            ) : (
+              isVergroot(beeld.pad) && <VergrootBadge />
+            )}
           </>
         }
       >
@@ -154,10 +166,17 @@ export default async function BeeldPagina({
               </VerzendKnop>
             </form>
           )}
-          {isVergroot(beeld.pad) && (
-            <p className="text-sm text-foreground/70">
-              Dit beeld is automatisch vergroot. Oogt het in de PDF onscherp, vervang het dan door een grotere versie.
+          {isSterkVergroot(beeld) ? (
+            <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
+              Dit beeld is flink vergroot: de oude foto was maar {bronProcent(beeld.vergroot_factor)}% van de maat die
+              nodig is. Daardoor kan het wat wazig zijn. Vervang het liefst door een scherpere, grotere foto via ‘Beeld vervangen’.
             </p>
+          ) : (
+            isVergroot(beeld.pad) && (
+              <p className="text-sm text-foreground/70">
+                Dit beeld is automatisch vergroot. Oogt het in de PDF onscherp, vervang het dan door een grotere versie.
+              </p>
+            )
           )}
         </section>
 

@@ -198,3 +198,69 @@ export function rolWijzigBezwaar(opts: {
   }
   return null;
 }
+
+/**
+ * De rechten in groepen, in de volgorde van het menu. Voor de tabel "Wie mag wat?" en de korte samenvatting per
+ * beheerder. Elk recht staat in precies één groep (zie de test); wie wat mag komt altijd uit RECHTEN.
+ */
+export const RECHT_GROEPEN: readonly { label: string; rechten: readonly Recht[] }[] = [
+  { label: "Overzicht", rechten: ["overzicht", "statistieken"] },
+  { label: "Relaties", rechten: ["adresboek", "berichten", "reviews", "reviews_uitnodigen"] },
+  { label: "Afspraken", rechten: ["afspraken"] },
+  {
+    label: "Verkoop",
+    rechten: [
+      "bestellingen",
+      "bestellingen_aanmaken",
+      "terugbetalen",
+      "bestellingen_verwijderen",
+      "kortingscodes",
+      "kortingscodes_beheren",
+      "cadeaubonnen",
+      "cadeaubon_instellingen",
+    ],
+  },
+  { label: "Kledingadvies", rechten: ["advies"] },
+  {
+    label: "Website",
+    rechten: [
+      "paginas",
+      "homepage",
+      "blog",
+      "ai",
+      "teksten",
+      "media",
+      "prullenbak",
+      "doorverwijzingen",
+      "website_instellingen",
+    ],
+  },
+  { label: "Nieuwsbrief", rechten: ["nieuwsbrief", "nieuwsbrief_contacten"] },
+  { label: "Instellingen", rechten: ["instellingen", "beheerders", "meldingen", "logboek", "fouten", "backup"] },
+];
+
+/** "a", "a en b", "a, b en c". */
+function opsomming(delen: readonly string[]): string {
+  if (delen.length <= 1) return delen.join("");
+  return `${delen.slice(0, -1).join(", ")} en ${delen[delen.length - 1]}`;
+}
+
+/**
+ * Een korte zin over wat een rol mag, in gewone woorden, afgeleid uit RECHTEN. Bijvoorbeeld:
+ * "Mag alles bij Overzicht en Afspraken. Een deel van Verkoop. Niet bij Instellingen."
+ */
+export function rolSamenvatting(rol: Rol): string {
+  const vol: string[] = [];
+  const deels: string[] = [];
+  const niet: string[] = [];
+  for (const g of RECHT_GROEPEN) {
+    const aantal = g.rechten.filter((r) => heeftRecht(rol, r)).length;
+    (aantal === g.rechten.length ? vol : aantal === 0 ? niet : deels).push(g.label);
+  }
+  if (deels.length === 0 && niet.length === 0) return "Mag alles.";
+  const zinnen: string[] = [];
+  if (vol.length) zinnen.push(`Mag alles bij ${opsomming(vol)}.`);
+  if (deels.length) zinnen.push(`${vol.length ? "Een deel van" : "Mag een deel van"} ${opsomming(deels)}.`);
+  if (niet.length) zinnen.push(`Niet bij ${opsomming(niet)}.`);
+  return zinnen.join(" ");
+}

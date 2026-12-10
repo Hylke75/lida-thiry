@@ -6,6 +6,7 @@ import { INTRO_MAX, paginaOmschrijving, voegBlokIn, type FormulierKeuze, type Pa
 import { SeoKaart } from "@/components/admin/editor/GoogleVoorbeeld";
 import { OmslagKaart } from "@/components/admin/editor/OmslagKaart";
 import { OpslaanBalk } from "@/components/admin/editor/OpslaanBalk";
+import { ConceptMelding } from "@/components/admin/editor/ConceptMelding";
 import { Meldingen, Teller, Veld, Vinkje } from "@/components/admin/editor/onderdelen";
 import { FotoInvoegen, OpmaakWerkbalk, SchrijfTabs } from "@/components/admin/editor/Schrijven";
 import { invoerBreed, knopSecundair, tekstZacht } from "@/components/admin/stijl";
@@ -43,6 +44,7 @@ export function PaginaEditor({ pagina, formulieren, site }: { pagina: Pagina; fo
         onOpslaan={editor.opslaan}
       />
 
+      <ConceptMelding concept={editor.concept} />
       {melding && <Meldingen soort={melding.soort} tekst={melding.tekst} />}
 
       {/* Titel en intro */}

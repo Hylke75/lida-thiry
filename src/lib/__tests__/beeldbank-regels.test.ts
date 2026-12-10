@@ -11,6 +11,9 @@ import {
   NAAM_PATROON,
   kaderAfmetingen,
   controleerUpload,
+  bronProcent,
+  isSterkVergroot,
+  STERK_VERGROOT_BRON_PROCENT,
 } from "../beeldbank-regels";
 
 describe("2:3-kader", () => {
@@ -103,5 +106,30 @@ describe("te kleine beelden vergroten", () => {
     expect(isVergrotingTeruggezet({ pad: "beeldbank/B0003/import.jpg", vorige_pad: vergroot })).toBe(true);
     expect(isVergrotingTeruggezet({ pad: vergroot, vorige_pad: "beeldbank/B0003/import.jpg" })).toBe(false);
     expect(isVergrotingTeruggezet({ pad: "beeldbank/B0003/import.jpg", vorige_pad: null })).toBe(false);
+  });
+});
+
+describe("sterk vergroot", () => {
+  it("rekent de factor om naar de grootte van de bron in procenten", () => {
+    expect(bronProcent(2)).toBe(50);
+    expect(bronProcent("1.25")).toBe(80);
+    expect(bronProcent(null)).toBeNull();
+    expect(bronProcent(undefined)).toBeNull();
+    expect(bronProcent(0)).toBeNull();
+  });
+
+  it("herkent een flinke vergroting (bron kleiner dan 60% van het doel)", () => {
+    const pad = "beeldbank/B0001/1-vergroot.jpg";
+    expect(isSterkVergroot({ pad, vergroot_factor: 2 })).toBe(true);
+    expect(isSterkVergroot({ pad, vergroot_factor: vergrotingDoel(300, 450).factor })).toBe(true);
+    // Precies 60%: nog niet sterk.
+    expect(isSterkVergroot({ pad, vergroot_factor: vergrotingDoel(360, 540).factor })).toBe(false);
+    expect(isSterkVergroot({ pad, vergroot_factor: 1.2 })).toBe(false);
+    expect(STERK_VERGROOT_BRON_PROCENT).toBe(60);
+  });
+
+  it("alleen als het huidige bestand de vergroting is en de factor bekend is", () => {
+    expect(isSterkVergroot({ pad: "beeldbank/B0001/1.jpg", vergroot_factor: 3 })).toBe(false);
+    expect(isSterkVergroot({ pad: "beeldbank/B0001/1-vergroot.jpg", vergroot_factor: null })).toBe(false);
   });
 });

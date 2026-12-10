@@ -6,6 +6,7 @@ import { vindPlaatshouders } from "@/lib/blog/beheer";
 import { publicatieProblemen, valideerBericht, type BlogBericht, type Zichtbaarheid } from "@/lib/blog/regels";
 import { slugify } from "@/lib/slug";
 import type { Melding } from "@/components/admin/editor/onderdelen";
+import { useConceptBewaren } from "@/components/admin/editor/useConceptBewaren";
 import { useOpslaanSneltoets, useTekstvak, useWaarschuwBijWeggaan } from "@/components/admin/editor/useTekstvak";
 import { naarConcept, publiceer, slaBerichtOp, type BerichtUitkomst } from "../acties";
 import { zetBerichtVersieTerug } from "../../versies/acties";
@@ -58,6 +59,18 @@ export function useBlogEditor({
   const zetTitel = (titel: string) => zet(slugAuto ? { titel, slug: slugify(titel) } : { titel });
   const tekst = useTekstvak(tekstvak, v.inhoud, (inhoud) => zet({ inhoud }));
 
+  // Reservekopie in de browser van wat nog niet is opgeslagen (voor als de browser vastloopt).
+  const opgeslagenVelden = useMemo(() => alsVelden(opgeslagen), [opgeslagen]);
+  const concept = useConceptBewaren({
+    soort: "blog",
+    id: bericht.id,
+    waarden: v,
+    gewijzigd,
+    opgeslagen: opgeslagenVelden,
+    opgeslagenOp: opgeslagen.bijgewerkt_op,
+    herstel: (w) => zet(w),
+  });
+
   /** Verwerkt het antwoord van de server; met `alleenStatus` blijft niet-opgeslagen tekst in de editor staan. */
   function verwerk(r: BerichtUitkomst, alleenStatus = false) {
     if (r.ok) {
@@ -70,6 +83,7 @@ export function useBlogEditor({
       }
       setV(alsVelden(r.bericht));
       setGewijzigd(false);
+      concept.wis();
       setMelding({ soort: "ok", tekst: [r.melding] });
       if (r.zichtbaar !== "concept") setSlugAuto(false);
       router.refresh();
@@ -123,6 +137,7 @@ export function useBlogEditor({
   return {
     id,
     opgeslagen,
+    concept,
     zichtbaar,
     v,
     gewijzigd,

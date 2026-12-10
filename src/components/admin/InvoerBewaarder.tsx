@@ -2,8 +2,16 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-// Voor formulieren met een serveractie die bij een fout terugsturen naar de pagina met `?fout=…`.
-// Zonder deze hulp is alles wat je typte dan weg (de pagina en het formulier beginnen opnieuw).
+// Invoer bewaren na een fout: er zijn twee hulpjes, elk voor een ander soort formulier.
+//
+// - Deze (InvoerBewaarder): formulieren op een serverpagina waarvan de actie bij een fout DOORSTUURT naar de
+//   pagina met `?fout=…` (redirect). De pagina wordt dan opnieuw opgebouwd, dus het formulier kan niets
+//   onthouden; daarom bewaren we de invoer bij het versturen in sessionStorage en zetten we hem daarna terug.
+// - `verstuurZonderLegen` (editor/behoudInvoer.ts): client-formulieren met `useActionState`, waarvan de actie
+//   de fout TERUGGEEFT (geen redirect). Daar blijft de pagina staan; alleen het automatisch leegmaken door React
+//   moet worden voorkomen. Geen opslag nodig.
+//
+// Vuistregel: stuurt de actie door met `?fout=`? Dan deze. Geeft hij `{ ok: false, … }` terug? Dan die andere.
 
 type Opslag = Record<string, string[]>;
 type Veld = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;

@@ -177,3 +177,32 @@ export function isVergroot(pad: string | null | undefined): boolean {
 export function isVergrotingTeruggezet(b: { pad: string | null; vorige_pad: string | null }): boolean {
   return isVergroot(b.vorige_pad) && !isVergroot(b.pad);
 }
+
+/**
+ * Een vergroting heet "sterk" als het bronbeeld (op het 2:3-kader) kleiner was dan dit deel van het
+ * doelformaat. Dan is er meer dan ~1,7 keer vergroot en oogt het beeld in de PDF vaak wat wazig.
+ */
+export const STERK_VERGROOT_BRON_PROCENT = 60;
+
+/**
+ * Hoe groot de bron was, in procenten van het formaat waarnaar vergroot is (factor 2 → 50%).
+ * Null als de factor onbekend is (beelden die vergroot zijn voordat de factor werd bewaard).
+ */
+export function bronProcent(factor: number | string | null | undefined): number | null {
+  const f = Number(factor);
+  if (factor == null || factor === "" || !Number.isFinite(f) || f <= 0) return null;
+  return Math.round(100 / f);
+}
+
+/**
+ * Is het huidige beeld automatisch en flink vergroot? Alleen als het huidige bestand een vergroting
+ * is én de factor bekend is (die wordt sinds de kolom vergroot_factor bij elke vergroting bewaard).
+ */
+export function isSterkVergroot(b: {
+  pad: string | null | undefined;
+  vergroot_factor: number | string | null | undefined;
+}): boolean {
+  if (!isVergroot(b.pad)) return false;
+  const procent = bronProcent(b.vergroot_factor);
+  return procent != null && procent < STERK_VERGROOT_BRON_PROCENT;
+}

@@ -88,11 +88,14 @@ async function pdfSecties(
   );
 }
 
+/** Verzonnen klantnaam voor "Bekijk als klant": met voornaam, zodat de aanhef ("Beste {naam}") echt oogt. */
+export const VOORBEELD_KLANTNAAM = "Sanne Voorbeeld";
+
 /**
  * Voorbeeld-PDF van een adviestype voor beheer (voor een voorbeeldklant).
- * Wordt niet opgeslagen.
+ * Wordt niet opgeslagen. `klantnaam` vervangt de standaardnaam "Voorbeeldklant".
  */
-export async function genereerVoorbeeldPdf(sleutel: string): Promise<Buffer | null> {
+export async function genereerVoorbeeldPdf(sleutel: string, klantnaam = "Voorbeeldklant"): Promise<Buffer | null> {
   const supabase = adminClient();
   const inhoud = await haalAdviesInhoud(sleutel);
   if (!inhoud) return null;
@@ -104,7 +107,7 @@ export async function genereerVoorbeeldPdf(sleutel: string): Promise<Buffer | nu
   ]);
   return renderToBuffer(
     <AdviesPdf
-      klantnaam="Voorbeeldklant"
+      klantnaam={klantnaam}
       datum={new Date().toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })}
       sleutel={inhoud.sleutel}
       titel={inhoud.titel}

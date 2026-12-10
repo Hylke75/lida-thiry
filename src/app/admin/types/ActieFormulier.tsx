@@ -76,6 +76,9 @@ export function ActieFormulier({
     <form
       onSubmit={verstuur}
       onInput={bewaakWijzigingen ? () => setTeller((t) => t + 1) : undefined}
+      // Ctrl+S / ⌘S slaat dit formulier op (zie Sneltoetsen), alleen bij formulieren met tekst om op te slaan.
+      data-sneltoets-opslaan={bewaakWijzigingen ? "" : undefined}
+      data-gewijzigd={bewaakWijzigingen ? (gewijzigd ? "ja" : "nee") : undefined}
       className={className}
     >
       <fieldset disabled={bezig} className="contents">

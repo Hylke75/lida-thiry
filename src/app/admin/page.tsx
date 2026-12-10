@@ -9,6 +9,7 @@ import { Dashboard } from "./Dashboard";
 import { Livegang } from "./Livegang";
 import { TeDoen } from "./TeDoen";
 import { Welkom } from "./Welkom";
+import { ZoBegin } from "./ZoBegin";
 import { ORDER_RIJ_KOLOMMEN, OrderRij, type OrderRijGegevens } from "./bestellingen/OrderRij";
 
 export const metadata: Metadata = { title: "Overzicht · Beheer" };
@@ -44,6 +45,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <AdminNav actief="/admin" />
 
       <Welkom>
+        <ZoBegin />
         <TeDoen />
       </Welkom>
 

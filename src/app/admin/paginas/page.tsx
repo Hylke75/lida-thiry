@@ -5,6 +5,7 @@ import { toonDatumTijd } from "@/lib/datum";
 import { menuLabel, sorteerPaginas, type Pagina } from "@/lib/paginas/beheer";
 import { STARTPAGINAS } from "@/lib/paginas/sjablonen";
 import { Melding } from "../AdminNav";
+import { VerwijderdMelding } from "../versies/prullenbak/VerwijderdMelding";
 import { VerwijderKnop } from "../nieuwsbrief/_editor/VerwijderKnop";
 import { VerzendKnop } from "../berichten/Knoppen";
 import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
@@ -38,7 +39,7 @@ function Plek({ aan, label }: { aan: boolean; label: string }) {
   );
 }
 
-export default async function PaginasOverzicht({ searchParams }: { searchParams: Promise<{ fout?: string; verwijderd?: string }> }) {
+export default async function PaginasOverzicht({ searchParams }: { searchParams: Promise<{ fout?: string; verwijderd?: string; terug?: string }> }) {
   await vereisBeheerder("paginas");
   const sp = await searchParams;
   const { data, error } = await adminClient()
@@ -78,15 +79,7 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
       />
 
       {sp.fout && <Melding soort="fout">{FOUTEN[sp.fout] ?? "Er ging iets mis. Probeer het nog een keer."}</Melding>}
-      {sp.verwijderd && (
-        <Melding soort="ok">
-          De pagina is verwijderd. Per ongeluk? Zet hem terug via de{" "}
-          <Link href="/admin/versies/prullenbak" className="underline underline-offset-4">
-            prullenbak
-          </Link>
-          .
-        </Melding>
-      )}
+      {sp.verwijderd && <VerwijderdMelding soort="pagina" terug={sp.terug} />}
       {error && <Melding soort="fout">{laadFoutTekst("De pagina's", error)}</Melding>}
 
       {paginas.length === 0 && !error && (

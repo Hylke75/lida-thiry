@@ -6,6 +6,7 @@ import { AI_LIMIET_PER_UUR, filterBerichten, toonDollar, uniekGesorteerd } from 
 import { leestijdMinuten, zichtbaarheid, type BlogBericht } from "@/lib/blog/regels";
 import { amsterdamNaarUtc, toonDatumTijd, utcNaarAmsterdamInvoer } from "@/lib/datum";
 import { Melding } from "../AdminNav";
+import { VerwijderdMelding } from "../versies/prullenbak/VerwijderdMelding";
 import { VerwijderKnop } from "../nieuwsbrief/_editor/VerwijderKnop";
 import { VerzendKnop } from "../berichten/Knoppen";
 import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
@@ -55,7 +56,7 @@ async function aiGebruikDezeMaand(): Promise<{ aanroepen: number; dollarcent: nu
 export default async function BlogOverzicht({
   searchParams,
 }: {
-  searchParams: Promise<{ zoek?: string; status?: string; categorie?: string; tag?: string; fout?: string; verwijderd?: string }>;
+  searchParams: Promise<{ zoek?: string; status?: string; categorie?: string; tag?: string; fout?: string; verwijderd?: string; terug?: string }>;
 }) {
   await vereisBeheerder("blog");
   const sp = await searchParams;
@@ -113,15 +114,7 @@ export default async function BlogOverzicht({
       />
 
       {sp.fout && <Melding soort="fout">{FOUTEN[sp.fout] ?? "Er ging iets mis. Probeer het nog een keer."}</Melding>}
-      {sp.verwijderd && (
-        <Melding soort="ok">
-          Het bericht is verwijderd. Per ongeluk? Zet het terug via de{" "}
-          <Link href="/admin/versies/prullenbak" className="underline underline-offset-4">
-            prullenbak
-          </Link>
-          .
-        </Melding>
-      )}
+      {sp.verwijderd && <VerwijderdMelding soort="blog" terug={sp.terug} />}
       {error && <Melding soort="fout">{laadFoutTekst("De berichten", error)}</Melding>}
 
       {gebruik && (ai || gebruik.aanroepen > 0) && (

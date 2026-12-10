@@ -3,10 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { lijstBeheerders } from "@/lib/beheerders";
-import { ROL_LABEL, ROL_UITLEG, ROLLEN } from "@/lib/rollen";
+import { ROL_LABEL, ROL_UITLEG, ROLLEN, rolSamenvatting } from "@/lib/rollen";
 import { AdminNav } from "../AdminNav";
 import { toonDatumTijd } from "@/lib/datum";
 import { RijActies, RolKeuze, ToevoegFormulier } from "./Formulieren";
+import { WieMagWat } from "./WieMagWat";
 import { kaart } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
@@ -45,7 +46,8 @@ export default async function BeheerdersPagina({ searchParams }: { searchParams:
 
       <section className={kaart}>
         <h2 className="text-lg">
-          Rollen <UitlegIcoon tekst="Wat iemand mag doen hangt af van de rol. Hier zie je wat elke rol mag." />
+          Wie mag wat?{" "}
+          <UitlegIcoon tekst="Wat iemand mag doen hangt af van de rol. Hier zie je per onderdeel welke rol het mag." />
         </h2>
         <dl className="grid gap-2 text-sm sm:grid-cols-[8rem_1fr]">
           {ROLLEN.map((r) => (
@@ -55,6 +57,11 @@ export default async function BeheerdersPagina({ searchParams }: { searchParams:
             </div>
           ))}
         </dl>
+        <WieMagWat />
+        <p className="text-xs text-foreground/70">
+          ✓ = mag het, — = mag het niet. Iedereen mag de rondleiding bekijken en het eigen wachtwoord en de
+          tweestapsinlog regelen.
+        </p>
       </section>
 
       <section className={kaart}>
@@ -70,6 +77,9 @@ export default async function BeheerdersPagina({ searchParams }: { searchParams:
                   {b.gebruiker_id === ik.id && (
                     <span className="ml-2 font-normal text-foreground/70">(jij)</span>
                   )}
+                </span>
+                <span className="text-xs text-foreground/80">
+                  <strong className="font-medium">{ROL_LABEL[b.rol]}:</strong> {rolSamenvatting(b.rol)}
                 </span>
                 <span className="text-xs text-foreground/70">
                   {b.tweestap ? "Tweestapsverificatie aan" : "Geen tweestapsverificatie"} · Toegevoegd{" "}

@@ -9,6 +9,7 @@ import { UitklapMenu } from "./UitklapMenu";
 import { ZoekVeld } from "./ZoekVeld";
 import { UitlegBel } from "@/components/admin/UitlegBel";
 import { PaginaUitleg } from "@/components/admin/PaginaUitleg";
+import { Sneltoetsen } from "@/components/admin/Sneltoetsen";
 import { PAGINA_UITLEG } from "@/lib/admin-uitleg";
 
 interface NavLink {
@@ -383,6 +384,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
         <UitlegBel />
         <PwaRegistratie />
         <PreviewWaarschuwing />
+        <Sneltoetsen />
         {/* Telefoon en tablet: compacte balk met uitklapmenu. */}
         <UitklapMenu className="group lg:hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">

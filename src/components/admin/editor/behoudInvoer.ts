@@ -1,3 +1,13 @@
+// Invoer bewaren na een fout: er zijn twee hulpjes, elk voor een ander soort formulier.
+//
+// - Deze (`verstuurZonderLegen`): client-formulieren met `useActionState`, waarvan de actie de fout TERUGGEEFT
+//   (geen redirect). De pagina blijft staan; we voorkomen alleen dat React de velden leegmaakt.
+// - `InvoerBewaarder` (components/admin/InvoerBewaarder.tsx): formulieren op een serverpagina waarvan de actie
+//   bij een fout DOORSTUURT naar `?fout=…`. De pagina wordt dan opnieuw opgebouwd; die bewaart de invoer daarom
+//   even in sessionStorage en zet hem terug.
+//
+// Vuistregel: geeft de actie `{ ok: false, … }` terug? Dan deze. Stuurt hij door met `?fout=`? Dan die andere.
+
 import { startTransition, type FormEvent } from "react";
 
 /**

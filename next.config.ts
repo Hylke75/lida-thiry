@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { opslagPatroon } from "./src/lib/media/afbeelding";
+import { cspWaarde } from "./src/lib/csp";
 
 // Beeldoptimalisatie (next/image): alleen openbare bestanden uit de opslag van
 // ons eigen Supabase-project (afgeleid van NEXT_PUBLIC_SUPABASE_URL tijdens de
@@ -19,9 +20,21 @@ const LETTERTYPEN = ["./src/lib/pdf/fonts/**/*", "./src/lib/pdf/beelden/**/*"];
 // in een iframe op een andere site staan (clickjacking); eigen iframes, zoals de
 // PDF-voorbeelden in het beheer, blijven werken. nosniff: de browser houdt zich
 // aan het opgegeven Content-Type.
+//
+// Daarnaast een volledige CSP in report-only: de browser meldt in de console wat
+// hij zou blokkeren, maar blokkeert (nog) niets. Hosts (Supabase) komen uit
+// NEXT_PUBLIC_SUPABASE_URL, net als bij de beelden. Zie src/lib/csp.ts en docs/csp.md.
+// De afgedwongen frame-ancestors hierboven blijft staan tot de volledige CSP afdwingt.
 const BEVEILIGINGSKOPPEN = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  {
+    key: "Content-Security-Policy-Report-Only",
+    value: cspWaarde({
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      dev: process.env.NODE_ENV === "development",
+    }),
+  },
   { key: "X-Content-Type-Options", value: "nosniff" },
 ];
 

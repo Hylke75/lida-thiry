@@ -2,7 +2,16 @@ import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { beeldUrls, gebruikPerBeeld, sorteerSleutel } from "@/lib/beeldbank";
-import { ONDERDELEN, STANDAARD_EISEN, isTeKlein, isVergroot, verhoudingLabel } from "@/lib/beeldbank-regels";
+import {
+  ONDERDELEN,
+  STANDAARD_EISEN,
+  STERK_VERGROOT_BRON_PROCENT,
+  bronProcent,
+  isSterkVergroot,
+  isTeKlein,
+  isVergroot,
+  verhoudingLabel,
+} from "@/lib/beeldbank-regels";
 import {
   STATUSSEN,
   STATUS_LABELS,
@@ -16,8 +25,9 @@ import {
 } from "@/lib/beeldbank-beheer";
 import { AdminNav, Melding } from "../AdminNav";
 import { BeeldUpload } from "./BeeldUpload";
+import { BulkUpload } from "./BulkUpload";
 import { bepaalAfmetingen, vergrootTeKleine } from "./acties";
-import { StatusBadge, TeKleinBadge, VergrootBadge } from "./badges";
+import { StatusBadge, SterkVergrootBadge, TeKleinBadge, VergrootBadge } from "./badges";
 import { VerzendKnop } from "../berichten/Knoppen";
 import { Paginering } from "@/components/admin/Paginering";
 import { invoer, kaart, kaartVlak, knop } from "@/components/admin/stijl";
@@ -33,10 +43,20 @@ interface Rij extends LijstBeeld {
   thumb_pad: string | null;
   verhouding_b: number | null;
   verhouding_h: number | null;
+  vergroot_factor: number | null;
 }
 
 const LIJST_KOLOMMEN =
-  "id, code, naam, onderdeel, omschrijving, bijschrift, status, pad, thumb_pad, breedte, hoogte, verhouding_b, verhouding_h, min_breedte, min_hoogte";
+  "id, code, naam, onderdeel, omschrijving, bijschrift, status, pad, thumb_pad, breedte, hoogte, verhouding_b, verhouding_h, min_breedte, min_hoogte, vergroot_factor";
+
+/** Zoekparameter van het filter "sterk vergroot" (staat los van de gedeelde filters in beeldbank-beheer). */
+const STERK_PARAM = "sterk";
+
+/** Voegt het filter "sterk vergroot" toe aan een link van de lijstpagina. */
+function metSterk(href: string, sterk: boolean): string {
+  if (!sterk) return href;
+  return `${href}${href.includes("?") ? "&" : "?"}${STERK_PARAM}=1`;
+}
 
 /** Alle beelden (lichte kolommen; PostgREST geeft maximaal 1000 rijen per keer). */
 async function leesAlleBeelden(): Promise<Rij[]> {
@@ -167,7 +187,10 @@ export default async function BeeldbankPagina({
   ]);
 
   const telling = tellers(alle);
-  const gefilterd = filterBeelden(alle, filters, gebruik, typesPerBeeld);
+  const sterk = sp[STERK_PARAM] === "1";
+  const basis = filterBeelden(alle, filters, gebruik, typesPerBeeld);
+  const gefilterd = sterk ? basis.filter(isSterkVergroot) : basis;
+  const aantalSterk = alle.filter(isSterkVergroot).length;
   const alleTypes = [...new Set(Object.values(typesPerBeeld).flat())].sort(
     (a, b) => sorteerSleutel(a) - sorteerSleutel(b) || a.localeCompare(b),
   );
@@ -178,7 +201,7 @@ export default async function BeeldbankPagina({
     .filter((o) => !(ONDERDELEN as readonly string[]).includes(o))
     .sort();
   const filtersActief =
-    filters.zoek || filters.onderdeel || filters.status || filters.teKlein || filters.ongebruikt || filters.type;
+    filters.zoek || filters.onderdeel || filters.status || filters.teKlein || filters.ongebruikt || filters.type || sterk;
 
   const bepaald = typeof sp.bepaald === "string" ? Number(sp.bepaald) : null;
   const open = typeof sp.open === "string" ? Number(sp.open) : null;
@@ -283,6 +306,8 @@ export default async function BeeldbankPagina({
         />
       </div>
 
+      <BulkUpload />
+
       <Werkwijze />
 
       <form
@@ -369,6 +394,19 @@ export default async function BeeldbankPagina({
             Alleen beelden die nergens gebruikt worden
             <UitlegIcoon tekst="Foto's die in geen enkele hand-out staan. De klant ziet ze dus nooit." />
           </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name={STERK_PARAM}
+              value="1"
+              defaultChecked={sterk}
+              className="accent-accent"
+            />
+            Sterk vergroot — misschien wat wazig ({aantalSterk})
+            <UitlegIcoon
+              tekst={`Foto's die de computer flink groter heeft gemaakt: de oude foto was kleiner dan ${STERK_VERGROOT_BRON_PROCENT}% van de maat die nodig is. Die kunnen wat wazig zijn. Vervang ze liefst door een scherpere foto. Foto's die al langer geleden zijn vergroot, staan hier niet bij; die hebben alleen het label 'vergroot'.`}
+            />
+          </label>
           <div className="flex items-center gap-3 sm:ml-auto">
             {filtersActief && (
               <Link
@@ -437,7 +475,11 @@ export default async function BeeldbankPagina({
                     <span className="flex flex-wrap items-center gap-1.5 text-foreground/70">
                       {afmetingTekst(b.breedte, b.hoogte)}
                       {isTeKlein(b) && <TeKleinBadge />}
-                      {isVergroot(b.pad) && <VergrootBadge />}
+                      {isSterkVergroot(b) ? (
+                        <SterkVergrootBadge procent={bronProcent(b.vergroot_factor)} />
+                      ) : (
+                        isVergroot(b.pad) && <VergrootBadge />
+                      )}
                     </span>
                     {types.length === 0 ? (
                       <span className="mt-auto pt-1 text-black/45 dark:text-white/45">nergens gebruikt</span>
@@ -464,7 +506,7 @@ export default async function BeeldbankPagina({
       <Paginering
         pagina={pagina}
         paginas={aantalPaginas}
-        href={(p) => filterHref(filters, { pagina: p })}
+        href={(p) => metSterk(filterHref(filters, { pagina: p }), sterk)}
         linkKlasse="rounded-full border border-black/15 px-4 py-1.5 hover:border-accent dark:border-white/20"
         uitKlasse="rounded-full border border-black/5 px-4 py-1.5 text-black/30 dark:border-white/10 dark:text-white/30"
         navKlasse="flex items-center justify-center gap-3 text-sm"

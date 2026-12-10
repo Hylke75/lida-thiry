@@ -9,6 +9,7 @@ import { aantalBeelden, buren, verdeelSecties, veldGroepen } from "./regels";
 import { LeegVeld, SectieKaart } from "./SectieKaart";
 import { TypeKop, TypeNavigatie } from "./TypeKop";
 import { PdfVoorbeeld } from "./PdfVoorbeeld";
+import { volledigheid } from "@/lib/handout-volledigheid";
 
 export const dynamic = "force-dynamic";
 
@@ -25,13 +26,19 @@ export default async function TypeEditor({
   const { type, secties, alle, velden, zelfdeTekst, beeldTypes } = geladen;
   const { perVeld, overige } = verdeelSecties(secties);
   const groepen = veldGroepen(velden);
+  // Dezelfde velden en volgorde als hieronder in de editor (per groep).
+  const veldVolgorde = groepen.flatMap((g) => velden.filter((v) => v.groep === g).map((v) => v.sleutel));
+  const volledig = volledigheid(
+    veldVolgorde.map((sleutel) => ({ sleutel })),
+    secties.map((s) => ({ veld_sleutel: s.veld_sleutel, tekst: s.tekst, beelden: s.beelden.length })),
+  );
   const letters = (await haalLichaamstypes()).map((t) => ({ letter: t.code, naam: t.naam }));
 
   const { vorige, volgende } = buren(alle, sleutel);
   // Per bezoek een andere voorbeeld-URL (de pagina is dynamisch, dus dit verschilt per keer).
   const bezoek = crypto.randomUUID().slice(0, 8);
   const andereTypes = alle.filter((t) => t.sleutel !== sleutel);
-  const sectieProps = { sleutel, categorie: type.categorie, andereTypes, letters, beeldTypes };
+  const sectieProps = { sleutel, letter: type.letter, categorie: type.categorie, andereTypes, letters, beeldTypes };
 
   return (
     <main className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col gap-6 p-6 sm:p-8">
@@ -49,8 +56,8 @@ export default async function TypeEditor({
       <TypeKop
         type={type}
         letters={letters}
-        ingevuld={perVeld.size}
-        aantalVelden={velden.length}
+        volledig={volledig}
+        veldVolgorde={veldVolgorde}
         aantalBeelden={aantalBeelden(secties)}
       />
 

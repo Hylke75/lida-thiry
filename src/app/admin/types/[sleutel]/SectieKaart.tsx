@@ -99,6 +99,7 @@ export function SectieKaart({
   sectie: s,
   hulp,
   sleutel,
+  letter,
   categorie,
   andereTypes,
   letters,
@@ -108,6 +109,8 @@ export function SectieKaart({
   sectie: Sectie;
   hulp: string | null;
   sleutel: string;
+  /** Figuurletter van deze hand-out (voor "zelfde figuur" bij kopiëren). */
+  letter: string;
   categorie: number;
   andereTypes: TypeKeuze[];
   letters: LetterKeuze[];
@@ -239,14 +242,19 @@ export function SectieKaart({
       </div>
       )}
 
-      <KopieerSectie
-        sleutel={sleutel}
-        sectieId={s.id}
-        kop={s.kop}
-        categorie={categorie}
-        types={andereTypes}
-        letters={letters}
-      />
+      {s.veld_sleutel && (
+        <KopieerSectie
+          sleutel={sleutel}
+          sectieId={s.id}
+          veld={s.veld_sleutel}
+          kop={s.kop}
+          letter={letter}
+          categorie={categorie}
+          aantalBeelden={s.beelden.length}
+          types={andereTypes}
+          letters={letters}
+        />
+      )}
     </section>
   );
 }

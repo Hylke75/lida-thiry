@@ -6,6 +6,7 @@ import { vindPlaatshouders } from "@/lib/blog/beheer";
 import { publicatieProblemen, slugFout, slugSuggestie, valideerPagina, type FormulierKeuze, type Pagina } from "@/lib/paginas/beheer";
 import { onbekendeBlokken } from "@/lib/paginas/regels";
 import type { Melding } from "@/components/admin/editor/onderdelen";
+import { useConceptBewaren } from "@/components/admin/editor/useConceptBewaren";
 import { useOpslaanSneltoets, useTekstvak, useWaarschuwBijWeggaan } from "@/components/admin/editor/useTekstvak";
 import { paginaNaarConcept, publiceerPagina, slaPaginaOp, type PaginaUitkomst } from "../acties";
 import { zetPaginaVersieTerug } from "../../versies/acties";
@@ -55,6 +56,18 @@ export function usePaginaEditor({
   const zetTitel = (titel: string) => zet(slugAuto ? { titel, slug: slugSuggestie(titel) } : { titel });
   const tekst = useTekstvak(tekstvak, v.inhoud, (inhoud) => zet({ inhoud }));
 
+  // Reservekopie in de browser van wat nog niet is opgeslagen (voor als de browser vastloopt).
+  const opgeslagenVelden = useMemo(() => alsVelden(opgeslagen), [opgeslagen]);
+  const concept = useConceptBewaren({
+    soort: "pagina",
+    id: pagina.id,
+    waarden: v,
+    gewijzigd,
+    opgeslagen: opgeslagenVelden,
+    opgeslagenOp: opgeslagen.bijgewerkt_op,
+    herstel: (w) => zet(w),
+  });
+
   function verwerk(r: PaginaUitkomst, alleenStatus = false) {
     if (!r.ok) return setMelding({ soort: "fout", tekst: r.fouten });
     setOpgeslagen(r.pagina);
@@ -63,6 +76,7 @@ export function usePaginaEditor({
     } else {
       setV(alsVelden(r.pagina));
       setGewijzigd(false);
+      concept.wis();
       setMelding({ soort: "ok", tekst: [r.melding] });
       if (r.pagina.status === "gepubliceerd") setSlugAuto(false);
     }
@@ -111,6 +125,7 @@ export function usePaginaEditor({
   return {
     id,
     opgeslagen,
+    concept,
     online,
     v,
     gewijzigd,

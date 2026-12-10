@@ -41,3 +41,19 @@ export function VergrootBadge() {
     </span>
   );
 }
+
+/**
+ * Flink vergroot (zie isSterkVergroot): de bron was veel kleiner dan nodig, dus het beeld oogt in de PDF
+ * waarschijnlijk wat wazig. Vervangt de gewone "vergroot"-badge.
+ */
+export function SterkVergrootBadge({ procent }: { procent: number | null }) {
+  const hoeKlein = procent != null ? ` De oude foto was maar ${procent}% van de maat die nodig is.` : "";
+  return (
+    <span
+      data-uitleg={`Deze foto is door de computer flink groter gemaakt.${hoeKlein} Daardoor kan hij wat wazig zijn. Vervang hem liefst door een scherpere, grotere foto.`}
+      className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${toon.rood}`}
+    >
+      sterk vergroot — liefst vervangen
+    </span>
+  );
+}

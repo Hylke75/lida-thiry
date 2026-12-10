@@ -46,10 +46,13 @@ export async function vraagUploadUrl(
  * Stap 2: het geüploade bestand controleren en verwerken. Bij vervangen
  * (beeldId gegeven) worden ook de bestanden opgeruimd die nergens meer naar
  * verwijzen (de oude miniatuur en de versie van vóór de vorige).
+ * Met `stil` wordt de beeldbankpagina niet direct ververst: bij veel uploads achter elkaar ververst de browser
+ * de pagina één keer aan het eind (anders wordt de hele lijst na elk bestand opnieuw opgebouwd).
  */
 export async function verwerkBeeld(
   pad: string,
   beeldId: string | null,
+  opties: { stil?: boolean } = {},
 ): Promise<{ ok: true; id: string } | { ok: false; fouten: string[] }> {
   await vereisBeheerder("advies");
   if (beeldId && !UUID.test(beeldId)) return { ok: false, fouten: ["Beeld niet gevonden."] };
@@ -73,8 +76,10 @@ export async function verwerkBeeld(
     if (opruimen.length) await supabase.storage.from(BEELD_BUCKET).remove(opruimen);
   }
 
-  revalidatePath("/admin/beeldbank");
-  revalidatePath(`/admin/beeldbank/${uitkomst.beeld.id}`);
+  if (!opties?.stil) {
+    revalidatePath("/admin/beeldbank");
+    revalidatePath(`/admin/beeldbank/${uitkomst.beeld.id}`);
+  }
   return { ok: true, id: uitkomst.beeld.id };
 }
 
