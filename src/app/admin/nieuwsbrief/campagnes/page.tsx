@@ -12,7 +12,8 @@ import { Melding } from "../../AdminNav";
 import { NieuwsbriefKop, StatusBadge } from "../_editor/onderdelen";
 import { dupliceerCampagne, nieuweCampagne, verwijderCampagne } from "./acties";
 import { VerwijderKnop } from "../_editor/VerwijderKnop";
-import { kaart, knop, knopKlein, tekstZacht } from "@/components/admin/stijl";
+import { invoer, kaart, knop, knopKlein, tekstZacht } from "@/components/admin/stijl";
+import { CAMPAGNE_SJABLONEN } from "@/lib/nieuwsbrief/campagne-sjablonen";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
@@ -69,7 +70,17 @@ export default async function CampagnesPagina({ searchParams }: { searchParams: 
         titel="Campagnes"
         beschrijving="Nieuwsbrieven die je eenmalig naar (een deel van) je contacten stuurt."
         acties={
-          <form action={nieuweCampagne}>
+          <form action={nieuweCampagne} className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="sjabloon">
+              Opmaak
+            </label>
+            <select id="sjabloon" name="sjabloon" defaultValue="leeg" className={invoer} data-uitleg="Kies een opmaak om mee te beginnen, net als de layouts in Mailchimp.">
+              {CAMPAGNE_SJABLONEN.map((s) => (
+                <option key={s.sleutel} value={s.sleutel} title={s.uitleg}>
+                  {s.titel}
+                </option>
+              ))}
+            </select>
             <WachtKnop
               className={knop}
               bezig="Even geduld…"

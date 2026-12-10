@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { publiekClient, publiekGecached } from "../cache/publiek";
 import { bouwMenu, PAGINA_VELDEN, type MenuItem, type MenuRij, type Pagina } from "./beheer";
-import { kinderen, verwantePaginas, voorouders } from "./boom";
+import { kaartFoto, kaartTekst, kinderen, verwantePaginas, voorouders } from "./boom";
 import { geldigePaginaSlug } from "./regels";
 
 // Gepubliceerde pagina's lezen voor de publieke site (pagina, menu, footer, sitemap).
@@ -84,18 +84,26 @@ export async function haalSitemapPaginas(): Promise<{ slug: string; bijgewerkt_o
 // Structuur (kennisbank) -----------------------------------------------------------------
 
 /** Een gepubliceerde pagina zoals in kruimelpad, kaarten en "Meer over …". */
-export type StructuurPagina = Pick<Pagina, "id" | "slug" | "titel" | "menu_label" | "intro" | "omslag_url" | "omslag_alt" | "volgorde" | "hoofdpagina_id">;
+export type StructuurPagina = Pick<Pagina, "id" | "slug" | "titel" | "menu_label" | "intro" | "omslag_url" | "omslag_alt" | "volgorde" | "hoofdpagina_id"> & {
+  /** Foto voor kaarten: de omslag of anders de eerste foto in de tekst (zie kaartFoto). */
+  kaart_foto?: string | null;
+  /** Tekst voor kaarten: de intro of anders de eerste alinea (zie kaartTekst). */
+  kaart_tekst?: string;
+};
 
 // Los van de index hierboven: lukt dit niet (bijv. omdat de kolom hoofdpagina_id
 // nog niet bestaat), dan blijven menu, footer en sitemap gewoon werken.
 const leesStructuur = publiekGecached("paginas-structuur", ["paginas"], async (): Promise<StructuurPagina[]> => {
   const { data, error } = await publiekClient()
     .from("paginas")
-    .select("id, slug, titel, menu_label, intro, omslag_url, omslag_alt, volgorde, hoofdpagina_id")
+    .select("id, slug, titel, menu_label, intro, omslag_url, omslag_alt, volgorde, hoofdpagina_id, inhoud")
     .eq("status", "gepubliceerd")
     .limit(1000);
   if (error) throw error;
-  return ((data ?? []) as StructuurPagina[]).filter((p) => geldigePaginaSlug(p.slug));
+  // De tekst alleen voor de kaart (foto en korte tekst als omslag of intro ontbreekt); niet bewaren in de cache.
+  return ((data ?? []) as (StructuurPagina & { inhoud: string | null })[])
+    .filter((p) => geldigePaginaSlug(p.slug))
+    .map(({ inhoud, ...p }) => ({ ...p, kaart_foto: kaartFoto(p.omslag_url, inhoud), kaart_tekst: kaartTekst(p.intro, inhoud) }));
 });
 
 const haalStructuur = cache(async (): Promise<StructuurPagina[]> => {

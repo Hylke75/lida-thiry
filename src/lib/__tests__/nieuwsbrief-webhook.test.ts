@@ -73,10 +73,10 @@ describe("bepaalWebhookActie", () => {
     ).toEqual({ soort: "bounce", emailId: "e1" });
   });
 
-  it("tijdelijke bounce wordt genegeerd", () => {
+  it("tijdelijke bounce wordt geteld als zachte bounce", () => {
     expect(
-      bepaalWebhookActie({ type: "email.bounced", data: { email_id: "e1", bounce: { type: "Transient" } } }).soort,
-    ).toBe("negeer");
+      bepaalWebhookActie({ type: "email.bounced", data: { email_id: "e1", bounce: { type: "Transient" } } }),
+    ).toEqual({ soort: "zacht", emailId: "e1" });
   });
 
   it("klacht", () => {

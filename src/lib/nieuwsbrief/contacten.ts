@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { adminClient } from "../supabase/admin";
 import { alles } from "../supabase/alles";
 import { normaliseerEmail } from "../email";
@@ -65,7 +66,25 @@ export async function zoekOntvangers(d: Doelgroep): Promise<Contact[]> {
     supabase.from("nb_contacten").select(CONTACT_VELDEN).eq("status", "aangemeld").order("aangemaakt_op").range(van, tot),
   );
   const klant = d.besteld || d.figuurtypes?.length ? await klantinfoPerEmail() : undefined;
-  return contacten.filter((c) => valtBinnen(c, d, klant?.get(c.email)));
+  const nietGeopend = d.nietGeopendVan ? await nietGeopendDoor(d.nietGeopendVan) : null;
+  return contacten.filter((c) => valtBinnen(c, d, klant?.get(c.email)) && (!nietGeopend || nietGeopend.has(c.id)));
+}
+
+/** Contacten die een verstuurde campagne kregen maar niet openden (en er niet op klikten). */
+async function nietGeopendDoor(campagneId: string): Promise<Set<string>> {
+  const supabase = adminClient();
+  const rijen = await alles<{ contact_id: string | null }>((van, tot) =>
+    supabase
+      .from("nb_verzendingen")
+      .select("contact_id")
+      .eq("campagne_id", campagneId)
+      .eq("status", "verzonden")
+      .is("geopend_op", null)
+      .is("geklikt_op", null)
+      .order("id")
+      .range(van, tot),
+  );
+  return new Set(rijen.map((r) => r.contact_id).filter((x): x is string => !!x));
 }
 
 export interface Aanmelding {
@@ -85,7 +104,9 @@ export type AanmeldUitkomst =
   | { soort: "ongeldig" }
   | { soort: "al_aangemeld"; contact: Contact }
   | { soort: "bevestigen"; contact: Contact }
-  | { soort: "aangemeld"; contact: Contact };
+  | { soort: "aangemeld"; contact: Contact }
+  /** Verwijderd adres dat zich eerder afmeldde, onbestelbaar was of klaagde: niet handmatig opnieuw aan te melden. */
+  | { soort: "onderdrukt"; reden: ContactStatus };
 
 /**
  * Meldt iemand aan of werkt een bestaand contact bij. Een afgemeld of onbestelbaar
@@ -132,6 +153,19 @@ export async function meldAan(a: Aanmelding): Promise<AanmeldUitkomst> {
     return { soort: status === "onbevestigd" ? "bevestigen" : "aangemeld", contact: data as Contact };
   }
 
+  // Een verwijderd adres op de onderdrukkingslijst (zie migratie nieuwsbrief_mailchimp):
+  // de beheerder kan het niet zomaar opnieuw aanmelden; via het formulier volgt
+  // altijd eerst een bevestigingsmail, bij een bestelling geeft de klant zelf toestemming.
+  const { data: onderdrukt } = await supabase
+    .from("nb_onderdrukt")
+    .select("reden")
+    .eq("hash", createHash("sha256").update(email).digest("hex"))
+    .maybeSingle();
+  if (onderdrukt && (a.bron === "handmatig" || a.bron === "import" || onderdrukt.reden === "klacht")) {
+    return { soort: "onderdrukt", reden: onderdrukt.reden as ContactStatus };
+  }
+  const dubbeleOptIn = a.dubbeleOptIn || (!!onderdrukt && a.bron === "formulier");
+
   const { data, error } = await supabase
     .from("nb_contacten")
     .insert({
@@ -141,15 +175,15 @@ export async function meldAan(a: Aanmelding): Promise<AanmeldUitkomst> {
       tags,
       toestemming_op: nu,
       toestemming_tekst: a.toestemmingTekst,
-      status: a.dubbeleOptIn ? "onbevestigd" : "aangemeld",
-      bevestigd_op: a.dubbeleOptIn ? null : nu,
+      status: dubbeleOptIn ? "onbevestigd" : "aangemeld",
+      bevestigd_op: dubbeleOptIn ? null : nu,
       formulier_id: a.formulierId ?? null,
     })
     .select(CONTACT_VELDEN)
     .single();
   if (error) throw new Error(`aanmelden: ${error.message}`);
-  if (!a.dubbeleOptIn) await koppel();
-  return { soort: a.dubbeleOptIn ? "bevestigen" : "aangemeld", contact: data as Contact };
+  if (!dubbeleOptIn) await koppel();
+  return { soort: dubbeleOptIn ? "bevestigen" : "aangemeld", contact: data as Contact };
 }
 
 /** Bevestigt een aanmelding (dubbele opt-in). Geeft het contact terug, of null bij een onbekende link. */

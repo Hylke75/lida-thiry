@@ -292,6 +292,60 @@ export function opmaakNaarHtml(tekst: string, o: HtmlOpties = {}): string {
     .join("\n");
 }
 
+/**
+ * Platte-tekstversie van een e-mail: alinea's blijven alinea's, lijsten worden
+ * "- item" (of "1. item"), regelovergangen blijven staan en links krijgen hun
+ * adres erachter ("tekst (https://…)"). Een intern pad (/pad) wordt met
+ * `basisUrl` een volledig adres.
+ */
+export function opmaakNaarMailTekst(
+  tekst: string,
+  variabelen: Readonly<Record<string, string | number>> = {},
+  basisUrl = "",
+): string {
+  const volledig = (url: string) => (url.startsWith("/") && basisUrl ? `${basisUrl.replace(/\/$/, "")}${url}` : url);
+  const plat = (delen: readonly Inline[]): string =>
+    delen
+      .map((d) => {
+        switch (d.soort) {
+          case "tekst":
+            return d.tekst;
+          case "regel":
+            return "\n";
+          case "variabele":
+            return String(variabelen[d.naam] ?? `{${d.naam}}`);
+          case "vet":
+            return plat(d.kinderen);
+          case "link": {
+            const label = plat(d.kinderen).trim();
+            const url = volledig(d.url).replace(/^mailto:/i, "");
+            return label && label !== url ? `${label} (${url})` : url;
+          }
+        }
+      })
+      .join("");
+  return parseerOpmaak(tekst)
+    .map((b) => {
+      switch (b.soort) {
+        case "kop":
+          return plat(b.inhoud).toUpperCase();
+        case "alinea":
+          return plat(b.inhoud);
+        case "lijst":
+          return b.items.map((i) => `- ${plat(i)}`).join("\n");
+        case "genummerd":
+          return b.items.map((i, n) => `${b.start + n}. ${plat(i)}`).join("\n");
+        case "tip":
+          return b.alineas.map(plat).join("\n\n");
+        case "afbeelding":
+        case "blok":
+          return "";
+      }
+    })
+    .filter((r) => r.trim() !== "")
+    .join("\n\n");
+}
+
 /** Platte tekst zonder opmaaktekens (bijv. voor meta-omschrijvingen). */
 export function opmaakNaarTekst(tekst: string, variabelen: Readonly<Record<string, string | number>> = {}): string {
   const plat = (delen: Inline[]) => inlineTekst(delen, variabelen);

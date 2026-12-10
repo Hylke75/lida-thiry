@@ -17,6 +17,8 @@ import {
 } from "@/lib/nieuwsbrief/verzenden";
 import { amsterdamNaarUtc, controleerInplanmoment, datumLang, toonDatumTijd } from "@/lib/datum";
 import type { FormulierUitkomst } from "@/lib/uitkomst";
+import { vindCampagneSjabloon } from "@/lib/nieuwsbrief/campagne-sjablonen";
+import { siteUrl } from "@/lib/site";
 
 const PAD = "/admin/nieuwsbrief/campagnes";
 
@@ -48,18 +50,16 @@ function leesId(formData: FormData): string {
 
 // Overzicht ---------------------------------------------------------------------------
 
-export async function nieuweCampagne() {
+export async function nieuweCampagne(formData?: FormData) {
   await vereisBeheerder("nieuwsbrief");
   const datum = datumLang(new Date());
+  const sjabloon = vindCampagneSjabloon(formData?.get("sjabloon"));
   const { data, error } = await adminClient()
     .from("nb_campagnes")
     .insert({
       soort: "campagne",
       naam: `Nieuwsbrief ${datum}`,
-      blokken: [
-        { id: "kop", soort: "kop", tekst: "" },
-        { id: "tekst", soort: "tekst", tekst: "Hoi {voornaam},\n\n" },
-      ],
+      blokken: sjabloon.blokken(siteUrl()),
     })
     .select("id")
     .single();
@@ -90,6 +90,35 @@ export async function dupliceerCampagne(formData: FormData) {
   if (error || !data) redirect(`${PAD}?fout=dupliceren`);
   vernieuw();
   redirect(`${PAD}/${data.id}?gekopieerd=1`);
+}
+
+/**
+ * Maakt een kopie van een verstuurde campagne voor wie hem niet opende, zoals
+ * "Resend to non-openers" in Mailchimp. Het onderwerp kun je in de kopie nog
+ * aanpassen voordat je hem verstuurt.
+ */
+export async function stuurNaarNietOpeners(formData: FormData) {
+  await vereisBeheerder("nieuwsbrief");
+  const id = leesId(formData);
+  const c = id ? await haalCampagne(id) : null;
+  if (!c || c.soort !== "campagne" || c.status !== "verzonden") redirect(`${PAD}?fout=onbekend`);
+  const onderwerp = c.ab_winnaar === "b" && c.onderwerp_b ? c.onderwerp_b : c.onderwerp;
+  const { data, error } = await adminClient()
+    .from("nb_campagnes")
+    .insert({
+      soort: "campagne",
+      naam: `${c.naam} – niet geopend`.slice(0, 120),
+      onderwerp,
+      preheader: c.preheader,
+      blokken: c.blokken,
+      doelgroep: { ...c.doelgroep, nietGeopendVan: c.id },
+    })
+    .select("id")
+    .single();
+  if (error || !data) redirect(`${PAD}?fout=dupliceren`);
+  await logActie({ actie: "campagne.niet_openers", onderwerpSoort: "campagne", onderwerpId: data.id, omschrijving: `Kopie van ‘${c.naam}’ voor wie hem niet opende` });
+  vernieuw();
+  redirect(`${PAD}/${data.id}?nietgeopend=1`);
 }
 
 export async function verwijderCampagne(formData: FormData) {

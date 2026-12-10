@@ -42,6 +42,14 @@ export function klikUrl(verzendingId: string, url: string): string {
   return `${siteUrl()}/api/nb/k/${verzendingId}?${p.toString()}`;
 }
 
+/**
+ * Webversie van een verstuurde mail ("Bekijk in je browser"). Ondertekend, zodat
+ * niemand door id's te raden andermans mail kan lezen.
+ */
+export function webversieUrl(verzendingId: string): string {
+  return `${siteUrl()}/api/nb/w/${verzendingId}?s=${handtekening(verzendingId, "webversie")}`;
+}
+
 export function pixelUrl(verzendingId: string): string {
   return `${siteUrl()}/api/nb/o/${verzendingId}`;
 }

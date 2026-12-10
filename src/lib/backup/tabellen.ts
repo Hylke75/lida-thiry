@@ -68,6 +68,8 @@ export const BACKUP_TABELLEN: readonly BackupTabel[] = [
   { naam: "nb_campagnes", sleutel: ID },
   { naam: "nb_verzendingen", sleutel: ID, persoonsgegevens: true },
   { naam: "nb_klikken", sleutel: ID, identiteit: true, persoonsgegevens: true },
+  // Onderdrukkingslijst (hashes van verwijderde, afgemelde adressen): hoort mee terug, anders mailen we hen na een herstel weer.
+  { naam: "nb_onderdrukt", sleutel: ["hash"], persoonsgegevens: true },
   // Beheer -------------------------------------------------------------------------
   { naam: "beheerders", sleutel: ["gebruiker_id"], persoonsgegevens: true, nietTerugzetten: true },
   { naam: "beheer_log", sleutel: ID, identiteit: true, persoonsgegevens: true },

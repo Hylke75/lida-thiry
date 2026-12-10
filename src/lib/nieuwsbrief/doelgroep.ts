@@ -35,6 +35,11 @@ export interface Doelgroep {
   besteld?: "ja" | "nee";
   /** Alleen contacten die zich via een van deze aanmeldformulieren (ids) hebben aangemeld. */
   formulieren?: string[];
+  /**
+   * Alleen wie deze (verstuurde) campagne kreeg maar niet opende, zoals
+   * "Resend to non-openers" in Mailchimp.
+   */
+  nietGeopendVan?: string;
 }
 
 export interface ContactVoorFilter {
@@ -75,6 +80,7 @@ export function normaliseerDoelgroep(ruw: unknown): Doelgroep {
   if (o.besteld === "ja" || o.besteld === "nee") d.besteld = o.besteld;
   const formulieren = lijst(o.formulieren).filter((f) => UUID.test(f)).map((f) => f.toLowerCase());
   if (formulieren.length) d.formulieren = [...new Set(formulieren)];
+  if (typeof o.nietGeopendVan === "string" && UUID.test(o.nietGeopendVan)) d.nietGeopendVan = o.nietGeopendVan.toLowerCase();
   return d;
 }
 
@@ -116,5 +122,6 @@ export function beschrijfDoelgroep(
   if (d.besteld === "ja") delen.push("klanten");
   if (d.besteld === "nee") delen.push("nog geen klant");
   if (d.figuurtypes?.length) delen.push(`figuurtype ${d.figuurtypes.map(typeNaam).join(" of ")}`);
+  if (d.nietGeopendVan) delen.push("die de vorige campagne niet openden");
   return delen.length ? `Aangemelde contacten: ${delen.join(", ")}` : "Alle aangemelde contacten";
 }

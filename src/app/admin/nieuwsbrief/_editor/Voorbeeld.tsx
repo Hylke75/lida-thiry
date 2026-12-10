@@ -35,6 +35,8 @@ export function Voorbeeld({
       ontvanger: VOORBEELD_ONTVANGER,
       afmeldUrl: "#",
       afzender,
+      // Zoals in de echte mail: bovenaan de link naar de webversie.
+      webversieUrl: "#",
     });
     // Links in het voorbeeld niet laten openen in het kader.
     return {

@@ -41,6 +41,11 @@ export async function POST(request: Request) {
 
   try {
     const supabase = adminClient();
+    if (actie.soort === "zacht") {
+      const { data: status, error } = await supabase.rpc("nb_zachte_bounce", { p_resend_id: actie.emailId });
+      if (error) throw new Error(error.message);
+      return NextResponse.json({ ok: true, verwerkt: "zacht", status: status ?? null });
+    }
     const { data: verzending, error } = await supabase
       .from("nb_verzendingen")
       .select("id, contact_id")

@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { adminClient } from "../supabase/admin";
 import { alles } from "../supabase/alles";
 import { CONTACT_VELDEN, meldAan, type Contact } from "./contacten";
@@ -130,7 +131,17 @@ export async function meldContactenAf(ids: string[]): Promise<number> {
  */
 export async function verwijderContacten(ids: string[]): Promise<number> {
   if (!ids.length) return 0;
-  const { data, error } = await adminClient().from("nb_contacten").delete().in("id", ids).select("id");
+  const supabase = adminClient();
+  // Wie vergeten wil worden, wil ook geen mail meer: eerst afmelden, zodat de
+  // database het adres (als hash) op de onderdrukkingslijst zet en een latere
+  // import of het adresboek het niet opnieuw aanmeldt (zoals in Mailchimp).
+  const { error: afmeldFout } = await supabase
+    .from("nb_contacten")
+    .update({ status: "afgemeld", afgemeld_op: new Date().toISOString() })
+    .in("id", ids)
+    .in("status", ["aangemeld"]);
+  if (afmeldFout) throw new Error(afmeldFout.message);
+  const { data, error } = await supabase.from("nb_contacten").delete().in("id", ids).select("id");
   if (error) throw new Error(error.message);
   return data?.length ?? 0;
 }
@@ -144,9 +155,35 @@ export interface ImportVoorbeeld {
 
 const GEBLOKKEERD: readonly ContactStatus[] = ["afgemeld", "gebounced", "klacht"];
 
-async function bestaandeStatussen(emails: string[]): Promise<Map<string, { id: string; status: ContactStatus; naam: string | null; tags: string[] }>> {
+/** SHA-256 (hex) van een e-mailadres, zoals op de onderdrukkingslijst (nb_onderdrukt). */
+export function adresHash(email: string): string {
+  return createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
+}
+
+/**
+ * Welke van deze adressen op de onderdrukkingslijst staan: ooit afgemeld,
+ * onbestelbaar of als spam gemeld en daarna verwijderd. Per adres de reden.
+ */
+export async function onderdrukteAdressen(emails: string[]): Promise<Map<string, ContactStatus>> {
   const supabase = adminClient();
-  const uit = new Map<string, { id: string; status: ContactStatus; naam: string | null; tags: string[] }>();
+  const perHash = new Map(emails.map((e) => [adresHash(e), e]));
+  const hashes = [...perHash.keys()];
+  const uit = new Map<string, ContactStatus>();
+  for (let i = 0; i < hashes.length; i += 200) {
+    const { data, error } = await supabase.from("nb_onderdrukt").select("hash, reden").in("hash", hashes.slice(i, i + 200));
+    if (error) throw new Error(error.message);
+    for (const r of data ?? []) {
+      const email = perHash.get(r.hash);
+      if (email) uit.set(email, r.reden as ContactStatus);
+    }
+  }
+  return uit;
+}
+
+/** Bestaande contacten per adres; verwijderde adressen op de onderdrukkingslijst tellen mee (zonder id). */
+async function bestaandeStatussen(emails: string[]): Promise<Map<string, { id: string | null; status: ContactStatus; naam: string | null; tags: string[] }>> {
+  const supabase = adminClient();
+  const uit = new Map<string, { id: string | null; status: ContactStatus; naam: string | null; tags: string[] }>();
   for (let i = 0; i < emails.length; i += 200) {
     const { data, error } = await supabase
       .from("nb_contacten")
@@ -154,6 +191,10 @@ async function bestaandeStatussen(emails: string[]): Promise<Map<string, { id: s
       .in("email", emails.slice(i, i + 200));
     if (error) throw new Error(error.message);
     for (const c of data ?? []) uit.set(c.email, c);
+  }
+  const onbekend = emails.filter((e) => !uit.has(e));
+  if (onbekend.length) {
+    for (const [email, reden] of await onderdrukteAdressen(onbekend)) uit.set(email, { id: null, status: reden, naam: null, tags: [] });
   }
   return uit;
 }
@@ -219,7 +260,7 @@ export async function importeer(rijen: ImportRij[], extraTag: string | null, toe
       Object.assign(wijziging, { status: "aangemeld", toestemming_op: nu, toestemming_tekst: toestemmingTekst, bevestigd_op: nu });
     }
     if (Object.keys(wijziging).length) {
-      const { error } = await supabase.from("nb_contacten").update(wijziging).eq("id", c.id);
+      const { error } = await supabase.from("nb_contacten").update(wijziging).eq("id", c.id!);
       if (error) throw new Error(error.message);
       uit.bijgewerkt++;
     }
