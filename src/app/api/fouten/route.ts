@@ -1,31 +1,11 @@
 import { registreerFout } from "@/lib/fouten/registreer";
 import { isBrowserRuis, leesBrowserMelding, MAX_BROWSER_BYTES } from "@/lib/fouten/regels";
+import { leesBeperkt } from "@/lib/fouten/lees-body";
 import { magDoor } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 const LEEG = () => new Response(null, { status: 204 });
-
-/** Leest de body tot `max` bytes; null als hij groter is. */
-async function leesBeperkt(request: Request, max: number): Promise<string | null> {
-  const lengte = Number(request.headers.get("content-length") ?? "0");
-  if (lengte > max) return null;
-  if (!request.body) return "";
-  const lezer = request.body.getReader();
-  const delen: Uint8Array[] = [];
-  let totaal = 0;
-  for (;;) {
-    const { done, value } = await lezer.read();
-    if (done) break;
-    totaal += value.byteLength;
-    if (totaal > max) {
-      await lezer.cancel().catch(() => undefined);
-      return null;
-    }
-    delen.push(value);
-  }
-  return Buffer.concat(delen).toString("utf8");
-}
 
 /**
  * Ontvangt fouten van de browser-rapporteur (components/FoutRapporteur.tsx) en

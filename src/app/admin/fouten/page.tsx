@@ -100,19 +100,21 @@ export default async function FoutenPagina({
         titel="Fouten"
         beschrijving={
           <>
-            Fouten op de website, in de browser van bezoekers, in de nachtelijke taken en de beheermeldingen, gebundeld
+            Fouten op de website, in de browser van bezoekers (ook overtredingen van de beveiligingsregels, CSP), in de
+            nachtelijke taken en de beheermeldingen, gebundeld
             per soort. Bij een nieuwe fout krijg je een mail (op het e-mailadres voor foutmeldingen in{" "}
             <Link href="/admin/instellingen" className="underline underline-offset-4">
               Instellingen
             </Link>
-            ). Opgeloste fouten worden na 90 dagen automatisch verwijderd. E-mailadressen, tokens en querystrings worden
-            niet opgeslagen.
+            ). Opgeloste fouten worden na 90 dagen automatisch verwijderd, net als open meldingen uit de browser en
+            CSP-overtredingen die 90 dagen niet meer zijn gezien. E-mailadressen, tokens en querystrings worden niet
+            opgeslagen.
           </>
         }
         acties={
           <div className="flex flex-wrap gap-2">
             <Link href="/admin/status" className={knopKlein}>
-              Verbindingsstatus
+              Status en taken
             </Link>
             <TestfoutKnop className={knopKlein} />
           </div>

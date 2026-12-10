@@ -1,6 +1,7 @@
 // Content-Security-Policy van de site (puur, zodat next.config.ts hem bij de build
 // kan maken en hij te testen is). Staat voorlopig in "report-only": de browser meldt
-// overtredingen in de console, maar blokkeert niets. Zie docs/csp.md.
+// overtredingen in de console en aan /api/csp-rapport (→ Beheer → Fouten), maar
+// blokkeert niets. Zie docs/csp.md.
 //
 // Bewust zonder nonces: die vragen om dynamische rendering van elke pagina (zie de
 // Next-documentatie over CSP). Next.js zet zelf inline scripts in de HTML, dus
@@ -35,9 +36,31 @@ const VERCEL_VERBINDINGEN = ["https://vitals.vercel-insights.com", "https://verc
 const GOOGLE_FONTS_CSS = "https://fonts.googleapis.com";
 const GOOGLE_FONTS = "https://fonts.gstatic.com";
 
+export interface CspOpties {
+  supabaseUrl?: string | null;
+  dev?: boolean;
+  /**
+   * Overtredingen melden aan een eigen endpoint: `pad` voor report-uri (Firefox) en
+   * `groep` voor report-to (naam uit de header Reporting-Endpoints; Chrome, Edge,
+   * Safari). Browsers die report-to kennen negeren report-uri. Zie /api/csp-rapport.
+   */
+  rapport?: { pad: string; groep: string } | null;
+}
+
+/** De header Reporting-Endpoints bij de CSP (`groep="pad"`); relatieve paden mogen. */
+export function rapportEindpunten(rapport: { pad: string; groep: string }): string {
+  return `${rapport.groep}="${rapport.pad}"`;
+}
+
 /** De richtlijnen als lijst [naam, bronnen…]. */
-export function cspRichtlijnen(o: { supabaseUrl?: string | null; dev?: boolean }): [string, ...string[]][] {
+export function cspRichtlijnen(o: CspOpties): [string, ...string[]][] {
   const supa = supabaseBronnen(o.supabaseUrl);
+  const rapport: [string, ...string[]][] = o.rapport
+    ? [
+        ["report-uri", o.rapport.pad],
+        ["report-to", o.rapport.groep],
+      ]
+    : [];
   return [
     ["default-src", "'self'"],
     ["script-src", "'self'", "'unsafe-inline'", ...(o.dev ? ["'unsafe-eval'"] : []), ...VERCEL_SCRIPTS],
@@ -59,11 +82,12 @@ export function cspRichtlijnen(o: { supabaseUrl?: string | null; dev?: boolean }
     ["base-uri", "'self'"],
     ["form-action", "'self'", ...MOLLIE],
     ["frame-ancestors", "'self'"],
+    ...rapport,
   ];
 }
 
 /** De CSP als headerwaarde ("a b; c d"). */
-export function cspWaarde(o: { supabaseUrl?: string | null; dev?: boolean }): string {
+export function cspWaarde(o: CspOpties): string {
   return cspRichtlijnen(o)
     .map((r) => r.join(" "))
     .join("; ");

@@ -12,6 +12,7 @@ import { registreerFout } from "@/lib/fouten/registreer";
 import { ruimLogboekOp } from "@/lib/beheer-log";
 import { herstelNaBetalingen } from "@/lib/bestelling-betaald";
 import { isGeldigeCron } from "@/lib/cron-auth";
+import { metHartslag } from "@/lib/fouten/hartslag";
 import { meetVergrotingenNa, vergrootTeKleineBeelden } from "@/lib/beeldbank";
 
 const HERINNERING_NA_DAGEN = 3;
@@ -34,7 +35,11 @@ export async function GET(request: Request) {
   if (!isGeldigeCron(request, geheim)) {
     return NextResponse.json({ fout: "Niet geautoriseerd." }, { status: 401 });
   }
+  // Hartslag: elke run komt in het logboek, zodat de statuspagina en de foutenmail zien of de taak draaide.
+  return metHartslag("/api/onderhoud/opschonen", voerUit);
+}
 
+async function voerUit(): Promise<Response> {
   const supabase = adminClient();
   const PAD = "/api/onderhoud/opschonen";
   const mislukteStappen: string[] = [];

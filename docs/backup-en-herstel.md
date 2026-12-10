@@ -77,6 +77,17 @@ bestand. Het wordt in je browser gelezen (niet geüpload) en gecontroleerd:
 
 Vanuit het beheer wordt **nooit** iets teruggezet.
 
+**Beheer → Fouten → Status en taken** (`/admin/status`) toont de uitkomst van de
+laatste automatische back-upcontrole (maandelijks) en per geplande taak uit
+`vercel.json` wanneer die voor het laatst gelukt is (groen/oranje/rood). Elke run
+legt een "hartslag" vast in het logboek (acties `cron.gestart` → `cron.geslaagd` /
+`cron.mislukt`, zie `src/lib/fouten/hartslag.ts`). Een dagelijkse taak die langer dan
+36 uur niet is gelukt, of een maandelijkse die langer dan 35 dagen niet is gelukt,
+staat bovenaan in het dagelijkse foutenoverzicht per mail. Een nieuwe cron-route
+omhul je met `metHartslag(PAD, …)` na de controle van `CRON_SECRET`, en zet je ook in
+`GEPLANDE_TAKEN` in `src/lib/fouten/taken.ts` (een test controleert dat die lijst
+gelijk loopt met `vercel.json`).
+
 ## 4. Een back-up terugzetten in het testproject
 
 Met `scripts/backup-terugzetten.mjs`, bij voorkeur in het testproject uit
