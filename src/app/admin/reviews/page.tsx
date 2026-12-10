@@ -40,7 +40,7 @@ interface ReviewRij {
   id: string;
   order_id: string | null;
   naam: string | null;
-  email: string;
+  email: string | null;
   sterren: number | null;
   tekst: string | null;
   toestemming_publicatie: boolean;
@@ -106,7 +106,8 @@ export default async function ReviewsPagina({
       .select(
         "id, order_id, naam, email, sterren, tekst, toestemming_publicatie, status, uitgenodigd_op, ingevuld_op, beoordeeld_op, aangemaakt_op",
       )
-      .not("email", "is", null) // zonder e-mail = verwijderd
+      // Zonder e-mail = verwijderd; reviews van de oude website hadden er nooit een.
+      .or("email.not.is.null,bron.eq.oude-website")
       .order("aangemaakt_op", { ascending: false })
       .limit(2000),
     leesInstelling("review_na_dagen").catch(() => null),
@@ -352,7 +353,7 @@ export default async function ReviewsPagina({
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 {r.sterren != null && <Sterren aantal={r.sterren} />}
                 <span className="font-medium">{r.naam || "Zonder naam"}</span>
-                <span className="truncate text-foreground/70">{r.email}</span>
+                <span className="truncate text-foreground/70">{r.email ?? "van de oude website"}</span>
                 <span className="ml-auto text-xs text-foreground/70">
                   {r.ingevuld_op ? `Ingevuld ${datumTijd(r.ingevuld_op)}` : ""}
                 </span>

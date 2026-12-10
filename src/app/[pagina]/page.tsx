@@ -7,6 +7,7 @@ import { InhoudOproep } from "@/components/site/InhoudOproep";
 import { AfspraakBlok } from "@/components/blokken/AfspraakBlok";
 import { ContactFormulierBlok } from "@/components/blokken/ContactFormulierBlok";
 import { NieuwsbriefFormulierBlok } from "@/components/blokken/NieuwsbriefFormulierBlok";
+import { ReviewsBlok } from "@/components/blokken/ReviewsBlok";
 import { Identiteit } from "@/components/JuridischePagina";
 import { BlokRuimte, PaginaWeergave } from "@/components/paginas/PaginaWeergave";
 import { haalLaatste } from "@/lib/blog/publiek";
@@ -17,6 +18,7 @@ import { gebruikteBlokken, paginaOmschrijving } from "@/lib/paginas/beheer";
 import { haalPagina } from "@/lib/paginas/publiek";
 import { afmetingenVoorTekst } from "@/lib/media/publiek";
 import { formulierSlugUitBlok } from "@/lib/paginas/regels";
+import { parseerReviewsBlok } from "@/lib/reviews/blok";
 import { kruimelpadJsonLd, veiligeJson } from "@/lib/seo/structuur";
 import { deelMetadata } from "@/lib/seo/delen";
 import { leesWebsite } from "@/lib/website/lees";
@@ -107,6 +109,8 @@ function maakBlokken(namen: string[], slug: string): Record<string, ReactNode> {
     else if (naam === "test") blok = <TestBlok />;
     else if (naam === "laatste_blogs") blok = <LaatsteBlogsBlok />;
     else if (naam === "bedrijfsgegevens") blok = <Identiteit />;
+    // Willekeurige reviews: per pagina en per dag een andere keuze, binnen een dag stabiel.
+    else if (parseerReviewsBlok(naam)) blok = <ReviewsBlok naam={naam} zaad={`${slug}:${new Date().toISOString().slice(0, 10)}`} />;
     else {
       const formulier = formulierSlugUitBlok(naam);
       if (formulier) blok = <NieuwsbriefFormulierBlok slug={formulier} />;
