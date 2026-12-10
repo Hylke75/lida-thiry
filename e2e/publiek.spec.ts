@@ -119,6 +119,8 @@ test.describe("publieke pagina's", () => {
   });
 
   test("ervaringen: zonder reviews een rustige plaatshouder, geen verzonnen citaten", async ({ page }) => {
+    // Alleen tegen de lege nep-database: een echte omgeving heeft (overgenomen) reviews.
+    test.skip(!process.env.E2E_LOKAAL, "Alleen lokaal: een echte omgeving heeft reviews.");
     await page.goto("/");
     const blok = page.getByRole("region", { name: /Meer rust in je kast/ });
     await expect(blok).toBeVisible();
