@@ -10,6 +10,7 @@ import { alles } from "@/lib/supabase/alles";
 import { invoer, kaart, knop, knopSecundair } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { leesSortering, sorteerRijen, volgendeRichting, type SorteerKolom } from "./sorteren";
 import { volledigheidPerType } from "@/lib/handout-volledigheid";
 import { Voortgang } from "./Voortgang";
 import { AlleHandoutsKnop } from "./AlleHandoutsKnop";
@@ -82,29 +83,59 @@ async function laad() {
 export default async function TypesPagina({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; letter?: string; categorie?: string; aandacht?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    letter?: string;
+    categorie?: string;
+    aandacht?: string;
+    sorteer?: string;
+    richting?: string;
+  }>;
 }) {
   await vereisBeheerder("advies");
-  const { q = "", letter = "", categorie = "", aandacht } = await searchParams;
+  const { q = "", letter = "", categorie = "", aandacht, sorteer, richting } = await searchParams;
+  const sortering = leesSortering(sorteer, richting);
   const { types, telling, volledig } = await laad();
   const letters = (await haalLichaamstypes()).map((t) => ({ letter: t.code, naam: t.naam }));
 
   const zoek = q.trim().toLowerCase();
   const cat = Number(categorie) || null;
   const metAandacht = (s: string) => telling[s].secties === 0 || telling[s].beelden === 0;
-  const zichtbaar = types.filter(
+  const gefilterdeTypes = types.filter(
     (t) =>
       (!letter || t.letter === letter) &&
       (!cat || t.categorie === cat) &&
       (!aandacht || metAandacht(t.sleutel)) &&
       (!zoek || t.sleutel.toLowerCase().includes(zoek) || t.titel.toLowerCase().includes(zoek)),
   );
+  const zichtbaar = sorteerRijen(
+    gefilterdeTypes.map((t) => ({
+      ...t,
+      volgorde: sorteerSleutel(t.sleutel),
+      procent: volledig[t.sleutel]?.procent ?? 0,
+      beelden: telling[t.sleutel].beelden,
+      bewerkt: telling[t.sleutel].laatstBewerkt,
+    })),
+    sortering.kolom,
+    sortering.richting,
+  );
+  // Scheidingslijnen per categorie hebben alleen zin als de lijst op code staat.
+  const perCategorie = sortering.kolom === "type";
   const aantalAandacht = types.filter((t) => metAandacht(t.sleutel)).length;
   const gefilterd = Boolean(zoek || letter || cat || aandacht);
 
   const link = (wijziging: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const huidig = { q, letter, categorie, aandacht, ...wijziging };
+    const standaard = sortering.kolom === "type" && sortering.richting === "op";
+    const huidig = {
+      q,
+      letter,
+      categorie,
+      aandacht,
+      sorteer: standaard ? undefined : sortering.kolom,
+      richting: standaard ? undefined : sortering.richting,
+      ...wijziging,
+    };
     for (const [k, v] of Object.entries(huidig)) if (v) p.set(k, v);
     const s = p.toString();
     return s ? `/admin/types?${s}` : "/admin/types";
@@ -115,6 +146,34 @@ export default async function TypesPagina({
         ? "bg-accent-zacht font-medium text-accent"
         : "border border-black/10 text-foreground/70 hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5"
     }`;
+
+  /** Kolomkop waarop je klikt om de lijst te sorteren; nog eens klikken draait de volgorde om. */
+  const kop = (kolom: SorteerKolom, label: string, uitleg: string, rechts = false) => {
+    const actief = sortering.kolom === kolom;
+    const nieuw = volgendeRichting(sortering, kolom);
+    const pijl = actief ? (sortering.richting === "op" ? "↑" : "↓") : "↕";
+    return (
+      <th
+        scope="col"
+        aria-sort={actief ? (sortering.richting === "op" ? "ascending" : "descending") : "none"}
+        className={`px-4 py-3 font-medium ${rechts ? "text-right" : ""}`}
+      >
+        <span className={`inline-flex items-center gap-1 whitespace-nowrap ${rechts ? "justify-end" : ""}`}>
+          <Link
+            href={link({ sorteer: kolom, richting: nieuw })}
+            className={`inline-flex items-center gap-1 rounded hover:text-foreground ${actief ? "text-foreground" : ""}`}
+            data-uitleg={`Klik om de lijst op ${label.toLowerCase()} te sorteren. Nog een keer klikken draait de volgorde om.`}
+          >
+            {label}
+            <span aria-hidden className={actief ? "" : "opacity-40"}>
+              {pijl}
+            </span>
+          </Link>
+          <UitlegIcoon tekst={uitleg} />
+        </span>
+      </th>
+    );
+  };
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6 sm:p-8">
@@ -177,6 +236,8 @@ export default async function TypesPagina({
         <form action="/admin/types" className="flex flex-col gap-2 sm:flex-row">
           {letter && <input type="hidden" name="letter" value={letter} />}
           {aandacht && <input type="hidden" name="aandacht" value={aandacht} />}
+          {sorteer && <input type="hidden" name="sorteer" value={sortering.kolom} />}
+          {richting && <input type="hidden" name="richting" value={sortering.richting} />}
           <input
             type="search"
             name="q"
@@ -248,32 +309,21 @@ export default async function TypesPagina({
           <table className="w-full text-left text-sm">
             <thead className="border-b border-black/10 text-xs uppercase tracking-wide text-foreground/70 dark:border-white/15">
               <tr>
-                <th className="px-4 py-3 font-medium">
-                  Type
-                  <UitlegIcoon tekst="De code van de hand-out. Het getal is de lengte en maat, de letter is het figuur." />
-                </th>
-                <th className="px-4 py-3 font-medium">
-                  Titel
-                  <UitlegIcoon tekst="De naam van de hand-out. De klant ziet die als kop bij haar uitslag." />
-                </th>
-                <th className="px-4 py-3 font-medium">
-                  Ingevuld
-                  <UitlegIcoon tekst="Hoeveel vaste stukken (tekst of foto's) al zijn ingevuld. Lege stukken ziet de klant niet." />
-                </th>
-                <th className="px-4 py-3 text-right font-medium">
-                  Beelden
-                  <UitlegIcoon tekst="Hoeveel foto's en tekeningen in deze hand-out staan." />
-                </th>
-                <th className="px-4 py-3 font-medium">
-                  Laatst bewerkt
-                  <UitlegIcoon tekst="Wanneer je hier voor het laatst iets hebt opgeslagen." />
-                </th>
+                {kop("type", "Type", "De code van de hand-out. Het getal is de lengte en maat, de letter is het figuur.")}
+                {kop("titel", "Titel", "De naam van de hand-out. De klant ziet die als kop bij haar uitslag.")}
+                {kop(
+                  "ingevuld",
+                  "Ingevuld",
+                  "Hoeveel vaste stukken (tekst of foto's) al zijn ingevuld. Lege stukken ziet de klant niet.",
+                )}
+                {kop("beelden", "Beelden", "Hoeveel foto's en tekeningen in deze hand-out staan.", true)}
+                {kop("bewerkt", "Laatst bewerkt", "Wanneer je hier voor het laatst iets hebt opgeslagen.")}
               </tr>
             </thead>
             <tbody>
               {zichtbaar.map((t, i) => {
                 const tel = telling[t.sleutel];
-                const nieuweCategorie = i === 0 || zichtbaar[i - 1].categorie !== t.categorie;
+                const nieuweCategorie = perCategorie && (i === 0 || zichtbaar[i - 1].categorie !== t.categorie);
                 return (
                   <tr
                     key={t.sleutel}
