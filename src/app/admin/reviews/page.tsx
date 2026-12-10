@@ -214,6 +214,7 @@ export default async function ReviewsPagina({
                 }`}
               >
                 {aantal}
+                <span className="sr-only"> {aantal === 1 ? "review" : "reviews"}</span>
               </span>
             </Link>
           );
@@ -246,6 +247,7 @@ export default async function ReviewsPagina({
                         data-uitleg="De klant krijgt nog een keer de mail met de vraag om een review."
                       >
                         Opnieuw sturen
+                        <span className="sr-only"> naar {r.email}</span>
                       </VerzendKnop>
                     </form>
                   )}
@@ -259,6 +261,7 @@ export default async function ReviewsPagina({
                         data-uitleg="De link in de mail werkt dan niet meer. De klant krijgt geen nieuwe uitnodiging."
                       >
                         Verwijderen
+                        <span className="sr-only"> (uitnodiging voor {r.email})</span>
                       </WachtKnop>
                     </form>
                   )}
@@ -323,6 +326,7 @@ export default async function ReviewsPagina({
                           data-uitleg="De klant krijgt meteen een mail met de vraag om een review te schrijven."
                         >
                           Nodig uit
+                          <span className="sr-only">: {o.klantnaam}</span>
                         </VerzendKnop>
                       </form>
                     )}
@@ -377,6 +381,7 @@ export default async function ReviewsPagina({
                       data-uitleg="Je vindt de review goed. Mag hij op de website, dan staat hij er meteen op."
                     >
                       Goedkeuren
+                      <span className="sr-only"> (review van {r.naam || "zonder naam"})</span>
                     </VerzendKnop>
                   </form>
                 )}
@@ -390,6 +395,7 @@ export default async function ReviewsPagina({
                       data-uitleg="De review komt niet op de website. De klant krijgt hier geen mail over."
                     >
                       Afwijzen
+                      <span className="sr-only"> (review van {r.naam || "zonder naam"})</span>
                     </VerzendKnop>
                   </form>
                 )}
@@ -403,6 +409,7 @@ export default async function ReviewsPagina({
                       data-uitleg="Zet de review terug bij de nieuwe. Hij gaat dan van de website af."
                     >
                       Terug naar nieuw
+                      <span className="sr-only"> (review van {r.naam || "zonder naam"})</span>
                     </VerzendKnop>
                   </form>
                 )}
@@ -416,6 +423,7 @@ export default async function ReviewsPagina({
                       data-uitleg="De review is dan voor altijd weg, ook van de website. Dit kun je niet terugdraaien."
                     >
                       Verwijderen
+                      <span className="sr-only"> (review van {r.naam || "zonder naam"})</span>
                     </WachtKnop>
                   </form>
                 )}
@@ -427,6 +435,7 @@ export default async function ReviewsPagina({
                   data-uitleg="Klik om een typefout in de naam of tekst te verbeteren."
                 >
                   Naam of tekst corrigeren
+                  <span className="sr-only"> (review van {r.naam || "zonder naam"})</span>
                 </summary>
                 <form action={bewerk} className="mt-3 flex flex-col gap-3">
                   <Verborgen tab={tab} id={r.id} />

@@ -27,7 +27,7 @@ export const SNELTOETSEN: readonly { toetsen: string[]; wat: string; uitleg: str
   {
     toetsen: ["Ctrl+S", "⌘S"],
     wat: "Opslaan",
-    uitleg: "Bewaart je werk in de blog, bij pagina's, bij teksten en in de hand-outs.",
+    uitleg: "Bewaart je werk in de blog, bij pagina's, bij teksten, in de hand-outs en in de nieuwsbrief.",
   },
   { toetsen: ["Esc"], wat: "Sluiten", uitleg: "Doet een venster of uitleg weer dicht." },
   { toetsen: ["←", "→"], wat: "Vorige / volgende", uitleg: "Bladert door de stappen van de rondleiding." },

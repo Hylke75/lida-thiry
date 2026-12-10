@@ -14,6 +14,11 @@ import {
   bronProcent,
   isSterkVergroot,
   STERK_VERGROOT_BRON_PROCENT,
+  factorNagemeten,
+  getoondeAfmetingen,
+  grootsteBron,
+  isFactorTeMeten,
+  rondFactor,
 } from "../beeldbank-regels";
 
 describe("2:3-kader", () => {
@@ -131,5 +136,44 @@ describe("sterk vergroot", () => {
   it("alleen als het huidige bestand de vergroting is en de factor bekend is", () => {
     expect(isSterkVergroot({ pad: "beeldbank/B0001/1.jpg", vergroot_factor: 3 })).toBe(false);
     expect(isSterkVergroot({ pad: "beeldbank/B0001/1-vergroot.jpg", vergroot_factor: null })).toBe(false);
+  });
+});
+
+describe("vergroting nameten", () => {
+  it("wisselt breedte en hoogte bij een gedraaide telefoonfoto", () => {
+    expect(getoondeAfmetingen({ width: 400, height: 300 })).toEqual({ breedte: 400, hoogte: 300 });
+    expect(getoondeAfmetingen({ width: 400, height: 300, orientation: 6 })).toEqual({ breedte: 300, hoogte: 400 });
+    expect(getoondeAfmetingen({ width: 400, height: 300, orientation: 3 })).toEqual({ breedte: 400, hoogte: 300 });
+    expect(getoondeAfmetingen({ width: 400 })).toBeNull();
+  });
+
+  it("kiest de grootste bron, bij gelijkspel de eerste", () => {
+    const a = { breedte: 300, hoogte: 450, naam: "a" };
+    const b = { breedte: 400, hoogte: 600, naam: "b" };
+    expect(grootsteBron([a, null, b])?.naam).toBe("b");
+    expect(grootsteBron([{ ...a, naam: "x" }, a])?.naam).toBe("x");
+    expect(grootsteBron([null, null])).toBeNull();
+  });
+
+  it("rekent de factor precies zoals bij het vergroten (afgerond op drie decimalen)", () => {
+    expect(factorNagemeten([{ breedte: 300, hoogte: 450 }], { min_breedte: 600, min_hoogte: 900 })).toBe(2);
+    expect(factorNagemeten([null, { breedte: 350, hoogte: 525 }], { min_breedte: null, min_hoogte: null })).toBe(
+      rondFactor(vergrotingDoel(350, 525).factor),
+    );
+    expect(rondFactor(600 / 350)).toBe(1.714);
+    // Het origineel is groter dan de oude PDF-versie: dan telt het origineel.
+    expect(factorNagemeten([{ breedte: 500, hoogte: 750 }, { breedte: 300, hoogte: 450 }], STANDAARD_EISEN)).toBe(1.2);
+    // Bron al groot genoeg (alleen de PDF-versie was klein): factor 1.
+    expect(factorNagemeten([{ breedte: 1200, hoogte: 1800 }], STANDAARD_EISEN)).toBe(1);
+    expect(factorNagemeten([null], STANDAARD_EISEN)).toBeNull();
+  });
+
+  it("meet alleen vergrote beelden zonder factor en met een bewaarde oude versie", () => {
+    const pad = "beeldbank/B0001/1-vergroot.jpg";
+    const vorige_pad = "beeldbank/B0001/0.jpg";
+    expect(isFactorTeMeten({ pad, vorige_pad, vergroot_factor: null })).toBe(true);
+    expect(isFactorTeMeten({ pad, vorige_pad, vergroot_factor: 1.5 })).toBe(false);
+    expect(isFactorTeMeten({ pad, vorige_pad: null, vergroot_factor: null })).toBe(false);
+    expect(isFactorTeMeten({ pad: vorige_pad, vorige_pad: pad, vergroot_factor: null })).toBe(false);
   });
 });

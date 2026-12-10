@@ -6,12 +6,13 @@
 // - normaliseer*: maakt van een melding een "soort" fout, zodat dezelfde fout met
 //   een ander order-id of e-mailadres op één rij in de foutlog terechtkomt.
 
-export const BRONNEN = ["server", "browser", "cron", "melding", "test"] as const;
+export const BRONNEN = ["server", "browser", "csp", "cron", "melding", "test"] as const;
 export type FoutBron = (typeof BRONNEN)[number];
 
 export const BRON_LABEL: Record<FoutBron, string> = {
   server: "Server",
   browser: "Browser",
+  csp: "CSP (beveiligingsregels)",
   cron: "Nachtelijke taak",
   melding: "Beheermelding",
   test: "Test",
@@ -222,17 +223,20 @@ function gemeldBijAantal(details: unknown): number {
 
 export type MeldReden = "nieuw" | "terug" | "drempel";
 
+/** Bronnen die via een openbaar endpoint binnenkomen: geen mail bij de eerste keer. */
+const OPENBARE_BRONNEN: ReadonlySet<string> = new Set(["browser", "csp"]);
+
 /**
  * Moet er een mail uit over deze fout (na registratie)?
- * - "nieuw": eerste keer gezien (niet voor bron "browser": dat endpoint is
- *   openbaar, dus daar alleen mailen bij een drempel);
+ * - "nieuw": eerste keer gezien (niet voor de bronnen "browser" en "csp": die
+ *   endpoints zijn openbaar, dus daar alleen mailen bij een drempel);
  * - "terug": er is eerder over gemaild, daarna is de fout als opgelost gemarkeerd
  *   (dat wist gemeld_op) en nu is hij terug;
  * - "drempel": het aantal is over 10/100/1000 gegaan sinds de vorige mail, en die
  *   vorige mail is minstens 24 uur geleden.
  */
 export function meldReden(rij: FoutRijStaat, nu: Date = new Date()): MeldReden | null {
-  if (rij.aantal <= 1) return rij.bron === "browser" ? null : "nieuw";
+  if (rij.aantal <= 1) return OPENBARE_BRONNEN.has(rij.bron ?? "") ? null : "nieuw";
   const vorige = gemeldBijAantal(rij.details);
   if (!rij.gemeld_op) {
     // Eerder gemaild en daarna als opgelost gemarkeerd (dat wist gemeld_op).

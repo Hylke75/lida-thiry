@@ -4,7 +4,6 @@ import { vereisBeheerder } from "@/lib/admin-auth";
 import { haalLichaamstypes } from "@/lib/lichaamstypes";
 import { groeiReeks, nlDag, somLaatste, type ContactMoment } from "@/lib/nieuwsbrief/statistiek";
 import {
-  bepaalPeriode,
   berekenTrechter,
   berekenVerkoop,
   bestellingenPerDag,
@@ -15,10 +14,22 @@ import {
   type Periode,
   type TrechterOrder,
 } from "@/lib/statistiek/trechter";
+import {
+  bepaalOmzetPeriode,
+  berekenOmzet,
+  KALENDER_PERIODES,
+  omzetPerBlok,
+  verschilPct,
+  vorigePeriode,
+  type OmzetInvoer,
+} from "@/lib/statistiek/omzet";
+import { BETAALDE_STATUSSEN, TERUGBETAALD_STATUS } from "@/lib/order-status";
+import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { datum } from "@/lib/datum";
 import { adminClient } from "@/lib/supabase/admin";
 import { AdminNav } from "../AdminNav";
 import { Groeigrafiek } from "../nieuwsbrief/Groeigrafiek";
-import { Balken, DagStaven, kortDatum, Trechter } from "./Grafieken";
+import { Balken, DagStaven, kortDatum, OmzetStaven, Trechter, Vergelijking } from "./Grafieken";
 import { formatteerBedrag } from "@/lib/prijs";
 import { invoer, kaart, kaartVlak } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
@@ -95,18 +106,74 @@ async function contactMomenten(supabase: Supabase, vanaf: string): Promise<Conta
   }
 }
 
+/** Alle rijen van een query, in blokken van BLOK (hooguit 20 blokken). */
+async function allesIn<T>(
+  wat: string,
+  query: (van: number, tot: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>,
+): Promise<T[]> {
+  const uit: T[] = [];
+  for (let start = 0; start < 20 * BLOK; start += BLOK) {
+    const { data, error } = await query(start, start + BLOK - 1);
+    if (error) throw new Error(`${wat} lezen: ${error.message}`);
+    const rijen = (data ?? []) as T[];
+    uit.push(...rijen);
+    if (rijen.length < BLOK) break;
+  }
+  return uit;
+}
+
+/** Betaalde bestellingen en cadeaubonnen en de terugbetalingen (creditnota's) binnen de (ruime) periode. */
+async function leesOmzet(supabase: Supabase, p: Periode): Promise<OmzetInvoer> {
+  const { vanaf, totEnMet } = queryGrenzen(p);
+  const [orders, cadeaubonnen, terugbetalingen] = await Promise.all([
+    allesIn<OmzetInvoer["orders"][number]>("orders", (van, tot) =>
+      supabase
+        .from("orders")
+        .select("email, status, aangemaakt_op, betaald_op, bedrag_cent, kortingscode, mollie_payment_id")
+        .in("status", [...BETAALDE_STATUSSEN, TERUGBETAALD_STATUS])
+        .or(`betaald_op.gte."${vanaf}",aangemaakt_op.gte."${vanaf}"`)
+        .lt("aangemaakt_op", totEnMet)
+        .order("id")
+        .range(van, tot),
+    ),
+    allesIn<OmzetInvoer["cadeaubonnen"][number]>("cadeaubonnen", (van, tot) =>
+      supabase
+        .from("cadeaubon_bestellingen")
+        .select("status, aangemaakt_op, betaald_op, bedrag_cent")
+        .in("status", ["betaald", "verzonden"])
+        .or(`betaald_op.gte."${vanaf}",aangemaakt_op.gte."${vanaf}"`)
+        .lt("aangemaakt_op", totEnMet)
+        .order("id")
+        .range(van, tot),
+    ),
+    allesIn<OmzetInvoer["terugbetalingen"][number]>("creditnota's", (van, tot) =>
+      supabase
+        .from("creditnotas")
+        .select("aangemaakt_op, bedrag_cent")
+        .gte("aangemaakt_op", vanaf)
+        .lt("aangemaakt_op", totEnMet)
+        .order("id")
+        .range(van, tot),
+    ),
+  ]);
+  return { orders, cadeaubonnen, terugbetalingen };
+}
+
 async function laad(p: Periode) {
   const supabase = adminClient();
   const nu = new Date();
   // De groeireeks rekent terug vanaf vandaag; daarna knippen we de periode eruit.
   const dagenTotVandaag = Math.round((Date.parse(`${nlDag(nu)}T00:00:00Z`) - Date.parse(`${p.van}T00:00:00Z`)) / DAG_MS) + 1;
-  const [orders, lichaamstypes, contactBerichten, blogs, aangemeld, nbMomenten] = await Promise.all([
+  const vorig = vorigePeriode(p);
+  const [orders, lichaamstypes, contactBerichten, blogs, aangemeld, nbMomenten, omzetRijen] = await Promise.all([
     leesOrders(supabase, p),
     haalLichaamstypes().catch(() => []),
     momenten(supabase, "contact_berichten", "aangemaakt_op", p, { niet: "spam" }),
     momenten(supabase, "blog_berichten", "gepubliceerd_op", p, { gelijk: "gepubliceerd" }),
     supabase.from("nb_contacten").select("id", { count: "exact", head: true }).eq("status", "aangemeld"),
     contactMomenten(supabase, queryGrenzen(p).vanaf),
+    // Eén query over deze én de vorige periode samen.
+    leesOmzet(supabase, { van: vorig.van, tot: p.tot, dagen: vorig.dagen + p.dagen, sleutel: "samen" }),
   ]);
   if (aangemeld.error) throw new Error(`contacten tellen: ${aangemeld.error.message}`);
 
@@ -117,6 +184,7 @@ async function laad(p: Periode) {
   );
 
   return {
+    omzet: { nu: berekenOmzet(omzetRijen, p), vorig: berekenOmzet(omzetRijen, vorig), vorigePeriode: vorig, ...omzetPerBlok(omzetRijen, p) },
     trechter: berekenTrechter(rijen, p),
     verkoop: berekenVerkoop(rijen, p),
     perDag: bestellingenPerDag(rijen, p),
@@ -133,6 +201,11 @@ function euro(cent: number | null): string {
   return formatteerBedrag(cent);
 }
 
+/** "1 okt 2026 – 31 okt 2026" (of één dag), met jaartal: bij "dit jaar" vergelijk je met vorig jaar. */
+function periodeTekst(van: string, tot: string): string {
+  return van === tot ? datum(van) : `${datum(van)} – ${datum(tot)}`;
+}
+
 function Kaart({ titel, waarde, sub }: { titel: string; waarde: string; sub: string }) {
   return (
     <div className={`${kaartVlak} flex flex-col gap-1`}>
@@ -145,7 +218,7 @@ function Kaart({ titel, waarde, sub }: { titel: string; waarde: string; sub: str
 
 export default async function Statistieken({ searchParams }: { searchParams: Promise<Zoek> }) {
   await vereisBeheerder("statistieken");
-  const p = bepaalPeriode(await searchParams);
+  const p = bepaalOmzetPeriode(await searchParams);
   const d = await laad(p);
   const periodeKnop = (actief: boolean) =>
     `rounded-full px-3 py-1 ${actief ? "bg-foreground text-background" : "text-foreground/70 hover:bg-black/5 dark:hover:bg-white/5"}`;
@@ -160,7 +233,17 @@ export default async function Statistieken({ searchParams }: { searchParams: Pro
         beschrijving={`Uit de eigen database, zonder testbestellingen. ${kortDatum(p.van)} t/m ${kortDatum(p.tot)} (${p.dagen} ${p.dagen === 1 ? "dag" : "dagen"}).`}
       >
         <nav aria-label="Periode" className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
+            {KALENDER_PERIODES.map((k) => (
+              <Link
+                key={k.sleutel}
+                href={`/admin/statistieken?periode=${k.sleutel}`}
+                aria-current={p.sleutel === k.sleutel ? "page" : undefined}
+                className={periodeKnop(p.sleutel === k.sleutel)}
+              >
+                {k.label}
+              </Link>
+            ))}
             {VASTE_PERIODES.map((n) => (
               <Link
                 key={n}
@@ -182,11 +265,54 @@ export default async function Statistieken({ searchParams }: { searchParams: Pro
               <input type="date" name="tot" defaultValue={p.tot} required className={invoer} />
             </label>
             <button type="submit" className={`${periodeKnop(p.sleutel === "eigen")} border border-black/15 dark:border-white/20`}>
-              Toon
+              Eigen periode tonen
             </button>
           </form>
         </nav>
       </AdminKop>
+
+      <section aria-labelledby="omzet-kop" className={kaart}>
+        <h2 id="omzet-kop" className="text-lg">
+          Omzet{" "}
+          <UitlegIcoon tekst="Wat er binnenkwam: betaalde bestellingen en cadeaubonnen, op de dag van betalen. Terugbetalingen gaan er op de dag van terugbetalen weer af. Testbestellingen tellen niet mee." />
+        </h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Kaart titel="Netto omzet" waarde={euro(d.omzet.nu.nettoCent)} sub="na aftrek van terugbetalingen" />
+          <Kaart
+            titel="Bestellingen"
+            waarde={d.omzet.nu.bestellingen.toLocaleString("nl-NL")}
+            sub={`betaald, samen ${euro(d.omzet.nu.bestellingenCent)}`}
+          />
+          <Kaart
+            titel="Cadeaubonnen"
+            waarde={d.omzet.nu.cadeaubonnen.toLocaleString("nl-NL")}
+            sub={`verkocht, samen ${euro(d.omzet.nu.cadeaubonnenCent)}`}
+          />
+          <Kaart titel="Terugbetaald" waarde={euro(d.omzet.nu.terugbetaaldCent)} sub="afgetrokken van de omzet" />
+        </div>
+        <Vergelijking
+          titel="Netto omzet"
+          nu={d.omzet.nu.nettoCent}
+          vorig={d.omzet.vorig.nettoCent}
+          opmaak={(c) => euro(c)}
+          nuLabel={periodeTekst(p.van, p.tot)}
+          vorigLabel={periodeTekst(d.omzet.vorigePeriode.van, d.omzet.vorigePeriode.tot)}
+          verschil={verschilPct(d.omzet.nu.nettoCent, d.omzet.vorig.nettoCent)}
+        />
+        <Vergelijking
+          titel="Aantal betaalde bestellingen"
+          nu={d.omzet.nu.bestellingen}
+          vorig={d.omzet.vorig.bestellingen}
+          opmaak={(n) => n.toLocaleString("nl-NL")}
+          nuLabel={periodeTekst(p.van, p.tot)}
+          vorigLabel={periodeTekst(d.omzet.vorigePeriode.van, d.omzet.vorigePeriode.tot)}
+          verschil={verschilPct(d.omzet.nu.bestellingen, d.omzet.vorig.bestellingen)}
+        />
+        <p className="text-xs text-foreground/70">
+          De onderste, lichtere balk is de periode ervoor, even lang, om te vergelijken.
+        </p>
+        <OmzetStaven blokken={d.omzet.blokken} per={d.omzet.per} opmaak={(c) => euro(c)} />
+      </section>
 
       <section aria-labelledby="trechter-kop" className={kaart}>
         <h2 id="trechter-kop" className="text-lg">
@@ -201,7 +327,6 @@ export default async function Statistieken({ searchParams }: { searchParams: Pro
       </section>
 
       <section aria-label="Verkoop" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Kaart titel="Omzet" waarde={euro(d.verkoop.omzetCent)} sub={`${d.verkoop.betaald} betaalde bestellingen, na korting`} />
         <Kaart titel="Gem. orderwaarde" waarde={euro(d.verkoop.gemiddeldCent)} sub="per betaalde bestelling" />
         <Kaart
           titel="Met korting"

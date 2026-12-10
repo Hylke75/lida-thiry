@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  alleenToegestaneGroepen,
   fragment,
   ilikeWaarde,
   isIdBegin,
@@ -151,5 +152,19 @@ describe("metZoekterm", () => {
   it("zet de zoekterm in de link", () => {
     expect(metZoekterm("/admin/blog", "zoek", "rok & jurk")).toBe("/admin/blog?zoek=rok+%26+jurk");
     expect(metZoekterm("/admin/paginas", null, "x")).toBe("/admin/paginas");
+  });
+});
+
+describe("alleenToegestaneGroepen", () => {
+  const groepen = [
+    { soort: "bestellingen", lijst: { pad: "/admin/bestellingen" }, extraPaden: ["/admin/order"] },
+    { soort: "blog", lijst: { pad: "/admin/blog" } },
+    { soort: "creditnotas", lijst: { pad: "/admin/bestellingen" }, extraPaden: ["/admin/order", "/admin/cadeaubonnen"] },
+  ];
+  it("houdt alleen groepen waarvan lijst en detailpagina's mogen", () => {
+    const mag = (pad: string) => pad !== "/admin/cadeaubonnen";
+    expect(alleenToegestaneGroepen(groepen, mag).map((g) => g.soort)).toEqual(["bestellingen", "blog"]);
+    expect(alleenToegestaneGroepen(groepen, (pad) => pad === "/admin/blog").map((g) => g.soort)).toEqual(["blog"]);
+    expect(alleenToegestaneGroepen(groepen, () => true)).toHaveLength(3);
   });
 });

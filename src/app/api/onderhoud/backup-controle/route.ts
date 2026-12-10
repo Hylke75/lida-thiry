@@ -3,6 +3,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { isGeldigeCron } from "@/lib/cron-auth";
 import { foutTekst } from "@/lib/beheermelding";
 import { registreerFout } from "@/lib/fouten/registreer";
+import { metHartslag } from "@/lib/fouten/hartslag";
 import { leesbareGrootte } from "@/lib/backup/formaat";
 import { verifieerBackup } from "@/lib/backup/verifieer";
 
@@ -17,7 +18,8 @@ const PAD = "/api/onderhoud/backup-controle";
 // teruggezet. De uitkomst komt in het logboek (Beheer → Logboek, actie
 // "backup.controle"); problemen komen in de foutlog (Beheer → Fouten) en daarmee in
 // de foutmail en het dagelijkse foutenoverzicht. Ook een te oude eigen download
-// (Beheer → Back-up) wordt gemeld. Beveiligd met CRON_SECRET.
+// (Beheer → Back-up) wordt gemeld. Elke run komt als hartslag in het logboek (zie
+// Beheer → Status). Beveiligd met CRON_SECRET.
 export async function GET(request: Request) {
   const geheim = process.env.CRON_SECRET;
   if (!geheim) {
@@ -26,7 +28,10 @@ export async function GET(request: Request) {
   if (!isGeldigeCron(request, geheim)) {
     return NextResponse.json({ fout: "Niet geautoriseerd." }, { status: 401 });
   }
+  return metHartslag(PAD, voerUit);
+}
 
+async function voerUit(): Promise<Response> {
   const supabase = adminClient();
   let uitkomst;
   try {

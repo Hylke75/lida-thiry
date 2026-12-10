@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { opslagPatroon } from "./src/lib/media/afbeelding";
-import { cspWaarde } from "./src/lib/csp";
+import { cspWaarde, rapportEindpunten } from "./src/lib/csp";
+import { CSP_RAPPORT_GROEP, CSP_RAPPORT_PAD } from "./src/lib/fouten/csp-rapport";
 
 // Beeldoptimalisatie (next/image): alleen openbare bestanden uit de opslag van
 // ons eigen Supabase-project (afgeleid van NEXT_PUBLIC_SUPABASE_URL tijdens de
@@ -23,8 +24,11 @@ const LETTERTYPEN = ["./src/lib/pdf/fonts/**/*", "./src/lib/pdf/beelden/**/*"];
 //
 // Daarnaast een volledige CSP in report-only: de browser meldt in de console wat
 // hij zou blokkeren, maar blokkeert (nog) niets. Hosts (Supabase) komen uit
-// NEXT_PUBLIC_SUPABASE_URL, net als bij de beelden. Zie src/lib/csp.ts en docs/csp.md.
+// NEXT_PUBLIC_SUPABASE_URL, net als bij de beelden. Overtredingen gaan ook naar
+// /api/csp-rapport (report-uri en report-to via Reporting-Endpoints) en komen zo in
+// Beheer → Fouten. Zie src/lib/csp.ts en docs/csp.md.
 // De afgedwongen frame-ancestors hierboven blijft staan tot de volledige CSP afdwingt.
+const CSP_RAPPORT = { pad: CSP_RAPPORT_PAD, groep: CSP_RAPPORT_GROEP };
 const BEVEILIGINGSKOPPEN = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
@@ -33,8 +37,10 @@ const BEVEILIGINGSKOPPEN = [
     value: cspWaarde({
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
       dev: process.env.NODE_ENV === "development",
+      rapport: CSP_RAPPORT,
     }),
   },
+  { key: "Reporting-Endpoints", value: rapportEindpunten(CSP_RAPPORT) },
   { key: "X-Content-Type-Options", value: "nosniff" },
 ];
 

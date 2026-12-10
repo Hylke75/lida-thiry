@@ -13,6 +13,7 @@ import type { FotoKeuze } from "../acties";
 import { kaart } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { volledigheidPerType } from "@/lib/handout-volledigheid";
 
 export const dynamic = "force-dynamic";
 
@@ -51,26 +52,38 @@ export default async function LichaamstypeBewerken({
   ]);
   const uitkomsten = FFIT_TYPES.filter((f) => toewijzing[f] === code);
 
-  // Hoe ver elke hand-out is: vaste velden met tekst of een beeld.
-  const [{ data: secties }, { count: aantalVelden }] = await Promise.all([
+  // Hoe ver elke hand-out is: vaste velden met tekst of een beeld (zelfde telling als in de editor).
+  const [{ data: secties }, { data: veldRijen }] = await Promise.all([
     supabase
       .from("adviessecties")
-      .select("type_sleutel, tekst, sectie_beelden(count)")
+      .select("type_sleutel, veld_sleutel, tekst, sectie_beelden(count)")
       .in("type_sleutel", sleutels)
       .not("veld_sleutel", "is", null),
-    supabase.from("advies_velden").select("sleutel", { count: "exact", head: true }),
+    supabase.from("advies_velden").select("sleutel, kop").order("volgorde"),
   ]);
+  type Rij = { type_sleutel: string; veld_sleutel: string; tekst: string | null; sectie_beelden: { count: number }[] };
+  const rijen = ((secties ?? []) as unknown as Rij[]).map((s) => ({
+    type_sleutel: s.type_sleutel,
+    veld_sleutel: s.veld_sleutel,
+    tekst: s.tekst ?? "",
+    beelden: s.sectie_beelden[0]?.count ?? 0,
+  }));
+  const velden = (veldRijen ?? []) as { sleutel: string; kop: string }[];
+  const kopVan = new Map(velden.map((v) => [v.sleutel, v.kop]));
+  const volledig = volledigheidPerType(
+    (adviestypes ?? []).map((a) => a.sleutel),
+    velden,
+    rijen,
+  );
   const handouts: HandoutStatus[] = (adviestypes ?? []).map((a) => {
-    const eigen = ((secties ?? []) as unknown as { type_sleutel: string; tekst: string | null; sectie_beelden: { count: number }[] }[]).filter(
-      (s) => s.type_sleutel === a.sleutel,
-    );
-    const beeldenIn = (s: (typeof eigen)[number]) => s.sectie_beelden[0]?.count ?? 0;
+    const v = volledig[a.sleutel];
     return {
       sleutel: a.sleutel,
       categorie: a.categorie,
-      ingevuld: eigen.filter((s) => (s.tekst ?? "").trim() !== "" || beeldenIn(s) > 0).length,
-      velden: aantalVelden ?? eigen.length,
-      beelden: eigen.reduce((som, s) => som + beeldenIn(s), 0),
+      ingevuld: v.ingevuld,
+      velden: v.totaal,
+      beelden: rijen.filter((r) => r.type_sleutel === a.sleutel).reduce((som, r) => som + r.beelden, 0),
+      leeg: v.leeg.map((sleutel) => ({ sleutel, kop: kopVan.get(sleutel) ?? sleutel })),
     };
   });
   const totaalIngevuld = handouts.reduce((som, h) => som + h.ingevuld, 0);

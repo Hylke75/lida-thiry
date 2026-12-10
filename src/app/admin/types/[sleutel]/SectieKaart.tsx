@@ -13,6 +13,8 @@ import { PdfPlek } from "./PdfPlek";
 import Link from "next/link";
 import { andereHandouts } from "@/lib/handout-vergelijk";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { EerdereVersies } from "./EerdereVersies";
+import type { VeldInhoud } from "@/lib/pdf/ruimte";
 
 /**
  * Bij welke andere hand-outs precies deze tekst staat, met een link naar
@@ -81,6 +83,8 @@ export function LeegVeld({ veld, sleutel }: { veld: Veld; sleutel: string }) {
           <PdfPlek veld={veld.sleutel} />
         </div>
       </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+      <EerdereVersies sleutel={sleutel} veld={veld.sleutel} kop={veld.kop} />
       <ActieFormulier actie={vulVeld}>
         <Verborgen waarden={{ sleutel, veld: veld.sleutel }} />
         <button
@@ -90,6 +94,7 @@ export function LeegVeld({ veld, sleutel }: { veld: Veld; sleutel: string }) {
           {veldSoort(veld.sleutel) === "beeld" ? "+ Fotovak toevoegen" : "+ Tekst toevoegen"}
         </button>
       </ActieFormulier>
+      </div>
     </section>
   );
 }
@@ -105,6 +110,7 @@ export function SectieKaart({
   letters,
   zelfdeTekst,
   beeldTypes,
+  paginaInhoud,
 }: {
   sectie: Sectie;
   hulp: string | null;
@@ -118,6 +124,8 @@ export function SectieKaart({
   zelfdeTekst?: string[];
   /** Per beeld-id alle hand-outs waarin het beeld staat. */
   beeldTypes: Map<string, string[]>;
+  /** Opgeslagen inhoud van alle velden van deze hand-out (voor "nog ~40 tekens ruimte"). */
+  paginaInhoud?: Record<string, VeldInhoud>;
 }) {
   const soort = veldSoort(s.veld_sleutel);
   // Beelden horen bij de fotovakken en de figuurillustratie; bij een gewoon
@@ -145,15 +153,24 @@ export function SectieKaart({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
+          {s.veld_sleutel && <EerdereVersies sleutel={sleutel} veld={s.veld_sleutel} kop={s.kop} />}
           <ActieFormulier
             actie={verwijderSectie}
             stil
-            bevestig={`'${s.kop}' leegmaken in ${sleutel}?\n\nDe tekst en de beeldkoppelingen van dit veld gaan verloren. De beelden blijven in de beeldbank staan.`}
+            bevestig={
+              `'${s.kop}' leegmaken in ${sleutel}?\n\nDe tekst en de foto's van dit veld gaan eruit. De beelden blijven in de ` +
+              "beeldbank staan." +
+              (s.veld_sleutel ? " Per ongeluk? Via 'Eerdere versies' zet je het terug." : "")
+            }
           >
             <Verborgen waarden={{ sleutel, sectie_id: s.id }} />
             <button
               className={`${knopKlein} hover:!border-red-600 hover:!text-red-700`}
-              data-uitleg={`Gooit de tekst en foto's hier weg, alleen in ${sleutel}. Dit kun je niet terugdraaien.`}
+              data-uitleg={
+                s.veld_sleutel
+                  ? `Haalt de tekst en foto's hier weg, alleen in ${sleutel}. Terugzetten kan via 'Eerdere versies'.`
+                  : `Gooit de tekst en foto's hier weg, alleen in ${sleutel}. Dit kun je niet terugdraaien.`
+              }
             >
               Veld leegmaken
             </button>
@@ -180,7 +197,14 @@ export function SectieKaart({
           </label>
         )}
         {soort === "tekst" ? (
-          <TekstMetVoorbeeld defaultValue={s.tekst} kop={s.kop} soort={s.veld_sleutel} beelden={s.beelden} />
+          <TekstMetVoorbeeld
+            defaultValue={s.tekst}
+            kop={s.kop}
+            soort={s.veld_sleutel}
+            beelden={s.beelden}
+            sectieId={s.id}
+            paginaInhoud={paginaInhoud}
+          />
         ) : (
           <label className="flex flex-col gap-1 text-sm font-medium">
             <span>

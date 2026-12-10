@@ -9,6 +9,14 @@ import {
   pagineer,
   tellers,
   vergelijkCode,
+  bestandenVan,
+  inStukken,
+  leesBulkWijziging,
+  leesSelectie,
+  verdeelVoorVerwijderen,
+  verwijderSamenvatting,
+  wijzigSamenvatting,
+  MAX_SELECTIE,
   type LijstBeeld,
 } from "../beeldbank-beheer";
 
@@ -143,5 +151,60 @@ describe("invoer controleren", () => {
 
     const fout = controleerMetadata(formulier({ naam: "tops v hals", figuur: "q?", status: "x" }));
     expect(fout.fouten).toHaveLength(3);
+  });
+});
+
+describe("meerdere beelden tegelijk", () => {
+  const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+
+  it("leest alleen geldige, unieke id's en begrenst het aantal", () => {
+    expect(leesSelectie([id(1), id(1), "kapot", id(2)])).toEqual([id(1), id(2)]);
+    expect(leesSelectie(Array.from({ length: MAX_SELECTIE + 5 }, (_, i) => id(i)))).toHaveLength(MAX_SELECTIE);
+  });
+
+  it("knipt in stukken", () => {
+    expect(inStukken([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+    expect(inStukken([], 2)).toEqual([]);
+  });
+
+  it("gooit alleen weg wat nergens gebruikt wordt", () => {
+    const { weg, blijft } = verdeelVoorVerwijderen([{ id: "a" }, { id: "b" }, { id: "c" }], new Set(["b"]));
+    expect(weg.map((r) => r.id)).toEqual(["a", "c"]);
+    expect(blijft.map((r) => r.id)).toEqual(["b"]);
+  });
+
+  it("verzamelt alle bestanden zonder lege of dubbele", () => {
+    expect(
+      bestandenVan([
+        { pad: "p1", thumb_pad: "t1", origineel_pad: null, vorige_pad: "p0" },
+        { pad: "p2", thumb_pad: null, origineel_pad: "o2", vorige_pad: "p2" },
+      ]),
+    ).toEqual(["p1", "t1", "p0", "p2", "o2"]);
+  });
+
+  it("leest alleen gekozen en geldige wijzigingen", () => {
+    expect(leesBulkWijziging(formulier({ onderdeel: "", status: "" }))).toEqual({});
+    expect(leesBulkWijziging(formulier({ onderdeel: "tops", status: "goedgekeurd" }))).toEqual({
+      onderdeel: "tops",
+      status: "goedgekeurd",
+    });
+    expect(leesBulkWijziging(formulier({ onderdeel: "-" }))).toEqual({ onderdeel: null });
+    expect(leesBulkWijziging(formulier({ onderdeel: "onzin", status: "kapot" }))).toEqual({});
+  });
+
+  it("vat het resultaat in gewone taal samen", () => {
+    expect(verwijderSamenvatting({ verwijderd: ["B0002", "B0001"], inGebruik: [], mislukt: [] })).toBe(
+      "2 beelden weggegooid.",
+    );
+    expect(verwijderSamenvatting({ verwijderd: [], inGebruik: ["B0003"], mislukt: [] })).toBe(
+      "Er is niets weggegooid. 1 beeld niet weggegooid, want het wordt nog gebruikt in een hand-out of bij een lichaamstype: B0003.",
+    );
+    expect(verwijderSamenvatting({ verwijderd: ["B1"], inGebruik: [], mislukt: ["B10", "B2"] })).toContain(
+      "Bij B2, B10 lukte het niet.",
+    );
+    expect(wijzigSamenvatting(3, { onderdeel: "tops", status: "goedgekeurd" })).toBe(
+      "3 beelden aangepast: onderdeel ‘tops’ en status ‘Goedgekeurd’.",
+    );
+    expect(wijzigSamenvatting(1, { onderdeel: null })).toBe("1 beeld aangepast: geen onderdeel meer.");
   });
 });

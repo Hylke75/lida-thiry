@@ -8,6 +8,9 @@ export interface Uitkomst {
   tijd: number;
 }
 
+/** Uitkomst van "Terugzetten": met de teruggezette tekst, om het tekstvak bij te werken. */
+export type TerugzetUitkomst = Uitkomst & { sectieId?: string; kop?: string; tekst?: string };
+
 /** Een beeld uit de beeldbank als zoekresultaat in de kiezer. */
 export interface GevondenBeeld {
   id: string;

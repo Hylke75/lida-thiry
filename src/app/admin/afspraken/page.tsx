@@ -282,7 +282,11 @@ async function Week({ week, nu }: { week?: string; nu: Date }) {
               key={dag}
               className={`${kaart} min-h-24 !gap-2 !p-3 ${dag === vandaag ? "!border-accent/60" : ""} ${geblokt.length ? "bg-black/[0.03] dark:bg-white/[0.03]" : ""}`}
             >
-              <p className={`text-sm font-semibold first-letter:uppercase ${dag === vandaag ? "text-accent" : ""}`}>{datumKortLabel(middag)}</p>
+              {/* Vandaag: niet alleen een kleur, ook het woord, zodat het ook zonder kleur(zien) opvalt. */}
+              <p className={`text-sm font-semibold first-letter:uppercase ${dag === vandaag ? "text-accent" : ""}`}>
+                {datumKortLabel(middag)}
+                {dag === vandaag && <span className="ml-1.5 text-xs font-normal">(vandaag)</span>}
+              </p>
               {open.length > 0 && (
                 <p className={`text-xs ${tekstZacht}`}>
                   Open {open.map((o) => `${tijdLabel(new Date(o.van))}–${tijdLabel(new Date(o.tot))}`).join(", ")}

@@ -4,6 +4,9 @@ import { ruimOnbevestigdeOp } from "@/lib/nieuwsbrief/contacten";
 import { stuurBeheerMelding, foutTekst } from "@/lib/beheermelding";
 import { isGeldigeCron } from "@/lib/cron-auth";
 import { registreerFout } from "@/lib/fouten/registreer";
+import { metHartslag } from "@/lib/fouten/hartslag";
+
+const PAD = "/api/nb/verwerk";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,7 +16,8 @@ export const maxDuration = 300;
 // start ingeplande campagnes, plant automatische mails in en verstuurt de wachtrij
 // binnen de daglimiet. Daarnaast verwerkt het beheer de wachtrij als het overzicht
 // wordt geopend en direct na "Nu verzenden" (het Hobby-abonnement staat maar één
-// cron-run per dag toe). Beveiligd met CRON_SECRET (Authorization: Bearer ...).
+// cron-run per dag toe). Elke cron-run komt als hartslag in het logboek (Beheer → Status).
+// Beveiligd met CRON_SECRET (Authorization: Bearer ...).
 export async function GET(request: Request) {
   const geheim = process.env.CRON_SECRET;
   if (!geheim) {
@@ -22,7 +26,10 @@ export async function GET(request: Request) {
   if (!isGeldigeCron(request, geheim)) {
     return NextResponse.json({ fout: "Niet geautoriseerd." }, { status: 401 });
   }
+  return metHartslag(PAD, voerUit);
+}
 
+async function voerUit(): Promise<Response> {
   // Nooit bevestigde aanmeldingen ouder dan 30 dagen opruimen (AVG). Los van het
   // verzenden: een fout hier mag de verzendronde niet tegenhouden.
   let opgeruimd = 0;
@@ -30,7 +37,7 @@ export async function GET(request: Request) {
     opgeruimd = await ruimOnbevestigdeOp();
   } catch (e) {
     console.error("Onbevestigde aanmeldingen opruimen mislukt", e);
-    await registreerFout({ bron: "cron", fout: e, pad: "/api/nb/verwerk", details: { onderdeel: "onbevestigde aanmeldingen opruimen" } });
+    await registreerFout({ bron: "cron", fout: e, pad: PAD, details: { onderdeel: "onbevestigde aanmeldingen opruimen" } });
   }
 
   try {

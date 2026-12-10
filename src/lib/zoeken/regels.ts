@@ -120,6 +120,17 @@ export function orGroepen(kolommen: readonly string[], woorden: readonly string[
   return woorden.map((w) => orGroep(kolommen, w, opties));
 }
 
+/**
+ * Alleen de zoekgroepen waarvan de lijstpagina én de detailpagina's (`extraPaden`) mogen worden geopend.
+ * `magPad` komt uit de rollen (zie rollen.ts); zo zoekt een redacteur niet in bijv. bestellingen.
+ */
+export function alleenToegestaneGroepen<T extends { lijst: { pad: string }; extraPaden?: readonly string[] }>(
+  groepen: readonly T[],
+  magPad: (pad: string) => boolean,
+): T[] {
+  return groepen.filter((g) => magPad(g.lijst.pad) && (g.extraPaden ?? []).every(magPad));
+}
+
 // Markeren -------------------------------------------------------------------
 
 export interface Stukje {

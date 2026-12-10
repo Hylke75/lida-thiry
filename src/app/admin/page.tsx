@@ -8,6 +8,7 @@ import { AdminNav } from "./AdminNav";
 import { Dashboard } from "./Dashboard";
 import { Livegang } from "./Livegang";
 import { TeDoen } from "./TeDoen";
+import { VerderWaarJeWas } from "./VerderWaarJeWas";
 import { Welkom } from "./Welkom";
 import { ZoBegin } from "./ZoBegin";
 import { ORDER_RIJ_KOLOMMEN, OrderRij, type OrderRijGegevens } from "./bestellingen/OrderRij";
@@ -47,6 +48,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <Welkom>
         <ZoBegin />
         <TeDoen />
+        <VerderWaarJeWas />
       </Welkom>
 
       <Livegang />

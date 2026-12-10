@@ -7,6 +7,7 @@ import {
   STANDAARD_EISEN,
   STERK_VERGROOT_BRON_PROCENT,
   bronProcent,
+  isFactorTeMeten,
   isSterkVergroot,
   isTeKlein,
   isVergroot,
@@ -26,7 +27,8 @@ import {
 import { AdminNav, Melding } from "../AdminNav";
 import { BeeldUpload } from "./BeeldUpload";
 import { BulkUpload } from "./BulkUpload";
-import { bepaalAfmetingen, vergrootTeKleine } from "./acties";
+import { bepaalAfmetingen, meetVergrotingen, vergrootTeKleine } from "./acties";
+import { BulkBalk, SelectieVakje } from "./BulkBalk";
 import { StatusBadge, SterkVergrootBadge, TeKleinBadge, VergrootBadge } from "./badges";
 import { VerzendKnop } from "../berichten/Knoppen";
 import { Paginering } from "@/components/admin/Paginering";
@@ -44,10 +46,11 @@ interface Rij extends LijstBeeld {
   verhouding_b: number | null;
   verhouding_h: number | null;
   vergroot_factor: number | null;
+  vorige_pad: string | null;
 }
 
 const LIJST_KOLOMMEN =
-  "id, code, naam, onderdeel, omschrijving, bijschrift, status, pad, thumb_pad, breedte, hoogte, verhouding_b, verhouding_h, min_breedte, min_hoogte, vergroot_factor";
+  "id, code, naam, onderdeel, omschrijving, bijschrift, status, pad, thumb_pad, vorige_pad, breedte, hoogte, verhouding_b, verhouding_h, min_breedte, min_hoogte, vergroot_factor";
 
 /** Zoekparameter van het filter "sterk vergroot" (staat los van de gedeelde filters in beeldbank-beheer). */
 const STERK_PARAM = "sterk";
@@ -191,6 +194,10 @@ export default async function BeeldbankPagina({
   const basis = filterBeelden(alle, filters, gebruik, typesPerBeeld);
   const gefilterd = sterk ? basis.filter(isSterkVergroot) : basis;
   const aantalSterk = alle.filter(isSterkVergroot).length;
+  const aantalTeMeten = alle.filter(isFactorTeMeten).length;
+  const aantalOngebruikt = alle.filter((b) => !(gebruik[b.id] ?? 0)).length;
+  // Bij het filter "nergens gebruikt": alle gevonden beelden (ook op andere pagina's) in één keer weg kunnen gooien.
+  const ongebruikteIds = filters.ongebruikt ? gefilterd.filter((b) => !(gebruik[b.id] ?? 0)).map((b) => b.id) : [];
   const alleTypes = [...new Set(Object.values(typesPerBeeld).flat())].sort(
     (a, b) => sorteerSleutel(a) - sorteerSleutel(b) || a.localeCompare(b),
   );
@@ -210,6 +217,9 @@ export default async function BeeldbankPagina({
   const netVergroot = typeof sp.vergroot === "string" ? Number(sp.vergroot) || 0 : null;
   const nogKlein = typeof sp.nogklein === "string" ? Number(sp.nogklein) || 0 : 0;
   const mislukt = typeof sp.mislukt === "string" ? sp.mislukt.split(",").filter(Boolean) : [];
+  const nagemeten = typeof sp.nagemeten === "string" ? Number(sp.nagemeten) || 0 : null;
+  const nogTeMeten = typeof sp.nogtemeten === "string" ? Number(sp.nogtemeten) || 0 : 0;
+  const nietGemeten = typeof sp.nietgemeten === "string" ? Number(sp.nietgemeten) || 0 : 0;
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-6 sm:p-8">
@@ -280,7 +290,37 @@ export default async function BeeldbankPagina({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {nagemeten != null && (
+        <Melding soort="ok">
+          Van {nagemeten} vergrote {nagemeten === 1 ? "beeld is" : "beelden is"} nagemeten hoe sterk ze vergroot zijn.{" "}
+          {nogTeMeten > 0 ? `Er zijn er nog ${nogTeMeten} te gaan; klik nog een keer op de knop.` : "Alles is nagemeten."}
+          {nietGemeten > 0 &&
+            ` Bij ${nietGemeten} lukte het niet, omdat de oude versie niet te lezen is. Dat is niet erg: die houden alleen het label 'vergroot'.`}
+        </Melding>
+      )}
+
+      {aantalTeMeten > 0 && (
+        <div className={`${kaartVlak} flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between`}>
+          <p>
+            <span className="font-medium">
+              Van {aantalTeMeten} vergrote {aantalTeMeten === 1 ? "beeld weten" : "beelden weten"} we nog niet hoe sterk
+              ze vergroot zijn.
+            </span>{" "}
+            Dat wordt elke nacht vanzelf nagemeten (40 per nacht). Wil je het nu? Elke klik meet er maximaal 40.
+          </p>
+          <form action={meetVergrotingen}>
+            <VerzendKnop
+              bezig="Bezig met meten… (dit duurt even)"
+              className={`${knop} whitespace-nowrap`}
+              data-uitleg="Kijkt hoe klein de oude foto was. Zo zie je welke foto's misschien wat wazig zijn. Er verandert niets aan de foto's zelf."
+            >
+              Vergroting nameten
+            </VerzendKnop>
+          </form>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <Teller
           label="beelden in totaal"
           waarde={telling.totaal}
@@ -303,6 +343,12 @@ export default async function BeeldbankPagina({
           label="goedgekeurd"
           waarde={telling.goedgekeurd}
           href={filterHref(leesFilters({}), { status: "goedgekeurd" })}
+        />
+        <Teller
+          label="niet gebruikt"
+          waarde={aantalOngebruikt}
+          href={filterHref(leesFilters({}), { ongebruikt: true })}
+          uitleg="Foto's die in geen enkele hand-out staan. Klik om ze te zien en eventueel weg te gooien."
         />
       </div>
 
@@ -404,7 +450,7 @@ export default async function BeeldbankPagina({
             />
             Sterk vergroot — misschien wat wazig ({aantalSterk})
             <UitlegIcoon
-              tekst={`Foto's die de computer flink groter heeft gemaakt: de oude foto was kleiner dan ${STERK_VERGROOT_BRON_PROCENT}% van de maat die nodig is. Die kunnen wat wazig zijn. Vervang ze liefst door een scherpere foto. Foto's die al langer geleden zijn vergroot, staan hier niet bij; die hebben alleen het label 'vergroot'.`}
+              tekst={`Foto's die de computer flink groter heeft gemaakt: de oude foto was kleiner dan ${STERK_VERGROOT_BRON_PROCENT}% van de maat die nodig is. Die kunnen wat wazig zijn. Vervang ze liefst door een scherpere foto. Foto's die al langer geleden zijn vergroot, staan hier niet bij; die hebben alleen het label 'vergroot' tot ze zijn nagemeten (dat gebeurt elke nacht vanzelf).`}
             />
           </label>
           <div className="flex items-center gap-3 sm:ml-auto">
@@ -431,6 +477,8 @@ export default async function BeeldbankPagina({
         {aantalPaginas > 1 && ` · pagina ${pagina} van ${aantalPaginas}`}
       </p>
 
+      {items.length > 0 && <BulkBalk ongebruikteIds={ongebruikteIds} />}
+
       {items.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-black/15 p-8 text-center text-sm text-foreground/70 dark:border-white/20">
           Geen beelden gevonden. Pas de zoekopdracht aan of{" "}
@@ -446,7 +494,8 @@ export default async function BeeldbankPagina({
             const aantal = gebruik[b.id] ?? 0;
             const types = typesPerBeeld[b.id] ?? [];
             return (
-              <li key={b.id}>
+              <li key={b.id} className="relative">
+                <SelectieVakje id={b.id} code={b.code} />
                 <Link
                   href={`/admin/beeldbank/${b.id}`}
                   data-uitleg="Klik om deze foto te bekijken, te vervangen of de gegevens aan te passen."

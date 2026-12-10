@@ -4,7 +4,9 @@ import { formatteerBedrag } from "@/lib/prijs";
 import { STATUS_LABEL as ORDER_STATUS } from "@/lib/admin/status";
 import { BERICHT_STATUS_LABEL, type BerichtStatus } from "@/lib/contact/regels";
 import { STATUS_LABEL as NB_STATUS, type ContactStatus } from "@/lib/nieuwsbrief/doelgroep";
-import { fragment, metZoekterm, orGroepen, zoekWoorden } from "./regels";
+import { REVIEW_STATUS_LABEL, type ReviewStatus } from "@/lib/reviews/regels";
+import { STATUS_LABEL as AFSPRAAK_STATUS, type AfspraakStatus } from "@/lib/afspraken/regels";
+import { alleenToegestaneGroepen, fragment, metZoekterm, orGroepen, zoekWoorden } from "./regels";
 import { datumTijd } from "@/lib/datum";
 
 /** Hoeveel treffers per soort we tonen; de rest via "meer". */
@@ -47,6 +49,8 @@ interface Definitie {
   idBereik?: boolean;
   /** Lijstpagina en de naam van de zoekparameter daar (null = lijst zoekt niet). */
   lijst: { pad: string; param: string | null };
+  /** Andere beheerpagina's waar de treffers naartoe linken (ook daarvoor moet de beheerder rechten hebben). */
+  extraPaden?: readonly string[];
   treffer: (r: Rij, woorden: readonly string[]) => ZoekTreffer;
 }
 
@@ -58,16 +62,25 @@ function datum(v: unknown): string {
   return Number.isNaN(d.getTime()) ? "" : datumTijd(d);
 }
 
+const CADEAUBON_STATUS: Record<string, string> = {
+  aangemaakt: "niet betaald",
+  betaald: "betaald",
+  verzonden: "verstuurd",
+  mislukt: "mislukt",
+  verlopen: "verlopen",
+};
+
 const DEFINITIES: readonly Definitie[] = [
   {
     soort: "bestellingen",
     label: "Bestellingen",
     tabel: "orders",
-    kolommen: ["klantnaam", "email", "kortingscode"],
-    select: "id, klantnaam, email, status, bedrag_cent, valuta, kortingscode, aangemaakt_op",
+    kolommen: ["klantnaam", "email", "kortingscode", "factuurnummer"],
+    select: "id, klantnaam, email, status, bedrag_cent, valuta, kortingscode, factuurnummer, aangemaakt_op",
     volgorde: "aangemaakt_op",
     idBereik: true,
     lijst: { pad: "/admin/bestellingen", param: "q" },
+    extraPaden: ["/admin/order"],
     treffer: (r) => ({
       id: s(r.id),
       href: `/admin/order/${s(r.id)}`,
@@ -77,9 +90,55 @@ const DEFINITIES: readonly Definitie[] = [
         `#${s(r.id).slice(0, 8)}`,
         r.bedrag_cent != null ? formatteerBedrag(Number(r.bedrag_cent), s(r.valuta) || "EUR") : "",
         r.kortingscode ? `code ${s(r.kortingscode)}` : "",
+        r.factuurnummer ? `factuur ${s(r.factuurnummer)}` : "",
         datum(r.aangemaakt_op),
       ),
       label: ORDER_STATUS[s(r.status)] ?? s(r.status),
+    }),
+  },
+  {
+    soort: "cadeaubonnen",
+    label: "Cadeaubonnen",
+    tabel: "cadeaubon_bestellingen",
+    kolommen: ["koper_naam", "koper_email", "ontvanger_naam", "ontvanger_email", "factuurnummer"],
+    select: "id, koper_naam, koper_email, ontvanger_naam, ontvanger_email, bedrag_cent, valuta, status, factuurnummer, aangemaakt_op",
+    volgorde: "aangemaakt_op",
+    idBereik: true,
+    lijst: { pad: "/admin/cadeaubonnen", param: null },
+    treffer: (r) => ({
+      id: s(r.id),
+      href: `/admin/cadeaubonnen/${s(r.id)}`,
+      titel: `${s(r.koper_naam) || s(r.koper_email)}${r.ontvanger_naam ? ` → ${s(r.ontvanger_naam)}` : ""}`,
+      sub: samen(
+        r.koper_email,
+        r.ontvanger_email && r.ontvanger_email !== r.koper_email ? `voor ${s(r.ontvanger_email)}` : "",
+        formatteerBedrag(Number(r.bedrag_cent ?? 0), s(r.valuta) || "EUR"),
+        r.factuurnummer ? `factuur ${s(r.factuurnummer)}` : "",
+        datum(r.aangemaakt_op),
+      ),
+      label: CADEAUBON_STATUS[s(r.status)] ?? s(r.status),
+    }),
+  },
+  {
+    soort: "creditnotas",
+    label: "Terugbetalingen",
+    tabel: "creditnotas",
+    kolommen: ["nummer", "origineel_nummer", "reden"],
+    select: "id, soort, order_id, cadeaubon_id, nummer, origineel_nummer, bedrag_cent, valuta, reden, aangemaakt_op",
+    volgorde: "aangemaakt_op",
+    lijst: { pad: "/admin/bestellingen", param: null },
+    extraPaden: ["/admin/order", "/admin/cadeaubonnen"],
+    treffer: (r, woorden) => ({
+      id: s(r.id),
+      href: s(r.soort) === "cadeaubon" && r.cadeaubon_id ? `/admin/cadeaubonnen/${s(r.cadeaubon_id)}` : `/admin/order/${s(r.order_id)}`,
+      titel: `Creditnota ${s(r.nummer)}`,
+      sub: samen(
+        formatteerBedrag(Number(r.bedrag_cent ?? 0), s(r.valuta) || "EUR"),
+        r.origineel_nummer ? `bij factuur ${s(r.origineel_nummer)}` : "",
+        s(r.soort) === "cadeaubon" ? "cadeaubon" : "bestelling",
+        datum(r.aangemaakt_op),
+      ),
+      tekst: r.reden ? fragment(s(r.reden), woorden) : undefined,
     }),
   },
   {
@@ -118,16 +177,33 @@ const DEFINITIES: readonly Definitie[] = [
     soort: "afspraken",
     label: "Afspraken",
     tabel: "afspraken",
-    kolommen: ["naam", "email"],
-    select: "id, naam, email, start_op, status",
+    kolommen: ["naam", "email", "telefoon"],
+    select: "id, naam, email, telefoon, start_op, status",
     volgorde: "start_op",
     lijst: { pad: "/admin/afspraken", param: "q" },
     treffer: (r) => ({
       id: s(r.id),
       href: `/admin/afspraken/${s(r.id)}`,
       titel: s(r.naam),
-      sub: samen(r.email, datum(r.start_op)),
-      label: s(r.status).replace(/_/g, " "),
+      sub: samen(r.email, r.telefoon, datum(r.start_op)),
+      label: AFSPRAAK_STATUS[s(r.status) as AfspraakStatus] ?? s(r.status).replace(/_/g, " "),
+    }),
+  },
+  {
+    soort: "reviews",
+    label: "Reviews",
+    tabel: "beoordelingen",
+    kolommen: ["naam", "email", "tekst"],
+    select: "id, naam, email, sterren, tekst, status, aangemaakt_op",
+    volgorde: "aangemaakt_op",
+    lijst: { pad: "/admin/reviews", param: null },
+    treffer: (r, woorden) => ({
+      id: s(r.id),
+      href: "/admin/reviews",
+      titel: s(r.naam) || s(r.email) || "(zonder naam)",
+      sub: samen(r.sterren ? "★".repeat(Number(r.sterren)) : "", r.email, datum(r.aangemaakt_op)),
+      tekst: r.tekst ? fragment(s(r.tekst), woorden) : undefined,
+      label: REVIEW_STATUS_LABEL[s(r.status) as ReviewStatus] ?? s(r.status),
     }),
   },
   {
@@ -249,12 +325,16 @@ async function zoekIn(d: Definitie, q: string, woorden: readonly string[]): Prom
 }
 
 /**
- * Zoekt in alle modules tegelijk. Elk woord van de zoekterm moet in minstens één
+ * Zoekt in alle modules tegelijk (alleen die waar `magPad` ja op zegt). Elk woord van de zoekterm moet in minstens één
  * van de kolommen voorkomen. Groepen zonder treffers vallen weg (behalve bij een fout).
  */
-export async function zoekOveral(q: string): Promise<{ woorden: string[]; groepen: ZoekGroep[] }> {
+export async function zoekOveral(
+  q: string,
+  magPad: (pad: string) => boolean = () => true,
+): Promise<{ woorden: string[]; groepen: ZoekGroep[] }> {
   const woorden = zoekWoorden(q);
   if (woorden.length === 0) return { woorden, groepen: [] };
-  const groepen = await Promise.all(DEFINITIES.map((d) => zoekIn(d, q, woorden)));
+  // Alleen zoeken in onderdelen die deze beheerder mag openen.
+  const groepen = await Promise.all(alleenToegestaneGroepen(DEFINITIES, magPad).map((d) => zoekIn(d, q, woorden)));
   return { woorden, groepen: groepen.filter((g) => g.totaal > 0 || g.fout) };
 }

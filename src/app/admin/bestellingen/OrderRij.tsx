@@ -41,7 +41,14 @@ export function OrderRij({ o }: { o: OrderRijGegevens }) {
         </span>
       </span>
       <span className="flex max-w-[50%] shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
-        {o.toegekend_type && <span className="font-mono text-xs">{o.toegekend_type}</span>}
+        {o.toegekend_type && (
+          <span className="font-mono text-xs">
+            <span className="sr-only">Type </span>
+            {o.toegekend_type}
+          </span>
+        )}
+        {/* Alleen voor schermlezers: zo klinkt de link als ‘… Status: Betaald’ en niet als losse woorden. */}
+        <span className="sr-only">Status:</span>
         <OrderStatusLabel status={o.status} />
       </span>
     </Link>

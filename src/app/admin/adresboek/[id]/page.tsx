@@ -9,8 +9,12 @@ import { haalLichaamstypes } from "@/lib/lichaamstypes";
 import { formatteerBedrag } from "@/lib/prijs";
 import { RELATIE_BRON_LABEL } from "@/lib/relaties/regels";
 import { alleRelatieTags, geschiedenis, relatieOpId } from "@/lib/relaties/beheer";
-import { bouwTijdlijn, type TijdlijnSoort } from "@/lib/relaties/tijdlijn";
+import { bouwTijdlijn } from "@/lib/relaties/tijdlijn";
 import { weergaveNaam } from "@/lib/relaties/zoeken";
+import { alleenToegestaan, bouwKlantTijdlijn, voegTijdlijnenSamen, type KlantSoort } from "@/lib/relaties/klant-tijdlijn";
+import { STATUS_LABEL as AFSPRAAK_STATUS_LABEL, type AfspraakStatus } from "@/lib/afspraken/regels";
+import { REVIEW_STATUS_LABEL, type ReviewStatus } from "@/lib/reviews/regels";
+import { magPad } from "@/lib/rollen";
 import { BETAALDE_STATUSSEN, statusLabel } from "@/lib/admin/status";
 import { AdminNav, Melding } from "../../AdminNav";
 import { vergeetActie, voegNotitieToeActie } from "../acties";
@@ -22,15 +26,21 @@ import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { WachtKnop } from "@/components/admin/WachtKnop";
+import { klantExtra } from "./klantgegevens";
 
 export const dynamic = "force-dynamic";
 
-const SOORT_STIJL: Record<TijdlijnSoort, { label: string; kleur: string }> = {
+const SOORT_STIJL: Record<KlantSoort, { label: string; kleur: string }> = {
   relatie: { label: "Adresboek", kleur: "bg-black/30 dark:bg-white/40" },
   bestelling: { label: "Bestelling", kleur: "bg-emerald-500" },
+  advies: { label: "Advies", kleur: "bg-emerald-300" },
+  terugbetaling: { label: "Terugbetaling", kleur: "bg-red-500" },
   nieuwsbrief: { label: "Nieuwsbrief", kleur: "bg-sky-500" },
   mail: { label: "Nieuwsbrief", kleur: "bg-sky-300" },
   bericht: { label: "Bericht", kleur: "bg-amber-500" },
+  afspraak: { label: "Afspraak", kleur: "bg-violet-500" },
+  review: { label: "Review", kleur: "bg-yellow-400" },
+  cadeaubon: { label: "Cadeaubon", kleur: "bg-pink-500" },
 };
 
 export default async function RelatiePagina({
@@ -40,7 +50,8 @@ export default async function RelatiePagina({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ ok?: string; fout?: string }>;
 }) {
-  await vereisBeheerder("adresboek");
+  const ik = await vereisBeheerder("adresboek");
+  const mag = (pad: string) => magPad(ik.rol, pad);
   const [{ id }, { ok, fout }] = await Promise.all([params, searchParams]);
   if (!UUID_PATROON.test(id)) notFound();
   const r = await relatieOpId(id);
@@ -58,7 +69,19 @@ export default async function RelatiePagina({
     return naam ? `${sleutel} (${naam})` : sleutel;
   };
 
-  const tijdlijn = bouwTijdlijn({
+  const extra = await klantExtra({
+    relatieId: r.id,
+    email: r.email,
+    orderIds: g.bestellingen.map((o) => o.id),
+    mag: {
+      afspraken: mag("/admin/afspraken"),
+      reviews: mag("/admin/reviews"),
+      cadeaubonnen: mag("/admin/cadeaubonnen"),
+      bestellingen: mag("/admin/order"),
+    },
+  });
+
+  const basisTijdlijn = bouwTijdlijn({
     relatie: { aangemaakt_op: r.aangemaakt_op, bijgewerkt_op: r.bijgewerkt_op, bronLabel: RELATIE_BRON_LABEL[r.bron] ?? r.bron },
     ...g,
     labels: {
@@ -69,6 +92,18 @@ export default async function RelatiePagina({
       berichtStatus: (s) => BERICHT_STATUS_LABEL[s] ?? s,
     },
   });
+  const klantTijdlijn = bouwKlantTijdlijn({
+    adviezen: g.bestellingen,
+    ...extra,
+    labels: {
+      bedrag: (cent, valuta) => formatteerBedrag(cent, valuta ?? "EUR"),
+      afspraakStatus: (s) => AFSPRAAK_STATUS_LABEL[s as AfspraakStatus] ?? s,
+      reviewStatus: (s) => REVIEW_STATUS_LABEL[s as ReviewStatus] ?? s,
+      datumTijd,
+    },
+  });
+  // Alleen onderdelen die deze beheerder mag openen (zie Beheerders → Wie mag wat?).
+  const tijdlijn = alleenToegestaan(voegTijdlijnenSamen(basisTijdlijn, klantTijdlijn), mag);
 
   const naam = weergaveNaam(r);
   const k = {
@@ -169,7 +204,7 @@ export default async function RelatiePagina({
       <section className="flex flex-col gap-3">
         <h2 className={`text-sm font-semibold uppercase tracking-wide ${tekstZacht}`}>
           Geschiedenis
-          <UitlegIcoon tekst="Alles wat deze persoon deed: bestellingen, berichten, nieuwsbrief. Hier kun je niets veranderen." />
+          <UitlegIcoon tekst="Alles met deze persoon op een rij, nieuwste bovenaan: bestellingen, test en advies, terugbetalingen, afspraken, reviews, cadeaubonnen, berichten en nieuwsbrief. Klik op een regel om die te openen. Hier kun je niets veranderen." />
         </h2>
         {!r.email && (
           <p className={`text-sm ${tekstZacht}`}>
@@ -197,8 +232,8 @@ export default async function RelatiePagina({
             </li>
           ))}
         </ol>
-        {r.email && g.bestellingen.length === 0 && !g.nieuwsbrief && g.berichten.length === 0 && (
-          <p className={`text-sm ${tekstZacht}`}>Nog geen bestellingen, nieuwsbrief of berichten bij dit e-mailadres.</p>
+        {r.email && tijdlijn.every((i) => i.soort === "relatie") && (
+          <p className={`text-sm ${tekstZacht}`}>Nog niets gevonden bij dit e-mailadres: geen bestellingen, afspraken, berichten of nieuwsbrief.</p>
         )}
       </section>
 

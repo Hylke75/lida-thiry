@@ -164,6 +164,62 @@ export function vergrotingDoel(
   return { breedte: doelBreedte, hoogte: doelHoogte, factor };
 }
 
+/** De factor zoals die bij een vergroting wordt bewaard: afgerond op drie decimalen. */
+export function rondFactor(factor: number): number {
+  return Math.round(factor * 1000) / 1000;
+}
+
+/**
+ * Breedte en hoogte zoals het beeld getoond wordt, uit de metadata van sharp: bij een EXIF-rotatie van 90° of
+ * 270° (orientation 5 t/m 8, foto's van een telefoon) zijn breedte en hoogte omgewisseld. Null als onbekend.
+ */
+export function getoondeAfmetingen(m: {
+  width?: number;
+  height?: number;
+  orientation?: number;
+}): { breedte: number; hoogte: number } | null {
+  if (!m.width || !m.height) return null;
+  return (m.orientation ?? 1) >= 5 ? { breedte: m.height, hoogte: m.width } : { breedte: m.width, hoogte: m.height };
+}
+
+/** De grootste bron (meeste pixels); bij gelijke grootte de eerste. Null als er geen enkele bekend is. */
+export function grootsteBron<T extends { breedte: number; hoogte: number }>(bronnen: (T | null)[]): T | null {
+  let beste: T | null = null;
+  for (const b of bronnen) {
+    if (b && (!beste || b.breedte * b.hoogte > beste.breedte * beste.hoogte)) beste = b;
+  }
+  return beste;
+}
+
+/**
+ * Rekent de vergrotingsfactor achteraf na, precies zoals vergrootBeeld hem bepaalt: de grootste bron (het
+ * origineel of de versie van vóór de vergroting), op het 2:3-kader, tegen de minimummaat van het beeld.
+ */
+export function factorNagemeten(
+  bronnen: ({ breedte: number; hoogte: number } | null)[],
+  eisen: { min_breedte: number | null; min_hoogte: number | null },
+): number | null {
+  const bron = grootsteBron(bronnen);
+  if (!bron) return null;
+  const doel = vergrotingDoel(bron.breedte, bron.hoogte, {
+    min_breedte: eisen.min_breedte ?? STANDAARD_EISEN.min_breedte,
+    min_hoogte: eisen.min_hoogte ?? STANDAARD_EISEN.min_hoogte,
+  });
+  return rondFactor(doel.factor);
+}
+
+/**
+ * Een vergroot beeld waarvan de factor nog niet bekend is (vergroot vóór de kolom vergroot_factor bestond) en
+ * waarvan de oude versie nog bewaard is, zodat de factor achteraf na te meten is.
+ */
+export function isFactorTeMeten(b: {
+  pad: string | null | undefined;
+  vorige_pad: string | null | undefined;
+  vergroot_factor: number | string | null | undefined;
+}): boolean {
+  return isVergroot(b.pad) && Boolean(b.vorige_pad) && (b.vergroot_factor == null || b.vergroot_factor === "");
+}
+
 /** Herkent een beeld dat automatisch is vergroot (aan de bestandsnaam). */
 export function isVergroot(pad: string | null | undefined): boolean {
   return /-vergroot\.jpg$/.test(pad ?? "");

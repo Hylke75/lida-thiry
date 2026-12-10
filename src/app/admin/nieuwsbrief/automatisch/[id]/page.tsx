@@ -38,7 +38,14 @@ export default async function AutomatischPagina({
           Aangemaakt. Pas de tekst naar wens aan, sla op, stuur jezelf een testmail en zet de mail daarna aan.
         </Melding>
       )}
-      <AutomatischEditor id={id} actief={c.actief} beginInhoud={alsInhoud(c)} afzender={context.afzender} testAdres={gebruiker.email ?? ""} />
+      <AutomatischEditor
+        id={id}
+        actief={c.actief}
+        beginInhoud={alsInhoud(c)}
+        opgeslagenOp={c.bijgewerkt_op}
+        afzender={context.afzender}
+        testAdres={gebruiker.email ?? ""}
+      />
     </main>
   );
 }

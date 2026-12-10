@@ -97,19 +97,39 @@ function bronTekst(bronnen: readonly string[]): string {
   return bronnen.map((b) => BRON_LABEL[b as FoutBron] ?? b).join(", ");
 }
 
-/** Onderwerp en platte tekst van de mail (voor stuurBeheerMail, die de tekst in de huisstijl zet). */
+/**
+ * Onderwerp en platte tekst van de mail (voor stuurBeheerMail, die de tekst in de huisstijl zet).
+ * `achterstallig`: regels over geplande taken die al te lang niet zijn gelukt (zie ./taken.ts);
+ * die staan bovenaan, ook als er geen fouten zijn.
+ */
 export function maakOverzichtMail(
   groepen: readonly FoutGroep[],
-  o: { sinds: Date; basisUrl: string; datumTijd: (iso: string) => string },
+  o: { sinds: Date; basisUrl: string; datumTijd: (iso: string) => string; achterstallig?: readonly string[] },
 ): { onderwerp: string; details: string } {
   const nieuw = groepen.filter((g) => g.nieuw).length;
-  const onderwerp =
-    `Foutenoverzicht: ${groepen.length} ${groepen.length === 1 ? "soort fout" : "soorten fouten"}` +
-    (nieuw ? ` (${nieuw} nieuw)` : "");
-  const regels: string[] = [
+  const taken = o.achterstallig ?? [];
+  const delen: string[] = [];
+  if (groepen.length > 0) {
+    const soorten = `${groepen.length} ${groepen.length === 1 ? "soort fout" : "soorten fouten"}`;
+    delen.push(soorten + (nieuw ? ` (${nieuw} nieuw)` : ""));
+  }
+  if (taken.length > 0) {
+    delen.push(`${taken.length} geplande ${taken.length === 1 ? "taak" : "taken"} te lang niet gelukt`);
+  }
+  const onderwerp = `Foutenoverzicht: ${delen.join(", ") || "geen nieuwe fouten"}`;
+  const regels: string[] = [];
+  if (taken.length > 0) {
+    regels.push("Geplande taken die al te lang niet zijn gelukt:", ...taken, "");
+    regels.push(`Bekijk de status: ${o.basisUrl}/admin/status`, "");
+  }
+  if (groepen.length === 0) {
+    regels.push(`Geen nieuwe open fouten sinds ${o.datumTijd(o.sinds.toISOString())}.`);
+    return { onderwerp, details: regels.join("\n") };
+  }
+  regels.push(
     `Fouten die sinds ${o.datumTijd(o.sinds.toISOString())} zijn gezien en nog open staan, gebundeld per melding.`,
     "",
-  ];
+  );
   for (const [i, g] of groepen.slice(0, MAX_GROEPEN_IN_MAIL).entries()) {
     regels.push(`${i + 1}. ${g.nieuw ? "[NIEUW] " : ""}${g.bericht.slice(0, 300)}`);
     regels.push(`   ${g.aantal}× · ${bronTekst(g.bronnen)}${g.paden.length ? ` · ${g.paden.slice(0, 3).join(", ")}` : ""}`);
