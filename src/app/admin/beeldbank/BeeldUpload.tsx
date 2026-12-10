@@ -2,41 +2,15 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import {
-  BEELD_BUCKET,
-  MAX_UPLOAD_BYTES,
-  TOEGESTANE_TYPES,
-  controleerUpload,
-} from "@/lib/beeldbank-regels";
-import { verwerkBeeld, vraagUploadUrl } from "./acties";
+import { TOEGESTANE_TYPES } from "@/lib/beeldbank-regels";
 import { knop, tekstSucces } from "@/components/admin/stijl";
-import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
+import { uploadBeeld, type UploadStap } from "./upload";
 
-/** Leest de werkelijke afmetingen van een afbeelding in de browser. */
-async function leesAfmetingen(bestand: File): Promise<{ breedte: number; hoogte: number }> {
-  if (typeof createImageBitmap === "function") {
-    try {
-      const bitmap = await createImageBitmap(bestand);
-      const afm = { breedte: bitmap.width, hoogte: bitmap.height };
-      bitmap.close();
-      return afm;
-    } catch {
-      // Val terug op een <img>-element.
-    }
-  }
-  const url = URL.createObjectURL(bestand);
-  try {
-    return await new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => resolve({ breedte: img.naturalWidth, hoogte: img.naturalHeight });
-      img.onerror = () => reject(new Error("geen afbeelding"));
-      img.src = url;
-    });
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
+const STAP_TEKST: Record<UploadStap, string> = {
+  controleren: "Beeld controleren…",
+  uploaden: "Bezig met uploaden…",
+  verwerken: "Beeld verwerken…",
+};
 
 /**
  * Knop om een beeld te kiezen en te uploaden.
@@ -61,47 +35,22 @@ export function BeeldUpload({
     setFouten([]);
     setGelukt(false);
     setMelding(null);
-    if (!(TOEGESTANE_TYPES as readonly string[]).includes(bestand.type)) {
-      return setFouten(["Dit bestandstype wordt niet ondersteund. Gebruik een JPG-, PNG- of WebP-bestand."]);
-    }
-    if (bestand.size > MAX_UPLOAD_BYTES) {
-      return setFouten(["Het bestand is groter dan 15 MB. Sla het kleiner op en probeer het opnieuw."]);
-    }
-
-    setBezig("Beeld controleren…");
     try {
-      let afm: { breedte: number; hoogte: number };
-      try {
-        afm = await leesAfmetingen(bestand);
-      } catch {
-        return setFouten(["Dit bestand kon niet als afbeelding worden geopend. Kies een ander bestand."]);
+      const uitkomst = await uploadBeeld(bestand, beeldId, { stap: (s) => setBezig(STAP_TEKST[s]) });
+      if (!uitkomst.ok) {
+        return setFouten(
+          uitkomst.nietsGeupload && beeldId
+            ? [...uitkomst.fouten, "Er is niets geüpload; het huidige beeld blijft gewoon staan."]
+            : uitkomst.fouten,
+        );
       }
-      const controle = controleerUpload(afm.breedte, afm.hoogte);
-      if (controle.fouten.length) {
-        return setFouten([...controle.fouten, "Er is niets geüpload; het huidige beeld blijft gewoon staan."]);
-      }
-      setMelding(controle.melding);
-
-      setBezig("Bezig met uploaden…");
-      const url = await vraagUploadUrl(bestand.type, bestand.size);
-      if (!url.ok) return setFouten([url.fout]);
-      const { error } = await createClient()
-        .storage.from(BEELD_BUCKET)
-        .uploadToSignedUrl(url.pad, url.token, bestand, { contentType: bestand.type });
-      if (error) return setFouten([vriendelijkeFout("Uploaden", error)]);
-
-      setBezig("Beeld verwerken…");
-      const klaar = await verwerkBeeld(url.pad, beeldId);
-      if (!klaar.ok) return setFouten(klaar.fouten);
-
+      setMelding(uitkomst.melding);
       if (beeldId) {
         setGelukt(true);
         router.refresh();
       } else {
-        router.push(`/admin/beeldbank/${klaar.id}?nieuw=1`);
+        router.push(`/admin/beeldbank/${uitkomst.id}?nieuw=1`);
       }
-    } catch {
-      setFouten(["Uploaden is niet gelukt. Controleer je internetverbinding en probeer het opnieuw."]);
     } finally {
       setBezig(null);
       if (invoer.current) invoer.current.value = "";

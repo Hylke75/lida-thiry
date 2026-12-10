@@ -40,6 +40,8 @@ export interface Beeld {
   verhouding_h: number | null;
   min_breedte: number | null;
   min_hoogte: number | null;
+  /** Factor van de laatste automatische vergroting (zie vergrootBeeld); leeg als onbekend of nooit vergroot. */
+  vergroot_factor: number | null;
   bijgewerkt_op: string;
 }
 
@@ -51,7 +53,7 @@ export interface Gebruik {
 }
 
 export const BEELD_KOLOMMEN =
-  "id, code, naam, onderdeel, omschrijving, figuur, advies, bijschrift, status, pad, thumb_pad, origineel_pad, vorige_pad, breedte, hoogte, verhouding_b, verhouding_h, min_breedte, min_hoogte, bijgewerkt_op";
+  "id, code, naam, onderdeel, omschrijving, figuur, advies, bijschrift, status, pad, thumb_pad, origineel_pad, vorige_pad, breedte, hoogte, verhouding_b, verhouding_h, min_breedte, min_hoogte, vergroot_factor, bijgewerkt_op";
 
 /** Signed URLs (1 uur) voor een lijst paden in de beeldbank-bucket, in één aanroep. */
 export async function beeldUrls(paden: string[]): Promise<Record<string, string>> {
@@ -444,6 +446,8 @@ export async function vergrootBeeld(beeldId: string): Promise<VergrootUitkomst> 
       vorige_pad: b.pad,
       breedte: pdfVersie.info.width,
       hoogte: pdfVersie.info.height,
+      // Bewaard zodat het beheer sterk vergrote (mogelijk wazige) beelden kan aanwijzen.
+      vergroot_factor: Math.round(doel.factor * 1000) / 1000,
     })
     .eq("id", b.id)
     .eq("pad", b.pad)

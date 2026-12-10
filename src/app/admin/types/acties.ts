@@ -13,6 +13,7 @@ import {
 } from "@/lib/adviestypes-beheer";
 import type { GevondenBeeld, Uitkomst } from "./uitkomst";
 import { veiligeZoekterm } from "@/lib/zoeken/regels";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 type Supabase = ReturnType<typeof adminClient>;
 
@@ -254,55 +255,92 @@ async function veldVan(supabase: Supabase, veldSleutel: string) {
 }
 
 /**
- * Kopieert tekst en beeldkoppelingen van een veld naar hetzelfde veld in elk
- * gekozen type (bestaande inhoud van dat veld wordt vervangen).
+ * De hand-outs (behalve `sleutel`) waar in dit veld al iets staat: tekst of een beeld. Voor de
+ * kopieerknop, zodat vooraf te zien is hoeveel hand-outs overschreven worden.
  */
-export async function kopieerSectie(sleutel: string, sectieId: string, doelen: string[]): Promise<Uitkomst> {
+export async function handoutsMetInhoud(
+  sleutel: string,
+  veld: string,
+): Promise<{ gevuld: string[]; fout?: undefined } | { fout: string }> {
   await vereisBeheerder("advies");
-  return veilig(async () => {
-    const supabase = adminClient();
-    const bron = await sectieVanType(supabase, sleutel, sectieId);
-    if (!bron) return fout("Deze sectie bestaat niet meer. Vernieuw de pagina.");
-    const gekozen = [...new Set(doelen)].filter((d) => ontleedSleutel(d));
-    if (gekozen.length === 0) return fout("Kies eerst een of meer types.");
+  const { data, error } = await adminClient()
+    .from("adviessecties")
+    .select("type_sleutel, tekst, sectie_beelden(count)")
+    .eq("veld_sleutel", veld)
+    .neq("type_sleutel", sleutel);
+  if (error) return { fout: vriendelijkeFout("Nagaan welke hand-outs hier al iets hebben", error) };
+  type Rij = { type_sleutel: string; tekst: string; sectie_beelden: { count: number }[] | null };
+  return {
+    gevuld: ((data ?? []) as Rij[])
+      .filter((r) => r.tekst.trim() !== "" || (r.sectie_beelden?.[0]?.count ?? 0) > 0)
+      .map((r) => r.type_sleutel),
+  };
+}
 
-    const { data: gevonden } = await supabase.from("adviestypes").select("sleutel").in("sleutel", gekozen);
-    const typen = (gevonden ?? []).map((t) => t.sleutel as string);
-    if (typen.length === 0) return fout("De gekozen types bestaan niet.");
+/**
+ * Kopieert tekst (en met `metBeelden` ook de beeldkoppelingen) van een veld naar
+ * hetzelfde veld in elk gekozen type (bestaande inhoud van dat veld wordt vervangen).
+ * Gaat via dezelfde tabel en hetzelfde 'laatst bewerkt' als gewoon opslaan.
+ */
+export async function kopieerSectie(
+  sleutel: string,
+  sectieId: string,
+  doelen: string[],
+  metBeelden = true,
+): Promise<Uitkomst> {
+  await vereisBeheerder("advies");
+  try {
+    return await kopieer(sleutel, sectieId, doelen, metBeelden);
+  } catch (e) {
+    return fout(vriendelijkeFout("Kopiëren", e));
+  }
+}
 
-    if (!bron.veld_sleutel) return fout("Deze sectie hoort niet bij een veld van het sjabloon.");
-    const koppelingen = await koppelingenVan(supabase, bron.id);
-    const { data: bestaandeSecties } = await supabase
+async function kopieer(sleutel: string, sectieId: string, doelen: string[], metBeelden: boolean): Promise<Uitkomst> {
+  const supabase = adminClient();
+  const bron = await sectieVanType(supabase, sleutel, sectieId);
+  if (!bron) return fout("Deze sectie bestaat niet meer. Vernieuw de pagina.");
+  const gekozen = [...new Set(doelen)].filter((d) => ontleedSleutel(d));
+  if (gekozen.length === 0) return fout("Kies eerst een of meer types.");
+
+  const { data: gevonden } = await supabase.from("adviestypes").select("sleutel").in("sleutel", gekozen);
+  const typen = (gevonden ?? []).map((t) => t.sleutel as string);
+  if (typen.length === 0) return fout("De gekozen types bestaan niet.");
+
+  if (!bron.veld_sleutel) return fout("Deze sectie hoort niet bij een veld van het sjabloon.");
+  const koppelingen = await koppelingenVan(supabase, bron.id);
+  const { data: bestaandeSecties } = await supabase
+    .from("adviessecties")
+    .select("id, type_sleutel")
+    .eq("veld_sleutel", bron.veld_sleutel)
+    .in("type_sleutel", typen);
+  const bestaand = new Map((bestaandeSecties ?? []).map((r) => [r.type_sleutel as string, r.id as string]));
+
+  // Bestaande velden overschrijven, ontbrekende aanmaken.
+  const teMaken = typen.filter((t) => !bestaand.has(t));
+  if (teMaken.length) {
+    const { data: nieuwe, error } = await supabase
       .from("adviessecties")
-      .select("id, type_sleutel")
-      .eq("veld_sleutel", bron.veld_sleutel)
-      .in("type_sleutel", typen);
-    const bestaand = new Map((bestaandeSecties ?? []).map((r) => [r.type_sleutel as string, r.id as string]));
-
-    // Bestaande velden overschrijven, ontbrekende aanmaken.
-    const teMaken = typen.filter((t) => !bestaand.has(t));
-    if (teMaken.length) {
-      const { data: nieuwe, error } = await supabase
-        .from("adviessecties")
-        .insert(
-          teMaken.map((t) => ({
-            type_sleutel: t,
-            veld_sleutel: bron.veld_sleutel,
-            volgorde: bron.volgorde,
-            kop: bron.kop,
-            tekst: bron.tekst,
-          })),
-        )
-        .select("id, type_sleutel");
-      if (error || !nieuwe) throw new Error(error?.message ?? "kopiëren mislukt");
-      for (const r of nieuwe) bestaand.set(r.type_sleutel as string, r.id as string);
-    }
-    const ids = typen.map((t) => bestaand.get(t)!);
-    const { error: e1 } = await supabase
-      .from("adviessecties")
-      .update({ kop: bron.kop, tekst: bron.tekst, bijgewerkt_op: nu() })
-      .in("id", ids);
-    if (e1) throw new Error(e1.message);
+      .insert(
+        teMaken.map((t) => ({
+          type_sleutel: t,
+          veld_sleutel: bron.veld_sleutel,
+          volgorde: bron.volgorde,
+          kop: bron.kop,
+          tekst: bron.tekst,
+        })),
+      )
+      .select("id, type_sleutel");
+    if (error || !nieuwe) throw new Error(error?.message ?? "kopiëren mislukt");
+    for (const r of nieuwe) bestaand.set(r.type_sleutel as string, r.id as string);
+  }
+  const ids = typen.map((t) => bestaand.get(t)!);
+  const { error: e1 } = await supabase
+    .from("adviessecties")
+    .update({ kop: bron.kop, tekst: bron.tekst, bijgewerkt_op: nu() })
+    .in("id", ids);
+  if (e1) throw new Error(e1.message);
+  if (metBeelden) {
     const { error: e2 } = await supabase.from("sectie_beelden").delete().in("sectie_id", ids);
     if (e2) throw new Error(e2.message);
     if (koppelingen.length) {
@@ -310,13 +348,15 @@ export async function kopieerSectie(sleutel: string, sectieId: string, doelen: s
       const { error: e3 } = await supabase.from("sectie_beelden").insert(rijen);
       if (e3) throw new Error(e3.message);
     }
-    await raakAan(supabase, typen);
-    ververs();
-    const lijst = typen.length <= 8 ? ` (${typen.join(", ")})` : "";
-    return ok(
-      `'${bron.kop}' (tekst en beelden) is overgenomen in ${typen.length} ${typen.length === 1 ? "type" : "types"}${lijst}.`,
-    );
-  });
+  }
+  await raakAan(supabase, typen);
+  ververs();
+  revalidatePath("/admin/types/velden");
+  const lijst = typen.length <= 8 ? ` (${typen.join(", ")})` : "";
+  const wat = metBeelden ? "tekst en beelden" : "alleen de tekst";
+  return ok(
+    `'${bron.kop}' (${wat}) staat nu ook in ${typen.length} ${typen.length === 1 ? "hand-out" : "hand-outs"}${lijst}.`,
+  );
 }
 
 // ---------------------------------------------------------------------------

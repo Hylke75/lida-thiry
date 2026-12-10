@@ -114,7 +114,8 @@ export async function verwijderPagina(formData: FormData) {
     gebruiker: user,
   });
   vernieuwPaginas(data[0].slug as string);
-  redirect(`${PAGINAS_PAD}?verwijderd=1`);
+  // `terug`: de melding op het overzicht biedt dan "Ongedaan maken" aan.
+  redirect(`${PAGINAS_PAD}?verwijderd=1&terug=${id}`);
 }
 
 /** Zet een pagina één plek hoger of lager in de volgorde (menu en footer). */

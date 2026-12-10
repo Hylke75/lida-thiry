@@ -4,7 +4,10 @@ import { toonDatumTijd } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { knop, tekstZacht } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import type { Volledigheid } from "@/lib/handout-volledigheid";
+import { Voortgang } from "../Voortgang";
 import type { Type } from "./regels";
+import { VolgendLeegVeld } from "./VolgendLeegVeld";
 
 /** Navigatie naar het vorige/volgende type. */
 export function TypeNavigatie({ vorige, volgende }: { vorige: { sleutel: string } | null; volgende: { sleutel: string } | null }) {
@@ -40,18 +43,19 @@ export function TypeNavigatie({ vorige, volgende }: { vorige: { sleutel: string 
   );
 }
 
-/** Paginakop met titel, kerngegevens en de knop naar de voorbeeld-PDF, plus de uitleg eronder. */
+/** Paginakop met titel, kerngegevens, hoe compleet de hand-out is en de knop "Bekijk als klant", plus de uitleg eronder. */
 export function TypeKop({
   type,
   letters,
-  ingevuld,
-  aantalVelden,
+  volledig,
+  veldVolgorde,
   aantalBeelden,
 }: {
   type: Type;
   letters: LetterKeuze[];
-  ingevuld: number;
-  aantalVelden: number;
+  volledig: Volledigheid;
+  /** Sleutels van de vaste velden in de volgorde van de editor. */
+  veldVolgorde: string[];
   aantalBeelden: number;
 }) {
   return (
@@ -65,19 +69,22 @@ export function TypeKop({
         }
         acties={
           <a
-            href={`/admin/types/${type.sleutel}/voorbeeld`}
+            href={`/admin/types/${encodeURIComponent(type.sleutel)}/voorbeeld?klant=1`}
             target="_blank"
             rel="noopener"
             className={knop}
-            data-uitleg="Laat zien hoe de klant deze hand-out krijgt. Er wordt niets verstuurd."
+            data-uitleg="Opent de hand-out in een nieuw tabblad, precies zoals een klant hem krijgt, met een verzonnen naam. Er wordt niets verstuurd."
           >
-            Voorbeeld-PDF bekijken ↗
+            Bekijk als klant ↗
           </a>
         }
       >
+        <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+          <Voortgang v={volledig} className="w-56" />
+          <VolgendLeegVeld volgorde={veldVolgorde} leeg={volledig.leeg} />
+        </div>
         <p className={`text-xs ${tekstZacht}`}>
-          {ingevuld} van {aantalVelden} velden ingevuld · {aantalBeelden} beelden · laatst bewerkt{" "}
-          {toonDatumTijd(type.bijgewerkt_op)}
+          {aantalBeelden} beelden · laatst bewerkt {toonDatumTijd(type.bijgewerkt_op)}
           <UitlegIcoon tekst="Lege stukken ziet de klant niet. Een lege bladzijde valt helemaal weg." />
         </p>
       </AdminKop>

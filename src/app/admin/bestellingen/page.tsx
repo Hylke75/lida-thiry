@@ -18,11 +18,12 @@ import { AdminKop } from "@/components/admin/AdminKop";
 import { ExportFormulier } from "./ExportFormulier";
 import { WachtKnop } from "@/components/admin/WachtKnop";
 import { Melding } from "../Melding";
+import { Bladeren } from "@/components/admin/Bladeren";
+import { aantalBladen, bladBereik, bladHref, leesBladNummer, splitsBlad } from "@/components/admin/bladeren";
 
 export const dynamic = "force-dynamic";
 
 const PAD = "/admin/bestellingen";
-const MAX = 200;
 
 // Alleen actief in testmodus (env-gated). Maakt een verse betaalde testbestelling
 // met unieke gegevens en opent direct de test.
@@ -77,14 +78,25 @@ async function verwijderAlle() {
   redirect(`${PAD}?ok=${encodeURIComponent(`Alle ${data?.length ?? 0} testbestellingen zijn verwijderd.`)}`);
 }
 
-type Zoek = { q?: string; status?: string; ok?: string };
+type Zoek = { q?: string; status?: string; pagina?: string; ok?: string };
 
-/** Bouwt een link naar deze pagina met de huidige filters, met enkele waarden aangepast. */
-function lijstLink(huidig: Zoek, wijziging: Partial<Zoek>): string {
-  const p = new URLSearchParams();
-  for (const [k, v] of Object.entries({ ...huidig, ...wijziging })) if (v) p.set(k, v);
-  const s = p.toString();
-  return s ? `${PAD}?${s}` : PAD;
+/** Bouwt een link naar deze pagina met de huidige filters, met enkele waarden aangepast (pagina 1 tenzij gekozen). */
+function lijstLink(huidig: Zoek, wijziging: Partial<Zoek>, pagina = 1): string {
+  return bladHref(PAD, { q: huidig.q, status: huidig.status, ...wijziging }, pagina);
+}
+
+/** Bestellingen met zoekterm en status, nieuwste eerst (id als vaste volgorde bij gelijke tijd). */
+function lijstQuery(veilig: string, status: string | undefined, tellen: "rijen" | "alleen") {
+  let query = adminClient()
+    .from("orders")
+    .select(tellen === "alleen" ? "id" : ORDER_RIJ_KOLOMMEN, { count: "exact", head: tellen === "alleen" })
+    .order("aangemaakt_op", { ascending: false })
+    .order("id");
+  if (veilig) {
+    query = query.or(`klantnaam.ilike.*${veilig}*,email.ilike.*${veilig}*,toegekend_type.ilike.*${veilig}*`);
+  }
+  if (status) query = query.eq("status", status);
+  return query;
 }
 
 export default async function BestellingenPagina({ searchParams }: { searchParams: Promise<Zoek> }) {
@@ -95,19 +107,20 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
   const huidig: Zoek = { q: q || undefined, status };
   const ok = typeof zoek.ok === "string" ? zoek.ok : null;
 
-  let query = adminClient()
-    .from("orders")
-    .select(ORDER_RIJ_KOLOMMEN)
-    .order("aangemaakt_op", { ascending: false })
-    .limit(MAX);
+  const pagina = leesBladNummer(zoek.pagina);
+
   // Tekens die de filtersyntax van Supabase verstoren weghalen.
   const veilig = veiligeZoekterm(q);
-  if (veilig) {
-    query = query.or(`klantnaam.ilike.*${veilig}*,email.ilike.*${veilig}*,toegekend_type.ilike.*${veilig}*`);
+  const { van, tot } = bladBereik(pagina);
+  const { data: orders, count } = await lijstQuery(veilig, status, "rijen").range(van, tot);
+  const lijst = splitsBlad((orders ?? []) as unknown as OrderRijGegevens[], pagina).rijen;
+  // Pagina bestaat niet (meer)? Dan naar de laatste pagina die wel bestaat.
+  if (pagina > 1 && lijst.length === 0) {
+    const telling = await lijstQuery(veilig, status, "alleen");
+    if (!telling.error) redirect(lijstLink(huidig, {}, aantalBladen(telling.count)));
   }
-  if (status) query = query.eq("status", status);
-  const { data: orders } = await query;
-  const lijst = (orders ?? []) as OrderRijGegevens[];
+  const totaal = count ?? lijst.length;
+  const paginas = aantalBladen(totaal);
 
   const testmodus = gratisTestAan();
   const gefilterd = Boolean(veilig || status);
@@ -191,7 +204,7 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
         </form>
         {gefilterd && (
           <p className="text-sm text-foreground/70">
-            {lijst.length} gevonden ·{" "}
+            {totaal.toLocaleString("nl-NL")} gevonden ·{" "}
             <Link href={lijstLink(huidig, { q: undefined, status: undefined })} className="underline underline-offset-4">
               filter wissen
             </Link>
@@ -218,10 +231,15 @@ export default async function BestellingenPagina({ searchParams }: { searchParam
             ))}
           </div>
         )}
-        {lijst.length === MAX && (
-          <p className="text-xs text-foreground/70">
-            Alleen de nieuwste {MAX} worden getoond. Gebruik zoeken om verder te kijken.
-          </p>
+        {lijst.length > 0 && (
+          <Bladeren
+            totaal={totaal}
+            pagina={pagina}
+            paginas={paginas}
+            href={(p) => lijstLink(huidig, {}, p)}
+            enkel="bestelling"
+            meer="bestellingen"
+          />
         )}
       </section>
 

@@ -10,6 +10,8 @@ import { alles } from "@/lib/supabase/alles";
 import { invoer, kaart, knop, knopSecundair } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { volledigheidPerType } from "@/lib/handout-volledigheid";
+import { Voortgang } from "./Voortgang";
 
 export const dynamic = "force-dynamic";
 
@@ -23,39 +25,57 @@ interface TypeRij {
 
 async function laad() {
   const supabase = adminClient();
-  const [typesRes, secties, koppelingen] = await Promise.all([
+  type SectieRij = { id: string; type_sleutel: string; veld_sleutel: string | null; bijgewerkt_op: string | null };
+  type Gekoppeld = { type_sleutel: string; veld_sleutel: string | null };
+  const [typesRes, secties, koppelingen, veldenRes] = await Promise.all([
     supabase.from("adviestypes").select("sleutel, letter, categorie, titel, bijgewerkt_op"),
     // Elke hand-out heeft alle vaste velden; alleen gevulde tellen als inhoud.
-    alles<{ id: string; type_sleutel: string; bijgewerkt_op: string | null }>((van, tot) =>
+    alles<SectieRij>((van, tot) =>
       supabase
         .from("adviessecties")
-        .select("id, type_sleutel, bijgewerkt_op")
+        .select("id, type_sleutel, veld_sleutel, bijgewerkt_op")
         .neq("tekst", "")
-        .neq("veld_sleutel", "profiel")
         .order("id")
         .range(van, tot),
     ),
     // ~1800 rijen: PostgREST geeft er maximaal 1000 per keer, dus pagineren.
     // Met het type erbij: ook beelden in een fotovak zonder bijschrift tellen mee.
-    alles<{ sectie_id: string; adviessecties: { type_sleutel: string } | { type_sleutel: string }[] | null }>((van, tot) =>
+    alles<{ sectie_id: string; adviessecties: Gekoppeld | Gekoppeld[] | null }>((van, tot) =>
       supabase
         .from("sectie_beelden")
-        .select("sectie_id, adviessecties(type_sleutel)")
+        .select("sectie_id, adviessecties(type_sleutel, veld_sleutel)")
         .order("sectie_id")
         .order("volgorde")
         .range(van, tot),
     ),
+    // De vaste velden van het sjabloon: dezelfde lijst als in de editor.
+    supabase.from("advies_velden").select("sleutel"),
   ]);
   if (typesRes.error) throw new Error(`adviestypes lezen: ${typesRes.error.message}`);
+  if (veldenRes.error) throw new Error(`advies_velden lezen: ${veldenRes.error.message}`);
   const types = ((typesRes.data ?? []) as TypeRij[]).sort((a, b) => sorteerSleutel(a.sleutel) - sorteerSleutel(b.sleutel));
-  return { types, telling: telPerType(
-      types,
-      secties,
-      koppelingen.map((k) => {
-        const s = Array.isArray(k.adviessecties) ? k.adviessecties[0] : k.adviessecties;
-        return { sectie_id: k.sectie_id, type_sleutel: s?.type_sleutel };
-      }),
-    ) };
+  const gekoppeld = koppelingen.map((k) => ({
+    sectie_id: k.sectie_id,
+    ...(Array.isArray(k.adviessecties) ? k.adviessecties[0] : k.adviessecties),
+  }));
+  // De oude telling (kolom Beelden, aandachtspunten) laat het profiel en secties zonder vast veld weg.
+  const telling = telPerType(
+    types,
+    secties.filter((s) => s.veld_sleutel && s.veld_sleutel !== "profiel"),
+    gekoppeld,
+  );
+  // Ingevuld = tekst of minstens één beeld, net als in de editor.
+  const volledig = volledigheidPerType(
+    types.map((t) => t.sleutel),
+    (veldenRes.data ?? []) as { sleutel: string }[],
+    [
+      ...secties.map((s) => ({ type_sleutel: s.type_sleutel, veld_sleutel: s.veld_sleutel, tekst: "x", beelden: 0 })),
+      ...gekoppeld
+        .filter((k): k is typeof k & Gekoppeld => Boolean(k.type_sleutel))
+        .map((k) => ({ type_sleutel: k.type_sleutel, veld_sleutel: k.veld_sleutel, tekst: "", beelden: 1 })),
+    ],
+  );
+  return { types, telling, volledig };
 }
 
 export default async function TypesPagina({
@@ -65,7 +85,7 @@ export default async function TypesPagina({
 }) {
   await vereisBeheerder("advies");
   const { q = "", letter = "", categorie = "", aandacht } = await searchParams;
-  const { types, telling } = await laad();
+  const { types, telling, volledig } = await laad();
   const letters = (await haalLichaamstypes()).map((t) => ({ letter: t.code, naam: t.naam }));
 
   const zoek = q.trim().toLowerCase();
@@ -234,9 +254,9 @@ export default async function TypesPagina({
                   Titel
                   <UitlegIcoon tekst="De naam van de hand-out. De klant ziet die als kop bij haar uitslag." />
                 </th>
-                <th className="px-4 py-3 text-right font-medium">
-                  Velden
-                  <UitlegIcoon tekst="Hoeveel stukken tekst al zijn ingevuld. Lege stukken ziet de klant niet." />
+                <th className="px-4 py-3 font-medium">
+                  Ingevuld
+                  <UitlegIcoon tekst="Hoeveel vaste stukken (tekst of foto's) al zijn ingevuld. Lege stukken ziet de klant niet." />
                 </th>
                 <th className="px-4 py-3 text-right font-medium">
                   Beelden
@@ -284,7 +304,9 @@ export default async function TypesPagina({
                         )}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{tel.secties}</td>
+                    <td className="px-4 py-2.5">
+                      <Voortgang v={volledig[t.sleutel]} kort className="w-24" />
+                    </td>
                     <td className="px-4 py-2.5 text-right tabular-nums">{tel.beelden}</td>
                     <td className="px-4 py-2.5 whitespace-nowrap text-foreground/70">
                       {toonDatumTijd(tel.laatstBewerkt)}

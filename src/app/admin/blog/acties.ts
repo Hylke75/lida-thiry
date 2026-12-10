@@ -98,7 +98,8 @@ export async function verwijderBericht(formData: FormData) {
     gebruiker: user,
   });
   vernieuwBlog(data[0].slug as string);
-  redirect(`${BLOG_PAD}?verwijderd=1`);
+  // `terug`: de melding op het overzicht biedt dan "Ongedaan maken" aan.
+  redirect(`${BLOG_PAD}?verwijderd=1&terug=${id}`);
 }
 
 // Editor ------------------------------------------------------------------------------

@@ -23,6 +23,7 @@ import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { gratisTestAan } from "@/lib/order-status";
 import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 import { WachtKnop } from "@/components/admin/WachtKnop";
+import { InvoerBewaarder } from "@/components/admin/InvoerBewaarder";
 
 export const metadata: Metadata = { title: "Instellingen · Beheer" };
 
@@ -217,6 +218,8 @@ export default async function InstellingenPagina({
         </p>
       ) : (
         <form action={slaOp} className={`${kaartVlak} flex flex-col gap-5`}>
+          {/* Bij een fout komt de pagina opnieuw (met ?fout=); dit zet terug wat je had ingevuld. */}
+          <InvoerBewaarder sleutel="instellingen" herstel={Boolean(fout)} />
           {rijen.map((r) => {
             const veld = veldVoor(r.sleutel, r.omschrijving);
             const naam = `veld:${r.sleutel}`;
