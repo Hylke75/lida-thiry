@@ -31,6 +31,14 @@ test.describe("zonder inlog", () => {
 
   test("verkeerd wachtwoord geeft een foutmelding", async ({ page }) => {
     test.skip(!process.env.E2E_LOKAAL, "Alleen lokaal: geen inlogpogingen op een echte omgeving.");
+    // Nagebootst antwoord van Supabase op een verkeerd wachtwoord (in CI is er geen echte database).
+    await page.route("**/auth/v1/token?grant_type=password", (route) =>
+      route.fulfill({
+        status: 400,
+        contentType: "application/json",
+        body: JSON.stringify({ code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" }),
+      }),
+    );
     await page.goto("/admin/inloggen");
     await page.getByLabel("E-mailadres").fill("niemand@example.com");
     await page.getByLabel("Wachtwoord").fill("fout-wachtwoord");
