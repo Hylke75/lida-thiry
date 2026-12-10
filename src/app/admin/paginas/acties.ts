@@ -16,6 +16,10 @@ import {
   type Pagina,
 } from "@/lib/paginas/beheer";
 import { vindStartpagina } from "@/lib/paginas/sjablonen";
+import { publiceerBestaandePagina } from "@/lib/paginas/publiceren";
+import { importeerOudePaginas, importeerOudeReviews, type PaginaRapport, type ReviewsRapport } from "@/lib/oude-site/import";
+import { controleerOudeUrl } from "@/lib/oude-site/regels";
+import { heeftRecht } from "@/lib/rollen";
 import { metWaarschuwing } from "@/lib/doorverwijzingen/beheer";
 import { bewaarVersie } from "@/lib/versies/beheer";
 import { omschrijvingVoor, paginaSnapshot } from "@/lib/versies/regels";
@@ -167,36 +171,15 @@ export async function slaPaginaOp(id: string, ruw: unknown): Promise<PaginaUitko
   return { ok: true, pagina: data as Pagina, melding: metWaarschuwing("Opgeslagen.", waarschuwing) };
 }
 
-/** Slaat op en zet de pagina online. */
+/** Slaat op en zet de pagina online (zie lib/paginas/publiceren.ts). */
 export async function publiceerPagina(id: string, ruw: unknown): Promise<PaginaUitkomst> {
   const user = await vereisBeheerder("paginas");
   const huidig = await haalPaginaBeheer(id);
   if (!huidig) return fout("Deze pagina bestaat niet (meer).");
-  const v = valideerPagina(ruw);
-  if (!v.ok) return fout(...v.fouten);
-  const problemen = publicatieProblemen(v.waarde);
-  if (problemen.length) return fout("De pagina is nog niet klaar om te publiceren:", ...problemen);
-  await bewaarHuidig(huidig, user.email);
-  const { data, error } = await adminClient()
-    .from("paginas")
-    .update({ ...v.waarde, status: "gepubliceerd" })
-    .eq("id", id)
-    .select(PAGINA_VELDEN)
-    .single();
-  if (isDubbel(error)) return fout(SLUG_BEZET);
-  if (error || !data) return fout(vriendelijkeFout("Publiceren", error));
-  const waarschuwing = await doorverwijzingenNaOpslaan(huidig, data as Pagina);
-  await logActie({
-    actie: "pagina.publiceren",
-    onderwerpSoort: "pagina",
-    onderwerpId: id,
-    omschrijving: `Pagina ‘${v.waarde.titel}’ gepubliceerd (/${v.waarde.slug})`,
-    details: { slug: v.waarde.slug, was: huidig.status },
-    gebruiker: user,
-  });
-  vernieuwPaginas(huidig.slug, v.waarde.slug);
+  const r = await publiceerBestaandePagina(huidig, ruw, user);
+  if (!r.ok) return r;
   revalidatePath(`${PAGINAS_PAD}/${id}`);
-  return { ok: true, pagina: data as Pagina, melding: metWaarschuwing("Gepubliceerd! De pagina staat nu online.", waarschuwing) };
+  return r;
 }
 
 /** Haalt een pagina offline; de tekst blijft bewaard. */
@@ -217,4 +200,46 @@ export async function paginaNaarConcept(id: string): Promise<PaginaUitkomst> {
   vernieuwPaginas(huidig.slug);
   revalidatePath(`${PAGINAS_PAD}/${id}`);
   return { ok: true, pagina: data as Pagina, melding: "De pagina is weer een concept en niet meer zichtbaar op de site." };
+}
+
+// Van de oude website overnemen ---------------------------------------------------------
+
+export type OverneemUitkomst =
+  | { ok: true; paginas: PaginaRapport[]; reviews: ReviewsRapport | null; reviewsFout: string | null }
+  | { ok: false; fouten: string[] };
+
+/**
+ * Neemt pagina's van de oude website (lidathiry.nl) over, standaard direct
+ * gepubliceerd (vinkje "eerst als concept" = alleen concept). Bestaande pagina's
+ * worden nooit overschreven. Optioneel ook de reviews van de oude site.
+ */
+export async function neemOudePaginasOver(_vorige: OverneemUitkomst | null, formData: FormData): Promise<OverneemUitkomst> {
+  const user = await vereisBeheerder("paginas");
+  const urls = String(formData.get("urls") ?? "")
+    .split(/\s+/)
+    .map((u) => u.trim())
+    .filter(Boolean);
+  const metReviews = formData.get("reviews") === "on";
+  if (!urls.length && !metReviews) return fout("Plak een of meer adressen van de oude website, of vink de reviews aan.");
+  if (urls.length > 10) return fout("Neem hooguit 10 pagina's tegelijk over.");
+  const fouten = urls.map(controleerOudeUrl).flatMap((c, i) => (c.ok ? [] : [`${urls[i]}: ${c.fout}`]));
+  if (fouten.length) return fout(...fouten);
+
+  let reviews: ReviewsRapport | null = null;
+  let reviewsFout: string | null = null;
+  if (metReviews && heeftRecht(user.rol, "reviews")) {
+    try {
+      reviews = await importeerOudeReviews(user);
+    } catch (e) {
+      reviewsFout = vriendelijkeFout("Reviews overnemen", e);
+    }
+  }
+  const paginas = await importeerOudePaginas(urls, {
+    publiceren: formData.get("concept") !== "on",
+    gebruiker: user,
+    magDoorverwijzen: heeftRecht(user.rol, "doorverwijzingen"),
+    stopNa: Date.now() + 240_000,
+  });
+  revalidatePath(PAGINAS_PAD);
+  return { ok: true, paginas, reviews, reviewsFout };
 }

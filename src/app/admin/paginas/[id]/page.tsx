@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/site";
 import { Melding } from "../../AdminNav";
 import { PaginaEditor } from "../_editor/PaginaEditor";
 import { PaginaKop } from "../_editor/PaginaKop";
-import { haalFormulieren, haalPaginaBeheer } from "@/lib/paginas/editor";
+import { haalFormulieren, haalPaginaBeheer, haalReviewKeuzes } from "@/lib/paginas/editor";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,7 @@ export default async function PaginaBewerken({
   await vereisBeheerder("paginas");
   const { id } = await params;
   const sp = await searchParams;
-  const [pagina, formulieren] = await Promise.all([haalPaginaBeheer(id), haalFormulieren()]);
+  const [pagina, formulieren, reviews] = await Promise.all([haalPaginaBeheer(id), haalFormulieren(), haalReviewKeuzes()]);
   if (!pagina) notFound();
 
   return (
@@ -32,7 +32,7 @@ export default async function PaginaBewerken({
       )}
       {sp.hersteld && <Melding soort="ok">De pagina is teruggezet uit de prullenbak, als concept. Controleer hem en publiceer opnieuw als dat nodig is.</Melding>}
       {sp.gekopieerd && <Melding soort="ok">Kopie gemaakt. Dit is een nieuw concept; het origineel is niet veranderd.</Melding>}
-      <PaginaEditor key={pagina.id} pagina={pagina} formulieren={formulieren} site={siteUrl()} />
+      <PaginaEditor key={pagina.id} pagina={pagina} formulieren={formulieren} reviews={reviews} site={siteUrl()} />
     </main>
   );
 }

@@ -4,6 +4,7 @@
 
 import { opmaakNaarTekst } from "../inhoud/opmaak";
 import { slugify } from "../slug";
+import { parseerReviewsBlok, reviewsBlokLabel } from "../reviews/blok";
 import { blokkenInTekst, formulierSlugUitBlok, GERESERVEERDE_SLUGS, geldigePaginaSlug, PAGINA_BLOK_LABELS } from "./regels";
 
 export interface Pagina {
@@ -210,6 +211,8 @@ export interface FormulierKeuze {
 /** Leesbaar label voor een blok in het voorbeeld van de editor. */
 export function blokLabel(naam: string, formulieren: readonly FormulierKeuze[]): { label: string; bekend: boolean } {
   if (naam in PAGINA_BLOK_LABELS) return { label: PAGINA_BLOK_LABELS[naam], bekend: true };
+  const reviews = parseerReviewsBlok(naam);
+  if (reviews) return { label: reviewsBlokLabel(reviews), bekend: true };
   const f = formulierSlugUitBlok(naam);
   const formulier = f ? formulieren.find((x) => x.slug === f) : undefined;
   if (formulier) return { label: `Nieuwsbriefformulier: ${formulier.naam}`, bekend: true };

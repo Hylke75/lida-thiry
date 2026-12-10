@@ -1,6 +1,8 @@
 // Pure regels voor beheerbare pagina's (zoals "Over mij", "Contact", "Werkwijze").
 // Pagina's staan op /<slug>; vaste routes van de site mogen niet als slug.
 
+import { parseerReviewsBlok } from "../reviews/blok";
+
 export const GERESERVEERDE_SLUGS = new Set([
   "admin",
   "afspraak",
@@ -41,6 +43,7 @@ const BLOKKEN: Record<string, { label: string; uitleg: string }> = {
   test: { label: "Uitnodiging voor de test (knop naar /bestellen)", uitleg: "een knop en korte uitnodiging om de kledingadviestest te doen" },
   laatste_blogs: { label: "De drie nieuwste blogberichten", uitleg: "de drie nieuwste blogberichten" },
   bedrijfsgegevens: { label: "Bedrijfsgegevens (uit de instellingen)", uitleg: "naam, adres, KvK en contactgegevens uit de instellingen" },
+  reviews: { label: "Reviews van klanten", uitleg: "drie goedgekeurde reviews, willekeurig gekozen (aantal en keuze in te stellen)" },
 };
 
 /** Blok → uitleg (voor "Blok invoegen"). */
@@ -74,7 +77,7 @@ export function blokVoorFormulier(slug: string): string {
 /** Onbekende blokken in een tekst (voor een waarschuwing in de editor). */
 export function onbekendeBlokken(inhoud: string, formulierSlugs: string[]): string[] {
   return blokkenInTekst(inhoud).filter((b) => {
-    if (b in PAGINA_BLOKKEN) return false;
+    if (b in PAGINA_BLOKKEN || parseerReviewsBlok(b)) return false;
     const f = formulierSlugUitBlok(b);
     return !(f && formulierSlugs.includes(f));
   });

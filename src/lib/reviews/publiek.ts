@@ -8,6 +8,13 @@ import { REVIEW_TOKEN_PATROON, reviewSamenvatting, type PubliekeReview } from ".
 // Reviews vernieuwt direct). Alleen wat al publiek is: naam, sterren, tekst en
 // datum van goedgekeurde reviews met toestemming; nooit e-mailadres of token.
 
+/**
+ * Wat op de website mag: goedgekeurd, met toestemming, met tekst en met sterren.
+ * Reviews van de oude website (bron 'oude-website') hadden daar geen sterren;
+ * die mogen zonder (we verzinnen er geen bij).
+ */
+const PUBLIEK_ZONDER_STERREN = "sterren.not.is.null,bron.eq.oude-website";
+
 const leesGoedgekeurd = publiekGecached("reviews", ["reviews"], async (max: number): Promise<PubliekeReview[]> => {
   const { data, error } = await publiekClient()
     .from("beoordelingen")
@@ -15,18 +22,57 @@ const leesGoedgekeurd = publiekGecached("reviews", ["reviews"], async (max: numb
     .eq("status", "goedgekeurd")
     .eq("toestemming_publicatie", true)
     .not("tekst", "is", null)
-    .not("sterren", "is", null)
+    .or(PUBLIEK_ZONDER_STERREN)
     .order("ingevuld_op", { ascending: false, nullsFirst: false })
     .limit(max);
   if (error) throw error;
-  return (data ?? []).map((r) => ({
+  return (data ?? []).map(naarPubliek);
+});
+
+function naarPubliek(r: Record<string, unknown>): PubliekeReview {
+  return {
     id: r.id as string,
     naam: (r.naam as string | null)?.trim() || "Klant",
-    sterren: r.sterren as number,
+    sterren: typeof r.sterren === "number" ? r.sterren : null,
     tekst: r.tekst as string,
     datum: (r.ingevuld_op as string | null) ?? null,
+  };
+}
+
+/** Een publieke review met onderwerpen (voor het reviewsblok op pagina's). */
+export interface BlokReviewPubliek extends PubliekeReview {
+  onderwerpen: string[];
+}
+
+const leesVoorBlokken = publiekGecached("reviews-blokken", ["reviews"], async (): Promise<BlokReviewPubliek[]> => {
+  const { data, error } = await publiekClient()
+    .from("beoordelingen")
+    .select("id, naam, sterren, tekst, ingevuld_op, onderwerpen")
+    .eq("status", "goedgekeurd")
+    .eq("toestemming_publicatie", true)
+    .not("tekst", "is", null)
+    .or(PUBLIEK_ZONDER_STERREN)
+    .order("ingevuld_op", { ascending: false, nullsFirst: false })
+    .limit(500);
+  if (error) throw error;
+  return (data ?? []).map((r) => ({
+    ...naarPubliek(r),
+    onderwerpen: Array.isArray(r.onderwerpen) ? (r.onderwerpen as unknown[]).filter((o): o is string => typeof o === "string") : [],
   }));
 });
+
+/**
+ * Alle reviews die op de website mogen (hooguit 500), voor het reviewsblok
+ * ({reviews…}) op pagina's; dat kiest er zelf een paar uit. Leeg bij een fout.
+ */
+export async function haalReviewsVoorBlokken(): Promise<BlokReviewPubliek[]> {
+  try {
+    return await leesVoorBlokken();
+  } catch (e) {
+    console.error("Reviews voor blokken laden mislukt", e);
+    return [];
+  }
+}
 
 /**
  * Goedgekeurde reviews met toestemming voor publicatie, nieuwste eerst.

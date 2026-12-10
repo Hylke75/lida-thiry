@@ -15,8 +15,12 @@ import { dupliceerPagina, maakStartpagina, nieuwePagina, verplaatsPagina, verwij
 import { kaart, knop, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { MetUitleg, UitlegIcoon } from "@/components/admin/Uitleg";
+import { heeftRecht } from "@/lib/rollen";
+import { OudePaginaOvernemen } from "./OudePaginaOvernemen";
 
 export const dynamic = "force-dynamic";
+/** Pagina's van de oude website overnemen (een server-actie op deze pagina) kan even duren. */
+export const maxDuration = 300;
 
 const FOUTEN: Record<string, string> = {
   aanmaken: "De pagina kon niet worden aangemaakt. Probeer het opnieuw.",
@@ -40,7 +44,7 @@ function Plek({ aan, label }: { aan: boolean; label: string }) {
 }
 
 export default async function PaginasOverzicht({ searchParams }: { searchParams: Promise<{ fout?: string; verwijderd?: string; terug?: string }> }) {
-  await vereisBeheerder("paginas");
+  const ik = await vereisBeheerder("paginas");
   const sp = await searchParams;
   const { data, error } = await adminClient()
     .from("paginas")
@@ -187,6 +191,8 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
           ))}
         </ol>
       )}
+
+      <OudePaginaOvernemen magReviews={heeftRecht(ik.rol, "reviews")} />
 
       {startpaginas.length > 0 && !error && (
         <section className={kaart}>

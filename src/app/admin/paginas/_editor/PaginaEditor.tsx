@@ -16,6 +16,7 @@ import { BlokMenu } from "./BlokMenu";
 import { PublicerenKaart, WebadresKaart } from "./Kaarten";
 import { StatusBadge } from "./onderdelen";
 import { usePaginaEditor } from "./usePaginaEditor";
+import type { ReviewKeuze } from "@/lib/reviews/blok";
 import { PaginaVoorbeeld } from "./voorbeeld";
 
 const WERKBALK: { knop: Opmaakknop; label: ReactNode; titel: string }[] = [
@@ -26,7 +27,7 @@ const WERKBALK: { knop: Opmaakknop; label: ReactNode; titel: string }[] = [
   { knop: "link", label: "Link", titel: "Maakt van de gekozen woorden een link. Zet het webadres daarna tussen de haakjes." },
 ];
 
-export function PaginaEditor({ pagina, formulieren, site }: { pagina: Pagina; formulieren: FormulierKeuze[]; site: string }) {
+export function PaginaEditor({ pagina, formulieren, reviews = [], site }: { pagina: Pagina; formulieren: FormulierKeuze[]; reviews?: ReviewKeuze[]; site: string }) {
   const tekstvak = useRef<HTMLTextAreaElement>(null);
   const editor = usePaginaEditor({ pagina, formulieren, site, tekstvak });
   const { id, opgeslagen, online, v, gewijzigd, bezig, melding, onbekend, zet, zetTitel, tekst } = editor;
@@ -80,7 +81,7 @@ export function PaginaEditor({ pagina, formulieren, site }: { pagina: Pagina; fo
         <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start">
           <div className={`${tekst.schrijfKolom} min-w-0 flex-col gap-2`}>
             <OpmaakWerkbalk knoppen={WERKBALK} onOpmaak={tekst.werkbalk} onFoto={tekst.openFoto}>
-              <BlokMenu formulieren={formulieren} onKies={(naam) => tekst.voegIn((t, start, eind) => voegBlokIn(t, start, eind, naam))} />
+              <BlokMenu formulieren={formulieren} reviews={reviews} onKies={(naam) => tekst.voegIn((t, start, eind) => voegBlokIn(t, start, eind, naam))} />
             </OpmaakWerkbalk>
 
             {tekst.foto && (

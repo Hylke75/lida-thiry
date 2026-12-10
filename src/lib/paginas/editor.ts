@@ -5,6 +5,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
 import { werkDoorverwijzingenBij } from "@/lib/doorverwijzingen/beheer";
 import { vrijeSlugIn } from "@/lib/paginas/vrije-slug";
+import type { ReviewKeuze } from "@/lib/reviews/blok";
 
 export { isDubbel } from "@/lib/paginas/vrije-slug";
 import { PAGINA_VELDEN, uniekePaginaSlug, type FormulierKeuze, type Pagina } from "@/lib/paginas/beheer";
@@ -58,4 +59,28 @@ export function vernieuwPaginas(...slugs: (string | null | undefined)[]) {
   revalidatePath("/", "layout");
   for (const s of new Set(slugs.filter(Boolean))) revalidatePath(`/${s}`);
   revalidatePath("/sitemap.xml");
+}
+
+
+/** De reviews die op de website mogen (voor "Zelf kiezen" in het reviewsblok). Faalt zacht. */
+export async function haalReviewKeuzes(): Promise<ReviewKeuze[]> {
+  try {
+    const { data, error } = await adminClient()
+      .from("beoordelingen")
+      .select("id, naam, tekst")
+      .eq("status", "goedgekeurd")
+      .eq("toestemming_publicatie", true)
+      .not("tekst", "is", null)
+      .order("aangemaakt_op", { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return (data ?? []).map((r) => ({
+      id: r.id as string,
+      naam: ((r.naam as string | null) ?? "").trim() || "Klant",
+      begin: String(r.tekst).replace(/\s+/g, " ").slice(0, 90),
+    }));
+  } catch (e) {
+    console.error("Pagina's: reviews voor het reviewsblok lezen mislukt.", e);
+    return [];
+  }
 }

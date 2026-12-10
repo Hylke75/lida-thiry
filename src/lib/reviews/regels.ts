@@ -33,9 +33,44 @@ export const ID_PATROON = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
 export interface PubliekeReview {
   id: string;
   naam: string;
-  sterren: number;
+  /** Null bij reviews van de oude website: daar stonden geen sterren bij. */
+  sterren: number | null;
   tekst: string;
   datum: string | null;
+}
+
+// Onderwerpen ----------------------------------------------------------------------
+
+/** Onderwerpen waarop het reviewsblok op een pagina kan filteren. */
+export const REVIEW_ONDERWERPEN = ["kleur", "stijl", "kleding", "afstand"] as const;
+export type ReviewOnderwerp = (typeof REVIEW_ONDERWERPEN)[number];
+
+export const REVIEW_ONDERWERP_LABEL: Readonly<Record<ReviewOnderwerp, string>> = {
+  kleur: "kleuradvies en kleuren",
+  stijl: "stijladvies en kledingstijl",
+  kleding: "kleding en garderobe",
+  afstand: "advies op afstand (KLOA/STOA)",
+};
+
+export function isReviewOnderwerp(w: unknown): w is ReviewOnderwerp {
+  return typeof w === "string" && (REVIEW_ONDERWERPEN as readonly string[]).includes(w);
+}
+
+const ONDERWERP_PATRONEN: Readonly<Record<ReviewOnderwerp, RegExp>> = {
+  kleur: /kleur|\bkloa\b|\bpcc\b|colou?r card|gedempt|\bwarme?\b|\bkoele?\b|lentetype|zomertype|herfst|wintertype/,
+  stijl: /\bstoa\b|stijl/,
+  kleding: /kleding|\bkast\b|garderobe|miskoop|miskopen|outfit|schoen|shirt|colbert|koffer|jurk|broek|sieraden/,
+  afstand: /\bkloa\b|\bstoa\b|op afstand|online (kleur|stijl)?advies|per (e-?mail|post)/,
+};
+
+/**
+ * Eenvoudige indeling van een review op trefwoorden (kleur, stijl, kleding,
+ * afstand). Geen oordeel over de inhoud; alleen om op een pagina over kleur
+ * vooral reviews over kleur te tonen.
+ */
+export function classificeerOnderwerpen(tekst: string): ReviewOnderwerp[] {
+  const t = tekst.toLowerCase();
+  return REVIEW_ONDERWERPEN.filter((o) => ONDERWERP_PATRONEN[o].test(t));
 }
 
 // Validatie ----------------------------------------------------------------------

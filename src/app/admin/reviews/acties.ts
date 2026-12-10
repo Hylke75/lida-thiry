@@ -39,6 +39,9 @@ const BEOORDELING: Record<string, { status: "goedgekeurd" | "afgewezen" | "ingev
   terugzetten: { status: "ingevuld", melding: "Review teruggezet naar ‘Nieuw ingevuld’." },
 };
 
+/** Zonder e-mailadres is een review verwijderd, behalve reviews van de oude website (die hadden er nooit een). */
+const NIET_VERWIJDERD = "email.not.is.null,bron.eq.oude-website";
+
 export async function beoordeel(fd: FormData): Promise<void> {
   const ik = await vereisBeheerder("reviews");
   const reviewId = id(fd);
@@ -52,7 +55,7 @@ export async function beoordeel(fd: FormData): Promise<void> {
     })
     .eq("id", reviewId)
     .not("tekst", "is", null)
-    .not("email", "is", null)
+    .or(NIET_VERWIJDERD)
     .select("id");
   if (error) terug(fd, databaseFoutTekst("Opslaan", error), "fout");
   if (!data?.length) terug(fd, "Deze review is (nog) niet ingevuld.", "fout");
@@ -77,7 +80,7 @@ export async function bewerk(fd: FormData): Promise<void> {
     .from("beoordelingen")
     .update({ naam: v.naam, tekst: v.tekst })
     .eq("id", reviewId)
-    .not("email", "is", null);
+    .or(NIET_VERWIJDERD);
   if (error) terug(fd, databaseFoutTekst("Opslaan", error), "fout");
   await logActie({ actie: "review.bewerken", onderwerpSoort: "review", onderwerpId: reviewId, omschrijving: "Review bewerkt", gebruiker: ik });
   vernieuw();
