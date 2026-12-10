@@ -11,6 +11,7 @@ import { BETAALDE_STATUSSEN, TERUGBETAALD_STATUS } from "@/lib/order-status";
 import { gewijzigdeVelden, valideerOrderWijziging } from "@/lib/verkoop/regels";
 import { betaalOrderTerug } from "@/lib/verkoop/terugbetalen";
 import type { Uitkomst } from "../../types/uitkomst";
+import { databaseFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 const fout = (melding: string): Uitkomst => ({ ok: false, melding, tijd: Date.now() });
 const goed = (melding: string): Uitkomst => ({ ok: true, melding, tijd: Date.now() });
@@ -34,7 +35,7 @@ export async function wijzigOrder(_vorige: Uitkomst | null, fd: FormData): Promi
     .select("klantnaam, email, factuurgegevens, token_verloopt_op, testtoken")
     .eq("id", id)
     .maybeSingle();
-  if (error) return fout(`Lezen mislukt: ${error.message}`);
+  if (error) return fout(databaseFoutTekst("Lezen", error));
   if (!oud) return fout("Bestelling niet gevonden.");
 
   const nieuw: Record<string, unknown> = {
@@ -53,7 +54,7 @@ export async function wijzigOrder(_vorige: Uitkomst | null, fd: FormData): Promi
   if (!velden.length) return goed("Er was niets gewijzigd.");
 
   const { error: e2 } = await supabase.from("orders").update(nieuw).eq("id", id);
-  if (e2) return fout(`Opslaan mislukt: ${e2.message}`);
+  if (e2) return fout(databaseFoutTekst("Opslaan", e2));
   await logActie({
     actie: "order.wijzigen",
     onderwerpSoort: "order",
@@ -116,7 +117,7 @@ export async function herstelToegang(_vorige: Uitkomst | null, fd: FormData): Pr
     .update({ status: terugNaar, status_voor_terugbetaling: null })
     .eq("id", id)
     .eq("status", TERUGBETAALD_STATUS);
-  if (error) return fout(`Opslaan mislukt: ${error.message}`);
+  if (error) return fout(databaseFoutTekst("Opslaan", error));
   await logActie({
     actie: "order.toegang_herstellen",
     onderwerpSoort: "order",

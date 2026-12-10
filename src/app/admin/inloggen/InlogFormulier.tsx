@@ -6,6 +6,20 @@ import { createClient } from "@/lib/supabase/client";
 import { CodeFormulier } from "./CodeFormulier";
 import { invoer, knop, tekstFout } from "@/components/admin/stijl";
 
+/** Begrijpelijke melding bij een mislukte inlogpoging (Supabase geeft Engelse fouten). */
+function inlogFoutTekst(error: { status?: number; code?: string; message?: string }): string {
+  if (error.status === 429 || error.code === "over_request_rate_limit") {
+    return "Je hebt het te vaak geprobeerd. Wacht een paar minuten en probeer het dan opnieuw.";
+  }
+  if (error.code === "email_not_confirmed") {
+    return "Je e-mailadres is nog niet bevestigd. Klik eerst op de link in de uitnodigingsmail.";
+  }
+  if (!error.status || error.status >= 500) {
+    return "Inloggen lukt nu even niet. Controleer je internet en probeer het over een paar minuten opnieuw.";
+  }
+  return "Dit e-mailadres of wachtwoord klopt niet. Let op hoofdletters en probeer het nog een keer.";
+}
+
 export function InlogFormulier() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -18,25 +32,30 @@ export function InlogFormulier() {
     e.preventDefault();
     setBezig(true);
     setFout(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password: wachtwoord,
-    });
-    if (error) {
-      setFout("Inloggen mislukt. Controleer je e-mailadres en wachtwoord.");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password: wachtwoord,
+      });
+      if (error) {
+        setFout(inlogFoutTekst(error));
+        setBezig(false);
+        return;
+      }
+      // Tweestapsverificatie: met een gekoppelde app eerst de code (aal1 → aal2).
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+        setBezig(false);
+        setCodeNodig(true);
+        return;
+      }
+      router.push("/admin");
+      router.refresh();
+    } catch {
+      setFout("Er is geen verbinding. Controleer je internet en probeer het nog een keer.");
       setBezig(false);
-      return;
     }
-    // Tweestapsverificatie: met een gekoppelde app eerst de code (aal1 → aal2).
-    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
-      setBezig(false);
-      setCodeNodig(true);
-      return;
-    }
-    router.push("/admin");
-    router.refresh();
   }
 
   if (codeNodig) {
@@ -59,7 +78,8 @@ export function InlogFormulier() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
+          autoComplete="username"
+          autoFocus
           className={invoer}
         />
       </label>
@@ -74,14 +94,22 @@ export function InlogFormulier() {
           className={invoer}
         />
       </label>
-      {fout && <p className={`text-sm ${tekstFout}`}>{fout}</p>}
+      {fout && (
+        <p role="alert" className={`text-sm ${tekstFout}`}>
+          {fout}
+        </p>
+      )}
       <button
         type="submit"
         disabled={bezig}
         className={knop}
       >
-        {bezig ? "Bezig…" : "Inloggen"}
+        {bezig ? "Bezig met inloggen…" : "Inloggen"}
       </button>
+      <p className="text-xs text-foreground/70">
+        Wachtwoord vergeten? Vraag een andere beheerder om je een inloglink te sturen (Instellingen → Beheerders). Met
+        die link kies je een nieuw wachtwoord.
+      </p>
     </form>
   );
 }

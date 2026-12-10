@@ -8,14 +8,16 @@ import { adminClient } from "@/lib/supabase/admin";
 import { valideerWebsiteInvoer, WEBSITE_SLEUTELS, type WebsiteSleutel } from "@/lib/website/instellingen";
 import { isStandaardIndeling, normaliseerIndeling, type IndelingItem } from "@/lib/website/homepage";
 import { valideerSeoPaginas, VASTE_PAGINAS, type SeoPaginas } from "@/lib/website/seo";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 export type WebsiteResultaat =
   | { ok: true; bericht: string; waarden: Record<WebsiteSleutel, string> }
   | { ok: false; fouten: string[] };
 
+/** Schrijft instellingen weg; geeft een begrijpelijke foutmelding terug, of null als het gelukt is. */
 async function schrijf(rijen: { sleutel: string; waarde: string | null }[]): Promise<string | null> {
   const { error } = await adminClient().from("instellingen").upsert(rijen, { onConflict: "sleutel" });
-  return error ? error.message : null;
+  return error ? vriendelijkeFout("Opslaan", error) : null;
 }
 
 /** Slaat naam, omschrijving, afbeeldingen en social media op. Leeg = standaard. */
@@ -25,7 +27,7 @@ export async function slaWebsiteOp(invoer: Partial<Record<WebsiteSleutel, string
   if (!uitkomst.ok) return { ok: false, fouten: uitkomst.fouten };
 
   const fout = await schrijf(WEBSITE_SLEUTELS.map((sleutel) => ({ sleutel, waarde: uitkomst.waarden[sleutel] })));
-  if (fout) return { ok: false, fouten: [`Opslaan mislukt: ${fout}`] };
+  if (fout) return { ok: false, fouten: [fout] };
   await logActie({
     actie: "website.instellingen_wijzigen",
     onderwerpSoort: "website",
@@ -49,7 +51,7 @@ export async function slaSeoPaginasOp(invoer: unknown): Promise<SeoResultaat> {
   const uitkomst = valideerSeoPaginas(invoer);
   if (!uitkomst.ok) return { ok: false, fouten: uitkomst.fouten };
   const fout = await schrijf([{ sleutel: "seo_paginas", waarde: uitkomst.json }]);
-  if (fout) return { ok: false, fouten: [`Opslaan mislukt: ${fout}`] };
+  if (fout) return { ok: false, fouten: [fout] };
   await logActie({
     actie: "website.seo_paginas",
     onderwerpSoort: "website",
@@ -71,13 +73,13 @@ export type IndelingResultaat = { ok: true; bericht: string; indeling: IndelingI
 /** Slaat volgorde en zichtbaarheid van de homepageblokken op. */
 export async function slaIndelingOp(invoer: unknown): Promise<IndelingResultaat> {
   const ik = await vereisBeheerder("homepage");
-  if (!Array.isArray(invoer)) return { ok: false, fouten: ["Ongeldige indeling."] };
+  if (!Array.isArray(invoer)) return { ok: false, fouten: ["Er ging iets mis met de volgorde. Vernieuw de pagina en probeer het opnieuw."] };
   const indeling = normaliseerIndeling(invoer);
   // De standaard slaan we op als leeg, zodat nieuwe blokken later vanzelf meekomen.
   const fout = await schrijf([
     { sleutel: "homepage_indeling", waarde: isStandaardIndeling(indeling) ? null : JSON.stringify(indeling) },
   ]);
-  if (fout) return { ok: false, fouten: [`Opslaan mislukt: ${fout}`] };
+  if (fout) return { ok: false, fouten: [fout] };
   await logActie({
     actie: "website.homepage_indeling",
     onderwerpSoort: "website",

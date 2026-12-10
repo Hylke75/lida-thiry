@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ComponentProps, type KeyboardEvent } from "react";
+import { useFormStatus } from "react-dom";
 import { ontleedTags } from "@/lib/nieuwsbrief/contactregels";
 
 /**
@@ -78,10 +79,14 @@ export function TagInvoer({
 }
 
 /** Verzendknop die eerst om bevestiging vraagt (bijv. bij verwijderen). */
-export function BevestigKnop({ bevestiging, onClick, ...rest }: ComponentProps<"button"> & { bevestiging: string }) {
+export function BevestigKnop({ bevestiging, onClick, disabled, ...rest }: ComponentProps<"button"> & { bevestiging: string }) {
+  // Tijdens het verwerken uit: niet per ongeluk twee keer.
+  const { pending } = useFormStatus();
   return (
     <button
       {...rest}
+      disabled={pending || disabled}
+      aria-busy={pending || undefined}
       onClick={(e) => {
         if (!window.confirm(bevestiging)) e.preventDefault();
         else onClick?.(e);

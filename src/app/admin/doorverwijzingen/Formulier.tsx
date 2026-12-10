@@ -6,6 +6,7 @@ import { Melding } from "../Melding";
 import { bewaarDoorverwijzing, type BewaarStaat } from "./acties";
 import { invoer, knop } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { verstuurZonderLegen } from "@/components/admin/editor/behoudInvoer";
 
 export interface FormulierWaarden {
   id: string;
@@ -19,7 +20,7 @@ export interface FormulierWaarden {
 export function DoorverwijzingFormulier({ waarden }: { waarden?: FormulierWaarden }) {
   const [staat, actie, bezig] = useActionState<BewaarStaat, FormData>(bewaarDoorverwijzing, null);
   return (
-    <form action={actie} className="flex flex-col gap-3">
+    <form onSubmit={verstuurZonderLegen(actie)} className="flex flex-col gap-3">
       {waarden && <input type="hidden" name="id" value={waarden.id} />}
       {staat?.fouten.length ? (
         <Melding soort="fout">
@@ -42,7 +43,7 @@ export function DoorverwijzingFormulier({ waarden }: { waarden?: FormulierWaarde
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-black/70 dark:text-white/70">
-            Oud adres *
+            Oud adres <span className="text-red-700 dark:text-red-300">*</span>
             <UitlegIcoon tekst="Het adres dat niet meer bestaat. Typ alleen het stuk na de naam van je site, zoals /oude-pagina." />
           </span>
           <input name="van" required defaultValue={waarden?.van} placeholder="/oude-pagina" className={`${invoer} font-mono`} autoComplete="off" />
@@ -50,7 +51,7 @@ export function DoorverwijzingFormulier({ waarden }: { waarden?: FormulierWaarde
         </label>
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-black/70 dark:text-white/70">
-            Nieuw adres *
+            Nieuw adres <span className="text-red-700 dark:text-red-300">*</span>
             <UitlegIcoon tekst="Waar de bezoeker naartoe moet. Bijvoorbeeld /blog of een heel webadres." />
           </span>
           <input

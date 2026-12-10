@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { afzenderDomein, beoordeel, totaal, type Controle, type Oordeel } from "@/lib/nieuwsbrief/afleverbaarheid";
 import { zoekDns } from "@/lib/nieuwsbrief/afleverbaarheid-dns";
@@ -5,6 +6,8 @@ import { AdminNav } from "../../AdminNav";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { kaartVlak } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+
+export const metadata: Metadata = { title: "Afleverbaarheid · Beheer" };
 
 export const dynamic = "force-dynamic";
 

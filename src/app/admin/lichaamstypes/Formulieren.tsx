@@ -5,6 +5,7 @@ import { FFIT_TYPES } from "@/lib/lichaamstype-regels";
 import { slaExtraFiguurtypesOp, slaToewijzingOp, verwijderLichaamstype, type Status } from "./acties";
 import { invoerBreed, knop, knopGevaar, toon } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { verstuurZonderLegen } from "@/components/admin/editor/behoudInvoer";
 
 function Uitkomst({ status }: { status: Status | null }) {
   if (!status) return null;
@@ -32,7 +33,7 @@ export function ToewijzingFormulier({
 }) {
   const [status, actie, bezig] = useActionState<Status | null, FormData>(slaToewijzingOp, null);
   return (
-    <form action={actie} className="flex flex-col gap-3">
+    <form onSubmit={verstuurZonderLegen(actie)} className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         {FFIT_TYPES.map((f) => (
           <label key={f} className="flex flex-col gap-1 text-sm font-medium">
@@ -83,7 +84,7 @@ export function ExtraFiguurtypesFormulier({
   const [status, actie, bezig] = useActionState<Status | null, FormData>(slaExtraFiguurtypesOp, null);
   const nietKlaar = ontbreekt.filter((t) => t.fouten.length > 0);
   return (
-    <form action={actie} className="flex flex-col gap-3">
+    <form onSubmit={verstuurZonderLegen(actie)} className="flex flex-col gap-3">
       <p className={`rounded-lg px-4 py-3 text-sm ${nietKlaar.length ? toon.amber : toon.groen}`}>
         {nietKlaar.length ? (
           <>
@@ -135,10 +136,7 @@ export function VerwijderFormulier({ code, naam }: { code: string; naam: string 
   const [status, actie, bezig] = useActionState<Status | null, FormData>(verwijderLichaamstype, null);
   return (
     <form
-      action={actie}
-      onSubmit={(e) => {
-        if (!window.confirm(`${code} · ${naam} definitief verwijderen, inclusief de 12 hand-outs?`)) e.preventDefault();
-      }}
+      onSubmit={verstuurZonderLegen(actie, `${code} · ${naam} voor altijd weggooien, met de 12 hand-outs erbij?`)}
       className="flex flex-col gap-3"
     >
       <input type="hidden" name="code" value={code} />

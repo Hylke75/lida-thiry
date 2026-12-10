@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { haalLichaamstypes } from "@/lib/lichaamstypes";
@@ -21,6 +22,8 @@ import { Balken, DagStaven, kortDatum, Trechter } from "./Grafieken";
 import { formatteerBedrag } from "@/lib/prijs";
 import { invoer, kaart, kaartVlak } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+
+export const metadata: Metadata = { title: "Statistieken · Beheer" };
 
 export const dynamic = "force-dynamic";
 

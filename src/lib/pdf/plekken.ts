@@ -2,7 +2,7 @@
 // gebruikt). Volgt de schematische paginaproef en src/lib/pdf/document.tsx:
 // pas beide samen aan. De vakken zijn fracties van een A4 (x, y, breedte, hoogte).
 
-export interface PdfVak {
+interface PdfVak {
   /** Het veld dat in dit vak staat; leeg = vaste vormgeving (logo, titel, voetregel). */
   veld?: string;
   x: number;

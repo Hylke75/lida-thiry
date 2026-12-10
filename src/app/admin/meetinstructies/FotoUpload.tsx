@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 import { MEET_BUCKET, MEET_MAX_BYTES, MEET_TYPES } from "@/lib/meetbeelden-regels";
 import { bevestigUpload, maakUploadUrl } from "./acties";
 import { knop, tekstFout, tekstSucces } from "@/components/admin/stijl";
@@ -28,7 +29,7 @@ export function FotoUpload({ sleutel, heeftFoto }: { sleutel: string; heeftFoto:
       const { error } = await createClient()
         .storage.from(MEET_BUCKET)
         .uploadToSignedUrl(url.pad, url.token, bestand, { contentType: bestand.type });
-      if (error) return setFout(`Uploaden is niet gelukt (${error.message}).`);
+      if (error) return setFout(vriendelijkeFout("Uploaden", error));
       const klaar = await bevestigUpload(sleutel, url.pad);
       if (!klaar.ok) return setFout(klaar.fout);
       setGelukt(true);
@@ -66,8 +67,8 @@ export function FotoUpload({ sleutel, heeftFoto }: { sleutel: string; heeftFoto:
       >
         {bezig ? "Bezig met uploaden…" : heeftFoto ? "Andere foto kiezen" : "Foto uploaden"}
       </button>
-      {fout && <p className={`text-sm ${tekstFout}`}>{fout}</p>}
-      {gelukt && <p className={`text-sm ${tekstSucces}`}>✓ Foto opgeslagen.</p>}
+      {fout && <p role="alert" className={`text-sm ${tekstFout}`}>{fout}</p>}
+      {gelukt && <p role="status" className={`text-sm ${tekstSucces}`}>✓ Foto opgeslagen. De klant ziet hem nu in de test.</p>}
     </div>
   );
 }

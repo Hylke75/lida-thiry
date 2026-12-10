@@ -175,8 +175,8 @@ export function paginaAlsTekst(inhoud: unknown): string {
     `In de footer: ${janee(p.in_footer)}`,
     `Naam in het menu: ${s(p.menu_label)}`,
     `Volgorde: ${s(p.volgorde)}`,
-    `SEO-titel: ${s(p.seo_titel)}`,
-    `SEO-omschrijving: ${s(p.seo_omschrijving)}`,
+    `Titel in Google: ${s(p.seo_titel)}`,
+    `Tekstje in Google: ${s(p.seo_omschrijving)}`,
     `Niet tonen in Google: ${janee(p.niet_indexeren)}`,
   ].join("\n");
 }
@@ -201,8 +201,8 @@ export function blogAlsTekst(inhoud: unknown): string {
     `Tags: ${tags}`,
     `Auteur: ${s(b.auteur)}`,
     `Uitgelicht: ${janee(b.uitgelicht)}`,
-    `SEO-titel: ${s(b.seo_titel)}`,
-    `SEO-omschrijving: ${s(b.seo_omschrijving)}`,
+    `Titel in Google: ${s(b.seo_titel)}`,
+    `Tekstje in Google: ${s(b.seo_omschrijving)}`,
   ].join("\n");
 }
 

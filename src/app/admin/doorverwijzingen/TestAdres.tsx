@@ -5,6 +5,7 @@ import type { TestUitkomst } from "@/lib/doorverwijzingen/regels";
 import { Melding } from "../Melding";
 import { testDoorverwijzing } from "./acties";
 import { invoer, knopKlein } from "@/components/admin/stijl";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 function Uitleg({ u }: { u: TestUitkomst }) {
   switch (u.soort) {
@@ -66,7 +67,7 @@ export function TestAdres() {
         setFout(r.fout);
       }
     } catch (err) {
-      setFout(err instanceof Error ? err.message : String(err));
+      setFout(vriendelijkeFout("Testen", err));
     } finally {
       setBezig(false);
     }

@@ -8,6 +8,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { MAAT_VELDEN } from "@/lib/test-config";
 import { MEET_BUCKET, MEET_MAX_BYTES, MEET_TYPES } from "@/lib/meetbeelden-regels";
 import type { Uitkomst } from "@/lib/uitkomst";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 function geldigeMaat(sleutel: string): boolean {
   return MAAT_VELDEN.some((v) => v.sleutel === sleutel);
@@ -33,7 +34,7 @@ export async function maakUploadUrl(
   // Unieke naam per upload, zodat browsers nooit een oude versie uit hun cache tonen.
   const pad = `${sleutel}/${Date.now()}-${randomBytes(4).toString("hex")}.${ext}`;
   const { data, error } = await adminClient().storage.from(MEET_BUCKET).createSignedUploadUrl(pad);
-  if (error || !data) return { ok: false, fout: `Uploaden is niet gelukt (${error?.message ?? "onbekend"}).` };
+  if (error || !data) return { ok: false, fout: vriendelijkeFout("Uploaden", error) };
   return { ok: true, pad, token: data.token };
 }
 
@@ -42,7 +43,7 @@ export async function bevestigUpload(sleutel: string, pad: string): Promise<Uitk
   await vereisBeheerder("advies");
   if (!geldigeMaat(sleutel)) return { ok: false, fout: "Onbekende maat." };
   const m = new RegExp(`^${sleutel}/([\\w-]+\\.(?:jpg|png|webp))$`).exec(pad);
-  if (!m) return { ok: false, fout: "Ongeldige bestandsnaam." };
+  if (!m) return { ok: false, fout: "Er ging iets mis met de naam van de foto. Probeer het opnieuw." };
 
   const supabase = adminClient();
   const { data: bestanden } = await supabase.storage.from(MEET_BUCKET).list(sleutel, { search: m[1] });
@@ -59,7 +60,7 @@ export async function bevestigUpload(sleutel: string, pad: string): Promise<Uitk
   const { error } = await supabase
     .from("meetinstructie_beelden")
     .upsert({ maat_sleutel: sleutel, pad, bijgewerkt_op: new Date().toISOString() });
-  if (error) return { ok: false, fout: `Opslaan is niet gelukt (${error.message}).` };
+  if (error) return { ok: false, fout: vriendelijkeFout("Opslaan", error) };
 
   if (oud?.pad && oud.pad !== pad) await supabase.storage.from(MEET_BUCKET).remove([oud.pad]);
   revalidatePath("/admin/meetinstructies");

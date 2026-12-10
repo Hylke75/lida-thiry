@@ -6,13 +6,13 @@ import { alleRelaties } from "@/lib/relaties/beheer";
 import { DUBBEL_REDEN_LABEL, SAMENVOEG_VELDEN, standaardKeuzes, VELD_LABEL, vindDubbelen } from "@/lib/relaties/dubbel";
 import { pastBijZoekterm, sorteerRelaties, weergaveNaam } from "@/lib/relaties/zoeken";
 import { AdminNav, Melding } from "../../AdminNav";
-import { BevestigKnop } from "../../nieuwsbrief/contacten/Invoer";
 import { voegSamenActie } from "../acties";
 import { PAD } from "../ui";
 import { invoer, kaart, knop, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +51,8 @@ export default async function DubbelPagina({
   try {
     relaties = await alleRelaties();
   } catch (e) {
-    laadFout = `Adresboek laden mislukt: ${e instanceof Error ? e.message : String(e)}`;
+    console.error("Adresboek laden mislukt", e);
+    laadFout = "Het adresboek laden is niet gelukt. Ververs de pagina. Lukt het weer niet? Vraag dan om hulp.";
   }
   const opId = new Map(relaties.map((r) => [r.id, r]));
   const a = UUID_PATROON.test(aId) ? opId.get(aId) : undefined;
@@ -133,7 +134,9 @@ function KiesTweede({ a, q, relaties }: { a: Relatie; q: string; relaties: Relat
           Zoeken
         </button>
       </form>
-      {q && resultaten.length === 0 && <p className={`text-sm ${tekstZacht}`}>Niemand gevonden.</p>}
+      {q && resultaten.length === 0 && (
+        <p className={`text-sm ${tekstZacht}`}>Niemand gevonden. Probeer een deel van de naam, of het e-mailadres.</p>
+      )}
       {resultaten.length > 0 && (
         <ul className="flex flex-col divide-y divide-black/5 text-sm dark:divide-white/10">
           {resultaten.map((r) => (
@@ -245,13 +248,14 @@ function Vergelijk({ blijft, weg }: { blijft: Relatie; weg: Relatie }) {
       </div>
 
       <div>
-        <BevestigKnop
+        <WachtKnop
+          bezig="Samenvoegen…"
           bevestiging={`${weergaveNaam(weg)} samenvoegen met ${weergaveNaam(blijft)}? De tweede relatie wordt verwijderd; dit kan niet ongedaan worden gemaakt.`}
           className={knop}
           data-uitleg="Maakt van de twee kaarten één. De tweede kaart is daarna weg; terugdraaien kan niet."
         >
           Samenvoegen
-        </BevestigKnop>
+        </WachtKnop>
       </div>
     </form>
   );

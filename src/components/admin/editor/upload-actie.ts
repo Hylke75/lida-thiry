@@ -5,6 +5,7 @@ import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { BLOG_AFBEELDING_MAX_BYTES, BLOG_AFBEELDING_TYPES, BLOG_BUCKET, type UploadMap } from "@/lib/blog/beheer";
 import type { FormulierUitkomst } from "@/lib/uitkomst";
+import { vriendelijkeFout } from "./foutmelding";
 
 /** Voor welke editor: blog (map omslag/ of afbeeldingen/) of pagina's (onder paginas/). */
 export type EditorUploadSoort = "blog" | "paginas";
@@ -24,7 +25,7 @@ export async function maakEditorUpload(soort: EditorUploadSoort, type: string, g
   const pad = `${paginas ? "paginas/" : ""}${map === "omslag" ? "omslag" : "afbeeldingen"}/${randomUUID()}.${ext}`;
   const supabase = adminClient();
   const { data, error } = await supabase.storage.from(BLOG_BUCKET).createSignedUploadUrl(pad);
-  if (error || !data) return { ok: false, fouten: [`Uploaden is niet gelukt (${error?.message ?? "onbekend"}).`] };
+  if (error || !data) return { ok: false, fouten: [vriendelijkeFout("Uploaden", error)] };
   const url = supabase.storage.from(BLOG_BUCKET).getPublicUrl(pad).data.publicUrl;
   return { ok: true, pad, token: data.token, url };
 }

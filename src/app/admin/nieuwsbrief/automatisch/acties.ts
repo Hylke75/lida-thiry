@@ -8,6 +8,7 @@ import { siteUrl } from "@/lib/site";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
 import { vindSjabloon } from "@/lib/nieuwsbrief/sjablonen";
 import { haalCampagne, verzendProblemen } from "@/lib/nieuwsbrief/verzenden";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 const PAD = "/admin/nieuwsbrief/automatisch";
 
@@ -68,7 +69,7 @@ export async function zetActief(id: string, aan: boolean): Promise<{ ok: true; b
     if (problemen.length) return { ok: false, fouten: problemen };
   }
   const { error } = await adminClient().from("nb_campagnes").update({ actief: Boolean(aan) }).eq("id", id).eq("soort", "automatisch");
-  if (error) return { ok: false, fouten: [`Opslaan is niet gelukt (${error.message}).`] };
+  if (error) return { ok: false, fouten: [vriendelijkeFout("Opslaan", error)] };
   vernieuw(id);
   return {
     ok: true,

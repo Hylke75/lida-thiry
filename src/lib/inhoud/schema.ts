@@ -35,7 +35,7 @@ interface OpmaakVeld extends VeldBasis {
  * Leeg = geen afbeelding (de site toont dan een rustig kleurvlak). Zet de
  * beschrijving (alt-tekst) in een apart tekstveld.
  */
-export interface AfbeeldingVeld extends VeldBasis {
+interface AfbeeldingVeld extends VeldBasis {
   soort: "afbeelding";
   standaard: string;
 }

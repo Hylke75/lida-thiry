@@ -25,8 +25,10 @@ import {
   type ImportTelling,
 } from "@/lib/relaties/beheer";
 import { PAD, terugUrl } from "./ui";
+import { databaseFoutTekst } from "@/components/admin/databaseFoutTekst";
 
-const foutTekst = (e: unknown) => (e instanceof Error ? e.message : String(e));
+/** Technische fout naar de log, begrijpelijke tekst naar het scherm. */
+const foutTekst = (wat: string, e: unknown) => databaseFoutTekst(wat, e instanceof Error ? e : { message: String(e) });
 
 function terug(naar: string, melding: string, soort: "ok" | "fout" = "ok"): never {
   redirect(terugUrl(naar, melding, soort));
@@ -66,7 +68,7 @@ export async function bulkActie(fd: FormData): Promise<void> {
       melding = `${await verwijderRelaties(gekozen)} relatie(s) uit het adresboek verwijderd.`;
     }
   } catch (e) {
-    terug(terugNaar, `Mislukt: ${foutTekst(e)}`, "fout");
+    terug(terugNaar, foutTekst("Dit", e), "fout");
   }
   await logActie({
     actie: `relatie.bulk_${actie}`,
@@ -111,7 +113,7 @@ export async function bewaarRelatie(_vorige: FormulierStatus, fd: FormData): Pro
     : await supabase.from("relaties").insert({ ...invoer, bron: "handmatig" }).select("id").single();
   if (error) {
     if (error.code === "23505") return { fout: "Er staat al een relatie met dit e-mailadres in het adresboek.", veldFouten: { email: "Dit e-mailadres is al in gebruik." } };
-    return { fout: `Opslaan mislukt: ${error.message}` };
+    return { fout: databaseFoutTekst("Opslaan", error) };
   }
   if (!data) return { fout: "Deze relatie bestaat niet (meer)." };
   revalidatePath(PAD);
@@ -127,7 +129,7 @@ export async function voegNotitieToeActie(fd: FormData): Promise<void> {
   if (!r) terug(PAD, "Deze relatie bestaat niet (meer).", "fout");
   const notities = voegNotitieToe(r.notities, tekst, datumTijd(new Date()), user.email ?? null);
   const { error } = await adminClient().from("relaties").update({ notities }).eq("id", id);
-  if (error) terug(`${PAD}/${id}`, `Notitie opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, databaseFoutTekst("Notitie opslaan", error), "fout");
   revalidatePath(`${PAD}/${id}`);
   terug(`${PAD}/${id}`, "Notitie toegevoegd.");
 }
@@ -143,7 +145,7 @@ export async function vergeetActie(fd: FormData): Promise<void> {
   try {
     uitkomst = await vergeetRelatie(r, { nieuwsbrief: fd.get("nieuwsbrief") === "on", berichten: fd.get("berichten") === "on" });
   } catch (e) {
-    terug(`${PAD}/${id}`, `Verwijderen mislukt: ${foutTekst(e)}`, "fout");
+    terug(`${PAD}/${id}`, foutTekst("Verwijderen", e), "fout");
   }
   const extra = [
     uitkomst.nieuwsbrief ? "het nieuwsbriefcontact" : "",
@@ -170,7 +172,7 @@ export async function voegSamenActie(fd: FormData): Promise<void> {
   const terugNaar = `${PAD}/dubbel?a=${blijftId}&b=${wegId}`;
   if (blijftId === wegId) terug(terugNaar, "Kies twee verschillende relaties.", "fout");
   const { data, error } = await adminClient().from("relaties").select(RELATIE_VELDEN).in("id", [blijftId, wegId]);
-  if (error) terug(terugNaar, `Laden mislukt: ${error.message}`, "fout");
+  if (error) terug(terugNaar, databaseFoutTekst("Laden", error), "fout");
   const rijen = (data ?? []) as Relatie[];
   const blijft = rijen.find((r) => r.id === blijftId);
   const weg = rijen.find((r) => r.id === wegId);
@@ -185,7 +187,7 @@ export async function voegSamenActie(fd: FormData): Promise<void> {
   try {
     await voerSamenvoegingUit(plan);
   } catch (e) {
-    terug(terugNaar, `Samenvoegen mislukt: ${foutTekst(e)}`, "fout");
+    terug(terugNaar, foutTekst("Samenvoegen", e), "fout");
   }
   await logActie({
     actie: "relatie.samenvoegen",
@@ -229,7 +231,7 @@ export async function controleerRelatieImport(rijen: unknown, tag?: string): Pro
   try {
     return { ok: true, telling: await voorbeeldImportRelaties(schoneRijen(rijen), extraTag(tag)) };
   } catch (e) {
-    return { ok: false, fout: `Controleren mislukt: ${foutTekst(e)}` };
+    return { ok: false, fout: foutTekst("Controleren", e) };
   }
 }
 
@@ -248,6 +250,6 @@ export async function voerRelatieImportUit(rijen: unknown, tag?: string): Promis
     revalidatePath(PAD);
     return { ok: true, telling };
   } catch (e) {
-    return { ok: false, fout: `Importeren mislukt: ${foutTekst(e)}` };
+    return { ok: false, fout: foutTekst("Importeren", e) };
   }
 }

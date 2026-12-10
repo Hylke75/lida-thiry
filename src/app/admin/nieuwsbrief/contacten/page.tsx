@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import type { Contact } from "@/lib/nieuwsbrief/contacten";
@@ -7,13 +8,17 @@ import { BRON_LABEL, BRONNEN, STATUS_LABEL, STATUSSEN } from "@/lib/nieuwsbrief/
 import { filterQuery, leesFilter, PER_PAGINA } from "@/lib/nieuwsbrief/contactregels";
 import { AdminNav, Melding } from "../../AdminNav";
 import { bulkActie, voegContactToe } from "./acties";
-import { BevestigKnop, SelecteerAlles, TagInvoer } from "./Invoer";
+import { SelecteerAlles, TagInvoer } from "./Invoer";
+import { WachtKnop } from "@/components/admin/WachtKnop";
 import { StatusLabel } from "./StatusLabel";
 import { Paginering } from "@/components/admin/Paginering";
 import { invoer, kaart, knop, knopKlein } from "@/components/admin/stijl";
 import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
+
+export const metadata: Metadata = { title: "Contacten · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -75,7 +80,7 @@ export default async function ContactenPagina({
       />
 
       {ok && <Melding soort="ok">{ok}</Melding>}
-      {(fout || lijst.error) && <Melding soort="fout">{fout ?? `Contacten laden mislukt: ${lijst.error?.message}`}</Melding>}
+      {(fout || lijst.error) && <Melding soort="fout">{fout ?? laadFoutTekst("De contacten", lijst.error)}</Melding>}
 
       <nav aria-label="Aantal per status" className="flex flex-wrap gap-2 text-sm">
         {STATUSSEN.map((s) => (
@@ -170,23 +175,23 @@ export default async function ContactenPagina({
                 <option key={t} value={t} />
               ))}
             </datalist>
-            <button
+            <WachtKnop
               name="actie"
               value="tag_toevoegen"
               className={knopKlein}
               data-uitleg="Geeft de aangevinkte contacten het label dat je links typte. Zij merken niets."
             >
               Tag toevoegen
-            </button>
-            <button
+            </WachtKnop>
+            <WachtKnop
               name="actie"
               value="tag_verwijderen"
               className={knopKlein}
               data-uitleg="Haalt het label dat je links typte weg bij de aangevinkte contacten."
             >
               Tag weghalen
-            </button>
-            <BevestigKnop
+            </WachtKnop>
+            <WachtKnop
               name="actie"
               value="afmelden"
               bevestiging="De geselecteerde contacten afmelden? Ze ontvangen dan geen nieuwsbrieven meer."
@@ -194,8 +199,8 @@ export default async function ContactenPagina({
               data-uitleg="De aangevinkte contacten krijgen geen nieuwsbrief meer. Ze krijgen hier geen mail over."
             >
               Afmelden
-            </BevestigKnop>
-            <BevestigKnop
+            </WachtKnop>
+            <WachtKnop
               name="actie"
               value="verwijderen"
               bevestiging="De geselecteerde contacten definitief verwijderen? Dit kan niet ongedaan worden gemaakt."
@@ -203,13 +208,15 @@ export default async function ContactenPagina({
               data-uitleg="Gooit de aangevinkte contacten helemaal weg. Dit kun je niet terugdraaien."
             >
               Verwijderen
-            </BevestigKnop>
+            </WachtKnop>
           </div>
         )}
 
         {contacten.length === 0 ? (
           <p className="text-sm text-foreground/70">
-            {gefilterd ? "Geen contacten gevonden." : "Nog geen contacten. Voeg er hieronder een toe of importeer een CSV-bestand."}
+            {gefilterd
+              ? "Geen contacten gevonden met dit filter. Probeer een ander woord, of klik op ‘filter wissen’."
+              : "Nog geen contacten. Voeg er hieronder een toe, of zet een lijst uit Excel in één keer erin met ‘CSV importeren’ bovenaan."}
           </p>
         ) : (
           <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-black/10 bg-kaart dark:divide-white/10 dark:border-white/15">
@@ -287,12 +294,13 @@ export default async function ContactenPagina({
             </span>
           </label>
           <div className="sm:col-span-2">
-            <button
+            <WachtKnop
               className={knop}
+              bezig="Bezig met toevoegen…"
               data-uitleg="Zet deze persoon meteen op de nieuwsbrief. Staat er een welkomstmail aan, dan krijgt ze die."
             >
               Toevoegen
-            </button>
+            </WachtKnop>
           </div>
         </form>
       </section>

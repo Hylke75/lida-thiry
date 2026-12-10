@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { invoerBreed, kaartVlak, knop, label, tekstUitleg, toon } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { verstuurZonderLegen } from "@/components/admin/editor/behoudInvoer";
 import type { LidaGrenzen } from "@/rekenkern/config/lida-model";
 import { proefBereken, slaRekenmodelOp, type ProefUitkomst, type Status } from "./acties";
 
@@ -61,7 +62,7 @@ const alsProcent = (f: number) => String(Math.round(f * 1000) / 10).replace(".",
 export function RekenmodelFormulier({ model, grenzen }: { model: "ffit" | "lida"; grenzen: LidaGrenzen }) {
   const [status, actie, bezig] = useActionState<Status | null, FormData>(slaRekenmodelOp, null);
   return (
-    <form action={actie} className="flex flex-col gap-4">
+    <form onSubmit={verstuurZonderLegen(actie)} className="flex flex-col gap-4">
       <fieldset className="flex flex-col gap-2 text-sm">
         <legend className="mb-1 font-medium">
           Rekenmethode van de test
@@ -134,7 +135,7 @@ export function Proefberekening() {
     ["heup", "Heup", "cm", omtrek],
   ];
   return (
-    <form action={actie} className="flex flex-col gap-4">
+    <form onSubmit={verstuurZonderLegen(actie)} className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {velden.map(([naam, tekst, eenheid, uitleg]) => (
           <label key={naam} className={label}>

@@ -54,7 +54,7 @@ export function WebadresKaart({ editor }: { editor: PaginaEditorStaat }) {
             <button type="button" onClick={() => zet({ slug: slugSuggestie(v.titel) })} className={`${knopSecundair} shrink-0`}
               data-uitleg="Maakt het webadres opnieuw van de titel."
             >
-              Uit titel
+              Maak uit titel
             </button>
           )}
         </div>

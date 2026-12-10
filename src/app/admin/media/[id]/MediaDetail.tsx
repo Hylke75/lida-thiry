@@ -18,6 +18,7 @@ import { Melding } from "../../Melding";
 import { verwijderMediaBestand, werkMediaGegevensBij } from "@/lib/media/acties";
 import { invoerBreed, kaart, knop, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { useWaarschuwBijWeggaan } from "@/components/admin/editor/useTekstvak";
 
 function KopieerKnop({ tekst, label, uitleg }: { tekst: string; label: string; uitleg: string }) {
   const [klaar, setKlaar] = useState(false);
@@ -52,6 +53,8 @@ export function MediaDetail({ media, gebruik, mappen }: { media: MediaItem; gebr
   const gewijzigd = naam !== media.naam || alt !== media.alt || map !== media.map;
   const afm = formatAfmetingen(media.breedte, media.hoogte);
   const inGebruik = (gebruikNu?.length ?? 0) > 0;
+  // Waarschuwen bij weggaan met niet-opgeslagen wijzigingen.
+  useWaarschuwBijWeggaan(gewijzigd);
 
   async function opslaan(e: React.FormEvent) {
     e.preventDefault();
@@ -64,10 +67,10 @@ export function MediaDetail({ media, gebruik, mappen }: { media: MediaItem; gebr
       setNaam(r.media.naam);
       setAlt(r.media.alt);
       setMap(r.media.map);
-      setMelding({ soort: "ok", tekst: "Opgeslagen." });
+      setMelding({ soort: "ok", tekst: "Opgeslagen. Je wijzigingen zijn bewaard." });
       router.refresh();
     } catch {
-      setMelding({ soort: "fout", tekst: "Opslaan is niet gelukt. Controleer je internetverbinding." });
+      setMelding({ soort: "fout", tekst: "Opslaan is niet gelukt. Controleer je internetverbinding en probeer het opnieuw." });
     } finally {
       setBezig(null);
     }
@@ -86,7 +89,7 @@ export function MediaDetail({ media, gebruik, mappen }: { media: MediaItem; gebr
       if (r.gebruik) setGebruikNu(r.gebruik);
       setMelding({ soort: "fout", tekst: r.fout });
     } catch {
-      setMelding({ soort: "fout", tekst: "Verwijderen is niet gelukt. Controleer je internetverbinding." });
+      setMelding({ soort: "fout", tekst: "Verwijderen is niet gelukt. Controleer je internetverbinding en probeer het opnieuw." });
     } finally {
       setBezig(null);
     }
@@ -152,7 +155,7 @@ export function MediaDetail({ media, gebruik, mappen }: { media: MediaItem; gebr
           {melding && <Melding soort={melding.soort}>{melding.tekst}</Melding>}
           <div className="flex flex-col gap-1">
             <label htmlFor={`${id}-alt`} className="text-xs font-medium text-black/70 dark:text-white/70">
-              Omschrijving (alt-tekst)
+              Omschrijving van de foto
               <UitlegIcoon tekst="Een korte beschrijving van de foto, voor mensen die niet kunnen zien en voor Google." />
             </label>
             <textarea id={`${id}-alt`} value={alt} maxLength={300} rows={3} onChange={(e) => setAlt(e.target.value)} className={invoerBreed} />
@@ -193,7 +196,7 @@ export function MediaDetail({ media, gebruik, mappen }: { media: MediaItem; gebr
             <UitlegIcoon tekst="Waar dit plaatje nu staat. Klik op een naam om daarheen te gaan." />
           </h2>
           {gebruikNu === null ? (
-            <p className={`text-sm ${tekstZacht}`}>Onbekend.</p>
+            <p className={`text-sm ${tekstZacht}`}>Dat weten we nu even niet. Vernieuw de pagina om het nog een keer te proberen.</p>
           ) : gebruikNu.length === 0 ? (
             <p className={`text-sm ${tekstZacht}`}>Nergens gevonden in pagina&apos;s, blogberichten, nieuwsbrieven of website-instellingen.</p>
           ) : (

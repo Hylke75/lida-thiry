@@ -130,7 +130,7 @@ export const VASTE_PAGINAS = [
 
 export type VastePaginaSleutel = (typeof VASTE_PAGINAS)[number]["sleutel"];
 
-export interface PaginaSeoInvoer {
+interface PaginaSeoInvoer {
   titel?: string | null;
   omschrijving?: string | null;
   nietIndexeren?: boolean;

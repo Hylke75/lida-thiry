@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
@@ -17,6 +18,8 @@ import { invoer, kaart, knop, knopKlein, tekstFout } from "@/components/admin/st
 import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+
+export const metadata: Metadata = { title: "Contact · Beheer" };
 
 export const dynamic = "force-dynamic";
 

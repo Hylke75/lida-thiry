@@ -16,5 +16,6 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, url.origin));
   }
-  return NextResponse.redirect(new URL("/admin/inloggen?geen_toegang=1", url.origin));
+  // Geen of een verlopen/al gebruikte code: zeg dat de link niet meer werkt (niet "geen toegang").
+  return NextResponse.redirect(new URL("/admin/inloggen?link_verlopen=1", url.origin));
 }

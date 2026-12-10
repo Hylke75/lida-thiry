@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { logPersonen, zoekLogboek } from "@/lib/beheer-log";
@@ -17,6 +18,9 @@ import { toonDatumTijd } from "@/lib/datum";
 import { Paginering } from "@/components/admin/Paginering";
 import { invoerBreed, kaartVlak, knop, knopSecundair } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
+
+export const metadata: Metadata = { title: "Logboek · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +77,7 @@ export default async function LogboekPagina({
     logPersonen(),
     zoekLogboek(filter, { aantal: PER_PAGINA, vanaf: (filter.pagina - 1) * PER_PAGINA }).then(
       (r) => ({ ok: true as const, ...r }),
-      (e: unknown) => ({ ok: false as const, fout: e instanceof Error ? e.message : String(e) }),
+      (e: unknown) => ({ ok: false as const, fout: laadFoutTekst("De regels van het logboek", e) }),
     ),
   ]);
   const totaal = uitkomst.ok ? uitkomst.totaal : 0;
@@ -161,10 +165,12 @@ export default async function LogboekPagina({
       </form>
 
       {!uitkomst.ok ? (
-        <Melding soort="fout">Het logboek kon niet worden geladen: {uitkomst.fout}</Melding>
+        <Melding soort="fout">{uitkomst.fout}</Melding>
       ) : uitkomst.rijen.length === 0 ? (
         <p className="text-sm text-foreground/70">
-          {gefilterd ? "Niets gevonden met dit filter." : "Nog geen acties vastgelegd."}
+          {gefilterd
+            ? "Niets gevonden met dit filter. Kies een ander filter of wis het filter."
+            : "Nog niets vastgelegd. Zodra iemand in het beheer iets wijzigt, zie je dat hier."}
         </p>
       ) : (
         <section className="flex flex-col gap-2">

@@ -15,13 +15,15 @@ import {
   type ReviewStatus,
 } from "@/lib/reviews/regels";
 import { AdminNav, Melding } from "../AdminNav";
-import { BevestigKnop, VerzendKnop } from "../berichten/Knoppen";
+import { VerzendKnop } from "../berichten/Knoppen";
+import { WachtKnop } from "@/components/admin/WachtKnop";
 import { beoordeel, bewerk, nodigUit, stuurOpnieuw, verwijder } from "./acties";
 import { veiligeZoekterm } from "@/lib/zoeken/regels";
 import { invoer, knop, knopGevaarKlein, knopKlein, toon } from "@/components/admin/stijl";
 import { datumTijd } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { databaseFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 const TAB_UITLEG: Record<ReviewStatus, string> = {
   ingevuld: "Nieuwe reviews die je nog moet goedkeuren of afwijzen.",
@@ -159,7 +161,7 @@ export default async function ReviewsPagina({
       />
 
       {ok && <Melding soort="ok">{ok}</Melding>}
-      {(fout || lijst.error) && <Melding soort="fout">{fout ?? `Reviews laden mislukt: ${lijst.error?.message}`}</Melding>}
+      {(fout || lijst.error) && <Melding soort="fout">{fout ?? databaseFoutTekst("De reviews laden", lijst.error)}</Melding>}
 
       <section className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
@@ -221,7 +223,9 @@ export default async function ReviewsPagina({
       {tab === "uitgenodigd" ? (
         <>
           {getoond.length === 0 ? (
-            <p className="text-sm text-foreground/70">Geen openstaande uitnodigingen.</p>
+            <p className="text-sm text-foreground/70">
+              Geen openstaande uitnodigingen. Hieronder kun je zelf een klant uitnodigen.
+            </p>
           ) : (
             <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-black/10 bg-kaart dark:divide-white/10 dark:border-white/15">
               {getoond.map((r) => (
@@ -248,13 +252,14 @@ export default async function ReviewsPagina({
                   {magUitnodigen && (
                     <form action={verwijder}>
                       <Verborgen tab={tab} id={r.id} />
-                      <BevestigKnop
+                      <WachtKnop
+                        bezig="Verwijderen…"
                         bevestiging="Deze uitnodiging verwijderen? De link in de mail werkt dan niet meer en de klant wordt niet opnieuw automatisch uitgenodigd."
                         className={knopGevaarKlein}
                         data-uitleg="De link in de mail werkt dan niet meer. De klant krijgt geen nieuwe uitnodiging."
                       >
                         Verwijderen
-                      </BevestigKnop>
+                      </WachtKnop>
                     </form>
                   )}
                 </li>
@@ -329,7 +334,9 @@ export default async function ReviewsPagina({
         </>
       ) : getoond.length === 0 ? (
         <p className="text-sm text-foreground/70">
-          {tab === "ingevuld" ? "Geen nieuwe reviews om te beoordelen." : "Geen reviews met deze status."}
+          {tab === "ingevuld"
+            ? "Geen nieuwe reviews om te beoordelen. Zodra een klant een review schrijft, zie je die hier."
+            : "Geen reviews in deze lijst."}
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
@@ -402,13 +409,14 @@ export default async function ReviewsPagina({
                 {magUitnodigen && (
                   <form action={verwijder} className="ml-auto">
                     <Verborgen tab={tab} id={r.id} />
-                    <BevestigKnop
+                    <WachtKnop
+                      bezig="Verwijderen…"
                       bevestiging="Deze review definitief verwijderen? Naam, e-mailadres en tekst worden gewist."
                       className={knopGevaarKlein}
                       data-uitleg="De review is dan voor altijd weg, ook van de website. Dit kun je niet terugdraaien."
                     >
                       Verwijderen
-                    </BevestigKnop>
+                    </WachtKnop>
                   </form>
                 )}
               </div>

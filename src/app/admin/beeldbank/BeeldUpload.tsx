@@ -11,6 +11,7 @@ import {
 } from "@/lib/beeldbank-regels";
 import { verwerkBeeld, vraagUploadUrl } from "./acties";
 import { knop, tekstSucces } from "@/components/admin/stijl";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 /** Leest de werkelijke afmetingen van een afbeelding in de browser. */
 async function leesAfmetingen(bestand: File): Promise<{ breedte: number; hoogte: number }> {
@@ -87,7 +88,7 @@ export function BeeldUpload({
       const { error } = await createClient()
         .storage.from(BEELD_BUCKET)
         .uploadToSignedUrl(url.pad, url.token, bestand, { contentType: bestand.type });
-      if (error) return setFouten([`Uploaden is niet gelukt (${error.message}). Probeer het opnieuw.`]);
+      if (error) return setFouten([vriendelijkeFout("Uploaden", error)]);
 
       setBezig("Beeld verwerken…");
       const klaar = await verwerkBeeld(url.pad, beeldId);
@@ -134,7 +135,7 @@ export function BeeldUpload({
       </button>
       {fouten.length > 0 && (
         <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
-          <span className="block font-medium">Dit beeld kan niet worden gebruikt:</span>
+          <span className="block font-medium">Dat ging niet goed:</span>
           {fouten.map((f) => (
             <span key={f} className="block">
               • {f}

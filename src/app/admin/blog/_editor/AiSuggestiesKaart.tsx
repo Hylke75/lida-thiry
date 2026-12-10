@@ -55,13 +55,13 @@ export function AiSuggestiesKaart({ ai, editor }: { ai: AiHulp; editor: Pick<Blo
           )}
           {suggesties.seo_titel && (
             <div className="flex flex-col gap-1.5">
-              <p className="font-medium">SEO-titel</p>
+              <p className="font-medium">Titel in Google</p>
               <Suggestie tekst={suggesties.seo_titel} gebruikt={v.seo_titel === suggesties.seo_titel} onGebruik={() => zet({ seo_titel: suggesties.seo_titel.slice(0, 70) })} />
             </div>
           )}
           {suggesties.seo_omschrijving && (
             <div className="flex flex-col gap-1.5">
-              <p className="font-medium">SEO-omschrijving</p>
+              <p className="font-medium">Tekstje in Google</p>
               <Suggestie
                 tekst={suggesties.seo_omschrijving}
                 gebruikt={v.seo_omschrijving === suggesties.seo_omschrijving}

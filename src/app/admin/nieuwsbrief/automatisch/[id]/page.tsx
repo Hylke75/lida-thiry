@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
@@ -7,6 +8,8 @@ import { alsInhoud, laadEditorContext } from "../../_editor/laden";
 import { ActiefBadge, NieuwsbriefKop } from "../../_editor/onderdelen";
 import { AutomatischEditor } from "./AutomatischEditor";
 import { AdminKop } from "@/components/admin/AdminKop";
+
+export const metadata: Metadata = { title: "Automatische mail · Beheer" };
 
 export const dynamic = "force-dynamic";
 

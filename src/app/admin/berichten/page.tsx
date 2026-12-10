@@ -120,6 +120,7 @@ export default async function BerichtenPagina({
         <input
           name="q"
           defaultValue={filter.q}
+          type="search"
           placeholder="Zoek op naam, e-mail, onderwerp of tekst"
           aria-label="Zoeken"
           className={`${invoer} flex-1`}
@@ -143,9 +144,9 @@ export default async function BerichtenPagina({
       {berichten.length === 0 ? (
         <p className="text-sm text-foreground/70">
           {filter.q
-            ? "Geen berichten gevonden."
+            ? "Geen berichten gevonden met dit woord. Probeer een ander woord, of kijk bij een ander tabblad."
             : filter.weergave === "inbox"
-              ? "Nog geen berichten. Zet {contactformulier} op een pagina om berichten te ontvangen."
+              ? "Nog geen berichten. Vult iemand het contactformulier op je website in, dan zie je het bericht hier."
               : "Geen berichten met deze status."}
         </p>
       ) : (

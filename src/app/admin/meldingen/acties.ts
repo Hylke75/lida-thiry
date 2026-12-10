@@ -6,6 +6,7 @@ import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { apparaatNaam, schoneSoorten, valideerAbonnement } from "@/lib/push/regels";
 import { stuurTestMelding } from "@/lib/push/versturen";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 export interface ActieUitkomst {
   ok: boolean;
@@ -33,7 +34,7 @@ export async function meldApparaatAan(abonnement: unknown, soorten: unknown): Pr
       },
       { onConflict: "endpoint" },
     );
-  if (error) return { ok: false, bericht: `Opslaan mislukt: ${error.message}` };
+  if (error) return { ok: false, bericht: vriendelijkeFout("Opslaan", error) };
   revalidatePath(PAD);
   return { ok: true, bericht: "Pushmeldingen staan aan op dit apparaat." };
 }
@@ -47,7 +48,7 @@ export async function meldApparaatAf(endpoint: unknown): Promise<ActieUitkomst> 
     .delete()
     .eq("endpoint", endpoint)
     .eq("gebruiker_id", gebruiker.id);
-  if (error) return { ok: false, bericht: `Uitzetten mislukt: ${error.message}` };
+  if (error) return { ok: false, bericht: vriendelijkeFout("Uitzetten", error) };
   revalidatePath(PAD);
   return { ok: true, bericht: "Pushmeldingen staan uit op dit apparaat." };
 }
@@ -62,7 +63,7 @@ export async function bewaarSoorten(endpoint: unknown, soorten: unknown): Promis
     .eq("endpoint", endpoint)
     .eq("gebruiker_id", gebruiker.id)
     .select("id");
-  if (error) return { ok: false, bericht: `Opslaan mislukt: ${error.message}` };
+  if (error) return { ok: false, bericht: vriendelijkeFout("Opslaan", error) };
   if (!data?.length) return { ok: false, bericht: "Dit apparaat is niet (meer) aangemeld. Zet push opnieuw aan." };
   revalidatePath(PAD);
   return { ok: true, bericht: "Keuze opgeslagen." };
@@ -73,7 +74,7 @@ export async function verwijderApparaat(id: unknown): Promise<ActieUitkomst> {
   const gebruiker = await vereisBeheerder("meldingen");
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return { ok: false, bericht: "Onbekend apparaat." };
   const { error } = await adminClient().from("push_abonnementen").delete().eq("id", id).eq("gebruiker_id", gebruiker.id);
-  if (error) return { ok: false, bericht: `Verwijderen mislukt: ${error.message}` };
+  if (error) return { ok: false, bericht: vriendelijkeFout("Verwijderen", error) };
   revalidatePath(PAD);
   return { ok: true, bericht: "Apparaat verwijderd." };
 }

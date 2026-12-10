@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { alleTags } from "@/lib/nieuwsbrief/beheer";
 import { AdminNav } from "../../../AdminNav";
 import { ImportFormulier } from "./ImportFormulier";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { tekstZacht } from "@/components/admin/stijl";
+
+export const metadata: Metadata = { title: "Contacten importeren · Beheer" };
 
 export const dynamic = "force-dynamic";
 

@@ -7,6 +7,7 @@ import type { Beeld } from "@/lib/beeldbank";
 import { slaGegevensOp, type FormulierStatus } from "../acties";
 import { invoerBreed, knop, label, tekstSucces, tekstUitleg } from "@/components/admin/stijl";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { verstuurZonderLegen } from "@/components/admin/editor/behoudInvoer";
 
 const BEGIN: FormulierStatus = { ok: false, fouten: [] };
 
@@ -30,7 +31,7 @@ export function GegevensFormulier({
   const onderdeelBekend = !onderdeel || (ONDERDELEN as readonly string[]).includes(onderdeel);
 
   return (
-    <form action={actie} className="flex flex-col gap-5">
+    <form onSubmit={verstuurZonderLegen(actie)} className="flex flex-col gap-5">
       <input type="hidden" name="id" value={beeld.id} />
 
       <div className="grid gap-5 sm:grid-cols-2">

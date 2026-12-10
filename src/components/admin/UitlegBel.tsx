@@ -73,18 +73,31 @@ export function UitlegBel() {
         else verberg();
         return;
       }
-      if (el?.hasAttribute("data-uitleg-klik")) {
-        if (vast.current === el) verberg();
-        else {
-          toon(el, true);
-          vast.current = el;
-        }
-      } else if (vast.current && el !== vast.current) {
+      if (el?.hasAttribute("data-uitleg-klik")) wissel(el);
+      else if (vast.current && el !== vast.current) {
         verberg();
       }
     };
+    const wissel = (el: Element) => {
+      if (vast.current === el) verberg();
+      else {
+        toon(el, true);
+        vast.current = el;
+      }
+    };
+    // Een klik op een vraagteken in een <label> mag het veld van dat label niet kiezen.
+    const klik = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.("[data-uitleg-klik]");
+      if (el?.closest("label")) e.preventDefault();
+    };
     const toets = (e: KeyboardEvent) => {
       if (e.key === "Escape") verberg();
+      // Het vraagteken is een <span role="button">: Enter of spatie werkt als een klik.
+      const el = e.target as Element | null;
+      if ((e.key === "Enter" || e.key === " ") && el?.matches?.("span[data-uitleg-klik]")) {
+        e.preventDefault();
+        wissel(el);
+      }
     };
     document.addEventListener("pointerover", over);
     document.addEventListener("pointerout", uit);
@@ -92,6 +105,7 @@ export function UitlegBel() {
     document.addEventListener("focusout", blur);
     document.addEventListener("pointerdown", tik);
     document.addEventListener("keydown", toets);
+    document.addEventListener("click", klik);
     window.addEventListener("scroll", verberg, true);
     return () => {
       document.removeEventListener("pointerover", over);
@@ -100,6 +114,7 @@ export function UitlegBel() {
       document.removeEventListener("focusout", blur);
       document.removeEventListener("pointerdown", tik);
       document.removeEventListener("keydown", toets);
+      document.removeEventListener("click", klik);
       window.removeEventListener("scroll", verberg, true);
       if (wacht.current) clearTimeout(wacht.current);
     };

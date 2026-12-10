@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { WEEKDAGEN } from "@/lib/afspraken/regels";
 import { invoer, knop, knopKlein } from "@/components/admin/stijl";
+import { WachtKnop } from "@/components/admin/WachtKnop";
 
 interface Blok {
   sleutel: number;
@@ -116,12 +117,13 @@ export function BeschikbaarheidEditor({
           );
         })}
       </ul>
-      <button
+      <WachtKnop
         className={`${knop} w-fit`}
+        bezig="Opslaan…"
         data-uitleg="Klanten kunnen dan alleen op deze tijden boeken. Afspraken die er al zijn blijven staan."
       >
         Beschikbaarheid opslaan
-      </button>
+      </WachtKnop>
     </form>
   );
 }

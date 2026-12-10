@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { isRecht, RECHTEN, ROL_LABEL, ROL_UITLEG, startPagina } from "@/lib/rollen";
 import { AdminNav } from "../AdminNav";
 import { kaart, knop } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
+
+export const metadata: Metadata = { title: "Geen toegang · Beheer" };
 
 export const dynamic = "force-dynamic";
 

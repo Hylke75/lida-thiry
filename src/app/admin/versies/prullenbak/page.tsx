@@ -6,6 +6,7 @@ import { AdminNav, Melding } from "../../AdminNav";
 import { PrullenbakKnoppen } from "./Knoppen";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { kaartVlak } from "@/components/admin/stijl";
+import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export default async function Prullenbak({ searchParams }: { searchParams: Promi
   try {
     items = await lijstPrullenbak();
   } catch (e) {
-    laadFout = e instanceof Error ? e.message : "onbekend";
+    laadFout = laadFoutTekst("De pagina's en berichten in de prullenbak", e);
   }
 
   return (
@@ -40,13 +41,13 @@ export default async function Prullenbak({ searchParams }: { searchParams: Promi
         }
       />
 
-      {sp.fout && <Melding soort="fout">{FOUTEN[sp.fout] ?? "Er ging iets mis."}</Melding>}
+      {sp.fout && <Melding soort="fout">{FOUTEN[sp.fout] ?? "Er ging iets mis. Probeer het nog een keer."}</Melding>}
       {sp.gewist && <Melding soort="ok">De geschiedenis is definitief gewist.</Melding>}
-      {laadFout && <Melding soort="fout">De prullenbak kon niet worden geladen ({laadFout}).</Melding>}
+      {laadFout && <Melding soort="fout">{laadFout}</Melding>}
 
       {!laadFout && items.length === 0 && (
         <p className="rounded-2xl border border-dashed border-black/15 px-5 py-8 text-center text-sm text-foreground/70 dark:border-white/20">
-          De prullenbak is leeg.
+          De prullenbak is leeg. Gooi je een pagina of blogbericht weg, dan komt het hier. Je kunt het dan terugzetten.
         </p>
       )}
 

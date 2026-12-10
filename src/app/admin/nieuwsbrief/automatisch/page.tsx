@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
@@ -11,6 +12,10 @@ import { maakAutomatisering, verwijderAutomatisering } from "./acties";
 import { kaart, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+
+export const metadata: Metadata = { title: "Automatische mails · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +60,7 @@ export default async function AutomatischOverzicht({ searchParams }: { searchPar
 
       {fout && <Melding soort="fout">{FOUTEN[fout] ?? "Er ging iets mis."}</Melding>}
       {verwijderd && <Melding soort="ok">De automatische mail is verwijderd.</Melding>}
-      {error && <Melding soort="fout">De automatische mails konden niet worden geladen ({error.message}).</Melding>}
+      {error && <Melding soort="fout">{laadFoutTekst("De automatische mails", error)}</Melding>}
 
       {autos.length === 0 && !error && (
         <p className={`rounded-2xl border border-dashed border-black/15 px-5 py-6 text-center text-sm dark:border-white/20 ${tekstZacht}`}>
@@ -141,19 +146,24 @@ export default async function AutomatischOverzicht({ searchParams }: { searchPar
               <input type="hidden" name="sjabloon" value={s.sleutel} />
               <p className="font-medium">{s.titel}</p>
               <p className={`flex-1 text-sm ${tekstZacht}`}>{s.uitleg}</p>
-              <button className={`${knopSecundair} w-fit`} data-uitleg="Maakt een nieuwe mail met deze tekst. Hij staat nog uit; er gaat niets weg.">
+              <WachtKnop
+                className={`${knopSecundair} w-fit`}
+                bezig="Even geduld…"
+                data-uitleg="Maakt een nieuwe mail met deze tekst. Hij staat nog uit; er gaat niets weg."
+              >
                 Gebruik dit voorbeeld
-              </button>
+              </WachtKnop>
             </form>
           ))}
         </div>
         <form action={maakAutomatisering}>
-          <button
+          <WachtKnop
             className="text-sm text-accent underline underline-offset-4"
+            bezig="Even geduld…"
             data-uitleg="Maakt een lege mail die je zelf vult. Hij staat nog uit."
           >
             Of begin met een lege mail
-          </button>
+          </WachtKnop>
         </form>
       </section>
     </main>

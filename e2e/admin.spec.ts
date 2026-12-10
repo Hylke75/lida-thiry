@@ -13,7 +13,7 @@ test.describe("zonder inlog", () => {
     test(`${pad} stuurt door naar de inlogpagina`, async ({ page }) => {
       await page.goto(pad);
       await expect(page).toHaveURL(/\/admin\/inloggen/);
-      await expect(page.getByRole("heading", { level: 1, name: "Beheer — inloggen" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Inloggen in het beheer" })).toBeVisible();
     });
   }
 
@@ -31,11 +31,19 @@ test.describe("zonder inlog", () => {
 
   test("verkeerd wachtwoord geeft een foutmelding", async ({ page }) => {
     test.skip(!process.env.E2E_LOKAAL, "Alleen lokaal: geen inlogpogingen op een echte omgeving.");
+    // Nagebootst antwoord van Supabase op een verkeerd wachtwoord (in CI is er geen echte database).
+    await page.route("**/auth/v1/token?grant_type=password", (route) =>
+      route.fulfill({
+        status: 400,
+        contentType: "application/json",
+        body: JSON.stringify({ code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" }),
+      }),
+    );
     await page.goto("/admin/inloggen");
     await page.getByLabel("E-mailadres").fill("niemand@example.com");
     await page.getByLabel("Wachtwoord").fill("fout-wachtwoord");
     await page.getByRole("button", { name: "Inloggen", exact: true }).click();
-    await expect(page.getByText("Inloggen mislukt. Controleer je e-mailadres en wachtwoord.")).toBeVisible();
+    await expect(page.getByText("Dit e-mailadres of wachtwoord klopt niet.", { exact: false })).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/inloggen/);
   });
 });

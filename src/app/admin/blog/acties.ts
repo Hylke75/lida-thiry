@@ -28,6 +28,7 @@ import {
   vrijeSlug,
 } from "@/lib/blog/editor";
 import type { FormulierUitkomst } from "@/lib/uitkomst";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 function leesId(formData: FormData): string {
   const id = String(formData.get("id") ?? "");
@@ -136,7 +137,7 @@ export async function slaBerichtOp(id: string, ruw: unknown): Promise<BerichtUit
     .select(BERICHT_VELDEN)
     .single();
   if (isDubbel(error)) return fout(SLUG_BEZET);
-  if (error || !data) return fout(`Opslaan is niet gelukt (${error?.message ?? "onbekend"}).`);
+  if (error || !data) return fout(vriendelijkeFout("Opslaan", error));
   const waarschuwing = await doorverwijzingenNaOpslaan(huidig, data as BlogBericht);
   vernieuwBlog(huidig.slug, v.waarde.slug);
   revalidatePath(`${BLOG_PAD}/${id}`);
@@ -192,7 +193,7 @@ export async function publiceer(
     .select(BERICHT_VELDEN)
     .single();
   if (isDubbel(error)) return fout(SLUG_BEZET);
-  if (error || !data) return fout(`Publiceren is niet gelukt (${error?.message ?? "onbekend"}).`);
+  if (error || !data) return fout(vriendelijkeFout("Publiceren", error));
   const waarschuwing = await doorverwijzingenNaOpslaan(huidig, data as BlogBericht);
   await logActie({
     actie: opties.moment === null ? "blog.publiceren" : "blog.inplannen",
@@ -232,7 +233,7 @@ export async function naarConcept(id: string): Promise<BerichtUitkomst> {
     .eq("id", id)
     .select(BERICHT_VELDEN)
     .single();
-  if (error || !data) return fout(`Dat is niet gelukt (${error?.message ?? "onbekend"}).`);
+  if (error || !data) return fout(vriendelijkeFout("Offline halen", error));
   await logActie({
     actie: "blog.naar_concept",
     onderwerpSoort: "blog",

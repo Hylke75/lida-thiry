@@ -57,4 +57,11 @@ describe("veiligVervolg", () => {
     expect(veiligVervolg("/\\kwaad.nl")).toBe("/admin");
     expect(veiligVervolg(undefined)).toBe("/admin");
   });
+
+  it("weigert tabs, regeleinden en spaties (browsers lezen /<tab>/kwaad.nl als //kwaad.nl)", () => {
+    for (const pad of ["/\t/kwaad.nl", "/\n/kwaad.nl", "/\r/kwaad.nl", "/ /kwaad.nl", "/\u0000/kwaad.nl"]) {
+      expect(veiligVervolg(pad)).toBe("/admin");
+    }
+    expect(veiligVervolg("/admin/zoeken?q=a%20b")).toBe("/admin/zoeken?q=a%20b");
+  });
 });

@@ -9,6 +9,7 @@ import { logActie } from "@/lib/beheer-log";
 import { isRol, ROL_LABEL, rolWijzigBezwaar, type Rol } from "@/lib/rollen";
 import { stuurBeheerderMail } from "@/lib/resend";
 import { normaliseerEmail, verwijderBezwaar, wachtwoordBezwaar } from "@/lib/beheerder-regels";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 const PAD = "/admin/beheerders";
 
@@ -27,6 +28,8 @@ async function probeerMail(opts: Parameters<typeof stuurBeheerderMail>[0]): Prom
     await stuurBeheerderMail(opts);
     return null;
   } catch (e) {
+    // De technische reden naar de logs; de beheerder krijgt een gewone zin te zien.
+    console.error("[beheer] mail aan beheerder mislukt:", e);
     return e instanceof Error ? e.message : String(e);
   }
 }
@@ -65,7 +68,7 @@ export async function voegBeheerderToe(_v: BeheerUitkomst | null, fd: FormData):
   try {
     bestaand = await zoekGebruiker(email);
   } catch (e) {
-    return uit(false, `Opzoeken mislukt: ${e instanceof Error ? e.message : e}`);
+    return uit(false, vriendelijkeFout("Opzoeken van dit e-mailadres", e));
   }
 
   if (bestaand) {
@@ -76,18 +79,18 @@ export async function voegBeheerderToe(_v: BeheerUitkomst | null, fd: FormData):
     if (!bestaand.email_confirmed_at) {
       return uit(
         false,
-        `${email} heeft wel een account, maar het e-mailadres is nooit bevestigd. Verwijder dat account in Supabase (Authentication → Users) en nodig ${email} daarna hier opnieuw uit; de uitnodiging bevestigt het adres.`,
+        `${email} heeft wel een account, maar het e-mailadres is nooit bevestigd. Vraag je websitebouwer om dat account te verwijderen (in Supabase). Nodig ${email} daarna hier opnieuw uit.`,
       );
     }
     const fout = await voegRijToe(bestaand.id, email, rol);
-    if (fout) return uit(false, `Toevoegen mislukt: ${fout}`);
+    if (fout) return uit(false, vriendelijkeFout("Toevoegen", fout));
     await log(false, bestaand.id);
     const mailFout = await probeerMail({ aan: email, link: null, nieuw: false });
     revalidatePath(PAD);
     return uit(
       true,
       `${email} had al een account en is nu beheerder. Inloggen gaat met het bestaande wachtwoord.` +
-        (mailFout ? ` (Bericht niet verstuurd: ${mailFout})` : " We hebben een bericht gestuurd.") +
+        (mailFout ? " We konden haar geen mail sturen; laat het haar zelf even weten." : " We hebben een bericht gestuurd.") +
         " Geen wachtwoord? Gebruik dan ‘Inloglink sturen’ in de lijst.",
     );
   }
@@ -97,17 +100,17 @@ export async function voegBeheerderToe(_v: BeheerUitkomst | null, fd: FormData):
     const r = await maakInlogLink(email, "invite");
     link = r.link;
     const fout = await voegRijToe(r.user.id, email, rol);
-    if (fout) return uit(false, `Account gemaakt, maar toevoegen als beheerder mislukt: ${fout}`);
+    if (fout) return uit(false, `Het account is gemaakt, maar het toevoegen als beheerder lukte niet. ${vriendelijkeFout("Toevoegen", fout)}`);
     await log(true, r.user.id);
   } catch (e) {
-    return uit(false, `Uitnodigen mislukt: ${e instanceof Error ? e.message : e}`);
+    return uit(false, vriendelijkeFout("Uitnodigen", e));
   }
   const mailFout = await probeerMail({ aan: email, link, nieuw: true });
   revalidatePath(PAD);
   return uit(
     true,
     mailFout
-      ? `${email} is toegevoegd, maar de uitnodiging kon niet gemaild worden (${mailFout}). Stuur de link hieronder zelf door.`
+      ? `${email} is toegevoegd, maar de uitnodiging kon niet gemaild worden. Stuur de link hieronder zelf door.`
       : `Uitnodiging gestuurd naar ${email}. Komt de mail niet aan, stuur dan de link hieronder zelf door.`,
     link,
   );
@@ -134,10 +137,10 @@ export async function stuurInlogLink(_v: BeheerUitkomst | null, fd: FormData): P
       gebruiker: ik,
     });
     return mailFout
-      ? uit(false, `De mail kon niet verstuurd worden (${mailFout}). Stuur deze link zelf door:`, link)
+      ? uit(false, "De mail kon niet verstuurd worden. Stuur deze link zelf door:", link)
       : uit(true, `Inloglink gestuurd naar ${email}.`);
   } catch (e) {
-    return uit(false, `Link maken mislukt: ${e instanceof Error ? e.message : e}`);
+    return uit(false, vriendelijkeFout("Een inloglink maken", e));
   }
 }
 
@@ -149,7 +152,7 @@ export async function verwijderBeheerder(_v: BeheerUitkomst | null, fd: FormData
   try {
     telling = await telBeheerders();
   } catch (e) {
-    return uit(false, `Mislukt: ${e instanceof Error ? e.message : e}`);
+    return uit(false, vriendelijkeFout("Verwijderen", e));
   }
   const doelRol = telling.rollen.get(doelId);
   if (!doelRol) return uit(false, "Deze beheerder bestaat niet (meer).");
@@ -163,7 +166,7 @@ export async function verwijderBeheerder(_v: BeheerUitkomst | null, fd: FormData
   if (bezwaar) return uit(false, bezwaar);
   // Alleen de beheerdersrol intrekken; het account zelf blijft bestaan.
   const { data: weg, error } = await db.from("beheerders").delete().eq("gebruiker_id", doelId).select("email").maybeSingle();
-  if (error) return uit(false, `Verwijderen mislukt: ${error.message}`);
+  if (error) return uit(false, vriendelijkeFout("Verwijderen", error));
   await logActie({
     actie: "beheerder.verwijderen",
     onderwerpSoort: "beheerder",
@@ -184,7 +187,7 @@ export async function wijzigRol(_v: BeheerUitkomst | null, fd: FormData): Promis
   try {
     telling = await telBeheerders();
   } catch (e) {
-    return uit(false, `Mislukt: ${e instanceof Error ? e.message : e}`);
+    return uit(false, vriendelijkeFout("De rol wijzigen", e));
   }
   const huidigeRol = telling.rollen.get(doelId);
   if (!huidigeRol) return uit(false, "Deze beheerder bestaat niet (meer).");
@@ -196,7 +199,7 @@ export async function wijzigRol(_v: BeheerUitkomst | null, fd: FormData): Promis
     .eq("gebruiker_id", doelId)
     .select("email")
     .maybeSingle();
-  if (error) return uit(false, `Wijzigen mislukt: ${error.message}`);
+  if (error) return uit(false, vriendelijkeFout("Wijzigen", error));
   const email = (rij as { email?: string | null } | null)?.email ?? doelId;
   await logActie({
     actie: "beheerder.rol_wijzigen",
@@ -223,12 +226,12 @@ export async function resetTweestap(_v: BeheerUitkomst | null, fd: FormData): Pr
   const { data: rij } = await db.from("beheerders").select("email").eq("gebruiker_id", doelId).maybeSingle();
   if (!rij) return uit(false, "Deze beheerder bestaat niet (meer).");
   const { data, error } = await db.auth.admin.mfa.listFactors({ userId: doelId });
-  if (error) return uit(false, `Opvragen mislukt: ${error.message}`);
+  if (error) return uit(false, vriendelijkeFout("Opvragen", error));
   const factoren = (data?.factors ?? []).filter((f) => f.factor_type !== "recovery_code");
   if (!factoren.length) return uit(false, "Deze beheerder heeft geen tweestapsverificatie.");
   for (const f of factoren) {
     const { error: e } = await db.auth.admin.mfa.deleteFactor({ id: f.id, userId: doelId });
-    if (e) return uit(false, `Verwijderen mislukt: ${e.message}`);
+    if (e) return uit(false, vriendelijkeFout("Verwijderen", e));
   }
   const email = (rij as { email?: string | null }).email ?? doelId;
   await logActie({
@@ -258,7 +261,7 @@ export async function wijzigWachtwoord(_v: BeheerUitkomst | null, fd: FormData):
           ? "Dit wachtwoord is te zwak. Kies een langer of minder voorspelbaar wachtwoord."
           : error.code === "reauthentication_needed"
             ? "Log voor de zekerheid opnieuw in en probeer het daarna nog eens."
-            : `Wijzigen mislukt: ${error.message}`;
+            : vriendelijkeFout("Wijzigen", error);
     return uit(false, melding);
   }
   await logActie({ actie: "beveiliging.wachtwoord_wijzigen", onderwerpSoort: "beheerder", onderwerpId: ik.id, omschrijving: "Eigen wachtwoord gewijzigd", gebruiker: ik });

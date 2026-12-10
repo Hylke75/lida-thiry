@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { huidigeBeheerder } from "@/lib/admin-auth";
 import { magPad } from "@/lib/rollen";
 
@@ -35,8 +36,8 @@ function Pijl() {
   );
 }
 
-/** Begroeting en snelkoppelingen bovenaan het overzicht. */
-export async function Welkom() {
+/** Begroeting en snelkoppelingen bovenaan het overzicht. `children` (bijv. "Te doen") komt direct onder de begroeting. */
+export async function Welkom({ children }: { children?: ReactNode }) {
   const ik = await huidigeBeheerder();
   const naam = voornaamUitEmail(ik?.user.email);
   const links = SNELKOPPELINGEN.filter((s) => magPad(ik?.rol, s.href));
@@ -53,6 +54,8 @@ export async function Welkom() {
           Persoonlijk kledingadvies. <span className="text-accent">Alles op één plek.</span>
         </h1>
       </div>
+
+      {children}
 
       <Link
         href="/admin/rondleiding"

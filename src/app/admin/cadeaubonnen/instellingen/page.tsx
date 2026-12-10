@@ -20,6 +20,7 @@ import type { Uitkomst } from "../../types/uitkomst";
 import { invoer, invoerBreed, kaartVlak, knop, tekstUitleg } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { databaseFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,7 @@ async function slaOp(_vorige: Uitkomst | null, fd: FormData): Promise<Uitkomst> 
       wijzigingen.map(([sleutel, waarde]) => ({ sleutel, waarde, omschrijving: UITLEG[sleutel] ?? null })),
       { onConflict: "sleutel" },
     );
-  if (error) return { ok: false, melding: `Opslaan mislukt: ${error.message}`, tijd: Date.now() };
+  if (error) return { ok: false, melding: databaseFoutTekst("Opslaan", error), tijd: Date.now() };
   await logActie({
     actie: "instellingen.cadeaubon",
     onderwerpSoort: "instellingen",

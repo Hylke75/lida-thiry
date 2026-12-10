@@ -22,6 +22,8 @@ export function Rondleiding({ toegestaan }: { toegestaan: readonly string[] }) {
     const toets = (e: KeyboardEvent) => {
       const doel = e.target as HTMLElement | null;
       if (doel?.closest("input, textarea, select, [contenteditable]")) return;
+      // Sneltoetsen van de browser (Alt+← is terug, Ctrl/Cmd+pijl) niet afvangen.
+      if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
       if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && vol)) {
         e.preventDefault();
         setNr((n) => Math.min(laatste, n + 1));

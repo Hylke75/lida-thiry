@@ -19,7 +19,10 @@ export default async function MediaBekijken({ params }: { params: Promise<{ id: 
     mediaMappen(),
     zoekGebruik(media).then(
       (g): { gebruik: Gebruik[] | null; fout: string | null } => ({ gebruik: g, fout: null }),
-      (e: unknown) => ({ gebruik: null, fout: e instanceof Error ? e.message : "onbekende fout" }),
+      (e: unknown) => {
+        console.error("[media] gebruik zoeken mislukt:", e);
+        return { gebruik: null, fout: "mislukt" };
+      },
     ),
   ]);
   const { gebruik, fout: gebruikFout } = gevonden;
@@ -34,7 +37,11 @@ export default async function MediaBekijken({ params }: { params: Promise<{ id: 
         <span aria-hidden>›</span>
         <span className="max-w-[16rem] truncate">{media.naam}</span>
       </nav>
-      {gebruikFout && <Melding soort="fout">Er kon niet worden nagekeken waar deze afbeelding gebruikt wordt ({gebruikFout}).</Melding>}
+      {gebruikFout && (
+        <Melding soort="fout">
+          We konden niet nakijken waar deze afbeelding gebruikt wordt. Vernieuw de pagina om het nog een keer te proberen.
+        </Melding>
+      )}
       <MediaDetail media={media} gebruik={gebruik} mappen={mappen} />
     </main>
   );

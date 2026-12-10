@@ -5,6 +5,7 @@ import { vapidPubliekeSleutel } from "@/lib/push/versturen";
 import { AdminNav, Melding } from "../AdminNav";
 import { PushBeheer, type Apparaat } from "./PushBeheer";
 import { AdminKop } from "@/components/admin/AdminKop";
+import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Meldingen · Beheer" };
@@ -29,7 +30,7 @@ export default async function MeldingenPagina() {
           </>
         }
       />
-      {error && <Melding soort="fout">Je apparaten laden is mislukt: {error.message}</Melding>}
+      {error && <Melding soort="fout">{laadFoutTekst("Je apparaten", error)}</Melding>}
       <PushBeheer publiekeSleutel={vapidPubliekeSleutel()} apparaten={(data ?? []) as Apparaat[]} />
     </main>
   );

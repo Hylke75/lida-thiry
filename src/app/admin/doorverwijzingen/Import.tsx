@@ -5,6 +5,7 @@ import { useState, type ChangeEvent } from "react";
 import { Melding } from "../Melding";
 import { controleerImport, voerImportUit, type ImportVoorbeeld } from "./acties";
 import { knop, tekstZacht } from "@/components/admin/stijl";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 const MAX_BYTES = 800_000;
 
@@ -48,7 +49,8 @@ export function ImportDoorverwijzingen() {
         setVoorbeeld(r.voorbeeld);
       }
     } catch (err) {
-      setFout(`Het bestand kon niet gelezen worden: ${err instanceof Error ? err.message : String(err)}`);
+      console.error("[doorverwijzingen] bestand lezen mislukt:", err);
+      setFout("Het bestand kon niet gelezen worden. Kies een CSV-bestand (bijvoorbeeld opgeslagen uit Excel) en probeer het opnieuw.");
     } finally {
       setBezig(false);
     }
@@ -69,7 +71,7 @@ export function ImportDoorverwijzingen() {
         router.refresh();
       }
     } catch (err) {
-      setFout(`Importeren mislukt: ${err instanceof Error ? err.message : String(err)}`);
+      setFout(vriendelijkeFout("Importeren", err));
     } finally {
       setBezig(false);
     }

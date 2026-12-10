@@ -6,9 +6,9 @@ import { vernieuwPubliekeData } from "@/lib/cache/vernieuw";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { logActie } from "@/lib/beheer-log";
 import { adminClient } from "@/lib/supabase/admin";
-import { foutTekst } from "@/lib/beheermelding";
 import { nodigOrderUit, stuurUitnodigingOpnieuw } from "@/lib/reviews/uitnodigen";
 import { ID_PATROON, isReviewStatus, valideerBeheerBewerking } from "@/lib/reviews/regels";
+import { databaseFoutTekst, leesbareFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 const PAD = "/admin/reviews";
 
@@ -54,7 +54,7 @@ export async function beoordeel(fd: FormData): Promise<void> {
     .not("tekst", "is", null)
     .not("email", "is", null)
     .select("id");
-  if (error) terug(fd, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(fd, databaseFoutTekst("Opslaan", error), "fout");
   if (!data?.length) terug(fd, "Deze review is (nog) niet ingevuld.", "fout");
   await logActie({
     actie: `review.${String(fd.get("actie"))}`,
@@ -78,7 +78,7 @@ export async function bewerk(fd: FormData): Promise<void> {
     .update({ naam: v.naam, tekst: v.tekst })
     .eq("id", reviewId)
     .not("email", "is", null);
-  if (error) terug(fd, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(fd, databaseFoutTekst("Opslaan", error), "fout");
   await logActie({ actie: "review.bewerken", onderwerpSoort: "review", onderwerpId: reviewId, omschrijving: "Review bewerkt", gebruiker: ik });
   vernieuw();
   terug(fd, "Wijzigingen opgeslagen.");
@@ -109,7 +109,7 @@ export async function verwijder(fd: FormData): Promise<void> {
         })
         .eq("id", reviewId)
     : await supabase.from("beoordelingen").delete().eq("id", reviewId);
-  if (error) terug(fd, `Verwijderen mislukt: ${error.message}`, "fout");
+  if (error) terug(fd, databaseFoutTekst("Verwijderen", error), "fout");
   await logActie({ actie: "review.verwijderen", onderwerpSoort: "review", onderwerpId: reviewId, omschrijving: "Review verwijderd", gebruiker: ik });
   vernieuw();
   terug(fd, "Review verwijderd.");
@@ -122,7 +122,7 @@ export async function nodigUit(fd: FormData): Promise<void> {
   try {
     ({ email } = await nodigOrderUit(orderId));
   } catch (e) {
-    terug(fd, `Uitnodigen mislukt: ${foutTekst(e)}`, "fout");
+    terug(fd, leesbareFoutTekst(e, "Uitnodigen is niet gelukt. De mail kon niet worden verstuurd. Probeer het over een paar minuten nog een keer."), "fout");
   }
   await logActie({ actie: "review.uitnodigen", onderwerpSoort: "order", onderwerpId: orderId, omschrijving: `Reviewuitnodiging verstuurd naar ${email}`, gebruiker: ik });
   vernieuw();
@@ -136,7 +136,7 @@ export async function stuurOpnieuw(fd: FormData): Promise<void> {
   try {
     ({ email } = await stuurUitnodigingOpnieuw(reviewId));
   } catch (e) {
-    terug(fd, `Opnieuw sturen mislukt: ${foutTekst(e)}`, "fout");
+    terug(fd, leesbareFoutTekst(e, "De mail kon niet worden verstuurd. Probeer het over een paar minuten nog een keer."), "fout");
   }
   await logActie({ actie: "review.uitnodiging_opnieuw", onderwerpSoort: "review", onderwerpId: reviewId, omschrijving: `Reviewuitnodiging opnieuw verstuurd naar ${email}`, gebruiker: ik });
   vernieuw();

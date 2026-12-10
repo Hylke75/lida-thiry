@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
@@ -24,6 +25,8 @@ import { Paginering } from "@/components/admin/Paginering";
 import { invoerBreed, kaart, knopKlein, knopSecundair, tekstFout, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+
+export const metadata: Metadata = { title: "Rapport · Beheer" };
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;

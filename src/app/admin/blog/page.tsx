@@ -7,6 +7,8 @@ import { leestijdMinuten, zichtbaarheid, type BlogBericht } from "@/lib/blog/reg
 import { amsterdamNaarUtc, toonDatumTijd, utcNaarAmsterdamInvoer } from "@/lib/datum";
 import { Melding } from "../AdminNav";
 import { VerwijderKnop } from "../nieuwsbrief/_editor/VerwijderKnop";
+import { VerzendKnop } from "../berichten/Knoppen";
+import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
 import { AiBadge, BlogKop, ZichtbaarheidBadge } from "./_editor/onderdelen";
 import { dupliceerBericht, nieuwBericht, verwijderBericht } from "./acties";
 import { invoerBreed, kaart, knop, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
@@ -98,15 +100,19 @@ export default async function BlogOverzicht({
               ✨ Schrijven met AI
             </Link>
             <form action={nieuwBericht}>
-              <button className={knop} data-uitleg="Maakt een leeg bericht. Bezoekers zien het pas na Publiceren.">
+              <VerzendKnop
+                bezig="Bezig…"
+                className={knop}
+                data-uitleg="Maakt een leeg bericht. Bezoekers zien het pas na Publiceren."
+              >
                 + Nieuw bericht
-              </button>
+              </VerzendKnop>
             </form>
           </>
         }
       />
 
-      {sp.fout && <Melding soort="fout">{FOUTEN[sp.fout] ?? "Er ging iets mis."}</Melding>}
+      {sp.fout && <Melding soort="fout">{FOUTEN[sp.fout] ?? "Er ging iets mis. Probeer het nog een keer."}</Melding>}
       {sp.verwijderd && (
         <Melding soort="ok">
           Het bericht is verwijderd. Per ongeluk? Zet het terug via de{" "}
@@ -116,7 +122,7 @@ export default async function BlogOverzicht({
           .
         </Melding>
       )}
-      {error && <Melding soort="fout">De berichten konden niet worden geladen ({error.message}).</Melding>}
+      {error && <Melding soort="fout">{laadFoutTekst("De berichten", error)}</Melding>}
 
       {gebruik && (ai || gebruik.aanroepen > 0) && (
         <p className={`rounded-lg bg-black/[0.03] px-4 py-3 text-sm dark:bg-white/5 ${tekstZacht}`}>
@@ -201,7 +207,10 @@ export default async function BlogOverzicht({
         </p>
       )}
       {alle.length > 0 && berichten.length === 0 && (
-        <p className={`text-sm ${tekstZacht}`}>Geen berichten gevonden met deze filters.</p>
+        <p className={`text-sm ${tekstZacht}`}>
+          Geen berichten gevonden met deze keuzes. Probeer een ander woord, of klik op <strong>Wissen</strong> om alles weer te
+          zien.
+        </p>
       )}
 
       <ul className="flex flex-col gap-3">
@@ -274,9 +283,13 @@ export default async function BlogOverzicht({
                 )}
                 <form action={dupliceerBericht}>
                   <input type="hidden" name="id" value={b.id} />
-                  <button className={knopKlein} data-uitleg="Maakt een kopie als concept. Het echte bericht verandert niet.">
+                  <VerzendKnop
+                    bezig="Bezig…"
+                    className={knopKlein}
+                    data-uitleg="Maakt een kopie als concept. Het echte bericht verandert niet."
+                  >
                     Dupliceren
-                  </button>
+                  </VerzendKnop>
                 </form>
                 <VerwijderKnop
                   uitleg="Haalt het bericht weg van de website. Het gaat naar de prullenbak; daar kun je het terugzetten."

@@ -241,7 +241,20 @@ export function SectieEditor({
     }
   };
 
-  const opslaan = () => start(async () => verwerk(await slaSectieOp(sectie.sleutel, waarden)));
+  /** Voert een serveractie uit; valt de verbinding weg, dan een begrijpelijke melding (de tekst blijft staan). */
+  const voerUit = (actie: () => ReturnType<typeof slaSectieOp>) =>
+    start(async () => {
+      try {
+        verwerk(await actie());
+      } catch {
+        setMelding({
+          soort: "fout",
+          tekst: ["Dat is niet gelukt. Controleer je internetverbinding en probeer het opnieuw. Je tekst staat er nog."],
+        });
+      }
+    });
+
+  const opslaan = () => voerUit(() => slaSectieOp(sectie.sleutel, waarden));
 
   /** Zet een versie uit de geschiedenis terug; null = gelukt, anders de foutmeldingen. */
   async function versieTerugzetten(versieId: string): Promise<string[] | null> {
@@ -251,8 +264,8 @@ export function SectieEditor({
     return null;
   }
   const terugzetten = () => {
-    if (!confirm("De standaardtekst terugzetten? Je eigen tekst voor dit onderdeel gaat dan verloren.")) return;
-    start(async () => verwerk(await zetSectieTerug(sectie.sleutel)));
+    if (!confirm("De standaardtekst terugzetten? Je eigen tekst staat daarna niet meer op de site. Je vindt hem nog wel bij Geschiedenis.")) return;
+    voerUit(() => zetSectieTerug(sectie.sleutel));
   };
 
   return (
@@ -361,7 +374,7 @@ export function SectieEditor({
           >
             {bezig ? "Bezig…" : "Opslaan"}
           </button>
-          {gewijzigd && <span className="text-xs text-foreground/70">Niet opgeslagen wijzigingen</span>}
+          {gewijzigd && <span className="text-xs font-medium text-amber-700 dark:text-amber-300">● Niet opgeslagen</span>}
           <Geschiedenis
             soort="tekst"
             refId={sectie.sleutel}

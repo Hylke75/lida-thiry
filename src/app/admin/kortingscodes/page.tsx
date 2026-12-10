@@ -9,12 +9,16 @@ import { adminClient } from "@/lib/supabase/admin";
 import { datumInNederland, eindeVanDagNl } from "@/lib/cadeaubon/regels";
 import { cadeauboncode, formatteerBedrag, normaliseerCode, type KortingSoort } from "@/lib/prijs";
 import { datum } from "@/lib/datum";
-import { invoer, kaart, knop, knopGevaarKlein, knopKlein, tekstUitleg } from "@/components/admin/stijl";
+import { badge, invoer, kaart, knop, knopGevaarKlein, knopKlein, tekstUitleg, toon, type Toon } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { ActieFormulier } from "../types/ActieFormulier";
 import type { Uitkomst } from "../types/uitkomst";
 import { controleerCodeWijziging } from "@/lib/verkoop/regels";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+import { InvoerBewaarder } from "@/components/admin/InvoerBewaarder";
+import { Melding } from "../Melding";
+import { databaseFoutTekst } from "@/components/admin/databaseFoutTekst";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +81,7 @@ async function maakCode(formData: FormData) {
   });
   if (error) {
     terug(
-      error.code === "23505" ? `De code ${code} bestaat al.` : `Opslaan mislukt: ${error.message}`,
+      error.code === "23505" ? `De code ${code} bestaat al.` : databaseFoutTekst("Opslaan", error),
       "fout",
     );
   }
@@ -120,7 +124,7 @@ async function maakCadeaubon(formData: FormData) {
       revalidatePath(PAD);
       terug(`Cadeaubon ${code} aangemaakt (eenmalig, 100% korting).`);
     }
-    if (error.code !== "23505") terug(`Opslaan mislukt: ${error.message}`, "fout");
+    if (error.code !== "23505") terug(databaseFoutTekst("Opslaan", error), "fout");
   }
   terug("Kon geen unieke cadeauboncode maken. Probeer het opnieuw.", "fout");
 }
@@ -136,7 +140,7 @@ async function zetActief(formData: FormData) {
     .eq("id", id)
     .select("code, waarde, max_gebruik, soort")
     .maybeSingle();
-  if (error) terug(`Bijwerken mislukt: ${error.message}`, "fout");
+  if (error) terug(databaseFoutTekst("Bijwerken", error), "fout");
   const naam = rij ? (rij.soort === "percentage" && rij.waarde === 100 && rij.max_gebruik === 1 ? `…${String(rij.code).slice(-4)}` : rij.code) : id;
   await logActie({
     actie: actief ? "kortingscode.activeren" : "kortingscode.deactiveren",
@@ -146,7 +150,8 @@ async function zetActief(formData: FormData) {
     gebruiker: ik,
   });
   revalidatePath(PAD);
-  terug(actief ? "Code weer geactiveerd." : "Code gedeactiveerd.");
+  const welke = rij ? `Code ${rij.code}` : "De code";
+  terug(actief ? `${welke} staat weer aan.` : `${welke} staat nu uit. Klanten kunnen hem niet meer gebruiken.`);
 }
 
 const uitkomst = (ok: boolean, melding: string): Uitkomst => ({ ok, melding, tijd: Date.now() });
@@ -202,7 +207,7 @@ async function wijzigCode(_vorige: Uitkomst | null, formData: FormData): Promise
     .from("kortingscodes")
     .update(Object.fromEntries(velden.map((k) => [k, nieuw[k]])))
     .eq("id", id);
-  if (e2) return uitkomst(false, `Opslaan mislukt: ${e2.message}`);
+  if (e2) return uitkomst(false, databaseFoutTekst("Opslaan", e2));
   await logActie({
     actie: "kortingscode.wijzigen",
     onderwerpSoort: "kortingscode",
@@ -234,7 +239,7 @@ async function verwijderCode(_vorige: Uitkomst | null, formData: FormData): Prom
   if (gebruikt) {
     if (rij.actief) {
       const { error } = await supabase.from("kortingscodes").update({ actief: false }).eq("id", id);
-      if (error) return uitkomst(false, `Deactiveren mislukt: ${error.message}`);
+      if (error) return uitkomst(false, databaseFoutTekst("Uitzetten", error));
       await logActie({
         actie: "kortingscode.deactiveren",
         onderwerpSoort: "kortingscode",
@@ -246,7 +251,7 @@ async function verwijderCode(_vorige: Uitkomst | null, formData: FormData): Prom
     }
     return uitkomst(
       false,
-      "Deze code is al gebruikt (of hoort bij een cadeaubon) en blijft daarom bewaard voor de administratie. Hij is gedeactiveerd.",
+      "Deze code is al gebruikt (of hoort bij een cadeaubon) en blijft daarom bewaard voor de administratie. Hij is nu uitgezet, zodat niemand hem meer kan gebruiken.",
     );
   }
   const { data: weg, error } = await supabase
@@ -255,7 +260,7 @@ async function verwijderCode(_vorige: Uitkomst | null, formData: FormData): Prom
     .eq("id", id)
     .eq("aantal_gebruikt", 0)
     .select("id");
-  if (error || !weg?.length) return uitkomst(false, `Verwijderen mislukt${error ? `: ${error.message}` : "."}`);
+  if (error || !weg?.length) return uitkomst(false, error ? databaseFoutTekst("Verwijderen", error) : "Verwijderen is niet gelukt. Ververs de pagina en kijk of de code er nog staat.");
   await logActie({
     actie: "kortingscode.verwijderen",
     onderwerpSoort: "kortingscode",
@@ -271,33 +276,49 @@ function waardeLabel(c: CodeRij): string {
   return c.soort === "percentage" ? `${c.waarde}%` : formatteerBedrag(c.waarde);
 }
 
-function status(c: CodeRij): { label: string; bruikbaar: boolean } {
-  if (!c.actief) return { label: "Gedeactiveerd", bruikbaar: false };
-  if (c.geldig_tot && new Date(c.geldig_tot) <= new Date()) return { label: "Verlopen", bruikbaar: false };
+function status(c: CodeRij): { label: string; bruikbaar: boolean; kleur: Toon } {
+  if (!c.actief) return { label: "Uitgezet", bruikbaar: false, kleur: "grijs" };
+  if (c.geldig_tot && new Date(c.geldig_tot) <= new Date()) return { label: "Verlopen", bruikbaar: false, kleur: "amber" };
   if (c.max_gebruik !== null && c.aantal_gebruikt >= c.max_gebruik) {
-    return { label: "Opgebruikt", bruikbaar: false };
+    return { label: "Opgebruikt", bruikbaar: false, kleur: "blauw" };
   }
-  return { label: "Actief", bruikbaar: true };
+  return { label: "Werkt", bruikbaar: true, kleur: "groen" };
 }
+
+/** Filter op de lijst: alles, alleen werkende codes, of alleen codes die niet (meer) werken. */
+const FILTERS = [
+  { waarde: "", label: "Alle codes" },
+  { waarde: "werkt", label: "Alleen codes die werken" },
+  { waarde: "werkt_niet", label: "Alleen codes die niet (meer) werken" },
+] as const;
 
 export default async function KortingscodesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; fout?: string }>;
+  searchParams: Promise<{ ok?: string; fout?: string; q?: string; toon?: string }>;
 }) {
   const ik = await vereisBeheerder("kortingscodes");
   const magBeheren = heeftRecht(ik.rol, "kortingscodes_beheren");
-  const { ok, fout } = await searchParams;
+  const { ok, fout, q: qRuw, toon: toonRuw } = await searchParams;
+  const q = (qRuw ?? "").trim().slice(0, 100);
+  const filter = toonRuw === "werkt" || toonRuw === "werkt_niet" ? toonRuw : "";
 
   const { data, error } = await adminClient()
     .from("kortingscodes")
     .select("id, code, omschrijving, soort, waarde, geldig_tot, max_gebruik, aantal_gebruikt, actief, aangemaakt_op")
     .order("aangemaakt_op", { ascending: false })
     .limit(500);
-  const codes = (data ?? []) as CodeRij[];
+  const alleCodes = (data ?? []) as CodeRij[];
+  const zoekterm = q.toLowerCase();
+  const codes = alleCodes.filter(
+    (c) =>
+      (!zoekterm || c.code.toLowerCase().includes(zoekterm) || (c.omschrijving ?? "").toLowerCase().includes(zoekterm)) &&
+      (!filter || status(c).bruikbaar === (filter === "werkt")),
+  );
+  const gefilterd = Boolean(q || filter);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-8">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-4 sm:p-8">
       <AdminNav actief="/admin/kortingscodes" />
       <AdminKop
         titel={<>Kortingscodes &amp; cadeaubonnen</>}
@@ -309,23 +330,12 @@ export default async function KortingscodesPage({
         }
       />
 
-      {ok && (
-        <p className="rounded-lg bg-accent-zacht px-4 py-3 text-sm" role="status">
-          {ok}
-        </p>
-      )}
-      {(fout || error) && (
-        <p
-          className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
-          role="alert"
-        >
-          {fout ?? `Codes laden mislukt: ${error?.message}`}
-        </p>
-      )}
+      {ok && <Melding soort="ok">{ok}</Melding>}
+      {(fout || error) && <Melding soort="fout">{fout ?? databaseFoutTekst("De codes laden", error)}</Melding>}
 
       {!magBeheren && (
         <p className="text-sm text-foreground/70">
-          Je kunt de codes bekijken. Codes maken of (de)activeren kan alleen de eigenaar.
+          Je kunt de codes bekijken. Codes maken, aan- of uitzetten kan alleen de eigenaar.
         </p>
       )}
       {magBeheren && (
@@ -339,6 +349,7 @@ export default async function KortingscodesPage({
           Maakt een unieke code voor één gratis test (100% korting, eenmalig te gebruiken).
         </p>
         <form action={maakCadeaubon} className="flex flex-wrap items-end gap-3">
+          <InvoerBewaarder sleutel="kortingscode-cadeaubon" herstel={Boolean(fout)} />
           <label className="flex flex-1 flex-col gap-1 text-sm">
             <span className="text-black/70 dark:text-white/70">
               Omschrijving (bijv. voor wie) <UitlegIcoon tekst="Een briefje voor jezelf. De klant ziet dit niet." />
@@ -351,9 +362,13 @@ export default async function KortingscodesPage({
             </span>
             <input name="geldig_tot" type="date" className={invoer} />
           </label>
-          <button className={knop} data-uitleg="Maakt meteen een nieuwe code. Die zie je bovenaan; geef hem zelf door aan de klant.">
+          <WachtKnop
+            className={knop}
+            bezig="Maken…"
+            data-uitleg="Maakt meteen een nieuwe code. Die zie je bovenaan; geef hem zelf door aan de klant."
+          >
             Cadeaubon maken
-          </button>
+          </WachtKnop>
         </form>
       </section>
 
@@ -363,11 +378,19 @@ export default async function KortingscodesPage({
           <UitlegIcoon tekst="Een code die klanten bij het bestellen intypen voor korting. Er gaat geen mail." />
         </h2>
         <form action={maakCode} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <InvoerBewaarder sleutel="kortingscode-nieuw" herstel={Boolean(fout)} />
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-black/70 dark:text-white/70">
               Code * <UitlegIcoon tekst="Het woord dat de klant intypt, bijvoorbeeld ZOMER10. Later veranderen kan niet." />
             </span>
-            <input name="code" required placeholder="WELKOM10" className={`${invoer} uppercase`} />
+            <input
+              name="code"
+              required
+              placeholder="WELKOM10"
+              autoCapitalize="characters"
+              autoComplete="off"
+              className={`${invoer} uppercase`}
+            />
           </label>
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-black/70 dark:text-white/70">
@@ -401,12 +424,12 @@ export default async function KortingscodesPage({
               Maximaal aantal keer (leeg = onbeperkt){" "}
               <UitlegIcoon tekst="Hoe vaak de code in totaal gebruikt mag worden. Daarna werkt hij niet meer." />
             </span>
-            <input name="max_gebruik" type="number" min={1} className={invoer} />
+            <input name="max_gebruik" type="number" inputMode="numeric" min={1} className={invoer} />
           </label>
           <div className="sm:col-span-2">
-            <button className={knop} data-uitleg="De code werkt meteen voor klanten die hem intypen.">
+            <WachtKnop className={knop} bezig="Aanmaken…" data-uitleg="De code werkt meteen voor klanten die hem intypen.">
               Kortingscode aanmaken
-            </button>
+            </WachtKnop>
           </div>
         </form>
       </section>
@@ -415,11 +438,47 @@ export default async function KortingscodesPage({
 
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">
-          Alle codes ({codes.length})
+          Alle codes ({gefilterd ? `${codes.length} van ${alleCodes.length}` : alleCodes.length})
           <UitlegIcoon tekst="Alle kortingscodes en cadeaubonnen. Je ziet hoe vaak ze gebruikt zijn." />
         </h2>
+        {alleCodes.length > 0 && (
+          <form action={PAD} method="get" className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="search"
+              name="q"
+              defaultValue={q}
+              placeholder="Zoek op code of omschrijving"
+              aria-label="Zoek een code"
+              className={`${invoer} flex-1`}
+            />
+            <select name="toon" defaultValue={filter} aria-label="Welke codes" className={invoer}>
+              {FILTERS.map((f) => (
+                <option key={f.waarde} value={f.waarde}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+            <button className={knop} data-uitleg="Laat alleen de codes zien die passen bij wat je typte of koos. Er verandert niets.">
+              Zoeken
+            </button>
+          </form>
+        )}
         {codes.length === 0 ? (
-          <p className="text-sm text-foreground/70">Nog geen kortingscodes.</p>
+          <p className="text-sm text-foreground/70">
+            {gefilterd ? (
+              <>
+                Geen codes gevonden.{" "}
+                <a href={PAD} className="underline underline-offset-4">
+                  Wis het filter
+                </a>{" "}
+                om alles te zien.
+              </>
+            ) : magBeheren ? (
+              "Nog geen kortingscodes. Maak hierboven je eerste code of cadeaubon."
+            ) : (
+              "Nog geen kortingscodes."
+            )}
+          </p>
         ) : (
           <ul className="flex flex-col gap-2">
             {codes.map((c) => {
@@ -437,22 +496,16 @@ export default async function KortingscodesPage({
                       {c.geldig_tot ? ` · t/m ${datum(c.geldig_tot)}` : ""}
                     </span>
                   </span>
-                  <span className="flex items-center gap-3">
+                  <span className="flex flex-wrap items-center gap-3">
                     <span className="text-foreground/70">
                       {c.aantal_gebruikt}
                       {c.max_gebruik !== null ? ` / ${c.max_gebruik}` : ""} gebruikt
                     </span>
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs ${
-                        st.bruikbaar ? "bg-accent-zacht text-accent" : "bg-black/5 dark:bg-white/10"
-                      }`}
-                    >
-                      {st.label}
-                    </span>
+                    <span className={`${badge} ${toon[st.kleur]}`}>{st.label}</span>
                     {magBeheren && (
                       <ActieFormulier
                         actie={verwijderCode}
-                        bevestig={`Kortingscode ${c.code} verwijderen? Is hij al gebruikt, dan wordt hij alleen gedeactiveerd.`}
+                        bevestig={`Kortingscode ${c.code} verwijderen? Is hij al gebruikt, dan wordt hij alleen uitgezet.`}
                         stil
                       >
                         <input type="hidden" name="id" value={c.id} />
@@ -468,16 +521,16 @@ export default async function KortingscodesPage({
                       <form action={zetActief}>
                         <input type="hidden" name="id" value={c.id} />
                         <input type="hidden" name="actief" value={c.actief ? "0" : "1"} />
-                        <button
-                          className="text-xs text-foreground/70 underline underline-offset-4 hover:text-foreground"
+                        <WachtKnop
+                          className={knopKlein}
                           data-uitleg={
                             c.actief
                               ? "Zet de code uit. Klanten kunnen hem dan niet meer gebruiken. Je kunt hem weer aanzetten."
                               : "Zet de code weer aan. Klanten kunnen hem dan weer gebruiken."
                           }
                         >
-                          {c.actief ? "Deactiveren" : "Activeren"}
-                        </button>
+                          {c.actief ? "Uitzetten" : "Weer aanzetten"}
+                        </WachtKnop>
                       </form>
                     )}
                   </span>

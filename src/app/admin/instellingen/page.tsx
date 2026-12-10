@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { vernieuwPubliekeData } from "@/lib/cache/vernieuw";
@@ -20,6 +21,10 @@ import { invoerBreed, kaartVlak, knop } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
 import { gratisTestAan } from "@/lib/order-status";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+
+export const metadata: Metadata = { title: "Instellingen · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -92,7 +97,7 @@ async function slaOp(formData: FormData) {
         { onConflict: "sleutel" },
       );
     if (error) {
-      redirect(`/admin/instellingen?fout=${encodeURIComponent(`Opslaan mislukt: ${error.message}`)}`);
+      redirect(`/admin/instellingen?fout=${encodeURIComponent(vriendelijkeFout("Opslaan", error))}`);
     }
   }
 
@@ -207,7 +212,9 @@ export default async function InstellingenPagina({
       </section>
 
       {rijen.length === 0 ? (
-        <p className="text-sm text-foreground/70">Er zijn nog geen instellingen.</p>
+        <p className="text-sm text-foreground/70">
+          Er zijn nog geen instellingen. Vernieuw de pagina; blijft dit leeg, vraag dan je websitebouwer om hulp.
+        </p>
       ) : (
         <form action={slaOp} className={`${kaartVlak} flex flex-col gap-5`}>
           {rijen.map((r) => {
@@ -224,9 +231,13 @@ export default async function InstellingenPagina({
             );
           })}
           <div>
-            <button className={knop} data-uitleg="Bewaart alle velden hierboven. Bezoekers zien een nieuwe prijs of tekst meteen op de website.">
+            <WachtKnop
+              className={knop}
+              bezig="Bezig met opslaan…"
+              data-uitleg="Bewaart alle velden hierboven. Bezoekers zien een nieuwe prijs of tekst meteen op de website."
+            >
               Opslaan
-            </button>
+            </WachtKnop>
           </div>
         </form>
       )}

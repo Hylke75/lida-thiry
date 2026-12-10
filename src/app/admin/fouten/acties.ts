@@ -7,6 +7,7 @@ import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { registreerFout } from "@/lib/fouten/registreer";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 const PAD = "/admin/fouten";
 
@@ -37,7 +38,7 @@ export async function markeerOpgelost(fd: FormData): Promise<void> {
   const id = foutId(fd);
   // gemeld_op leeg: komt de fout terug, dan volgt er weer een mail (zie meldReden).
   const { error } = await adminClient().from("fouten_log").update({ opgelost: true, gemeld_op: null }).eq("id", id);
-  if (error) terug(`${PAD}/${id}`, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, vriendelijkeFout("Opslaan", error), "fout");
   revalidatePath(PAD);
   terug(terugNaar(fd, id), "Gemarkeerd als opgelost. Komt de fout terug, dan krijg je weer een mail.");
 }
@@ -46,7 +47,7 @@ export async function heropen(fd: FormData): Promise<void> {
   await vereisBeheerder("fouten");
   const id = foutId(fd);
   const { error } = await adminClient().from("fouten_log").update({ opgelost: false }).eq("id", id);
-  if (error) terug(`${PAD}/${id}`, `Opslaan mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, vriendelijkeFout("Opslaan", error), "fout");
   revalidatePath(PAD);
   terug(terugNaar(fd, id), "De fout staat weer open.");
 }
@@ -55,7 +56,7 @@ export async function verwijderFout(fd: FormData): Promise<void> {
   await vereisBeheerder("fouten");
   const id = foutId(fd);
   const { error } = await adminClient().from("fouten_log").delete().eq("id", id);
-  if (error) terug(`${PAD}/${id}`, `Verwijderen mislukt: ${error.message}`, "fout");
+  if (error) terug(`${PAD}/${id}`, vriendelijkeFout("Verwijderen", error), "fout");
   revalidatePath(PAD);
   terug(PAD, "Fout verwijderd.");
 }

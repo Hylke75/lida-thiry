@@ -10,6 +10,7 @@ import { Paginering } from "@/components/admin/Paginering";
 import { invoerBreed, knopKlein, knopSecundair, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { laadFoutTekst } from "@/components/admin/editor/foutmelding";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export default async function MediaBibliotheek({ searchParams }: { searchParams:
   try {
     [resultaat, mappen] = await Promise.all([zoekMedia({ ...filters, map: filters.map || null, pagina }), mediaMappen()]);
   } catch (e) {
-    fout = e instanceof Error ? e.message : "onbekende fout";
+    fout = laadFoutTekst("De afbeeldingen", e);
   }
   const gefilterd = Boolean(filters.q || filters.map || filters.type !== "alles");
 
@@ -52,7 +53,7 @@ export default async function MediaBibliotheek({ searchParams }: { searchParams:
       />
 
       {sp.verwijderd && <Melding soort="ok">De afbeelding is verwijderd.</Melding>}
-      {fout && <Melding soort="fout">De mediabibliotheek kon niet worden geladen ({fout}).</Melding>}
+      {fout && <Melding soort="fout">{fout}</Melding>}
 
       <UploadPaneel mappen={mappen} />
 
@@ -114,7 +115,7 @@ export default async function MediaBibliotheek({ searchParams }: { searchParams:
           {resultaat.items.length === 0 ? (
             <p className={`rounded-2xl border border-dashed border-black/15 px-5 py-8 text-center text-sm dark:border-white/20 ${tekstZacht}`}>
               {gefilterd
-                ? "Geen afbeeldingen gevonden met deze zoekopdracht."
+                ? "Geen afbeeldingen gevonden. Probeer een ander woord, of klik op Wissen om alles weer te zien."
                 : "Nog geen afbeeldingen. Upload er hierboven een paar, of importeer de afbeeldingen die je al eerder bij blog en nieuwsbrief hebt geüpload."}
             </p>
           ) : (

@@ -18,6 +18,7 @@ import { bepaalFiguurtype } from "@/rekenkern/figuurtype";
 import { bepaalLetter } from "@/rekenkern/letter";
 import { bepaalSilhouetLida, type LidaKengetallen } from "@/rekenkern/lida-model";
 import { STANDAARD_ZANDLOPER_VARIANT, type ZandloperVariant } from "@/rekenkern/config/ffit-regels";
+import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
 export interface Status {
   ok: boolean;
@@ -72,7 +73,7 @@ export async function slaRekenmodelOp(_vorige: Status | null, fd: FormData): Pro
         bijgewerkt_op: nu,
       },
     ]);
-  if (error) return fout(`Opslaan mislukte: ${error.message}`);
+  if (error) return fout(vriendelijkeFout("Opslaan", error));
   await logActie({
     actie: "instellingen.wijzigen",
     onderwerpSoort: "instellingen",

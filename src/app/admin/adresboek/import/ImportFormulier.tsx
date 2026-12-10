@@ -112,7 +112,8 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
       }
       await controleer(a, tag.trim());
     } catch (err) {
-      setFout(`Het bestand kon niet gelezen worden: ${err instanceof Error ? err.message : String(err)}`);
+      console.error("CSV lezen mislukt", err);
+      setFout("Het bestand kon niet gelezen worden. Kijk of het een CSV-bestand is (in Excel: Opslaan als → CSV) en probeer het opnieuw.");
     }
   }
 
@@ -123,7 +124,10 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
     try {
       setResultaat(await perDeel(analyse.rijen, voerRelatieImportUit, tag.trim(), (n) => setBezig(`Importeren… ${n} van ${analyse.rijen.length}`)));
     } catch (err) {
-      setFout(`Importeren mislukt: ${err instanceof Error ? err.message : String(err)}. Wat al verwerkt was, is bewaard; je kunt het bestand gerust opnieuw importeren.`);
+      console.error("Importeren mislukt", err);
+      setFout(
+        "Importeren is niet (helemaal) gelukt. Wat al verwerkt was, is bewaard. Je kunt het bestand gerust nog een keer importeren: niemand komt er dubbel in.",
+      );
     } finally {
       setBezig(null);
     }

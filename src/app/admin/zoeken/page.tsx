@@ -127,7 +127,7 @@ export default async function ZoekPagina({
       {q && !teKort && (
         <p className="-mt-3 text-sm text-foreground/70" role="status">
           {totaal === 0
-            ? `Niets gevonden voor “${q}”.`
+            ? `Niets gevonden voor “${q}”. Probeer een kortere of andere zoekterm, bijvoorbeeld alleen een achternaam.`
             : `${totaal} ${totaal === 1 ? "resultaat" : "resultaten"} voor “${q}”${
                 groepen.length > 1 ? ` in ${groepen.length} onderdelen` : ""
               }.`}

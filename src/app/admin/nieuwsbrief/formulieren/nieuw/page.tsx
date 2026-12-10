@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { leesSectieVers } from "@/lib/inhoud/lees";
 import { NIEUWSBRIEF_AANMELDEN } from "@/lib/inhoud/groepen/nieuwsbrief";
@@ -7,6 +8,8 @@ import { STANDAARD_FORMULIER } from "@/lib/nieuwsbrief/formulierregels";
 import { FormulierEditor } from "../FormulierEditor";
 import { FormulierenKop } from "../Kop";
 import { AdminKop } from "@/components/admin/AdminKop";
+
+export const metadata: Metadata = { title: "Nieuw aanmeldformulier · Beheer" };
 
 export const dynamic = "force-dynamic";
 

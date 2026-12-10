@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { huidigeBeheerder, vereisBeheerder } from "@/lib/admin-auth";
 import { heeftRecht, ROL_LABEL, ROL_UITLEG } from "@/lib/rollen";
@@ -6,7 +7,10 @@ import { Melding } from "../Melding";
 import { WachtwoordFormulier } from "../beheerders/Formulieren";
 import { TweestapBeheer } from "./TweestapBeheer";
 import { kaart } from "@/components/admin/stijl";
+import { MIN_WACHTWOORD } from "@/lib/beheerder-regels";
 import { AdminKop } from "@/components/admin/AdminKop";
+
+export const metadata: Metadata = { title: "Beveiliging · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +40,11 @@ export default async function BeveiligingPagina({
 
       {welkom && (
         <Melding soort="ok">
-          Welkom! Je bent ingelogd. Kies hieronder een eigen wachtwoord; daarmee log je voortaan in via de inlogpagina.
+          Welkom! Je bent ingelogd. Kies eerst{" "}
+          <a href="#wachtwoord" className="font-medium underline underline-offset-4">
+            een eigen wachtwoord
+          </a>
+          ; daarmee log je voortaan in via de inlogpagina.
           {moetInstellen && " Koppel daarna een authenticator-app; dat is verplicht voordat je verder kunt."}
         </Melding>
       )}
@@ -70,8 +78,9 @@ export default async function BeveiligingPagina({
               ‘Tweestap resetten’ klikken. Daarna log je in met alleen je wachtwoord en koppel je meteen een nieuwe app.
             </li>
             <li>
-              <strong>Ben je de enige eigenaar:</strong> verwijder de factor in het Supabase-dashboard (Authentication →
-              Users → jouw account → MFA-factor verwijderen) en koppel daarna hier een nieuwe app.
+              <strong>Ben je de enige eigenaar:</strong> vraag je websitebouwer om de oude app voor je te verwijderen
+              (in Supabase: Authentication → Users → jouw account → MFA-factor verwijderen). Koppel daarna hier een
+              nieuwe app.
             </li>
             <li>Nieuwe telefoon? Koppel eerst de nieuwe app en verwijder daarna pas de oude.</li>
           </ul>
@@ -81,7 +90,7 @@ export default async function BeveiligingPagina({
       <section id="wachtwoord" className={`${kaart} scroll-mt-6 ${welkom ? "border-accent/50" : ""}`}>
         <h2 className="text-lg">Je eigen wachtwoord {welkom ? "instellen" : "wijzigen"}</h2>
         <p className="text-sm text-foreground/70">
-          Kies een wachtwoord van minstens 10 tekens; een zinnetje van een paar woorden is makkelijk te onthouden en
+          Kies een wachtwoord van minstens {MIN_WACHTWOORD} tekens; een zinnetje van een paar woorden is makkelijk te onthouden en
           toch sterk.
         </p>
         <WachtwoordFormulier email={ik.email ?? ""} />

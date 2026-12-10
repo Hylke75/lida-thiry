@@ -4,7 +4,7 @@ import { AdminNav } from "../AdminNav";
 import { DIAS } from "./dias";
 import { Rondleiding } from "./Rondleiding";
 
-export const metadata = { title: "Rondleiding" };
+export const metadata = { title: "Rondleiding · Beheer" };
 
 /** Beheer → Overzicht → Rondleiding: een presentatie over hoe het hele beheer werkt. */
 export default async function RondleidingPagina() {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
@@ -17,6 +18,9 @@ import { BevestigVerzend, Kopieer } from "../onderdelen";
 import { kaart, knopGevaarKlein, knopKlein, tekstZacht } from "@/components/admin/stijl";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
+
+export const metadata: Metadata = { title: "Aanmeldformulier · Beheer" };
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +61,7 @@ export default async function FormulierBewerken({
             <form action={zetFormulierActief}>
               <input type="hidden" name="id" value={f.id} />
               <input type="hidden" name="actief" value={String(!f.actief)} />
-              <button
+              <WachtKnop
                 className={knopKlein}
                 data-uitleg={
                   f.actief
@@ -66,13 +70,13 @@ export default async function FormulierBewerken({
                 }
               >
                 {f.actief ? "Uitzetten" : "Aanzetten"}
-              </button>
+              </WachtKnop>
             </form>
             <form action={dupliceerFormulier}>
               <input type="hidden" name="id" value={f.id} />
-              <button className={knopKlein} data-uitleg="Maakt een kopie van dit formulier. De kopie staat eerst uit.">
+              <WachtKnop className={knopKlein} data-uitleg="Maakt een kopie van dit formulier. De kopie staat eerst uit.">
                 Dupliceren
-              </button>
+              </WachtKnop>
             </form>
             <form action={verwijderFormulier}>
               <input type="hidden" name="id" value={f.id} />

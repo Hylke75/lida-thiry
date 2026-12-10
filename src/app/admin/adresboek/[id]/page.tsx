@@ -13,7 +13,6 @@ import { bouwTijdlijn, type TijdlijnSoort } from "@/lib/relaties/tijdlijn";
 import { weergaveNaam } from "@/lib/relaties/zoeken";
 import { BETAALDE_STATUSSEN, statusLabel } from "@/lib/admin/status";
 import { AdminNav, Melding } from "../../AdminNav";
-import { BevestigKnop } from "../../nieuwsbrief/contacten/Invoer";
 import { vergeetActie, voegNotitieToeActie } from "../acties";
 import { KopieerKnop } from "../Knoppen";
 import { RelatieFormulier } from "../RelatieFormulier";
@@ -22,6 +21,7 @@ import { invoer, kaart, knop, knopGevaarKlein, knopKlein, tekstZacht } from "@/c
 import { datum } from "@/lib/datum";
 import { AdminKop } from "@/components/admin/AdminKop";
 import { UitlegIcoon } from "@/components/admin/Uitleg";
+import { WachtKnop } from "@/components/admin/WachtKnop";
 
 export const dynamic = "force-dynamic";
 
@@ -159,9 +159,9 @@ export default async function RelatiePagina({
           />
           <p className={`text-xs ${tekstZacht}`}>Komt bovenaan de notities, met de datum en je naam.</p>
           <div>
-            <button className={knop} data-uitleg="Bewaart je notitie bij deze persoon. Zij ziet dit nooit.">
+            <WachtKnop className={knop} bezig="Opslaan…" data-uitleg="Bewaart je notitie bij deze persoon. Zij ziet dit nooit.">
               Notitie toevoegen
-            </button>
+            </WachtKnop>
           </div>
         </form>
       </section>
@@ -247,13 +247,14 @@ export default async function RelatiePagina({
             </label>
           )}
           <div>
-            <BevestigKnop
+            <WachtKnop
+              bezig="Verwijderen…"
               bevestiging={`${naam} definitief vergeten? Dit kan niet ongedaan worden gemaakt.`}
               className={knopGevaarKlein}
               data-uitleg="Wist deze persoon voor altijd. Bestellingen en facturen blijven wel bewaard, dat moet van de wet."
             >
               Vergeten (verwijderen)
-            </BevestigKnop>
+            </WachtKnop>
           </div>
         </form>
       </section>
