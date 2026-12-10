@@ -1,6 +1,8 @@
 {
   "crons": [
     { "path": "/api/onderhoud/opschonen", "schedule": "0 3 * * *" },
+    { "path": "/api/onderhoud/backup-controle", "schedule": "30 4 1 * *" },
+    { "path": "/api/onderhoud/foutenoverzicht", "schedule": "15 5 * * *" },
     { "path": "/api/nb/verwerk", "schedule": "0 7 * * *" }
   ]
 }
