@@ -79,7 +79,9 @@
 }
 
 .proza > p a,
-.proza > ul a {
+.proza > ul a,
+.proza > ol a,
+.proza > [role="note"] a {
   color: var(--accent);
   font-weight: 700;
   text-decoration-line: underline;
@@ -88,12 +90,16 @@
 }
 
 .proza > p a:hover,
-.proza > ul a:hover {
+.proza > ul a:hover,
+.proza > ol a:hover,
+.proza > [role="note"] a:hover {
   text-decoration-thickness: 2px;
 }
 
 .proza > p strong,
-.proza > ul strong {
+.proza > ul strong,
+.proza > ol strong,
+.proza > [role="note"] strong {
   font-weight: 800;
 }
 
@@ -119,6 +125,57 @@
   height: 19px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23dc5a48' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5'/%3E%3C/svg%3E")
     center / 19px no-repeat;
+}
+
+/* Genummerde lijst: gewone cijfers (het start-nummer telt mee), in koraal. */
+.proza > ol {
+  display: grid;
+  gap: 12px;
+  padding-left: 32px;
+  list-style: decimal;
+}
+
+.proza > ol > li {
+  padding-left: 4px;
+}
+
+.proza > ol > li::marker {
+  color: var(--coral-tekst);
+  font-weight: 800;
+}
+
+/*
+ * Tip of kader ("> " in de tekst): rustig zandvlak met de dunne koraallijn van
+ * het citaat (CITAAT in stijl.ts) ervoor. Geen verloop, geen schaduw.
+ */
+.proza > [role="note"] {
+  border-left: 2px solid var(--coral);
+  border-radius: 0 6px 6px 0;
+  background: var(--sand);
+  padding: 18px 20px;
+}
+
+.proza > [role="note"] > p + p {
+  margin-top: 12px;
+}
+
+@media (min-width: 641px) {
+  .proza > [role="note"] {
+    padding: 22px 26px;
+  }
+}
+
+/* In het donkere beheer (live voorbeeld) een donker vlak, zodat de tekst leesbaar blijft. */
+@media (prefers-color-scheme: dark) {
+  :global(:root:has([data-thema="beheer"])) .proza > [role="note"] {
+    background: var(--accent-zacht);
+  }
+}
+
+/* Koppen met een anker ({inhoudsopgave}): niet onder de vaste kop van de site verdwijnen. */
+.proza > h2[id],
+.proza > h3[id] {
+  scroll-margin-top: 6rem;
 }
 
 /* Juridische teksten: gewone opsommingstekens (koraal) in plaats van vinkjes. */

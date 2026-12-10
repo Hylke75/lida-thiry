@@ -30,10 +30,23 @@ describe("htmlNaarOpmaak", () => {
   });
 
   it("maakt lijsten, ook genummerd", () => {
-    expect(zet("<ul><li>a</li><li><b>b</b></li></ul><ol><li>x</li><li>y</li></ol>")).toBe("- a\n- **b**\n- 1. x\n- 2. y");
+    expect(zet("<ul><li>a</li><li><b>b</b></li></ul><ol><li>x</li><li>y</li></ol>")).toBe("- a\n- **b**\n\n1. x\n2. y");
     const blokken = parseerOpmaak(zet("<ul><li>a</li><li>b</li></ul>"));
     expect(blokken).toHaveLength(1);
     expect(blokken[0].soort).toBe("lijst");
+    const genummerd = parseerOpmaak(zet("<ol><li>x</li><li><strong>y</strong></li></ol>"));
+    expect(genummerd).toEqual([
+      { soort: "genummerd", start: 1, items: [[{ soort: "tekst", tekst: "x" }], [{ soort: "vet", kinderen: [{ soort: "tekst", tekst: "y" }] }]] },
+    ]);
+  });
+
+  it("maakt van een citaat een kader (\"> \"), met een \">\"-regel tussen de alinea's", () => {
+    expect(zet("<p>Voor</p><blockquote><p>Tip: <b>draag</b> koraal.</p><p>Tweede</p></blockquote><p>Na</p>")).toBe(
+      "Voor\n\n> Tip: **draag** koraal.\n>\n> Tweede\n\nNa",
+    );
+    expect(zet("<blockquote>Los<br>citaat</blockquote>")).toBe("> Los citaat");
+    const blokken = parseerOpmaak(zet("<blockquote><p>Een</p><p>Twee</p></blockquote>"));
+    expect(blokken).toEqual([{ soort: "tip", alineas: [[{ soort: "tekst", tekst: "Een" }], [{ soort: "tekst", tekst: "Twee" }]] }]);
   });
 
   it("zet afbeeldingen op een eigen regel en laat emoji weg", () => {

@@ -64,7 +64,7 @@ export const BLOK_INFO: Readonly<Record<HomepageBlok, BlokInfo>> = {
   stappen: { naam: "Zo werkt het", tekstenHref: tekst("website", "website.stappen") },
   figuurtypes: {
     naam: "Figuurtypes (algemene uitleg)",
-    uitleg: "Zonder de types zelf: namen, tekeningen en uitleg zijn alleen voor klanten (achter de testlink).",
+    uitleg: "Algemene uitleg over figuurtypes (wat een silhouet is, hoe je het herkent). Persoonlijk kledingadvies per type blijft voor klanten van de figuurtest.",
     tekstenHref: tekst("website", "website.figuurtypes"),
   },
   advies: { naam: "Wat zit er in je advies", tekstenHref: tekst("website", "website.advies") },

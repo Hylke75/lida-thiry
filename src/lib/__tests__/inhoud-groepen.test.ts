@@ -27,7 +27,9 @@ function platteTekst(delen: Inline[]): string[] {
 }
 
 function inlineVan(blokken: Blok[]): Inline[][] {
-  return blokken.flatMap((b) => (b.soort === "lijst" ? b.items : b.soort === "blok" || b.soort === "afbeelding" ? [] : [b.inhoud]));
+  return blokken.flatMap((b) =>
+    b.soort === "lijst" || b.soort === "genummerd" ? b.items : b.soort === "tip" ? b.alineas : b.soort === "blok" || b.soort === "afbeelding" ? [] : [b.inhoud],
+  );
 }
 
 const SECTIES = GROEPEN.flatMap((g) => g.secties.map((s) => [`${g.sleutel}: ${s.sleutel}`, s] as const));
@@ -86,7 +88,8 @@ describe("inhoud: juridische teksten", () => {
 });
 
 describe("inhoud: figuurtest (openbare productpagina)", () => {
-  // De figuurtypes zijn alleen voor klanten (achter de testlink): nooit typenamen op /figuurtest.
+  // Algemene uitleg per figuurtype mag op de openbare site (kennisbankpagina's); persoonlijk advies per
+  // type is voor klanten (achter de testlink). De productpagina /figuurtest verkoopt de test en noemt zelf geen types.
   const TYPENAMEN = /zandloper|peer|driehoek|rechthoek|\bde 8\b|\bacht\b|silhouet/i;
 
   it.each(FIGUURTEST.secties.map((s) => [s.sleutel, s] as const))("%s noemt geen figuurtypes", (_, s) => {

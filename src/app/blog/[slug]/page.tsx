@@ -200,8 +200,22 @@ export default async function BlogBerichtPagina({ params }: { params: Params }) 
             <Opmaak tekst={b.inhoud} afmetingen={afmetingen} beeldSizes="(min-width: 760px) 720px, 100vw" />
           </InhoudProza>
 
+          {b.categorieen.length > 0 && (
+            <p className="mt-12 mb-0 text-[15px] text-ink-soft">
+              {b.categorieen.length === 1 ? "Categorie" : "Categorieën"}:{" "}
+              {b.categorieen.map((c, i) => (
+                <span key={c}>
+                  {i > 0 && ", "}
+                  <Link href={blogHref({ categorie: c })} className="font-bold text-ink underline underline-offset-[5px] hover:text-berry">
+                    {c}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          )}
+
           {b.tags.length > 0 && (
-            <ul className="mt-12 mb-0 flex list-none flex-wrap gap-2 p-0" aria-label="Tags">
+            <ul className={`${b.categorieen.length > 0 ? "mt-4" : "mt-12"} mb-0 flex list-none flex-wrap gap-2 p-0`} aria-label="Tags">
               {b.tags.map((tag) => (
                 <li key={tag}>
                   <Link

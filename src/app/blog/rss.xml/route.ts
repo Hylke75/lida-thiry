@@ -25,7 +25,7 @@ export async function GET() {
       datum: b.gepubliceerd_op ?? b.aangemaakt_op,
       omschrijving: b.samenvatting.trim() || metaOmschrijving(b),
       auteur: b.auteur || site.standaardAuteur,
-      categorieen: [...(b.categorie ? [b.categorie] : []), ...b.tags],
+      categorieen: [...(b.categorieen.length ? b.categorieen : b.categorie ? [b.categorie] : []), ...b.tags],
     })),
   });
   return new Response(xml, {

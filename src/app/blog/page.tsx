@@ -47,6 +47,24 @@ const FILTER =
 const FILTER_UIT = `${FILTER} border-transparent text-ink-soft`;
 const FILTER_AAN = `${FILTER} border-berry text-berry`;
 
+/** Een categorie in het filter; een subcategorie iets kleiner, met een streepje ervoor. */
+function CategorieLink({ naam, aantal, actief, sub = false }: { naam: string; aantal: number; actief: boolean; sub?: boolean }) {
+  return (
+    <Link
+      href={blogHref({ categorie: naam })}
+      aria-current={actief ? "page" : undefined}
+      className={sub ? (actief ? FILTER_AAN : FILTER_UIT).replace("text-[15px] font-bold", "text-[14px] font-semibold") : actief ? FILTER_AAN : FILTER_UIT}
+    >
+      {sub && (
+        <span aria-hidden="true" className="mr-1 text-ink-soft">
+          –
+        </span>
+      )}
+      {naam}&nbsp;<span className="font-semibold">({aantal})</span>
+    </Link>
+  );
+}
+
 /** Paginering: ronde knopjes van 44 px. */
 const PAGINA =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-4 text-[15px] font-bold transition-colors";
@@ -82,6 +100,7 @@ export default async function BlogOverzicht({ searchParams }: { searchParams: Zo
   const p = paginering(totaal, gevraagd);
   if (gevraagd > p.paginas) notFound();
 
+  const isActief = (naam: string) => naam.toLowerCase() === categorie?.toLowerCase();
   const toonUitgelicht = uitgelicht && p.pagina === 1;
   const leeg = !berichten.length && !toonUitgelicht;
   const href = (pagina: number) => blogHref({ categorie, tag, pagina });
@@ -114,20 +133,21 @@ export default async function BlogOverzicht({ searchParams }: { searchParams: Zo
                       {t.alle_label}
                     </Link>
                   </li>
-                  {categorieen.map((c) => {
-                    const actief = c.naam === categorie;
-                    return (
-                      <li key={c.naam}>
-                        <Link
-                          href={blogHref({ categorie: c.naam })}
-                          aria-current={actief ? "page" : undefined}
-                          className={actief ? FILTER_AAN : FILTER_UIT}
-                        >
-                          {c.naam}&nbsp;<span className="font-semibold">({c.aantal})</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
+                  {categorieen.map((c) => (
+                    <li key={c.naam} className="flex flex-wrap items-baseline gap-x-4">
+                      <CategorieLink naam={c.naam} aantal={c.aantal} actief={isActief(c.naam)} />
+                      {/* Subcategorieën direct achter hun hoofdcategorie, zoals op de oude site. */}
+                      {c.kinderen.length > 0 && (
+                        <ul aria-label={`Onderdelen van ${c.naam}`} className="m-0 flex list-none flex-wrap gap-x-4 p-0">
+                          {c.kinderen.map((k) => (
+                            <li key={k.naam}>
+                              <CategorieLink naam={k.naam} aantal={k.aantal} actief={isActief(k.naam)} sub />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
                 </ul>
               </nav>
             )}

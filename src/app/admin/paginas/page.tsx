@@ -2,7 +2,8 @@ import Link from "next/link";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { toonDatumTijd } from "@/lib/datum";
-import { menuLabel, sorteerPaginas, type Pagina } from "@/lib/paginas/beheer";
+import { menuLabel, type Pagina } from "@/lib/paginas/beheer";
+import { alsBoom } from "@/lib/paginas/boom";
 import { STARTPAGINAS } from "@/lib/paginas/sjablonen";
 import { Melding } from "../AdminNav";
 import { VerwijderdMelding } from "../versies/prullenbak/VerwijderdMelding";
@@ -31,7 +32,10 @@ const FOUTEN: Record<string, string> = {
   onbekend: "Deze pagina bestaat niet (meer).",
 };
 
-type Rij = Pick<Pagina, "id" | "slug" | "titel" | "status" | "in_menu" | "in_footer" | "menu_label" | "volgorde" | "bijgewerkt_op">;
+type Rij = Pick<Pagina, "id" | "slug" | "titel" | "status" | "in_menu" | "in_footer" | "menu_label" | "volgorde" | "bijgewerkt_op" | "hoofdpagina_id">;
+
+/** Zoals het menu: volgorde, dan de naam in het menu. */
+const opMenuVolgorde = (a: Rij, b: Rij) => a.volgorde - b.volgorde || menuLabel(a).localeCompare(menuLabel(b), "nl");
 
 function Plek({ aan, label }: { aan: boolean; label: string }) {
   return (
@@ -48,9 +52,22 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
   const sp = await searchParams;
   const { data, error } = await adminClient()
     .from("paginas")
-    .select("id, slug, titel, status, in_menu, in_footer, menu_label, volgorde, bijgewerkt_op")
+    .select("id, slug, titel, status, in_menu, in_footer, menu_label, volgorde, bijgewerkt_op, hoofdpagina_id")
     .limit(500);
-  const paginas = sorteerPaginas((data ?? []) as Rij[]);
+  // Als boom: onderliggende pagina's ingesprongen onder hun hoofdpagina.
+  const boom = alsBoom((data ?? []) as Rij[], opMenuVolgorde);
+  const paginas = boom.map((b) => b.pagina);
+  const titelVan = new Map(paginas.map((p) => [p.id, p.titel]));
+  /** Eerste en laatste onder dezelfde hoofdpagina (voor de knoppen ↑ en ↓). */
+  const groepVan = (i: number) => {
+    const { pagina, diepte } = boom[i];
+    const zelfdeGroep = (j: number) => boom[j].diepte === diepte && (diepte === 0 || boom[j].pagina.hoofdpagina_id === pagina.hoofdpagina_id);
+    let eerste = true;
+    for (let j = i - 1; j >= 0 && boom[j].diepte >= diepte; j--) if (zelfdeGroep(j)) eerste = false;
+    let laatste = true;
+    for (let j = i + 1; j < boom.length && boom[j].diepte >= diepte; j++) if (zelfdeGroep(j)) laatste = false;
+    return { eerste, laatste };
+  };
   const bestaand = new Set(paginas.map((p) => p.slug));
   const startpaginas = STARTPAGINAS.filter((s) => !bestaand.has(s.pagina.slug));
 
@@ -94,10 +111,21 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
 
       {paginas.length > 0 && (
         <ol className="flex flex-col gap-3">
-          {paginas.map((p, i) => (
-            <li key={p.id} className={kaart}>
+          {boom.map(({ pagina: p, diepte }, i) => {
+            const { eerste, laatste } = groepVan(i);
+            return (
+            <li
+              key={p.id}
+              className={`${kaart} ${diepte > 0 ? "border-l-4 border-l-accent/30" : ""}`}
+              style={diepte > 0 ? { marginLeft: `${Math.min(diepte, 3) * 1.5}rem` } : undefined}
+            >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex min-w-0 flex-col gap-0.5">
+                  {diepte > 0 && p.hoofdpagina_id && (
+                    <p className={`text-xs ${tekstZacht}`}>
+                      <span aria-hidden="true">↳ </span>onder ‘{titelVan.get(p.hoofdpagina_id)}’
+                    </p>
+                  )}
                   <Link href={`/admin/paginas/${p.id}`} className="break-words font-medium hover:text-accent hover:underline">
                     {p.titel}
                   </Link>
@@ -126,7 +154,7 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                   <VerzendKnop
                     bezig="…"
                     className={knopKlein}
-                    disabled={i === 0}
+                    disabled={eerste}
                     aria-label={`${p.titel} eerder in het menu zetten`}
                     data-uitleg="Zet deze pagina eerder in het menu en de strook onderaan. Dat zie je meteen op de site."
                   >
@@ -139,7 +167,7 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                   <VerzendKnop
                     bezig="…"
                     className={knopKlein}
-                    disabled={i === paginas.length - 1}
+                    disabled={laatste}
                     aria-label={`${p.titel} later in het menu zetten`}
                     data-uitleg="Zet deze pagina later in het menu en de strook onderaan. Dat zie je meteen op de site."
                   >
@@ -188,7 +216,8 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
                 />
               </div>
             </li>
-          ))}
+            );
+          })}
         </ol>
       )}
 

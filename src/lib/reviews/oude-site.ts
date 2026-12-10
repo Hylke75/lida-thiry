@@ -64,7 +64,7 @@ function stukken(html: string): string[] {
 }
 
 const AANHEF = /^(?:hallo|hoi|hi|beste|lieve|dag)\s+lida\s*[,!]?\s*/i;
-const GROET = "(?:met vriendelijke groet|vriendelijke groet|hartelijke groet|hartelijke groeten|groetjes|groeten|groet|veel liefs|liefs)";
+const GROET = "(?:met vriendelijke groet|vriendelijke groet|met hartelijke groet|hartelijke groet|hartelijke groeten|groetjes|groeten|groet van|groet|veel liefs|liefs|bedankt daarvoor)";
 const NAAM = "(\\p{Lu}[\\p{Ll}'’-]+(?:\\s\\p{Lu}[\\p{Ll}'’-]+)?)";
 const ONDERTEKENING = [
   new RegExp(`\\s*${GROET}\\s*,?\\s*${NAAM}\\s*[.!]?$`, "iu"),
@@ -116,6 +116,37 @@ export function parseerHomepageReviews(html: string): OudeReview[] {
   const na = html.slice(kop.index + kop[0].length);
   const eind = na.search(/<\/section>|<article\b|<footer\b/i);
   return parseerOudeReviews(eind >= 0 ? na.slice(0, eind) : na);
+}
+
+/** De kop boven de klantreacties onderaan een dienstpagina ("REACTIES:", "Reacties van klanten:"). */
+const REACTIES_KOP = /<(p|h[1-6]|strong|b)\b[^>]*>\s*(?:<[^>]+>\s*)*(?:reacties(?: van klanten)?|reviews|ervaringen|wat klanten zeggen)\s*:?\s*(?:<\/[^>]+>\s*)*<\/\1>/i;
+
+/**
+ * Klantreacties onderaan een dienstpagina van de oude site (Kleuradvies op
+ * afstand, Stijladvies op afstand). Daar staat één reactie soms verdeeld over
+ * meerdere alinea's; reacties zijn gescheiden door een lijn (<hr>) of staan in
+ * een eigen lijstitem. Alleen ondertekende reacties tellen. Wat na de reacties
+ * komt (de inschrijfbanner van de nieuwsbrief) valt weg.
+ */
+export function parseerPaginaReacties(html: string): OudeReview[] {
+  const kop = REACTIES_KOP.exec(html);
+  if (!kop) return [];
+  let na = html.slice(kop.index + kop[0].length);
+  const eind = na.search(/<a\b[^>]*list-manage|<\/section>|<footer\b/i);
+  if (eind >= 0) na = na.slice(0, eind);
+  const gezien = new Set<string>();
+  const uit: OudeReview[] = [];
+  for (const deel of na.split(/<hr\b[^>]*>|<\/?li\b[^>]*>/i)) {
+    // Binnen één reactie zijn alinea's gewoon zinnen achter elkaar.
+    const stuk = stukken(deel.replace(/<\/?(p|div)\b[^>]*>/gi, " ")).join(" ");
+    const r = leesReview(stuk);
+    if (!r) continue;
+    const sleutel = `${r.naam.toLowerCase()}|${reviewTekstHash(r.tekst)}`;
+    if (gezien.has(sleutel)) continue;
+    gezien.add(sleutel);
+    uit.push({ ...r, onderwerpen: classificeerOnderwerpen(r.tekst) });
+  }
+  return uit;
 }
 
 /** Hash van de tekst (zonder verschil in witruimte en hoofdletters) om dubbele reviews te herkennen. */

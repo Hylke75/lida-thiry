@@ -85,7 +85,8 @@ const NEGEER_INHOUD = new Set(["script", "style", "noscript", "form", "button", 
 export function htmlNaarOpmaak(html: string, opties: OmzetOpties): string {
   const blokken: string[] = [];
   let regel = ""; // de alinea (of het lijstitem / de kop) die wordt opgebouwd
-  let voorvoegsel = ""; // "## ", "### " of "- " voor de huidige regel
+  let voorvoegsel = ""; // "## ", "### ", "- " of "1. " voor de huidige regel
+  let citaatDiepte = 0; // > 0: binnen een <blockquote> (alinea's worden "> tekst", een kader)
   let vetDiepte = 0;
   let vetOpen = false; // of de ** al in `regel` staat
   let link: { start: number; url: LinkKeuze; geldig: boolean } | null = null;
@@ -109,6 +110,7 @@ export function htmlNaarOpmaak(html: string, opties: OmzetOpties): string {
     const tekst = regel.replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/^\n+|\n+$/g, "").trim();
     if (tekst) {
       if (voorvoegsel) blokken.push(voorvoegsel + tekst.replace(/\n/g, " "));
+      else if (citaatDiepte > 0) blokken.push(`> ${tekst.replace(/\n/g, " ")}`);
       else blokken.push(tekst);
     }
     regel = "";
@@ -221,9 +223,12 @@ export function htmlNaarOpmaak(html: string, opties: OmzetOpties): string {
         spoel();
         if (!sluit) {
           const l = lijsten[lijsten.length - 1];
-          voorvoegsel = "- ";
-          if (l?.soort === "ol") regel = `${++l.teller}. `;
+          voorvoegsel = l?.soort === "ol" ? `${++l.teller}. ` : "- ";
         }
+        break;
+      case "blockquote":
+        spoel();
+        citaatDiepte = Math.max(0, citaatDiepte + (sluit ? -1 : 1));
         break;
       case "hr":
         spoel();
@@ -252,11 +257,15 @@ export function htmlNaarOpmaak(html: string, opties: OmzetOpties): string {
     }
   }
   spoel();
-  // Lijstitems direct onder elkaar (één lijst); de rest gescheiden door een lege regel.
+  // Lijstitems direct onder elkaar (één lijst), alinea's van een citaat in één
+  // kader (">" ertussen); de rest gescheiden door een lege regel.
+  const genummerd = /^\d+\. /;
   return blokken.reduce((uit, b, i) => {
     if (i === 0) return b;
-    const lijst = b.startsWith("- ") && blokken[i - 1].startsWith("- ");
-    return uit + (lijst ? "\n" : "\n\n") + b;
+    const vorige = blokken[i - 1];
+    const lijst = (b.startsWith("- ") && vorige.startsWith("- ")) || (genummerd.test(b) && genummerd.test(vorige));
+    const kader = b.startsWith("> ") && vorige.startsWith("> ");
+    return uit + (lijst ? "\n" : kader ? "\n>\n" : "\n\n") + b;
   }, "");
 }
 

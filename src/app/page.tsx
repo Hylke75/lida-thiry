@@ -49,7 +49,9 @@ export default async function Home() {
   const toontErvaringen = indeling.some((i) => i.blok === "ervaringen");
   const toontDiensten = indeling.some((i) => i.blok === "diensten");
 
-  // Geen lichaamstypes op de homepage: die zijn alleen voor klanten (achter de testlink).
+  // De homepage laadt geen gegevens van de lichaamstypes (tekeningen, advies per type): persoonlijk
+  // advies per type is voor klanten (achter de testlink). Een algemene uitleg per silhouet mag wel
+  // op de openbare site (bijv. de kennisbankpagina's), maar die staat in de teksten, niet in de typegegevens.
   const [hero, diensten, probleem, stappen, figuurtypes, advies, over, ervaringen, vragen, afsluiting, nieuwsbrief, blog, blogberichten, reviews, afspraakSoorten] =
     await Promise.all([
       leesSectie(WEBSITE_HERO),

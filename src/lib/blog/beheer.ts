@@ -194,7 +194,7 @@ export interface OverzichtFilter {
   tag?: string;
 }
 
-type Filterbaar = Pick<BlogBericht, "titel" | "status" | "gepubliceerd_op" | "categorie" | "tags">;
+type Filterbaar = Pick<BlogBericht, "titel" | "status" | "gepubliceerd_op" | "categorie" | "tags"> & { categorieen?: readonly string[] | null };
 
 export function filterBerichten<T extends Filterbaar>(berichten: T[], f: OverzichtFilter, nu = new Date()): T[] {
   const zoek = f.zoek?.trim().toLowerCase() ?? "";
@@ -205,7 +205,7 @@ export function filterBerichten<T extends Filterbaar>(berichten: T[], f: Overzic
     (b) =>
       (!zoek || b.titel.toLowerCase().includes(zoek)) &&
       (!status || zichtbaarheid(b, nu) === status) &&
-      (!categorie || (b.categorie ?? "").toLowerCase() === categorie) &&
+      (!categorie || [b.categorie ?? "", ...(b.categorieen ?? [])].some((c) => c.toLowerCase() === categorie)) &&
       (!tag || b.tags.some((t) => t.toLowerCase() === tag)),
   );
 }

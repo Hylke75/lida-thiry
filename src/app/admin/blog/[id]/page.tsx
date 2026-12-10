@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { vereisBeheerder } from "@/lib/admin-auth";
+import { categorieOpties, type BlogCategorie } from "@/lib/blog/categorieen";
 import { adminClient } from "@/lib/supabase/admin";
 import { aiBeschikbaar } from "@/lib/blog/ai";
 import { uniekGesorteerd } from "@/lib/blog/beheer";
@@ -34,8 +35,11 @@ export default async function BlogBewerken({
   const bericht = await haalBericht(id);
   if (!bericht) notFound();
 
-  const { data } = await adminClient().from("blog_berichten").select("categorie, tags").limit(1000);
-  const rijen = (data ?? []) as { categorie: string | null; tags: string[] }[];
+  const [{ data }, { data: lijst }] = await Promise.all([
+    adminClient().from("blog_berichten").select("categorie, categorieen, tags").limit(2000),
+    adminClient().from("blog_categorieen").select("naam, wp_slug, ouder, volgorde").limit(500),
+  ]);
+  const rijen = (data ?? []) as { categorie: string | null; categorieen: string[] | null; tags: string[] }[];
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-8">
@@ -54,7 +58,7 @@ export default async function BlogBewerken({
         key={bericht.id}
         bericht={bericht}
         beginZichtbaar={zichtbaarheid(bericht)}
-        categorieen={uniekGesorteerd(rijen.map((r) => r.categorie))}
+        categorieen={categorieOpties((lijst ?? []) as BlogCategorie[], rijen.flatMap((r) => [r.categorie, ...(r.categorieen ?? [])]))}
         bekendeTags={uniekGesorteerd(rijen.flatMap((r) => r.tags))}
         aiAan={aiBeschikbaar()}
         site={siteUrl()}

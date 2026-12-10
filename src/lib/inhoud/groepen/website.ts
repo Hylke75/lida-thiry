@@ -303,7 +303,7 @@ export const WEBSITE_FIGUURTYPES = sectie({
   sleutel: "website.figuurtypes",
   titel: "Figuurtypes (algemeen)",
   uitleg:
-    "Een algemeen blok over figuurtypes, standaard verborgen (Website → Homepage). De figuurtypes zelf (namen, tekeningen, uitleg) zijn alleen voor betalende klanten en staan nooit op de openbare site; schrijf hier dus geen typenamen of -kenmerken.",
+    "Een algemeen blok over figuurtypes, standaard verborgen (Website → Homepage). Je mag de figuurtypes hier en op je pagina's algemeen uitleggen: wat een silhouet is en hoe je het herkent. Persoonlijk kledingadvies per type (wat iemand met dat figuur het beste draagt) blijft voor klanten van de figuurtest; schrijf dat hier dus niet.",
   velden: {
     bovenschrift: { soort: "tekst", label: "Klein label boven de titel", max: 80, standaard: "Ieder lichaam is anders" },
     titel: { soort: "tekst", label: "Titel", uitleg: ACCENT_UITLEG, standaard: "Welk *figuurtype* heb jij?" },

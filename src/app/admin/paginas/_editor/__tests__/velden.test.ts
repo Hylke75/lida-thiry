@@ -18,6 +18,7 @@ const pagina: Pagina = {
   seo_titel: "",
   seo_omschrijving: "",
   niet_indexeren: false,
+  hoofdpagina_id: null,
   aangemaakt_op: "2026-01-01T00:00:00Z",
   bijgewerkt_op: "2026-01-01T00:00:00Z",
 };
@@ -31,6 +32,9 @@ describe("pagina-editor: velden", () => {
     expect(alsInvoer({ ...v, volgorde: "" }).volgorde).toBe(0);
     expect(alsInvoer({ ...v, volgorde: "abc" }).volgorde).toBe(0);
     expect(alsInvoer({ ...v, omslag_url: " " }).omslag_url).toBeNull();
+    expect(v.hoofdpagina_id).toBe("");
+    expect(alsInvoer(v).hoofdpagina_id).toBeNull();
+    expect(alsInvoer({ ...v, hoofdpagina_id: "abc" }).hoofdpagina_id).toBe("abc");
   });
 
   it("laat het webadres alleen bij een concept met een afgeleide of standaardslug de titel volgen", () => {

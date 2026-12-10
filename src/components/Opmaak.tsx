@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { Afbeelding } from "@/components/Afbeelding";
-import { parseerOpmaak, type Inline } from "@/lib/inhoud/opmaak";
+import { kopAnkers, parseerOpmaak, type Inline } from "@/lib/inhoud/opmaak";
 import { TEKST_SIZES } from "@/lib/media/afbeelding";
 
 function InlineDelen({
@@ -54,6 +54,7 @@ export function Opmaak({
   blokken,
   afmetingen,
   beeldSizes = TEKST_SIZES,
+  ankers = false,
 }: {
   tekst: string;
   variabelen?: Readonly<Record<string, ReactNode>>;
@@ -67,18 +68,25 @@ export function Opmaak({
   afmetingen?: Readonly<Record<string, { breedte: number; hoogte: number }>>;
   /** Getoonde breedte van afbeeldingen (next/image `sizes`). */
   beeldSizes?: string;
+  /**
+   * Koppen krijgen een stabiel id (slug van de koptekst, zie kopAnkers), zodat
+   * {inhoudsopgave} en deellinks ernaar kunnen springen.
+   */
+  ankers?: boolean;
 }) {
+  const delen = parseerOpmaak(tekst);
+  const ids = ankers ? kopAnkers(delen) : null;
   return (
     <>
-      {parseerOpmaak(tekst).map((b, i) => {
+      {delen.map((b, i) => {
         switch (b.soort) {
           case "kop":
             return b.niveau === 2 ? (
-              <h2 key={i}>
+              <h2 key={i} id={ids?.get(i)}>
                 <InlineDelen delen={b.inhoud} variabelen={variabelen} />
               </h2>
             ) : (
-              <h3 key={i}>
+              <h3 key={i} id={ids?.get(i)}>
                 <InlineDelen delen={b.inhoud} variabelen={variabelen} />
               </h3>
             );
@@ -97,6 +105,27 @@ export function Opmaak({
                   </li>
                 ))}
               </ul>
+            );
+          case "genummerd":
+            return (
+              <ol key={i} start={b.start !== 1 ? b.start : undefined}>
+                {b.items.map((item, j) => (
+                  <li key={j}>
+                    <InlineDelen delen={item} variabelen={variabelen} />
+                  </li>
+                ))}
+              </ol>
+            );
+          case "tip":
+            // Een kader met een tip of aandachtspunt; role="note" zonder extra oriëntatiepunt.
+            return (
+              <div key={i} role="note">
+                {b.alineas.map((a, j) => (
+                  <p key={j}>
+                    <InlineDelen delen={a} variabelen={variabelen} />
+                  </p>
+                ))}
+              </div>
             );
           case "blok":
             return <Fragment key={i}>{blokken?.[b.naam] ?? null}</Fragment>;

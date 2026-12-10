@@ -17,6 +17,7 @@ import { PublicerenKaart, WebadresKaart } from "./Kaarten";
 import { StatusBadge } from "./onderdelen";
 import { usePaginaEditor } from "./usePaginaEditor";
 import type { ReviewKeuze } from "@/lib/reviews/blok";
+import type { BlogCategorieKeuze, StructuurRij } from "@/lib/paginas/editor";
 import { PaginaVoorbeeld } from "./voorbeeld";
 
 const WERKBALK: { knop: Opmaakknop; label: ReactNode; titel: string }[] = [
@@ -27,7 +28,23 @@ const WERKBALK: { knop: Opmaakknop; label: ReactNode; titel: string }[] = [
   { knop: "link", label: "Link", titel: "Maakt van de gekozen woorden een link. Zet het webadres daarna tussen de haakjes." },
 ];
 
-export function PaginaEditor({ pagina, formulieren, reviews = [], site }: { pagina: Pagina; formulieren: FormulierKeuze[]; reviews?: ReviewKeuze[]; site: string }) {
+export function PaginaEditor({
+  pagina,
+  formulieren,
+  reviews = [],
+  structuur = [],
+  categorieen = [],
+  site,
+}: {
+  pagina: Pagina;
+  formulieren: FormulierKeuze[];
+  reviews?: ReviewKeuze[];
+  /** Alle pagina's (licht), voor de keuze van de hoofdpagina. */
+  structuur?: StructuurRij[];
+  /** Blogcategorieën, voor het blok met artikelen uit één categorie. */
+  categorieen?: BlogCategorieKeuze[];
+  site: string;
+}) {
   const tekstvak = useRef<HTMLTextAreaElement>(null);
   const editor = usePaginaEditor({ pagina, formulieren, site, tekstvak });
   const { id, opgeslagen, online, v, gewijzigd, bezig, melding, onbekend, zet, zetTitel, tekst } = editor;
@@ -81,7 +98,7 @@ export function PaginaEditor({ pagina, formulieren, reviews = [], site }: { pagi
         <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start">
           <div className={`${tekst.schrijfKolom} min-w-0 flex-col gap-2`}>
             <OpmaakWerkbalk knoppen={WERKBALK} onOpmaak={tekst.werkbalk} onFoto={tekst.openFoto}>
-              <BlokMenu formulieren={formulieren} reviews={reviews} onKies={(naam) => tekst.voegIn((t, start, eind) => voegBlokIn(t, start, eind, naam))} />
+              <BlokMenu formulieren={formulieren} reviews={reviews} categorieen={categorieen} onKies={(naam) => tekst.voegIn((t, start, eind) => voegBlokIn(t, start, eind, naam))} />
             </OpmaakWerkbalk>
 
             {tekst.foto && (
@@ -115,8 +132,9 @@ export function PaginaEditor({ pagina, formulieren, reviews = [], site }: { pagi
               </p>
             )}
             <p className={`text-xs ${tekstZacht}`}>
-              Opmaak: <code>## kop</code>, <code>### subkop</code>, <code>- lijst</code>, <code>**vet**</code>, <code>[tekst](https://…)</code>, een lege regel voor een
-              nieuwe alinea. Een blok zoals <code>{"{contactformulier}"}</code> staat op een eigen regel.
+              Opmaak: <code>## kop</code>, <code>### subkop</code>, <code>- lijst</code>, <code>1. genummerde lijst</code>, <code>&gt; tip in een kader</code>,{" "}
+              <code>**vet**</code>, <code>[tekst](https://…)</code>, een lege regel voor een nieuwe alinea. Een blok zoals <code>{"{contactformulier}"}</code> staat op
+              een eigen regel.
             </p>
           </div>
 
@@ -139,7 +157,7 @@ export function PaginaEditor({ pagina, formulieren, reviews = [], site }: { pagi
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-2 lg:items-start">
         <div className="flex min-w-0 flex-col gap-6">
-          <WebadresKaart editor={editor} />
+          <WebadresKaart editor={editor} structuur={structuur} />
 
           <OmslagKaart
             kop="Omslagfoto (optioneel)"

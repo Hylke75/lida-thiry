@@ -29,7 +29,7 @@ const FOUTEN: Record<string, string> = {
 
 type Rij = Pick<
   BlogBericht,
-  "id" | "slug" | "titel" | "inhoud" | "categorie" | "tags" | "status" | "gepubliceerd_op" | "ai_gegenereerd" | "uitgelicht" | "bijgewerkt_op"
+  "id" | "slug" | "titel" | "inhoud" | "categorie" | "categorieen" | "tags" | "status" | "gepubliceerd_op" | "ai_gegenereerd" | "uitgelicht" | "bijgewerkt_op"
 >;
 
 /** Aantal AI-aanroepen en geschatte kosten deze maand (Nederlandse tijd). */
@@ -64,7 +64,7 @@ export default async function BlogOverzicht({
   const [{ data, error }, gebruik] = await Promise.all([
     adminClient()
       .from("blog_berichten")
-      .select("id, slug, titel, inhoud, categorie, tags, status, gepubliceerd_op, ai_gegenereerd, uitgelicht, bijgewerkt_op")
+      .select("id, slug, titel, inhoud, categorie, categorieen, tags, status, gepubliceerd_op, ai_gegenereerd, uitgelicht, bijgewerkt_op")
       .order("gepubliceerd_op", { ascending: false, nullsFirst: true })
       .order("bijgewerkt_op", { ascending: false })
       .limit(MAX),
@@ -73,7 +73,7 @@ export default async function BlogOverzicht({
   const alle = (data ?? []) as Rij[];
   const nu = new Date();
   const berichten = filterBerichten(alle, sp, nu);
-  const categorieen = uniekGesorteerd(alle.map((b) => b.categorie));
+  const categorieen = uniekGesorteerd(alle.flatMap((b) => [b.categorie, ...(b.categorieen ?? [])]));
   const tags = uniekGesorteerd(alle.flatMap((b) => b.tags));
   const gefilterd = Boolean(sp.zoek || sp.status || sp.categorie || sp.tag);
   const ai = aiBeschikbaar();
@@ -240,7 +240,7 @@ export default async function BlogOverzicht({
                 </div>
                 <div>
                   <dt className={`text-xs ${tekstZacht}`}>Categorie</dt>
-                  <dd className="break-words">{b.categorie ?? "—"}</dd>
+                  <dd className="break-words">{b.categorieen?.length ? b.categorieen.join(", ") : (b.categorie ?? "—")}</dd>
                 </div>
                 <div>
                   <dt className={`text-xs ${tekstZacht}`}>Leestijd</dt>

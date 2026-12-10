@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BlogBericht } from "@/lib/blog/regels";
-import { aiBereik, alsInvoer, alsVelden, pasAiVoorstelToe, slugTijdensTypen, slugVolgtTitel } from "../velden";
+import { aiBereik, alsInvoer, alsVelden, maakHoofdcategorie, pasAiVoorstelToe, slugTijdensTypen, slugVolgtTitel, wisselCategorie } from "../velden";
 
 const bericht: BlogBericht = {
   id: "1",
@@ -11,6 +11,7 @@ const bericht: BlogBericht = {
   omslag_url: null,
   omslag_alt: "",
   categorie: null,
+  categorieen: [],
   tags: ["a"],
   status: "concept",
   gepubliceerd_op: null,
@@ -34,6 +35,20 @@ describe("blogeditor: velden", () => {
     expect(invoer.omslag_url).toBeNull();
     expect(invoer.categorie).toBe("Stijl");
     expect(alsInvoer({ ...v, categorie: "  " }).categorie).toBeNull();
+  });
+
+  it("meerdere categorieën: de hoofdcategorie staat voorop en in de lijst", () => {
+    expect(alsVelden({ ...bericht, categorie: "Imago" }).categorieen).toEqual(["Imago"]);
+    expect(alsInvoer({ ...alsVelden(bericht), categorie: "B", categorieen: ["A", "B", "a"] })).toMatchObject({ categorie: "B", categorieen: ["B", "A"] });
+    expect(alsInvoer({ ...alsVelden(bericht), categorie: "", categorieen: ["A", "B"] })).toMatchObject({ categorie: "A", categorieen: ["A", "B"] });
+    let c = wisselCategorie({ categorie: "", categorieen: [] }, "Imago", true);
+    expect(c).toEqual({ categorie: "Imago", categorieen: ["Imago"] });
+    c = wisselCategorie(c, "Winkelen", true);
+    expect(c).toEqual({ categorie: "Imago", categorieen: ["Imago", "Winkelen"] });
+    c = maakHoofdcategorie(c, "Winkelen");
+    expect(c).toEqual({ categorie: "Winkelen", categorieen: ["Winkelen", "Imago"] });
+    expect(wisselCategorie(c, "Winkelen", false)).toEqual({ categorie: "Imago", categorieen: ["Imago"] });
+    expect(wisselCategorie({ categorie: "Imago", categorieen: ["Imago"] }, "Imago", false)).toEqual({ categorie: "", categorieen: [] });
   });
 
   it("laat het webadres alleen bij een concept met een afgeleide of standaardslug de titel volgen", () => {

@@ -25,8 +25,11 @@ import { PdfVoorbeeld } from "./PdfVoorbeeld";
 // /bestellen. Statisch met ISR: teksten (tag "inhoud") en prijs/productnaam (tag
 // "instellingen") komen uit de datacache; opslaan in het beheer vernieuwt direct.
 //
-// Openbaar: nooit figuurtypes (namen, tekeningen, uitleg) of advies per type;
-// die zijn alleen voor klanten achter de testlink.
+// Beleid (december 2026): openbare pagina's (zoals de kennisbank onder Beheer →
+// Pagina's) mogen per figuurtype/silhouet een ALGEMENE uitleg geven: wat het is
+// en hoe je het herkent. Persoonlijk kledingadvies per type blijft voor klanten
+// (achter de testlink): dat is wat de figuurtest levert. Deze productpagina
+// verkoopt de test en noemt daarom zelf geen advies per type.
 export const revalidate = 3600;
 
 /** Titel en omschrijving: Beheer → Website → SEO (standaard in lib/website/seo.ts). */

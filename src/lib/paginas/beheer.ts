@@ -5,7 +5,7 @@
 import { opmaakNaarTekst } from "../inhoud/opmaak";
 import { slugify } from "../slug";
 import { parseerReviewsBlok, reviewsBlokLabel } from "../reviews/blok";
-import { blokkenInTekst, formulierSlugUitBlok, GERESERVEERDE_SLUGS, geldigePaginaSlug, PAGINA_BLOK_LABELS } from "./regels";
+import { blokkenInTekst, formulierSlugUitBlok, GERESERVEERDE_SLUGS, geldigePaginaSlug, PAGINA_BLOK_LABELS, parseerBlogCategorieBlok } from "./regels";
 
 export interface Pagina {
   id: string;
@@ -23,12 +23,14 @@ export interface Pagina {
   seo_titel: string;
   seo_omschrijving: string;
   niet_indexeren: boolean;
+  /** De hoofdpagina in de structuur (kruimelpad, "Meer over …"), of null. */
+  hoofdpagina_id: string | null;
   aangemaakt_op: string;
   bijgewerkt_op: string;
 }
 
 export const PAGINA_VELDEN =
-  "id, slug, titel, intro, inhoud, omslag_url, omslag_alt, status, in_menu, in_footer, menu_label, volgorde, seo_titel, seo_omschrijving, niet_indexeren, aangemaakt_op, bijgewerkt_op";
+  "id, slug, titel, intro, inhoud, omslag_url, omslag_alt, status, in_menu, in_footer, menu_label, volgorde, seo_titel, seo_omschrijving, niet_indexeren, hoofdpagina_id, aangemaakt_op, bijgewerkt_op";
 
 const SLUG_MAX = 80;
 export const INTRO_MAX = 1000;
@@ -82,7 +84,14 @@ export interface PaginaInvoer {
   seo_titel: string;
   seo_omschrijving: string;
   niet_indexeren: boolean;
+  /**
+   * De hoofdpagina (id) of null. Ontbreekt het veld in de invoer, dan blijft de
+   * hoofdpagina zoals hij was (undefined: niet meesturen naar de database).
+   */
+  hoofdpagina_id?: string | null;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const tekst = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\r\n?/g, "\n").trim().slice(0, max) : "");
 
@@ -116,6 +125,11 @@ export function valideerPagina(ruw: unknown): { ok: true; waarde: PaginaInvoer }
     seo_omschrijving: tekst(o.seo_omschrijving, 170),
     niet_indexeren: o.niet_indexeren === true,
   };
+  if (o.hoofdpagina_id !== undefined) {
+    const hoofd = typeof o.hoofdpagina_id === "string" ? o.hoofdpagina_id.trim() : "";
+    if (hoofd && !UUID.test(hoofd)) fouten.push("De gekozen hoofdpagina is ongeldig. Kies hem opnieuw.");
+    waarde.hoofdpagina_id = hoofd && UUID.test(hoofd) ? hoofd.toLowerCase() : null;
+  }
   return fouten.length ? { ok: false, fouten } : { ok: true, waarde };
 }
 
@@ -213,6 +227,10 @@ export function blokLabel(naam: string, formulieren: readonly FormulierKeuze[]):
   if (naam in PAGINA_BLOK_LABELS) return { label: PAGINA_BLOK_LABELS[naam], bekend: true };
   const reviews = parseerReviewsBlok(naam);
   if (reviews) return { label: reviewsBlokLabel(reviews), bekend: true };
+  const categorie = parseerBlogCategorieBlok(naam);
+  if (categorie) {
+    return { label: `Blogartikelen uit de categorie ‘${categorie.slug}’ (hooguit ${categorie.aantal}; niets als er geen zijn)`, bekend: true };
+  }
   const f = formulierSlugUitBlok(naam);
   const formulier = f ? formulieren.find((x) => x.slug === f) : undefined;
   if (formulier) return { label: `Nieuwsbriefformulier: ${formulier.naam}`, bekend: true };

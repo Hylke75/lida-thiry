@@ -8,22 +8,19 @@ import { adminClient } from "@/lib/supabase/admin";
 import { UUID_PATROON } from "@/lib/nieuwsbrief/links";
 import {
   PAGINA_VELDEN,
-  publicatieProblemen,
   sorteerPaginas,
-  valideerPagina,
   verschuif,
   volgordeWijzigingen,
   type Pagina,
 } from "@/lib/paginas/beheer";
 import { vindStartpagina } from "@/lib/paginas/sjablonen";
-import { publiceerBestaandePagina } from "@/lib/paginas/publiceren";
+import { publiceerBestaandePagina, slaBestaandePaginaOp } from "@/lib/paginas/publiceren";
 import { importeerOudePaginas, importeerOudeReviews, type PaginaRapport, type ReviewsRapport } from "@/lib/oude-site/import";
 import { controleerOudeUrl } from "@/lib/oude-site/regels";
 import { heeftRecht } from "@/lib/rollen";
-import { metWaarschuwing } from "@/lib/doorverwijzingen/beheer";
 import { bewaarVersie } from "@/lib/versies/beheer";
 import { omschrijvingVoor, paginaSnapshot } from "@/lib/versies/regels";
-import { doorverwijzingenNaOpslaan, haalPaginaBeheer, isDubbel, PAGINAS_PAD, SLUG_BEZET, vernieuwPaginas, vrijePaginaSlug } from "@/lib/paginas/editor";
+import { haalPaginaBeheer, PAGINAS_PAD, vernieuwPaginas, vrijePaginaSlug } from "@/lib/paginas/editor";
 import type { FormulierUitkomst } from "@/lib/uitkomst";
 import { vriendelijkeFout } from "@/components/admin/editor/foutmelding";
 
@@ -122,15 +119,21 @@ export async function verwijderPagina(formData: FormData) {
   redirect(`${PAGINAS_PAD}?verwijderd=1&terug=${id}`);
 }
 
-/** Zet een pagina één plek hoger of lager in de volgorde (menu en footer). */
+/** Zet een pagina één plek hoger of lager in de volgorde (menu en footer), tussen de pagina's onder dezelfde hoofdpagina. */
 export async function verplaatsPagina(formData: FormData) {
   await vereisBeheerder("paginas");
   const id = leesId(formData);
   const richting = formData.get("richting") === "omhoog" ? "omhoog" : "omlaag";
   const supabase = adminClient();
-  const { data, error } = await supabase.from("paginas").select("id, titel, menu_label, volgorde").limit(500);
+  const { data, error } = await supabase.from("paginas").select("id, titel, menu_label, volgorde, hoofdpagina_id").limit(500);
   if (error || !data) redirect(`${PAGINAS_PAD}?fout=volgorde`);
-  const rijen = sorteerPaginas(data as Pick<Pagina, "id" | "titel" | "menu_label" | "volgorde">[]);
+  const alle = data as Pick<Pagina, "id" | "titel" | "menu_label" | "volgorde" | "hoofdpagina_id">[];
+  // Verschuiven binnen dezelfde hoofdpagina (zoals het overzicht ze gegroepeerd toont).
+  const ids = new Set(alle.map((r) => r.id));
+  const ouderVan = (r: (typeof alle)[number]) => (r.hoofdpagina_id && ids.has(r.hoofdpagina_id) ? r.hoofdpagina_id : null);
+  const zelf = alle.find((r) => r.id === id);
+  const ouder = zelf ? ouderVan(zelf) : null;
+  const rijen = sorteerPaginas(alle.filter((r) => ouderVan(r) === ouder));
   const wijzigingen = volgordeWijzigingen(rijen, verschuif(rijen.map((r) => r.id), id, richting));
   const resultaten = await Promise.all(wijzigingen.map((w) => supabase.from("paginas").update({ volgorde: w.volgorde }).eq("id", w.id)));
   if (resultaten.some((r) => r.error)) redirect(`${PAGINAS_PAD}?fout=volgorde`);
@@ -148,27 +151,15 @@ function bewaarHuidig(huidig: Pagina, door: string | undefined) {
 
 export type PaginaUitkomst = FormulierUitkomst<{ pagina: Pagina; melding: string }>;
 
-/** Slaat de velden op; een gepubliceerde pagina moet daarbij publiceerbaar blijven. */
+/** Slaat de velden op; een gepubliceerde pagina moet daarbij publiceerbaar blijven (zie lib/paginas/publiceren.ts). */
 export async function slaPaginaOp(id: string, ruw: unknown): Promise<PaginaUitkomst> {
   const user = await vereisBeheerder("paginas");
   const huidig = await haalPaginaBeheer(id);
   if (!huidig) return fout("Deze pagina bestaat niet (meer).");
-  const v = valideerPagina(ruw);
-  if (!v.ok) return fout(...v.fouten);
-  if (huidig.status === "gepubliceerd") {
-    const problemen = publicatieProblemen(v.waarde);
-    if (problemen.length) {
-      return fout("Deze pagina staat online, dus hij moet compleet blijven. Los dit eerst op, of zet de pagina terug naar concept:", ...problemen);
-    }
-  }
-  await bewaarHuidig(huidig, user.email);
-  const { data, error } = await adminClient().from("paginas").update(v.waarde).eq("id", id).select(PAGINA_VELDEN).single();
-  if (isDubbel(error)) return fout(SLUG_BEZET);
-  if (error || !data) return fout(vriendelijkeFout("Opslaan", error));
-  const waarschuwing = await doorverwijzingenNaOpslaan(huidig, data as Pagina);
-  vernieuwPaginas(huidig.slug, v.waarde.slug);
+  const r = await slaBestaandePaginaOp(huidig, ruw, user);
+  if (!r.ok) return r;
   revalidatePath(`${PAGINAS_PAD}/${id}`);
-  return { ok: true, pagina: data as Pagina, melding: metWaarschuwing("Opgeslagen.", waarschuwing) };
+  return r;
 }
 
 /** Slaat op en zet de pagina online (zie lib/paginas/publiceren.ts). */

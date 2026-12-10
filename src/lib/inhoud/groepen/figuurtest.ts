@@ -2,15 +2,18 @@
 // is, wat je krijgt, een (getekend, algemeen) voorbeeld van de PDF, wat je nodig
 // hebt, de prijs en de knop naar /bestellen.
 //
-// Let op: de figuurtypes zelf (namen, tekeningen, uitleg) zijn alleen voor
-// betalende klanten. Deze pagina is openbaar: schrijf hier dus nooit typenamen,
-// -kenmerken of echt advies per type.
+// Beleid (december 2026): een algemene uitleg per figuurtype/silhouet (wat het
+// is, hoe je het herkent) mag op de openbare site, bijv. op de kennisbankpagina's.
+// Persoonlijk kledingadvies per type is wat klanten met de figuurtest kopen en
+// blijft achter de testlink. Deze productpagina verkoopt de test: schrijf hier
+// dus geen advies per type (en houd hem vrij van typenamen, zodat de test zelf
+// centraal staat).
 
 import { sectie, type Groep } from "../schema";
 
 const ACCENT_UITLEG = "Zet één kort woord tussen *sterretjes* om het als cursief accent te tonen.";
 const GEEN_TYPES =
-  "Openbare pagina: noem geen figuurtypes of advies per type; die zijn alleen voor klanten (achter de testlink).";
+  "Productpagina van de test: geef hier geen advies per figuurtype (dat krijgen klanten in de test). Een algemene uitleg over de figuurtypes past beter op je pagina's (Beheer → Pagina's).";
 
 export const FIGUURTEST_PAGINA = sectie({
   sleutel: "figuurtest.pagina",

@@ -1,7 +1,15 @@
 import "server-only";
 import { adminClient } from "@/lib/supabase/admin";
 import { legeDoorverwijzingCache } from "./cache";
-import { bestemmingsPad, isGereserveerd, MAX_DOORVERWIJZINGEN, normaliseerPad, slugWijziging, type DoorverwijzingRij } from "./regels";
+import {
+  bestemmingsPad,
+  isGereserveerd,
+  MAX_DOORVERWIJZINGEN,
+  normaliseerPad,
+  slugWijziging,
+  valideerDoorverwijzing,
+  type DoorverwijzingRij,
+} from "./regels";
 
 const DOORVERWIJZING_VELDEN = "id, van, naar, permanent, automatisch, aantal_gebruikt, laatst_gebruikt_op, aangemaakt_op";
 
@@ -123,5 +131,71 @@ export async function registreerSlugWijziging(oudPad: string, nieuwPad: string):
     return false;
   } finally {
     legeDoorverwijzingCache();
+  }
+}
+
+export type OudPadUitkomst = {
+  /** Het oude adres zoals het in de tabel staat (of zoals het werd opgegeven bij een fout). */
+  van: string;
+  /**
+   * gemaakt: nieuwe permanente doorverwijzing; bijgewerkt: een tijdelijke (of
+   * eerder naar hetzelfde adres wijzende) doorverwijzing is permanent naar `naar`
+   * gezet; bestond: stond er al precies zo; conflict: niet aangepast (een
+   * permanente doorverwijzing naar iets anders, of er staat iets online op dat
+   * adres); fout: ongeldig adres of de database gaf een fout.
+   */
+  status: "gemaakt" | "bijgewerkt" | "bestond" | "conflict" | "fout";
+  melding: string;
+};
+
+/**
+ * Laat een oud adres (bijv. van de vorige website) permanent doorverwijzen naar
+ * `naar` (een pad op deze site, bijv. /kleuradvies). Een bestaande tijdelijke
+ * doorverwijzing, of een die al naar `naar` wijst, wordt overschreven; een
+ * permanente naar iets anders is een bewuste keuze en blijft staan (conflict).
+ * Staat er op het oude adres nu een pagina of bericht online, dan ook niet (de
+ * doorverwijzing zou die verbergen). Verwijzingen die naar het oude adres
+ * wezen, gaan direct naar `naar` (geen ketens; zie registreerSlugWijziging).
+ * Een volledig adres (https://oude-site.nl/pad/) telt als zijn pad.
+ */
+export async function verwijsOudPadDoor(oudAdres: string, naar: string): Promise<OudPadUitkomst> {
+  let ruw = String(oudAdres ?? "").trim();
+  if (/^https?:\/\//i.test(ruw)) {
+    try {
+      ruw = new URL(ruw).pathname;
+    } catch {
+      return { van: ruw, status: "fout", melding: "Geen geldig adres." };
+    }
+  }
+  // Hetzelfde adres als de pagina zelf (de proxy kijkt niet naar hoofdletters): geen doorverwijzing nodig.
+  if (ruw.startsWith("/") && normaliseerPad(ruw).toLowerCase() === normaliseerPad(naar).toLowerCase()) {
+    return { van: normaliseerPad(ruw), status: "bestond", melding: "Dit is het adres van de pagina zelf; geen doorverwijzing nodig." };
+  }
+  const controle = valideerDoorverwijzing({ van: ruw, naar, permanent: true });
+  if (!controle.ok) return { van: ruw, status: "fout", melding: controle.fouten.join(" ") };
+  const doel = bestemmingsPad(controle.waarde.naar) ?? controle.waarde.naar;
+  let van = controle.waarde.van;
+  try {
+    const { data, error } = await adminClient().from("doorverwijzingen").select("id, van, naar, permanent").ilike("van", letterlijk(van));
+    if (error) throw error;
+    const bestaand = (data ?? []) as { id: string; van: string; naar: string; permanent: boolean }[];
+    const zelfde = bestaand.find((r) => bestemmingsPad(r.naar) === doel);
+    if (zelfde?.permanent) return { van: zelfde.van, status: "bestond", melding: `${zelfde.van} → ${doel} bestond al.` };
+    const anders = bestaand.find((r) => r.permanent && bestemmingsPad(r.naar) !== doel);
+    if (anders) {
+      return { van: anders.van, status: "conflict", melding: `Er staat al een permanente doorverwijzing ${anders.van} → ${anders.naar}; niet aangepast.` };
+    }
+    const online = await onlineOpPad(van);
+    if (online) return { van, status: "conflict", melding: `Op ${van} staat nu ${online} online; een doorverwijzing zou die verbergen. Niet aangemaakt.` };
+    // Een bestaande (tijdelijke) regel overschrijven in de vorm waarin hij in de tabel staat.
+    const overschrijf = zelfde ?? bestaand[0];
+    if (overschrijf) van = overschrijf.van;
+    if (!(await registreerSlugWijziging(van, doel))) return { van, status: "fout", melding: `De doorverwijzing ${van} → ${doel} kon niet worden opgeslagen.` };
+    return overschrijf
+      ? { van, status: "bijgewerkt", melding: `${van} → ${doel} (was ${overschrijf.permanent ? "" : "tijdelijk "}naar ${overschrijf.naar}).` }
+      : { van, status: "gemaakt", melding: `${van} → ${doel}` };
+  } catch (e) {
+    console.error(`doorverwijzingen: ${van} → ${doel} mislukt`, e);
+    return { van, status: "fout", melding: `De doorverwijzing ${van} → ${doel} kon niet worden opgeslagen.` };
   }
 }
