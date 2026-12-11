@@ -67,7 +67,30 @@ export async function zoekOntvangers(d: Doelgroep): Promise<Contact[]> {
   );
   const klant = d.besteld || d.figuurtypes?.length ? await klantinfoPerEmail() : undefined;
   const nietGeopend = d.nietGeopendVan ? await nietGeopendDoor(d.nietGeopendVan) : null;
-  return contacten.filter((c) => valtBinnen(c, d, klant?.get(c.email)) && (!nietGeopend || nietGeopend.has(c.id)));
+  const grens = d.activiteit ? new Date(Date.now() - (d.activiteitDagen ?? 90) * 86_400_000) : null;
+  const openers = grens ? await openersSinds(grens) : null;
+  return contacten.filter(
+    (c) =>
+      valtBinnen(c, d, klant?.get(c.email)) &&
+      (!nietGeopend || nietGeopend.has(c.id)) &&
+      (!openers ||
+        !grens ||
+        (d.activiteit === "actief" ? openers.has(c.id) : !openers.has(c.id) && new Date(c.aangemaakt_op) < grens)),
+  );
+}
+
+/** Contacten die sinds `grens` een mail openden of erop klikten (een klik telt als geopend). */
+async function openersSinds(grens: Date): Promise<Set<string>> {
+  const supabase = adminClient();
+  const rijen = await alles<{ contact_id: string | null }>((van, tot) =>
+    supabase
+      .from("nb_verzendingen")
+      .select("contact_id")
+      .gte("geopend_op", grens.toISOString())
+      .order("id")
+      .range(van, tot),
+  );
+  return new Set(rijen.map((r) => r.contact_id).filter((x): x is string => !!x));
 }
 
 /** Contacten die een verstuurde campagne kregen maar niet openden (en er niet op klikten). */

@@ -25,6 +25,7 @@ import {
   type VariantCijfers,
 } from "./ab-test";
 import { BEDRIJFSNAAM_STANDAARD, siteUrl } from "../site";
+import { ontleedInteresses } from "./contactregels";
 
 /** Begin van de foutmelding van verzendingen die mogelijk al verstuurd zijn: die nooit automatisch opnieuw. */
 export const MOGELIJK_VERZONDEN = "Mogelijk verzonden";
@@ -44,7 +45,9 @@ export interface Campagne {
   ingepland_op: string | null;
   gestart_op: string | null;
   verzonden_op: string | null;
-  trigger: "aanmelding" | "advies" | null;
+  trigger: "aanmelding" | "advies" | "tag" | null;
+  /** Bij trigger "tag": de tag die de automatische mail start. */
+  trigger_tag: string | null;
   vertraging_dagen: number;
   actief: boolean;
   /** Sinds wanneer de automatisering aanstaat (gezet door de database). */
@@ -60,7 +63,7 @@ export interface Campagne {
 }
 
 const CAMPAGNE_VELDEN =
-  "id, soort, naam, onderwerp, preheader, blokken, doelgroep, status, ingepland_op, gestart_op, verzonden_op, trigger, vertraging_dagen, actief, actief_sinds, aangemaakt_op, bijgewerkt_op, onderwerp_b, ab_percentage, ab_winnaar";
+  "id, soort, naam, onderwerp, preheader, blokken, doelgroep, status, ingepland_op, gestart_op, verzonden_op, trigger, trigger_tag, vertraging_dagen, actief, actief_sinds, aangemaakt_op, bijgewerkt_op, onderwerp_b, ab_percentage, ab_winnaar";
 
 interface Huisstijl {
   afzender: { naam: string; adres: string | null };
@@ -70,6 +73,8 @@ interface Huisstijl {
   replyTo?: string;
   meten: boolean;
   maxPerDag: number;
+  /** Tekst van de afmeldlink onderaan. */
+  afmeldLabel: string;
 }
 
 async function huisstijl(): Promise<Huisstijl> {
@@ -85,6 +90,7 @@ async function huisstijl(): Promise<Huisstijl> {
     replyTo: i.contact_email?.trim() || undefined,
     meten: (i.nb_meten ?? "ja") !== "nee",
     maxPerDag: Number.isFinite(max) && max > 0 ? Math.floor(max) : 100,
+    afmeldLabel: ontleedInteresses(i.nb_interesses).length ? "Afmelden of voorkeuren aanpassen" : "Afmelden",
   };
 }
 
@@ -553,6 +559,7 @@ export async function verwerkWachtrij(opties: { max?: number } = {}): Promise<Wa
         afmeldUrl: afmeldPagina(contact.token) + `?v=${rij.id}`,
         afzender: stijl.afzender,
         merk: stijl.merk,
+        afmeldLabel: stijl.afmeldLabel,
         volgLink: stijl.meten ? (url) => klikUrl(rij.id, url) : undefined,
         pixelUrl: stijl.meten ? pixelUrl(rij.id) : undefined,
         basisUrl: siteUrl(),
@@ -724,6 +731,7 @@ export async function stuurTestmail(
     afmeldUrl: afmeldPagina("0".repeat(64)),
     afzender: stijl.afzender,
     merk: stijl.merk,
+    afmeldLabel: stijl.afmeldLabel,
     basisUrl: siteUrl(),
   });
   const { error } = await resend().emails.send({
@@ -766,6 +774,7 @@ export async function renderWebversie(verzendingId: string): Promise<string | nu
     afmeldUrl: afmeldPagina(contact.token) + `?v=${rij.id}`,
     afzender: stijl.afzender,
     merk: stijl.merk,
+    afmeldLabel: stijl.afmeldLabel,
     volgLink: stijl.meten ? (url) => klikUrl(rij.id, url) : undefined,
     basisUrl: siteUrl(),
   }).html;

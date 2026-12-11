@@ -70,6 +70,7 @@ export const BACKUP_TABELLEN: readonly BackupTabel[] = [
   { naam: "nb_klikken", sleutel: ID, identiteit: true, persoonsgegevens: true },
   // Onderdrukkingslijst (hashes van verwijderde, afgemelde adressen): hoort mee terug, anders mailen we hen na een herstel weer.
   { naam: "nb_onderdrukt", sleutel: ["hash"], persoonsgegevens: true },
+  { naam: "nb_tag_momenten", sleutel: ["contact_id", "tag"] },
   // Beheer -------------------------------------------------------------------------
   { naam: "beheerders", sleutel: ["gebruiker_id"], persoonsgegevens: true, nietTerugzetten: true },
   { naam: "beheer_log", sleutel: ID, identiteit: true, persoonsgegevens: true },

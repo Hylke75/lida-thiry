@@ -40,7 +40,16 @@ export interface Doelgroep {
    * "Resend to non-openers" in Mailchimp.
    */
   nietGeopendVan?: string;
+  /**
+   * Betrokkenheid, zoals de activiteitssegmenten in Mailchimp: "actief" = opende
+   * of klikte in de laatste `activiteitDagen` dagen een mail; "inactief" = deed
+   * dat niet, terwijl ze al langer dan die periode op de lijst staat.
+   */
+  activiteit?: "actief" | "inactief";
+  activiteitDagen?: number;
 }
+
+export const ACTIVITEIT_DAGEN = [30, 90, 180, 365] as const;
 
 export interface ContactVoorFilter {
   email: string;
@@ -81,6 +90,11 @@ export function normaliseerDoelgroep(ruw: unknown): Doelgroep {
   const formulieren = lijst(o.formulieren).filter((f) => UUID.test(f)).map((f) => f.toLowerCase());
   if (formulieren.length) d.formulieren = [...new Set(formulieren)];
   if (typeof o.nietGeopendVan === "string" && UUID.test(o.nietGeopendVan)) d.nietGeopendVan = o.nietGeopendVan.toLowerCase();
+  if (o.activiteit === "actief" || o.activiteit === "inactief") {
+    d.activiteit = o.activiteit;
+    const dagen = Number(o.activiteitDagen);
+    d.activiteitDagen = (ACTIVITEIT_DAGEN as readonly number[]).includes(dagen) ? dagen : 90;
+  }
   return d;
 }
 
@@ -123,5 +137,7 @@ export function beschrijfDoelgroep(
   if (d.besteld === "nee") delen.push("nog geen klant");
   if (d.figuurtypes?.length) delen.push(`figuurtype ${d.figuurtypes.map(typeNaam).join(" of ")}`);
   if (d.nietGeopendVan) delen.push("die de vorige campagne niet openden");
+  if (d.activiteit === "actief") delen.push(`die de laatste ${d.activiteitDagen ?? 90} dagen een mail openden`);
+  if (d.activiteit === "inactief") delen.push(`die de laatste ${d.activiteitDagen ?? 90} dagen geen mail openden`);
   return delen.length ? `Aangemelde contacten: ${delen.join(", ")}` : "Alle aangemelde contacten";
 }

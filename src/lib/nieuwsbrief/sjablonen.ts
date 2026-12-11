@@ -3,11 +3,12 @@
 
 import type { Blok } from "./blokken";
 
-export type Trigger = "aanmelding" | "advies";
+export type Trigger = "aanmelding" | "advies" | "tag";
 
 export const TRIGGER_LABEL: Record<Trigger, string> = {
   aanmelding: "Na het bevestigen van de aanmelding",
   advies: "Nadat een klant haar advies heeft ontvangen",
+  tag: "Nadat het contact een bepaalde tag krijgt",
 };
 
 export const TRIGGERS = Object.keys(TRIGGER_LABEL) as Trigger[];
@@ -97,9 +98,13 @@ export function normaliseerVertraging(v: unknown): number {
 }
 
 /** Korte omschrijving van wanneer een automatische mail verstuurd wordt. */
-export function beschrijfMoment(trigger: Trigger | null, dagen: number): string {
+export function beschrijfMoment(trigger: Trigger | null, dagen: number, tag?: string | null): string {
   const wanneer = dagen === 0 ? "Direct" : dagen === 1 ? "1 dag" : `${dagen} dagen`;
   if (trigger === "aanmelding") return dagen === 0 ? "Direct na het bevestigen van de aanmelding" : `${wanneer} na het bevestigen van de aanmelding`;
   if (trigger === "advies") return dagen === 0 ? "Direct nadat het advies is verstuurd" : `${wanneer} nadat het advies is verstuurd`;
+  if (trigger === "tag") {
+    const welke = tag?.trim() ? `de tag ‘${tag.trim()}’` : "een tag (kies welke)";
+    return dagen === 0 ? `Direct nadat het contact ${welke} krijgt` : `${wanneer} nadat het contact ${welke} krijgt`;
+  }
   return "Geen moment gekozen";
 }

@@ -30,6 +30,7 @@ interface Rij {
   naam: string;
   onderwerp: string;
   trigger: Trigger | null;
+  trigger_tag: string | null;
   vertraging_dagen: number;
   actief: boolean;
 }
@@ -39,7 +40,7 @@ export default async function AutomatischOverzicht({ searchParams }: { searchPar
   const { fout, verwijderd } = await searchParams;
   const { data, error } = await adminClient()
     .from("nb_campagnes")
-    .select("id, naam, onderwerp, trigger, vertraging_dagen, actief")
+    .select("id, naam, onderwerp, trigger, trigger_tag, vertraging_dagen, actief")
     .eq("soort", "automatisch")
     .order("aangemaakt_op");
   const autos = (data ?? []) as Rij[];
@@ -82,7 +83,7 @@ export default async function AutomatischOverzicht({ searchParams }: { searchPar
                 </div>
                 <ActiefBadge actief={a.actief} />
               </div>
-              <p className={`text-xs ${tekstZacht}`}>{beschrijfMoment(a.trigger, a.vertraging_dagen)}</p>
+              <p className={`text-xs ${tekstZacht}`}>{beschrijfMoment(a.trigger, a.vertraging_dagen, a.trigger_tag)}</p>
               {t && (
                 <dl className="grid grid-cols-3 gap-x-4 text-sm sm:max-w-md">
                   <div>

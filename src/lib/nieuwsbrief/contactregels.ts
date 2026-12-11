@@ -17,6 +17,39 @@ export function ontleedTags(invoer: string): string[] {
   return [...new Set(invoer.split(/[,;|]/).map((t) => normaliseerTag(t.trim().replace(/^"+|"+$/g, ""))).filter(Boolean))].slice(0, 20);
 }
 
+/** Een onderwerp dat abonnees zelf kunnen kiezen (zoals "groups" in Mailchimp): een tag met een leesbare naam. */
+export interface Interesse {
+  tag: string;
+  label: string;
+}
+
+/**
+ * Leest de instelling nb_interesses: één onderwerp per regel, als "Naam" (de tag
+ * is dan de naam in kleine letters) of als "tag = Naam". Lege regels en dubbele
+ * tags vallen weg; hooguit 20 onderwerpen.
+ */
+export function ontleedInteresses(tekst: string | null | undefined): Interesse[] {
+  const uit: Interesse[] = [];
+  for (const regel of (tekst ?? "").split(/\r?\n/)) {
+    const r = regel.trim();
+    if (!r) continue;
+    const [links, ...rest] = r.split("=");
+    const label = (rest.length ? rest.join("=") : links).trim().slice(0, 80);
+    const tag = normaliseerTag(links);
+    if (!tag || !label || uit.some((i) => i.tag === tag)) continue;
+    uit.push({ tag, label });
+    if (uit.length >= 20) break;
+  }
+  return uit;
+}
+
+/** De nieuwe tags van een contact na het kiezen van onderwerpen: andere tags blijven staan. */
+export function tagsNaVoorkeuren(huidig: readonly string[], interesses: readonly Interesse[], gekozen: readonly string[]): string[] {
+  const alle = new Set(interesses.map((i) => i.tag));
+  const wel = new Set(gekozen.map(normaliseerTag).filter((t) => alle.has(t)));
+  return [...huidig.filter((t) => !alle.has(t)), ...interesses.map((i) => i.tag).filter((t) => wel.has(t))];
+}
+
 export const PER_PAGINA = 50;
 
 export interface ContactFilter {

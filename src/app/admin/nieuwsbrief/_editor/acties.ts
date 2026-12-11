@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { vereisBeheerder } from "@/lib/admin-auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { valideerBlokken, type Blok } from "@/lib/nieuwsbrief/blokken";
-import { normaliseerDoelgroep, type Doelgroep } from "@/lib/nieuwsbrief/doelgroep";
+import { normaliseerDoelgroep, normaliseerTag, type Doelgroep } from "@/lib/nieuwsbrief/doelgroep";
 import { normaliseerEmail, zoekOntvangers } from "@/lib/nieuwsbrief/contacten";
 import { haalCampagne, stuurTestmail, verzendProblemen } from "@/lib/nieuwsbrief/verzenden";
 import { normaliseerVertraging, TRIGGERS, type Trigger } from "@/lib/nieuwsbrief/sjablonen";
@@ -34,6 +34,7 @@ function leesInhoud(ruw: unknown): { inhoud: MailInhoud; fouten: string[] } {
       blokken,
       doelgroep: normaliseerDoelgroep(o.doelgroep),
       trigger,
+      trigger_tag: trigger === "tag" && typeof o.trigger_tag === "string" ? normaliseerTag(o.trigger_tag) : "",
       vertraging_dagen: normaliseerVertraging(o.vertraging_dagen),
       ab,
     },
@@ -53,6 +54,7 @@ export async function slaMailOp(id: string, ruw: unknown): Promise<OpslaanResult
   const { inhoud, fouten } = leesInhoud(ruw);
   if (!inhoud.naam) fouten.unshift("Geef de mail een interne naam.");
   if (c.soort === "automatisch" && !inhoud.trigger) fouten.push("Kies wanneer deze mail verstuurd wordt.");
+  if (c.soort === "automatisch" && inhoud.trigger === "tag" && !inhoud.trigger_tag) fouten.push("Kies bij welke tag deze mail verstuurd wordt.");
   if (fouten.length) return { ok: false, fouten };
 
   const problemen = verzendProblemen({ onderwerp: inhoud.onderwerp, blokken: inhoud.blokken });
@@ -95,6 +97,7 @@ export async function slaMailOp(id: string, ruw: unknown): Promise<OpslaanResult
         preheader: inhoud.preheader,
         blokken: inhoud.blokken,
         trigger: inhoud.trigger,
+        trigger_tag: inhoud.trigger === "tag" ? inhoud.trigger_tag : null,
         vertraging_dagen: inhoud.vertraging_dagen,
         actief,
       })

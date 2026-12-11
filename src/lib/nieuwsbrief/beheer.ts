@@ -4,7 +4,8 @@ import { adminClient } from "../supabase/admin";
 import { alles } from "../supabase/alles";
 import { CONTACT_VELDEN, meldAan, type Contact } from "./contacten";
 import { STATUSSEN, normaliseerTag, type ContactStatus } from "./doelgroep";
-import { likeLetterlijk, type ContactFilter } from "./contactregels";
+import { likeLetterlijk, ontleedInteresses, tagsNaVoorkeuren, type ContactFilter } from "./contactregels";
+import { leesInstellingen } from "../instellingen";
 import { veiligeZoekterm } from "../zoeken/regels";
 import type { ImportRij } from "./csv";
 
@@ -32,6 +33,22 @@ export async function meldOpnieuwAanViaToken(token: string, toestemmingTekst: st
     .select(CONTACT_VELDEN)
     .maybeSingle();
   return (data as Contact | null) ?? null;
+}
+
+/**
+ * Bewaart de gekozen onderwerpen van een abonnee (via de persoonlijke link):
+ * alleen de onderwerp-tags veranderen, andere tags blijven staan.
+ */
+export async function bewaarVoorkeurenViaToken(token: string, gekozen: string[]): Promise<boolean> {
+  const supabase = adminClient();
+  const [contact, instellingen] = await Promise.all([contactViaToken(token), leesInstellingen()]);
+  if (!contact || contact.status !== "aangemeld") return false;
+  const interesses = ontleedInteresses(instellingen.nb_interesses);
+  if (!interesses.length) return false;
+  const tags = tagsNaVoorkeuren(contact.tags, interesses, gekozen);
+  const { error } = await supabase.from("nb_contacten").update({ tags }).eq("id", contact.id).eq("token", token);
+  if (error) throw new Error(error.message);
+  return true;
 }
 
 /**

@@ -224,6 +224,8 @@ export interface RenderOpties {
   basisUrl?: string;
   /** Link naar de webversie ("Bekijk in je browser"); laat weg om geen link te tonen. */
   webversieUrl?: string;
+  /** Tekst van de afmeldlink (standaard "Afmelden"; met onderwerpen om te kiezen ook "voorkeuren aanpassen"). */
+  afmeldLabel?: string;
 }
 
 const KLEUR = { accent: HUIS.berry, tekst: HUIS.ink, zacht: HUIS.inkZacht, lijn: HUIS.lijn };
@@ -319,7 +321,7 @@ export function renderNieuwsbrief(o: RenderOpties): { onderwerp: string; html: s
     merk: o.merk,
     inhoud: `\n${webversie}${inhoud}\n`,
     onder: `Je ontvangt deze mail omdat je je hebt aangemeld voor de nieuwsbrief van ${escapeHtml(o.afzender.naam)}.<br>
-<a href="${escapeHtml(o.afmeldUrl)}" style="color:${KLEUR.zacht}">Afmelden</a>${adres}`,
+<a href="${escapeHtml(o.afmeldUrl)}" style="color:${KLEUR.zacht}">${escapeHtml(o.afmeldLabel ?? "Afmelden")}</a>${adres}`,
     naBody: o.pixelUrl
       ? `<img src="${escapeHtml(o.pixelUrl)}" width="1" height="1" alt="" style="display:block;border:0;width:1px;height:1px">\n`
       : "",
@@ -346,7 +348,7 @@ export function renderNieuwsbrief(o: RenderOpties): { onderwerp: string; html: s
       }
     }),
     "",
-    `Afmelden: ${o.afmeldUrl}`,
+    `${o.afmeldLabel ?? "Afmelden"}: ${o.afmeldUrl}`,
   ]
     .filter((r, i, a) => r !== "" || a[i - 1] !== "")
     .join("\n\n");

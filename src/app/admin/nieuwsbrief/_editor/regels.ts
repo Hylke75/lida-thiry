@@ -13,6 +13,8 @@ export interface MailInhoud {
   blokken: Blok[];
   doelgroep: Doelgroep;
   trigger: Trigger | null;
+  /** Bij trigger "tag": welke tag de mail start. */
+  trigger_tag: string;
   vertraging_dagen: number;
   /** A/B-test van het onderwerp (alleen campagnes); null = geen test. */
   ab: AbInstelling | null;
