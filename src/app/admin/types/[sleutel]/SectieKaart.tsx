@@ -24,7 +24,7 @@ function ZelfdeTekst({ sleutel, veld, types }: { sleutel: string; veld: string; 
   const vergelijk = `/admin/types/velden?veld=${encodeURIComponent(veld)}`;
   if (types.length === 0)
     return (
-      <p className="rounded-lg border border-black/10 px-3 py-2 text-xs text-foreground/70 dark:border-white/15">
+      <p className="rounded-lg border border-line px-3 py-2 text-xs text-foreground/70 dark:border-white/15">
         Deze tekst staat <strong>alleen in {sleutel}</strong>.{" "}
         <Link
           href={vergelijk}
@@ -36,7 +36,7 @@ function ZelfdeTekst({ sleutel, veld, types }: { sleutel: string; veld: string; 
       </p>
     );
   return (
-    <div className="flex flex-col gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+    <div className="flex flex-col gap-1.5 rounded-lg border border-amber-300 bg-lemon px-3 py-2 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
       <p>
         Precies dezelfde tekst staat ook in <strong>{andereHandouts(types.length)}</strong>. Sla je hem hier op, dan
         verandert hij <strong>alleen in {sleutel}</strong>.{" "}
@@ -231,7 +231,7 @@ export function SectieKaart({
       </ActieFormulier>
 
       {toonBeelden && (
-      <div className="flex flex-col gap-2 border-t border-black/10 pt-4 dark:border-white/15">
+      <div className="flex flex-col gap-2 border-t border-line pt-4 dark:border-white/15">
         <h3 className="text-sm font-medium">
           {soort === "beeld" ? "Foto's in dit vak" : s.veld_sleutel === "silhouet" ? "Figuurillustratie" : "Beelden bij dit veld"} ({s.beelden.length})
           <UitlegIcoon tekst="De foto's staan in het advies in deze volgorde. Wat je hier doet, wordt meteen bewaard." />

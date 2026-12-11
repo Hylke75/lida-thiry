@@ -174,7 +174,7 @@ export default async function CadeaubonnenPage({
             return (
               <li
                 key={b.id}
-                className="flex flex-col gap-3 rounded-lg border border-black/10 bg-kaart px-4 py-3 text-sm dark:border-white/15"
+                className="flex flex-col gap-3 rounded-lg border border-line bg-kaart px-4 py-3 text-sm dark:border-white/15"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col">

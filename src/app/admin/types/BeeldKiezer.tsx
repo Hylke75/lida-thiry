@@ -91,7 +91,7 @@ export function BeeldKiezer({
         className="m-auto w-[min(56rem,calc(100vw-2rem))] rounded-2xl bg-background p-0 text-foreground backdrop:bg-black/40"
       >
         <div className="flex max-h-[85vh] flex-col">
-          <div className="flex flex-col gap-3 border-b border-black/10 p-5 dark:border-white/15">
+          <div className="flex flex-col gap-3 border-b border-line p-5 dark:border-white/15">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold">Beeld kiezen voor &lsquo;{kop}&rsquo;</h2>
@@ -166,7 +166,7 @@ export function BeeldKiezer({
                     return (
                       <li
                         key={b.id}
-                        className="flex flex-col gap-1.5 rounded-xl border border-black/10 bg-kaart p-2 dark:border-white/15"
+                        className="flex flex-col gap-1.5 rounded-xl border border-line bg-kaart p-2 dark:border-white/15"
                       >
                         <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-white">
                           {b.url ? (

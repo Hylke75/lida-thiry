@@ -138,7 +138,7 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
         <ul className="flex flex-col gap-2">
           {soorten.map((s) => (
             <li key={s.id}>
-              <details className="rounded-xl border border-black/10 bg-kaart dark:border-white/15">
+              <details className="rounded-xl border border-line bg-kaart dark:border-white/15">
                 <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
                   <span className="font-medium">
                     {s.naam}
@@ -150,7 +150,7 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
                     {s.aanbetaling_cent ? ` · aanbetaling ${bedragLabel(s.aanbetaling_cent)}` : ""}
                   </span>
                 </summary>
-                <div className="flex flex-col gap-3 border-t border-black/10 p-4 dark:border-white/15">
+                <div className="flex flex-col gap-3 border-t border-line p-4 dark:border-white/15">
                   <form action={bewaarSoort} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <InvoerBewaarder sleutel={`afspraak-soort-${s.id}`} herstel={Boolean(fout)} />
                     <SoortVelden s={s} />
@@ -220,7 +220,7 @@ export default async function AfspraakInstellingen({ searchParams }: { searchPar
         {blokkades.length > 0 && (
           <ul className="flex flex-col gap-2">
             {blokkades.map((b) => (
-              <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-black/10 px-3 py-2 text-sm dark:border-white/15">
+              <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-sm dark:border-white/15">
                 <span>
                   <span className="first-letter:uppercase">{datumLabel(b.van)}</span> {tijdLabel(b.van)} – {datumLabel(b.tot)} {tijdLabel(b.tot)}
                   {b.reden && <span className={tekstZacht}> · {b.reden}</span>}

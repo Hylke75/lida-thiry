@@ -61,7 +61,7 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
           return (
             <li
               key={item.blok}
-              className={`flex flex-col gap-3 rounded-2xl border border-black/10 bg-kaart p-4 sm:flex-row sm:items-center dark:border-white/15 ${
+              className={`flex flex-col gap-3 rounded-2xl border border-line bg-kaart p-4 sm:flex-row sm:items-center dark:border-white/15 ${
                 item.zichtbaar ? "" : "opacity-60"
               }`}
             >
@@ -89,7 +89,7 @@ export function HomepageIndeling({ begin }: { begin: IndelingItem[] }) {
                       ? "Het bovenste blok met de grote titel blijft altijd staan."
                       : "Zonder vinkje zien bezoekers dit blok niet op de homepage. De tekst blijft bewaard."
                   }
-                  className={`flex items-center gap-2 rounded-full border border-black/10 px-3 py-1.5 text-sm dark:border-white/15 ${
+                  className={`flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm dark:border-white/15 ${
                     vast ? "cursor-not-allowed" : "cursor-pointer"
                   }`}
                 >

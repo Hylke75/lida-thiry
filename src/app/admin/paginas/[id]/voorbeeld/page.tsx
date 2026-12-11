@@ -46,13 +46,13 @@ export default async function PaginaVoorbeeldPagina({ params }: { params: Promis
       </div>
       <p className="text-xs text-foreground/55">Blokken zoals het contactformulier zie je hier als gemarkeerde vakken; op de site staat het echte blok.</p>
       {plekken > 0 && (
-        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="rounded-lg bg-lemon px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
           Er {plekken === 1 ? "staat nog 1 invulplek" : `staan nog ${plekken} invulplekken`} in de tekst (zoals [aan te vullen: …]). Vul die in voordat
           je publiceert.
         </p>
       )}
       {onbekend.length > 0 && (
-        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <p className="rounded-lg bg-lemon px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
           Onbekend blok: {onbekend.map((b) => `{${b}}`).join(", ")}. Dit wordt op de site niet getoond.
         </p>
       )}

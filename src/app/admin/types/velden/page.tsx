@@ -150,7 +150,7 @@ export default async function TekstenPerOnderdeel({
                     className={`rounded-full px-3 py-1 text-sm ${
                       v.sleutel === veldSleutel
                         ? "bg-accent font-medium text-background"
-                        : "border border-black/10 hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5"
+                        : "border border-line hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5"
                     }`}
                   >
                     {v.kop}
@@ -217,7 +217,7 @@ export default async function TekstenPerOnderdeel({
             </div>
 
             {voorbeeld.plaatjes.length > 0 && (
-              <div className="flex flex-col gap-2 border-t border-black/10 pt-3 dark:border-white/15">
+              <div className="flex flex-col gap-2 border-t border-line pt-3 dark:border-white/15">
                 <p className="text-sm font-medium">
                   {soort === "beeld" ? "Foto's in dit vak" : "Beelden bij dit onderdeel"} ({voorbeeld.plaatjes.length})
                 </p>
@@ -225,7 +225,7 @@ export default async function TekstenPerOnderdeel({
                   {voorbeeld.plaatjes.map((b) => (
                     <li key={`${b.volgorde}-${b.beeld_id}`} className="w-28">
                       <Link href={`/admin/beeldbank/${b.beeld_id}`} className="flex flex-col gap-1 text-xs hover:underline">
-                        <span className="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-black/10 bg-white">
+                        <span className="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-line bg-white">
                           {b.url ? (
                             <img src={b.url} alt={b.naam ?? b.code} loading="lazy" className="max-h-full max-w-full object-contain" />
                           ) : (
@@ -254,7 +254,7 @@ export default async function TekstenPerOnderdeel({
                       .join(", ")}`
                   : undefined
               }
-              className="flex flex-col gap-3 border-t border-black/10 pt-3 dark:border-white/15"
+              className="flex flex-col gap-3 border-t border-line pt-3 dark:border-white/15"
             >
               <input type="hidden" name="veld" value={veldSleutel} />
               {leden.map((r) => (

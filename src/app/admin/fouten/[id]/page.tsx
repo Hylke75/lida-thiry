@@ -83,7 +83,7 @@ export default async function FoutPagina({
         <h1 className="text-xl font-semibold tracking-tight break-words">{f.bericht}</h1>
       </header>
 
-      <dl className="flex flex-col gap-2 rounded-lg border border-black/10 bg-kaart p-4 text-sm dark:border-white/15">
+      <dl className="flex flex-col gap-2 rounded-lg border border-line bg-kaart p-4 text-sm dark:border-white/15">
         <Gegeven label="Aantal keer">{f.aantal}×</Gegeven>
         <Gegeven label="Eerst gezien">{datumTijd(f.eerst_op)}</Gegeven>
         <Gegeven label="Laatst gezien">{datumTijd(f.laatst_op)}</Gegeven>
@@ -100,7 +100,7 @@ export default async function FoutPagina({
       {Object.keys(details).length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold">Details</h2>
-          <pre className="overflow-x-auto rounded-lg border border-black/10 bg-kaart p-3 font-mono text-xs whitespace-pre-wrap break-words dark:border-white/15">
+          <pre className="overflow-x-auto rounded-lg border border-line bg-kaart p-3 font-mono text-xs whitespace-pre-wrap break-words dark:border-white/15">
             {JSON.stringify(details, null, 2)}
           </pre>
         </section>
@@ -109,7 +109,7 @@ export default async function FoutPagina({
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-semibold">Stack trace</h2>
         {f.stack ? (
-          <pre className="max-h-[32rem] overflow-auto rounded-lg border border-black/10 bg-kaart p-3 font-mono text-xs dark:border-white/15">
+          <pre className="max-h-[32rem] overflow-auto rounded-lg border border-line bg-kaart p-3 font-mono text-xs dark:border-white/15">
             {f.stack}
           </pre>
         ) : (

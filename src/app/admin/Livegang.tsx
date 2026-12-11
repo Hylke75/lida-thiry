@@ -40,7 +40,7 @@ export async function Livegang() {
       className={`flex flex-col gap-3 rounded-2xl border p-4 sm:p-5 ${
         klaar
           ? "border-emerald-600/30 bg-emerald-50/60 dark:border-emerald-400/30 dark:bg-emerald-950/20"
-          : "border-black/10 bg-kaart dark:border-white/15"
+          : "border-line bg-kaart dark:border-white/15"
       }`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">

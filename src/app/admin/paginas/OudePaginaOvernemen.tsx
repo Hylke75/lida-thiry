@@ -69,7 +69,7 @@ export function OudePaginaOvernemen({ magReviews }: { magReviews: boolean }) {
           {uitkomst.reviewsFout && <p className="text-red-700 dark:text-red-400">{uitkomst.reviewsFout}</p>}
           <ul className="flex flex-col gap-2">
             {uitkomst.paginas.map((p) => (
-              <li key={p.url} className="rounded-lg border border-black/10 p-3 dark:border-white/15">
+              <li key={p.url} className="rounded-lg border border-line p-3 dark:border-white/15">
                 <p className="font-medium">
                   {STATUS[p.status]}: {p.url}
                   {p.slug && (

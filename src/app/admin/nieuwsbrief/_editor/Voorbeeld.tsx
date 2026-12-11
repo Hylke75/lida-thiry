@@ -67,11 +67,11 @@ export function Voorbeeld({
           ))}
         </div>
       </div>
-      <div className="rounded-lg border border-black/10 bg-black/[0.02] px-3 py-2 text-sm dark:border-white/15 dark:bg-white/5">
+      <div className="rounded-lg border border-line bg-black/[0.02] px-3 py-2 text-sm dark:border-white/15 dark:bg-white/5">
         <p className="truncate font-medium">{mail.onderwerp || <span className={tekstZacht}>(nog geen onderwerp)</span>}</p>
         <p className={`truncate text-xs ${tekstZacht}`}>{mail.preheader || "Geen voorvertoningstekst"}</p>
       </div>
-      <div className="flex justify-center overflow-hidden rounded-xl border border-black/10 bg-[#f6f2ee] dark:border-white/15">
+      <div className="flex justify-center overflow-hidden rounded-xl border border-line bg-[#f6f2ee] dark:border-white/15">
         <iframe
           title="Voorbeeld van de mail"
           srcDoc={mail.html}

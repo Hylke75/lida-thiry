@@ -187,13 +187,13 @@ export default async function ContactPagina({
           </form>
         ) : null}
         {c.status === "klacht" && (
-          <p className="border-t border-black/10 pt-3 text-sm text-red-700 dark:border-white/15 dark:text-red-300">
+          <p className="border-t border-line pt-3 text-sm text-red-700 dark:border-white/15 dark:text-red-300">
             Deze persoon heeft de nieuwsbrief als spam gemeld. Opnieuw aanmelden kan daarom niet; vraagt die er zelf
             om, dan kan dat alleen na verwijderen via een nieuwe aanmelding met bevestiging.
           </p>
         )}
         {c.status !== "aangemeld" && c.status !== "klacht" && (
-          <form action={meldContactOpnieuwAan} className="flex flex-col gap-2 border-t border-black/10 pt-3 text-sm dark:border-white/15">
+          <form action={meldContactOpnieuwAan} className="flex flex-col gap-2 border-t border-line pt-3 text-sm dark:border-white/15">
             <input type="hidden" name="id" value={c.id} />
             {c.status === "gebounced" && (
               <p className="text-foreground/70">
@@ -227,7 +227,7 @@ export default async function ContactPagina({
         {ontvangen.length === 0 ? (
           <p className="text-sm text-foreground/70">Nog geen nieuwsbrieven ontvangen.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-black/10 bg-kaart text-sm dark:divide-white/10 dark:border-white/15">
+          <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-line bg-kaart text-sm dark:divide-white/10 dark:border-white/15">
             {ontvangen.map((v) => (
               <li key={v.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5">
                 <span className="flex min-w-0 flex-col">
@@ -269,7 +269,7 @@ export default async function ContactPagina({
         {bestellingen.length === 0 ? (
           <p className="text-sm text-foreground/70">Geen bestellingen.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-black/10 bg-kaart text-sm dark:divide-white/10 dark:border-white/15">
+          <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-line bg-kaart text-sm dark:divide-white/10 dark:border-white/15">
             {bestellingen.map((o) => (
               <li key={o.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5">
                 <Link href={`/admin/order/${o.id}`} className="font-medium hover:text-accent hover:underline">
@@ -285,7 +285,7 @@ export default async function ContactPagina({
         )}
       </section>
 
-      <section className="flex flex-col gap-3 rounded-xl border border-black/10 p-5 dark:border-white/15">
+      <section className="flex flex-col gap-3 rounded-xl border border-line p-5 dark:border-white/15">
         <h2 className="text-lg font-semibold">
           Privacy (AVG)
           <UitlegIcoon tekst="Wil iemand weten wat je over haar bewaart, of wil ze gewist worden? Dat doe je hier." />

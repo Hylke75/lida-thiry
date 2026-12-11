@@ -13,7 +13,7 @@ function voorbeeldBlokken(inhoud: string, formulieren: readonly FormulierKeuze[]
           className={`flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed px-4 py-6 text-center text-sm ${
             bekend
               ? "border-accent/40 bg-accent-zacht/60 text-accent"
-              : "border-red-400 bg-red-50 text-red-800 dark:border-red-500/60 dark:bg-red-950/30 dark:text-red-200"
+              : "border-red-400 bg-rose text-red-800 dark:border-red-500/60 dark:bg-red-950/30 dark:text-red-200"
           }`}
         >
           <span className="font-medium">{bekend ? "Blok" : "Let op"}</span>

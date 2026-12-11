@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   absoluteUrl,
+  alsGraaf,
   adresUitTekst,
   faqJsonLd,
   kruimelpadJsonLd,
@@ -166,5 +167,16 @@ describe("analytics: regels", () => {
       type: "pageview",
       url: "https://lida.nl/",
     });
+  });
+});
+
+describe("alsGraaf", () => {
+  it("bundelt objecten onder één @context en haalt die uit de losse objecten", () => {
+    const g = alsGraaf([
+      { "@context": "https://schema.org", "@type": "Organization", name: "A" },
+      { "@context": "https://schema.org", "@type": "BreadcrumbList" },
+    ]);
+    expect(g["@context"]).toBe("https://schema.org");
+    expect(g["@graph"]).toEqual([{ "@type": "Organization", name: "A" }, { "@type": "BreadcrumbList" }]);
   });
 });

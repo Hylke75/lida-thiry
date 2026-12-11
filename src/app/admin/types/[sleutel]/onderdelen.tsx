@@ -43,7 +43,7 @@ export function OpmaakUitleg() {
 /** Kop boven een groep velden. */
 export function GroepKop({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mt-2 border-b border-black/10 pb-1 text-sm font-semibold uppercase tracking-widest text-accent dark:border-white/15">
+    <h2 className="mt-2 border-b border-line pb-1 text-sm font-semibold uppercase tracking-widest text-accent dark:border-white/15">
       {children}
     </h2>
   );

@@ -365,7 +365,7 @@ export default async function NieuwsbriefOverzicht() {
                 <li key={c.id}>
                   <Link
                     href={`/admin/nieuwsbrief/campagnes/${c.id}`}
-                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-black/10 bg-kaart px-4 py-3 text-sm hover:border-accent/40 dark:border-white/15"
+                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-line bg-kaart px-4 py-3 text-sm hover:border-accent/40 dark:border-white/15"
                   >
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate font-medium">{c.naam}</span>
@@ -408,7 +408,7 @@ export default async function NieuwsbriefOverzicht() {
                 <li key={a.id}>
                   <Link
                     href={`/admin/nieuwsbrief/automatisch/${a.id}`}
-                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-black/10 bg-kaart px-4 py-3 text-sm hover:border-accent/40 dark:border-white/15"
+                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-line bg-kaart px-4 py-3 text-sm hover:border-accent/40 dark:border-white/15"
                   >
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate font-medium">{a.naam}</span>

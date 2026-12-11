@@ -32,7 +32,7 @@ function NavSkelet() {
     <>
       <div
         aria-hidden="true"
-        className="beheer-zijbalk fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-2 border-r border-black/10 bg-kaart px-3 lg:flex dark:border-white/15"
+        className="beheer-zijbalk fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-2 border-r border-line bg-kaart px-3 lg:flex dark:border-white/15"
       >
         <div className="flex flex-col px-3 pt-6 pb-5">
           <span className="text-[11px] uppercase tracking-[0.2em] text-foreground/60">Beheer</span>
@@ -42,7 +42,7 @@ function NavSkelet() {
           <Blok key={i} className="mx-3 h-5 w-3/5" />
         ))}
       </div>
-      <div aria-hidden="true" className="flex items-center justify-between gap-3 border-b border-black/10 pb-4 dark:border-white/15">
+      <div aria-hidden="true" className="flex items-center justify-between gap-3 border-b border-line pb-4 dark:border-white/15">
         <span className="font-serif text-xl tracking-tight lg:hidden">Beheer</span>
         <Blok className="h-10 w-24 rounded-full lg:h-9 lg:w-72" />
       </div>
@@ -61,7 +61,7 @@ function LijstSkelet() {
       {Array.from({ length: 6 }, (_, i) => (
         <div
           key={i}
-          className="flex items-center justify-between gap-4 rounded-lg border border-black/10 bg-kaart px-4 py-3 dark:border-white/15"
+          className="flex items-center justify-between gap-4 rounded-lg border border-line bg-kaart px-4 py-3 dark:border-white/15"
         >
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Blok className="h-4 w-2/5" />
@@ -81,7 +81,7 @@ function FormulierSkelet() {
       {Array.from({ length: 2 }, (_, i) => (
         <div
           key={i}
-          className="flex flex-col gap-4 rounded-2xl border border-black/10 bg-kaart p-4 sm:p-5 dark:border-white/15"
+          className="flex flex-col gap-4 rounded-2xl border border-line bg-kaart p-4 sm:p-5 dark:border-white/15"
         >
           <Blok className="h-5 w-1/3" />
           {Array.from({ length: 3 }, (_, j) => (
@@ -121,7 +121,7 @@ export function LaadSkelet({
       </p>
       <div aria-hidden="true" className="flex flex-col gap-6">
         {titel ? (
-          <p className="font-serif text-2xl font-semibold tracking-tight">{titel}</p>
+          <p className="font-serif text-[clamp(1.9rem,3vw,2.6rem)] leading-[1.05] tracking-[-0.045em]">{titel}</p>
         ) : (
           <Blok className="h-8 w-48" />
         )}

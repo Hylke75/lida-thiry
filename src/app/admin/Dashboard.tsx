@@ -35,12 +35,21 @@ async function leesOrders(dagen: number | null): Promise<DashOrder[]> {
   return uit;
 }
 
-function Kaart({ titel, waarde, sub }: { titel: string; waarde: string; sub: string }) {
+/** Pastelvlakken van het ontwerp (de routekaarten op de homepage); donker: het gewone kaartvlak. */
+const PASTEL = {
+  mint: "bg-mint dark:bg-kaart",
+  sky: "bg-sky dark:bg-kaart",
+  lemon: "bg-lemon dark:bg-kaart",
+} as const;
+
+function Kaart({ titel, waarde, sub, kleur }: { titel: string; waarde: string; sub: string; kleur: keyof typeof PASTEL }) {
   return (
-    <div className={`${kaartVlak} flex flex-col gap-1`}>
-      <span className="text-xs uppercase tracking-wide text-foreground/70">{titel}</span>
-      <span className="font-serif text-3xl">{waarde}</span>
-      <span className="text-xs text-foreground/70">{sub}</span>
+    <div
+      className={`flex min-w-0 flex-col gap-1 rounded-[1.2rem] p-5 text-ink sm:p-6 dark:border dark:border-white/15 dark:text-foreground ${PASTEL[kleur]}`}
+    >
+      <span className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft dark:text-foreground/70">{titel}</span>
+      <span className="font-serif text-[2.6rem] leading-[1.1] tracking-[-0.05em]">{waarde}</span>
+      <span className="text-xs text-ink-soft dark:text-foreground/70">{sub}</span>
     </div>
   );
 }
@@ -49,7 +58,7 @@ function Balken({ titel, rijen }: { titel: string; rijen: { label: string; aanta
   const max = Math.max(1, ...rijen.map((r) => r.aantal));
   return (
     <div className={`${kaartVlak} flex flex-col gap-2`}>
-      <span className="text-xs uppercase tracking-wide text-foreground/70">{titel}</span>
+      <span className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground/70">{titel}</span>
       <ul className="flex flex-col gap-1">
         {rijen.map((r) => (
           <li key={r.label} className="grid grid-cols-[2.5rem_1fr_2rem] items-center gap-2 text-sm">
@@ -91,7 +100,7 @@ export async function Dashboard({ periode, linkVoor }: { periode: string | undef
   }
 
   const knop = (actief: boolean) =>
-    `rounded-full px-3 py-1 ${actief ? "bg-foreground text-background" : "text-foreground/70 hover:bg-black/5 dark:hover:bg-white/5"}`;
+    `rounded-full border px-3.5 py-1.5 ${actief ? "border-accent bg-accent font-semibold text-background" : "border-line bg-kaart text-foreground/80 hover:border-accent dark:border-white/20"}`;
 
   return (
     <section className="flex flex-col gap-3">
@@ -107,9 +116,10 @@ export async function Dashboard({ periode, linkVoor }: { periode: string | undef
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Kaart titel="Bestellingen" waarde={String(orders.length)} sub={`waarvan ${betaald.length} betaald`} />
-        <Kaart titel="Omzet" waarde={formatteerBedrag(omzet)} sub="van betaalde bestellingen" />
+        <Kaart kleur="mint" titel="Bestellingen" waarde={String(orders.length)} sub={`waarvan ${betaald.length} betaald`} />
+        <Kaart kleur="sky" titel="Omzet" waarde={formatteerBedrag(omzet)} sub="van betaalde bestellingen" />
         <Kaart
+          kleur="lemon"
           titel="Test ingevuld"
           waarde={`${pct}%`}
           sub={`${afgerond.length} van ${betaald.length} betaalde klanten`}

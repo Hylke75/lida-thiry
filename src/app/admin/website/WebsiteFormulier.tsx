@@ -567,7 +567,7 @@ export function WebsiteFormulier({ begin, siteUrl }: { begin: Waarden; siteUrl: 
           <div className="w-full max-w-md overflow-hidden rounded-xl bg-white font-sans text-[#1c1e21] ring-1 ring-black/10">
             {/* eslint-disable-next-line @next/next/no-img-element -- voorbeeld */}
             <img src={deelbeeld} alt="Voorbeeld van de deelafbeelding" className="aspect-[1200/630] w-full bg-[#f0f2f5] object-cover" />
-            <div className="flex flex-col gap-0.5 border-t border-black/10 bg-[#f0f2f5] px-3 py-2.5">
+            <div className="flex flex-col gap-0.5 border-t border-line bg-[#f0f2f5] px-3 py-2.5">
               <span className="truncate text-xs uppercase text-[#606770]">{host}</span>
               <span className="truncate font-semibold">
                 {deelTitel} · {korteNaam}

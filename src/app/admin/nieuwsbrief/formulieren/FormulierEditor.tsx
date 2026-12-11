@@ -108,7 +108,7 @@ export function FormulierEditor({
         {id && <input type="hidden" name="id" value={id} />}
 
         {staat?.fouten.length ? (
-          <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
+          <div role="alert" className="rounded-lg bg-rose px-4 py-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
             <ul className="list-inside list-disc">
               {staat.fouten.map((f) => (
                 <li key={f}>{f}</li>
@@ -297,7 +297,7 @@ export function FormulierEditor({
               dat is je bewijs voor de AVG en het houdt je lijst schoon (minder spamklachten en onbestelbare adressen).
             </p>
             {!w.dubbele_opt_in && (
-              <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+              <p role="alert" className="rounded-lg bg-lemon px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                 <strong>Let op:</strong> zonder dubbele opt-in is iedereen die dit formulier invult meteen aangemeld, ook als
                 iemand andermans e-mailadres invult. Zet dit alleen uit als je de toestemming op een andere manier kunt
                 aantonen (bijvoorbeeld een formulier dat je zelf invult tijdens een workshop, met de deelnemer erbij).
@@ -322,7 +322,7 @@ export function FormulierEditor({
         <p className={`text-sm font-medium ${tekstZacht}`}>
           Voorbeeld <UitlegIcoon tekst="Zo ziet het formulier eruit. Dit verandert mee terwijl je typt." />
         </p>
-        <div className="rounded-2xl border border-black/10 bg-background px-4 py-8 dark:border-white/15">
+        <div className="rounded-2xl border border-line bg-background px-4 py-8 dark:border-white/15">
           <AanmeldFormulier formulier={w} standaard={standaard} voorbeeld />
         </div>
         <p className={`text-xs ${tekstZacht}`}>

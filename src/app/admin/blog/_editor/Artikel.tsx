@@ -17,7 +17,7 @@ export function ArtikelTekst({ inhoud }: { inhoud: string }) {
         ) : (
           <div
             key={i}
-            className="flex min-h-28 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 px-4 py-6 text-center text-sm text-amber-900 dark:border-amber-500/60 dark:bg-amber-950/30 dark:text-amber-200"
+            className="flex min-h-28 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-amber-400 bg-lemon px-4 py-6 text-center text-sm text-amber-900 dark:border-amber-500/60 dark:bg-amber-950/30 dark:text-amber-200"
           >
             <span className="font-medium">📷 Foto nog toevoegen</span>
             {d.beschrijving && <span className="text-xs">{d.beschrijving}</span>}

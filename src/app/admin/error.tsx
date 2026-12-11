@@ -31,12 +31,12 @@ export default function BeheerFout({ error, retry }: { error: Error & { digest?:
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-6 sm:p-8">
-      <div className="flex items-center justify-between gap-4 border-b border-black/10 pb-4 dark:border-white/15">
+      <div className="flex items-center justify-between gap-4 border-b border-line pb-4 dark:border-white/15">
         <Link href="/admin" className="font-serif text-xl tracking-tight">
           Beheer
         </Link>
       </div>
-      <div role="alert" className="flex flex-col gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-200">
+      <div role="alert" className="flex flex-col gap-4 rounded-2xl border border-red-200 bg-rose p-5 text-red-900 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-200">
         <h1 className="text-xl font-semibold">Er ging iets mis op deze beheerpagina</h1>
         <p className="text-sm leading-relaxed">
           Dat is niet jouw schuld. Klik op &lsquo;Opnieuw proberen&rsquo;. Blijft het misgaan? Stuur dan de foutcode

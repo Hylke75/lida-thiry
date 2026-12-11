@@ -189,7 +189,7 @@ function KiezerDialoog({
         onKeyDown={toets}
         className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl bg-kaart text-foreground shadow-xl sm:rounded-2xl"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-black/10 px-4 py-3 dark:border-white/15">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 dark:border-white/15">
           <h2 id={titelId} className="text-lg font-semibold">
             {titel}
           </h2>
@@ -229,7 +229,7 @@ function KiezerDialoog({
               </select>
             </div>
             <div className="min-h-40 flex-1 overflow-y-auto px-4 pb-3">
-              {fout && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">{fout}</p>}
+              {fout && <p className="rounded-lg bg-rose px-3 py-2 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">{fout}</p>}
               {!laden && !fout && items.length === 0 && (
                 <p className="py-8 text-center text-sm text-foreground/70">
                   {q || filterMap ? "Niets gevonden." : "Nog geen afbeeldingen. "}
@@ -251,7 +251,7 @@ function KiezerDialoog({
                         aria-pressed={actief}
                         title={m.alt || m.naam}
                         className={`flex w-full flex-col overflow-hidden rounded-lg border text-left ${
-                          actief ? "border-accent ring-2 ring-accent" : "border-black/10 hover:border-accent/60 dark:border-white/15"
+                          actief ? "border-accent ring-2 ring-accent" : "border-line hover:border-accent/60 dark:border-white/15"
                         }`}
                       >
                         <span className="relative flex aspect-square w-full items-center justify-center bg-[repeating-conic-gradient(#0000000d_0%_25%,transparent_0%_50%)] bg-[length:16px_16px]">
@@ -273,7 +273,7 @@ function KiezerDialoog({
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/10 px-4 py-3 dark:border-white/15">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 dark:border-white/15">
               <p className="min-w-0 truncate text-sm text-foreground/70">
                 {gekozen ? (
                   <>

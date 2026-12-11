@@ -21,7 +21,7 @@ function Kolom({
   return (
     <div
       className={`flex min-w-0 flex-col gap-2 rounded-xl border p-3 ${
-        winnaar ? "border-accent bg-accent-zacht/60" : "border-black/10 dark:border-white/15"
+        winnaar ? "border-accent bg-accent-zacht/60" : "border-line dark:border-white/15"
       }`}
     >
       <div className="flex flex-wrap items-center gap-2">

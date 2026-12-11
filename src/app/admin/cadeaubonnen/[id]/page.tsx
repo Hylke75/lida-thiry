@@ -101,7 +101,7 @@ export default async function CadeaubonDetail({ params }: { params: Promise<{ id
         beschrijving={`Gekocht door ${bon.koper_naam} op ${datum(bon.aangemaakt_op)}`}
       />
 
-      <section className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
+      <section className="rounded-lg border border-line bg-kaart p-4 dark:border-white/15">
         <Regel label="Status" waarde={STATUS_LABEL[bon.status]} />
         <Regel label="Koper" waarde={`${bon.koper_naam} (${bon.koper_email})`} />
         <Regel
@@ -280,7 +280,7 @@ export default async function CadeaubonDetail({ params }: { params: Promise<{ id
         </section>
       )}
 
-      <details className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
+      <details className="rounded-lg border border-line bg-kaart p-4 dark:border-white/15">
         <summary
           className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70"
           data-uitleg="Klik om een fout in een naam of e-mailadres te verbeteren. Er gaat geen mail."
@@ -322,7 +322,7 @@ export default async function CadeaubonDetail({ params }: { params: Promise<{ id
       </details>
 
       {magTerugbetalen && betaald && rest > 0 && (
-        <details className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
+        <details className="rounded-lg border border-line bg-kaart p-4 dark:border-white/15">
           <summary
             className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70"
             data-uitleg="Klik om geld terug te geven aan de koper. Er gebeurt nog niets."

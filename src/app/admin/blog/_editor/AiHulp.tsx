@@ -51,13 +51,13 @@ export function AiVoorstelPaneel({ ai, paneel }: { ai: AiHulp; paneel: RefObject
           <div className="grid min-w-0 gap-3 md:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-1">
               <span className={`text-xs font-medium uppercase tracking-wide ${tekstFout}`}>Nu ({woorden(aiTekst.voor)} woorden)</span>
-              <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-red-50 p-3 font-sans text-sm leading-relaxed text-red-950 dark:bg-red-950/30 dark:text-red-100">
+              <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-rose p-3 font-sans text-sm leading-relaxed text-red-950 dark:bg-red-950/30 dark:text-red-100">
                 {aiTekst.voor}
               </pre>
             </div>
             <div className="flex min-w-0 flex-col gap-1">
               <span className={`text-xs font-medium uppercase tracking-wide ${tekstSucces}`}>Voorstel ({woorden(aiTekst.na)} woorden)</span>
-              <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-emerald-50 p-3 font-sans text-sm leading-relaxed text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-100">
+              <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-mint p-3 font-sans text-sm leading-relaxed text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-100">
                 {aiTekst.na}
               </pre>
             </div>

@@ -167,7 +167,7 @@ export default async function BeeldPagina({
             </form>
           )}
           {isSterkVergroot(beeld) ? (
-            <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
+            <p className="rounded-lg bg-rose px-4 py-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
               Dit beeld is flink vergroot: de oude foto was maar {bronProcent(beeld.vergroot_factor)}% van de maat die
               nodig is. Daardoor kan het wat wazig zijn. Vervang het liefst door een scherpere, grotere foto via ‘Beeld vervangen’.
             </p>
@@ -207,7 +207,7 @@ export default async function BeeldPagina({
           <BeeldUpload beeldId={beeld.id} label="Kies een nieuw bestand" />
 
           {beeld.vorige_pad && (
-            <form action={zetTerug} className="flex flex-col gap-2 border-t border-black/10 pt-4 dark:border-white/15">
+            <form action={zetTerug} className="flex flex-col gap-2 border-t border-line pt-4 dark:border-white/15">
               <input type="hidden" name="id" value={beeld.id} />
               <div className="flex items-center gap-3">
                 {urls[beeld.vorige_pad] && (
@@ -256,7 +256,7 @@ export default async function BeeldPagina({
         {groepen.length > 0 && (
           <ul className="grid gap-2 sm:grid-cols-2">
             {groepen.map((g) => (
-              <li key={g.type_sleutel} className="rounded-lg border border-black/10 px-3 py-2 text-sm dark:border-white/15">
+              <li key={g.type_sleutel} className="rounded-lg border border-line px-3 py-2 text-sm dark:border-white/15">
                 <Link
                   href={`/admin/types/${encodeURIComponent(g.type_sleutel)}`}
                   className="font-medium hover:underline"

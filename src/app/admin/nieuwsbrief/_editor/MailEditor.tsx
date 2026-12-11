@@ -61,7 +61,7 @@ function AbTestVelden({
 }) {
   const perVariant = ab && aantal !== null ? testgroepGrootte(aantal, ab.percentage) : null;
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-black/10 px-4 py-3 dark:border-white/15">
+    <div className="flex flex-col gap-3 rounded-lg border border-line px-4 py-3 dark:border-white/15">
       <label className="flex items-start gap-2 text-sm font-medium">
         <input
           type="checkbox"
@@ -459,7 +459,7 @@ export function MailEditor({
           </fieldset>
 
           {!alleenLezen && (
-            <div className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-3 rounded-2xl border border-black/10 bg-background/95 p-3 shadow-sm backdrop-blur dark:border-white/15">
+            <div className="sticky bottom-0 z-10 -mx-1 flex flex-col gap-3 rounded-2xl border border-line bg-background/95 p-3 shadow-sm backdrop-blur dark:border-white/15">
               {melding && <Melding soort={melding.soort} tekst={melding.tekst} />}
               <div className="flex flex-wrap items-center gap-3">
                 <button

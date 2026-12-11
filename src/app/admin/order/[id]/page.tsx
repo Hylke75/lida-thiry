@@ -283,7 +283,7 @@ export default async function OrderDetail({
 
       {m && <Melding soort={m.soort}>{m.tekst}</Melding>}
 
-      <section className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
+      <section className="rounded-lg border border-line bg-kaart p-4 dark:border-white/15">
         <Regel label="E-mail" waarde={order.email} />
         <Regel label="Status" waarde={<OrderStatusLabel status={order.status} />} />
         <Regel label="Toegekend type" waarde={order.toegekend_type ?? "–"} />
@@ -331,7 +331,7 @@ export default async function OrderDetail({
         {order.beheer_notitie && <Regel label="Notitie" waarde={order.beheer_notitie} />}
       </section>
 
-      <details className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
+      <details className="rounded-lg border border-line bg-kaart p-4 dark:border-white/15">
         <summary
           className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70"
           data-uitleg="Hier verander je naam, e-mail en adres. De klant krijgt geen mail."
@@ -394,7 +394,7 @@ export default async function OrderDetail({
       </details>
 
       {magTerugbetalen && (betaald || terugbetaaldStatus) && restCent > 0 && (
-        <details className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
+        <details className="rounded-lg border border-line bg-kaart p-4 dark:border-white/15">
           <summary
             className="cursor-pointer text-sm font-semibold uppercase tracking-wide text-foreground/70"
             data-uitleg="Hier geef je geld terug aan de klant. Dit kun je niet terugdraaien."
@@ -476,7 +476,7 @@ export default async function OrderDetail({
       )}
 
       {r ? (
-        <section className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
+        <section className="rounded-lg border border-line bg-kaart p-4 dark:border-white/15">
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-foreground/70">
             Testresultaat
             <UitlegIcoon tekst="Wat de klant in de test heeft ingevuld. Je kunt het alleen bekijken." />
@@ -501,7 +501,7 @@ export default async function OrderDetail({
         <p className="text-sm text-foreground/70">Nog geen testresultaat.</p>
       )}
 
-      <section className="flex flex-col gap-5 rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
+      <section className="flex flex-col gap-5 rounded-lg border border-line bg-kaart p-4 dark:border-white/15">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/70">
           Acties
           <UitlegIcoon tekst="Knoppen die iets doen met deze bestelling. Bij de meeste krijgt de klant een mail." />

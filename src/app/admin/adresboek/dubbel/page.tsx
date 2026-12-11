@@ -88,7 +88,7 @@ function Lijst({ relaties }: { relaties: Relatie[] }) {
       {paren.length === 0 ? (
         <p className={`text-sm ${tekstZacht}`}>Geen waarschijnlijke dubbelen gevonden. Netjes!</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-black/10 bg-kaart dark:divide-white/10 dark:border-white/15">
+        <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-line bg-kaart dark:divide-white/10 dark:border-white/15">
           {paren.map((p) => (
             <li key={`${p.a.id}|${p.b.id}`} className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center">
               <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
@@ -98,7 +98,7 @@ function Lijst({ relaties }: { relaties: Relatie[] }) {
               <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
                 <span className="flex flex-wrap gap-1">
                   {p.redenen.map((r) => (
-                    <span key={r} className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                    <span key={r} className="rounded-full bg-lemon px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
                       {DUBBEL_REDEN_LABEL[r]}
                     </span>
                   ))}
@@ -177,7 +177,7 @@ function Vergelijk({ blijft, weg }: { blijft: Relatie; weg: Relatie }) {
           <Kort r={blijft} />
           <span className={`text-xs ${tekstZacht}`}>sinds {datum(blijft.aangemaakt_op)}</span>
         </div>
-        <div className="flex flex-col gap-1 rounded-lg border border-black/10 p-3 text-sm dark:border-white/15">
+        <div className="flex flex-col gap-1 rounded-lg border border-line p-3 text-sm dark:border-white/15">
           <span className={`text-xs font-medium uppercase tracking-wide ${tekstZacht}`}>Wordt opgenomen en verwijderd</span>
           <Kort r={weg} />
           <span className={`text-xs ${tekstZacht}`}>sinds {datum(weg.aangemaakt_op)}</span>
@@ -237,7 +237,7 @@ function Vergelijk({ blijft, weg }: { blijft: Relatie; weg: Relatie }) {
         </div>
       </fieldset>
 
-      <div className={`flex flex-col gap-2 rounded-lg border border-black/10 p-4 text-sm dark:border-white/15 ${tekstZacht}`}>
+      <div className={`flex flex-col gap-2 rounded-lg border border-line p-4 text-sm dark:border-white/15 ${tekstZacht}`}>
         <p>
           <strong>Goed om te weten:</strong> contactberichten gaan mee naar de relatie die blijft. Bestellingen en de nieuwsbrief
           zijn gekoppeld via hun eigen e-mailadres en veranderen niet. Kies je hierboven het e-mailadres{" "}

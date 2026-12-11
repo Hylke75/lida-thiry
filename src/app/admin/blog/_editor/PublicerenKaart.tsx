@@ -30,7 +30,7 @@ export function PublicerenKaart({ editor }: { editor: BlogEditorStaat }) {
       </p>
 
       {problemen.length > 0 && (
-        <div className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="rounded-lg bg-lemon px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
           <p className="font-medium">Nog te doen voordat je kunt publiceren:</p>
           <ul className="mt-1 list-disc pl-5">
             {problemen.map((p) => (

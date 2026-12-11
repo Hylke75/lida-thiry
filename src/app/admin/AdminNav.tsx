@@ -288,7 +288,7 @@ function ZijbalkGroep({ g, actief }: { g: NavGroep; actief: string | undefined }
         {metBerichten && <BerichtenTeller />}
       </Link>
       {open && !enkel && (
-        <ul className="mt-1 mb-2 ml-[1.4rem] flex flex-col border-l border-black/10 pl-3 dark:border-white/15">
+        <ul className="mt-1 mb-2 ml-[1.4rem] flex flex-col border-l border-line pl-3 dark:border-white/15">
           {g.links.map((l) => (
             <li key={l.href}>
               <Link
@@ -298,7 +298,7 @@ function ZijbalkGroep({ g, actief }: { g: NavGroep; actief: string | undefined }
                 data-uitleg-kant="rechts"
                 className={`block rounded-lg px-3 py-1.5 text-sm ${
                   actief === l.href
-                    ? "bg-accent-zacht font-medium text-accent"
+                    ? "bg-accent-zacht font-medium text-accent dark:text-white"
                     : "text-foreground/70 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/5"
                 }`}
               >
@@ -341,11 +341,11 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
   return (
     <>
       <aside
-        className="beheer-zijbalk fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-black/10 bg-kaart lg:flex dark:border-white/15"
+        className="beheer-zijbalk fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-kaart lg:flex dark:border-white/15"
       >
         <Link href={beginHref} className="flex flex-col px-6 pt-6 pb-5">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-foreground/60">Beheer</span>
-          <span className="font-serif text-2xl leading-tight tracking-tight">Lida Thiry</span>
+          <span className="font-serif text-[1.7rem] leading-none tracking-[-0.055em]">Lida Thiry</span>
+          <span className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/60">Beheer</span>
         </Link>
         <nav aria-label="Beheer" className="flex flex-1 flex-col overflow-y-auto px-3 pb-3">
           {secties.map((s, i) => (
@@ -362,14 +362,14 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
               </ul>
             </div>
           ))}
-          <div className="mt-auto border-t border-black/10 pt-3 dark:border-white/15">
+          <div className="mt-auto border-t border-line pt-3 dark:border-white/15">
             <ul className="flex flex-col gap-0.5">
               {onder.map((g) => (
                 <ZijbalkGroep key={g.label} g={g} actief={actief} />
               ))}
               <li>
                 <form action="/auth/uitloggen" method="post">
-                  <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] text-foreground/80 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/5">
+                  <button className="flex w-full items-center gap-3 rounded-full px-3 py-2.5 text-left text-[15px] text-foreground/80 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/5">
                     <Icoon naam="uit" />
                     Uitloggen
                   </button>
@@ -380,7 +380,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
         </nav>
       </aside>
 
-      <header className="flex flex-col gap-3 border-b border-black/10 pb-4 dark:border-white/15">
+      <header className="flex flex-col gap-3 border-b border-line pb-4 dark:border-white/15">
         <UitlegBel />
         <PwaRegistratie />
         <PreviewWaarschuwing />
@@ -389,7 +389,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
         <UitklapMenu className="group lg:hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
             <span className="flex min-w-0 items-baseline gap-2">
-              <span className="font-serif text-xl tracking-tight">Beheer</span>
+              <span className="font-serif text-xl tracking-[-0.045em]">Beheer</span>
               {huidigeLink && (
                 <span className="truncate text-sm text-foreground/70">
                   {huidigeGroep && huidigeGroep.label !== huidigeLink.label ? `${huidigeGroep.label} · ` : ""}
@@ -443,7 +443,7 @@ export async function AdminNav({ actief: pad }: { actief?: AdminPad }) {
                 </div>
               ),
             )}
-            <Uitloggen className="border-t border-black/10 pt-2 dark:border-white/15" />
+            <Uitloggen className="border-t border-line pt-2 dark:border-white/15" />
           </nav>
         </UitklapMenu>
         {metUitleg && <div className="lg:hidden"><PaginaUitleg /></div>}

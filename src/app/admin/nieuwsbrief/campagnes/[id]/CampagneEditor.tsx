@@ -80,12 +80,12 @@ function Verzenden({
       {(status === "concept" || status === "ingepland") && (
         <>
           {status === "ingepland" && (
-            <p className="rounded-lg bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+            <p className="rounded-lg bg-sky px-4 py-3 text-sm text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
               Ingepland voor <strong>{toonDatumTijd(ingeplandOp)}</strong>. Wijzigingen die je opslaat, worden meegenomen.
             </p>
           )}
           {staat.problemen.length > 0 && (
-            <div className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+            <div className="rounded-lg bg-lemon px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
               <p className="font-medium">Nog niet klaar om te verzenden:</p>
               <ul className="mt-1 list-disc pl-5">
                 {staat.problemen.map((p) => (
@@ -115,7 +115,7 @@ function Verzenden({
             </button>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-black/10 pt-4 dark:border-white/15">
+          <div className="flex flex-col gap-2 border-t border-line pt-4 dark:border-white/15">
             <label htmlFor="moment" className="text-sm font-medium">
               Of plan in (Nederlandse tijd)
               <UitlegIcoon tekst="Kies wanneer de nieuwsbrief vanzelf weggaat. Tot dan kun je hem nog aanpassen." />
@@ -155,7 +155,7 @@ function Verzenden({
       )}
 
       {(status === "bezig" || status === "gepauzeerd") && ab.wachtUren !== null && !ab.winnaar && (
-        <div className="flex flex-col gap-2 rounded-lg bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+        <div className="flex flex-col gap-2 rounded-lg bg-sky px-4 py-3 text-sm text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
           <p>
             <strong>A/B-test loopt.</strong> De testgroep krijgt onderwerp A of B. Zodra die verstuurd is en {ab.wachtUren} uur
             voorbij is, wordt bij de volgende verzendronde het onderwerp met de meeste opens gekozen en gaat de campagne naar

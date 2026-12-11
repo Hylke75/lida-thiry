@@ -28,7 +28,7 @@ function Telling({ getal, label, nadruk }: { getal: number; label: string; nadru
         ? "text-red-700 dark:text-red-300"
         : "";
   return (
-    <div className="flex flex-col rounded-lg border border-black/10 bg-kaart px-3 py-2 dark:border-white/15">
+    <div className="flex flex-col rounded-lg border border-line bg-kaart px-3 py-2 dark:border-white/15">
       <span className={`text-xl font-semibold tabular-nums ${kleur}`}>{getal}</span>
       <span className="text-xs text-foreground/70">{label}</span>
     </div>
@@ -155,7 +155,7 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
             <Telling getal={analyse.dubbel} label="dubbel in bestand" />
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-black/10 dark:border-white/15">
+          <div className="overflow-x-auto rounded-lg border border-line dark:border-white/15">
             <table className="w-full text-left text-sm">
               <caption className="px-3 py-2 text-left text-xs text-foreground/70">
                 Voorbeeld van de eerste {Math.min(10, analyse.rijen.length)} van {analyse.rijen.length} geldige rijen

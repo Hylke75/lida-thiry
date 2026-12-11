@@ -92,7 +92,7 @@ export default async function ContactenPagina({
             className={`flex items-baseline gap-2 rounded-lg border px-3 py-2 ${
               filter.status === s
                 ? "border-accent/50 bg-accent-zacht"
-                : "border-black/10 bg-kaart hover:border-accent/30 dark:border-white/15"
+                : "border-line bg-kaart hover:border-accent/30 dark:border-white/15"
             }`}
           >
             <span className="text-lg font-semibold tabular-nums">{tellingen[s]}</span>
@@ -159,7 +159,7 @@ export default async function ContactenPagina({
       <form action={bulkActie} className="flex flex-col gap-3">
         <input type="hidden" name="terug" value={huidig} />
         {contacten.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-black/10 bg-kaart p-3 text-sm dark:border-white/15">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-kaart p-3 text-sm dark:border-white/15">
             <label className="flex items-center gap-2">
               <SelecteerAlles />
               <span>Alles</span>
@@ -219,7 +219,7 @@ export default async function ContactenPagina({
               : "Nog geen contacten. Voeg er hieronder een toe, of zet een lijst uit Excel in één keer erin met ‘CSV importeren’ bovenaan."}
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-black/10 bg-kaart dark:divide-white/10 dark:border-white/15">
+          <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-line bg-kaart dark:divide-white/10 dark:border-white/15">
             {contacten.map((c) => (
               <li key={c.id} className="flex items-start gap-3 px-3 py-2.5 text-sm">
                 <input type="checkbox" name="id" value={c.id} aria-label={`Selecteer ${c.email}`} className="mt-1 accent-accent" />

@@ -45,7 +45,7 @@ function Groep({ groep, woorden }: { groep: ZoekGroep; woorden: readonly string[
       {groep.fout ? (
         <Melding soort="fout">Zoeken in {groep.label.toLowerCase()} is mislukt.</Melding>
       ) : (
-        <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-black/10 bg-kaart dark:divide-white/10 dark:border-white/15">
+        <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-line bg-kaart dark:divide-white/10 dark:border-white/15">
           {groep.treffers.map((t) => (
             <li key={t.id}>
               <Link
@@ -141,7 +141,7 @@ export default async function ZoekPagina({
             <a
               key={g.soort}
               href={`#groep-${g.soort}`}
-              className="rounded-full border border-black/10 px-3 py-1 text-foreground/70 hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5"
+              className="rounded-full border border-line px-3 py-1 text-foreground/70 hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5"
             >
               {g.label} <span className="tabular-nums">{g.totaal}</span>
             </a>

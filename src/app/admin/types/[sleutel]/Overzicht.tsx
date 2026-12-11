@@ -255,7 +255,7 @@ export function BeeldenKaart({
             return (
               <li key={`${sectie.id}-${beeld.volgorde}`}>
                 <a href={`#sectie-${sectie.id}`} className="flex flex-col gap-1 text-xs hover:underline">
-                  <span className="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-black/10 bg-white">
+                  <span className="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-line bg-white">
                     {beeld.url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- tijdelijke signed URL
                       <img

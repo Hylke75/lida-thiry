@@ -31,7 +31,7 @@ export function OrderRij({ o }: { o: OrderRijGegevens }) {
   return (
     <Link
       href={`/admin/order/${o.id}`}
-      className="flex items-center justify-between gap-4 rounded-lg border border-black/10 bg-kaart px-4 py-3 text-sm hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5"
+      className="flex items-center justify-between gap-4 rounded-lg border border-line bg-kaart px-4 py-3 text-sm hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5"
     >
       <span className="flex min-w-0 flex-col">
         <span className="font-medium">{o.klantnaam}</span>

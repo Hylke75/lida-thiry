@@ -91,7 +91,7 @@ export function BackupControle() {
               ))}
             </ul>
           )}
-          <div className="overflow-x-auto rounded-lg border border-black/10 dark:border-white/15">
+          <div className="overflow-x-auto rounded-lg border border-line dark:border-white/15">
             <table className="w-full text-sm">
               <thead className="bg-black/[0.03] text-left dark:bg-white/[0.04]">
                 <tr>
