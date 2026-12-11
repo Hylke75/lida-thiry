@@ -188,11 +188,11 @@ export function toonSiteKop(pad: string | null | undefined): boolean {
 }
 
 /**
- * Pagina's met een eigen kop, menu en voettekst in het ontwerp: de homepage
- * (src/app/page.tsx). Daar staan de gewone kop, voettekst en het anker
- * "Ga naar inhoud" van de layout niet, om dubbele navigatie te voorkomen.
+ * Pagina's met een eigen voettekst in het ontwerp: de homepage (src/app/page.tsx).
+ * Daar staan de gewone voettekst en het anker "Ga naar inhoud" van de layout
+ * niet (de hoofdinhoud is er zelf #inhoud); de gewone kop met het menu wel.
  */
-export function heeftEigenKop(pad: string | null | undefined): boolean {
+export function heeftEigenVoettekst(pad: string | null | undefined): boolean {
   return pad === "/";
 }
 

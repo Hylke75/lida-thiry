@@ -13,6 +13,9 @@ import { siteUrl } from "@/lib/site";
 import { faqJsonLd, organisatieJsonLd, testProductJsonLd, veiligeJson, type ReviewSamenvatting } from "@/lib/seo/structuur";
 import { formatteerBedrag } from "@/lib/prijs";
 import { eersteBestaandeLink } from "@/lib/website/links";
+import { haalLaatste } from "@/lib/blog/publiek";
+import { kiesPerOnderwerp } from "@/lib/blog/onderwerp";
+import { berichtBeeld } from "@/components/blog/BlogKaart";
 import "./homepage.css";
 
 // Statisch met ISR: de koopstatus (prijs), de nieuwsbriefteksten en de
@@ -45,10 +48,12 @@ function SiteLink({ href, ...rest }: ComponentProps<"a"> & { href: string }) {
 
 /**
  * De homepage, volgens het ontwerp uit het overdrachtspakket (bron/index.html):
- * kop, intro, drie advieskeuzes, figuurtest met voorbeeldadvies, artikelen met
- * filter, werkwijze, veelgestelde vragen, Over Lida en voettekst, plus het
- * zwevende hoofdmenu. De opmaak staat in ./homepage.css (alleen binnen .lt-home).
- * De gewone kop en voettekst van de site staan hier niet (zie heeftEigenKop).
+ * intro, drie advieskeuzes, figuurtest met voorbeeldadvies, artikelen (de
+ * nieuwste blogberichten) met filter, werkwijze, veelgestelde vragen, Over Lida
+ * en voettekst, plus het zwevende menu met de ankers op deze pagina. Bovenaan
+ * staat de gewone kop van de site met het menu. De opmaak staat in
+ * ./homepage.css (alleen binnen .lt-home). De gewone voettekst staat hier niet
+ * (zie heeftEigenVoettekst).
  *
  * Links naar de adviesdiensten, Over Lida en de artikelen gaan naar de pagina's
  * op deze site; bestaat zo'n pagina (nog) niet, dan naar het adres uit het ontwerp.
@@ -60,8 +65,9 @@ export default async function Home() {
   const site = await leesWebsite();
   const toontNieuwsbrief = normaliseerIndeling(site.homepageIndeling).some((i) => i.blok === "nieuwsbrief" && i.zichtbaar);
 
-  const [nieuwsbrief, kleuradvies, stijladvies, overLida] = await Promise.all([
+  const [nieuwsbrief, berichten, kleuradvies, stijladvies, overLida] = await Promise.all([
     leesSectie(NIEUWSBRIEF_AANMELDEN),
+    haalLaatste(40),
     eersteBestaandeLink("/kleuradvies-op-afstand", "https://lidathiry.nl/kleuradvies-op-afstand/"),
     eersteBestaandeLink("/stijladvies-op-afstand", "https://lidathiry.nl/stijladvies-op-afstand/"),
     eersteBestaandeLink("/over-mij", "https://lidathiry.nl/lidathiry/"),
@@ -83,7 +89,7 @@ export default async function Home() {
     ? `De figuurtest is te bestellen voor ${formatteerBedrag(prijsCent, valuta)}.`
     : "De figuurtest is momenteel nog niet te bestellen.";
 
-  const tegels: ArtikelTegel[] = [
+  const ontwerpTegels: ArtikelTegel[] = [
     { onderwerp: "pasvorm", href: "#figuurtest", beeld: `${BEELD}/figuurtest.webp`, label: "Welke kleding past bij jouw figuur?" },
     { onderwerp: "kleur", href: kleuradvies, beeld: `${BEELD}/kleurstalen.webp`, label: "Welke tinten staan jou?" },
     { onderwerp: "stijl", href: stijladvies, beeld: `${BEELD}/garderobe.webp`, label: "Een frisse blik op je kledingstijl" },
@@ -91,26 +97,21 @@ export default async function Home() {
     { onderwerp: "pasvorm", href: jaslengte, beeld: `${BEELD}/jaslengte.webp`, label: "Wat doet de lengte van je jasje?" },
     { onderwerp: "stijl", href: "#voorbeeld", beeld: `${BEELD}/voorbeeldadvies.webp`, label: "Bekijk een voorbeeld van het kledingadvies" },
   ];
+  // De artikelen zijn de nieuwste blogberichten: twee per onderwerp (Pasvorm,
+  // Kleur, Stijl, afgeleid uit de categorieën). Zonder berichten (of zonder
+  // database) de tegels uit het ontwerp.
+  const blogTegels: ArtikelTegel[] = kiesPerOnderwerp(berichten, 2).flatMap(({ bericht, onderwerp }) => {
+    const beeld = berichtBeeld(bericht);
+    return beeld ? [{ onderwerp, href: `/blog/${bericht.slug}`, beeld: beeld.url, label: bericht.titel }] : [];
+  });
+  const tegels = blogTegels.length >= 3 ? blogTegels : ontwerpTegels;
 
   const jsonLd = await structuur({ site, prijsCent, valuta, vragen: Object.values(VRAGEN) });
 
   return (
     <div className="lt-home">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: veiligeJson(jsonLd) }} />
-      <a className="skip" href="#inhoud">
-        Ga naar inhoud
-      </a>
-      <header>
-        <div className="wrap nav">
-          <a className="brand" href="#inhoud">
-            Lida Thiry<small>Kleur- en kledingadvies</small>
-          </a>
-          <a className="button outline" href="#figuurtest">
-            Bekijk de figuurtest <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </header>
-      <nav className="dock" aria-label="Hoofdmenu">
+      <nav className="dock" aria-label="Op deze pagina">
         <a href="#figuurtest">Figuurtest</a>
         <a href="#persoonlijk">Advies</a>
         <a href="#artikelen">Artikelen</a>
