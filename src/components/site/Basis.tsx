@@ -18,18 +18,20 @@ export function Container({ className = "", children, ...rest }: ComponentProps<
 export type KnopVariant = "primair" | "outline";
 
 /**
- * Klassen van de pil-knop (.button), ook voor een <button> (bijv. in een formulier).
- * Primair: berry met witte tekst; outline: transparant met berry-rand. `klein` = .button-small.
+ * Klassen van de pil-knop (.button uit het ontwerp), ook voor een <button> (bijv. in een formulier).
+ * Primair: donker (#222) met witte tekst; outline: wit met grijze rand. `klein` = .button-small.
  */
 export function knopKlassen({ variant = "primair", klein = false }: { variant?: KnopVariant; klein?: boolean } = {}): string {
   return [
-    "inline-flex items-center justify-center gap-[10px] rounded-full border border-berry text-[15px] leading-[1.65] font-bold",
+    "inline-flex items-center justify-center gap-3 rounded-full border text-[15px] leading-[1.4] font-[620]",
     // Rustig: geen verspringen bij hover, alleen een kleurwissel.
     "transition-[background-color,border-color,color] duration-[180ms] ease-[ease]",
-    "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-berry",
+    "focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-focus",
     "disabled:pointer-events-none disabled:opacity-60",
-    klein ? "min-h-11 px-[18px]" : "min-h-[52px] px-[22px]",
-    variant === "outline" ? "bg-transparent text-berry hover:bg-berry hover:text-white" : "bg-berry text-white hover:border-ink hover:bg-ink",
+    klein ? "min-h-11 px-[16px]" : "min-h-12 px-[18px]",
+    variant === "outline"
+      ? "border-[#aaa] bg-white text-[#222] hover:border-[#222]"
+      : "border-[#222] bg-[#222] text-white hover:border-[#414141] hover:bg-[#414141]",
   ].join(" ");
 }
 
@@ -72,7 +74,7 @@ export function TekstLink({
   return (
     <Link
       href={href}
-      className={`inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-1 underline-offset-[5px] hover:text-berry ${className}`}
+      className={`inline-flex min-h-11 items-center gap-1.5 font-bold underline decoration-1 underline-offset-[5px] hover:text-ink-soft ${className}`}
       {...rest}
     >
       {children}

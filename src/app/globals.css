@@ -9,60 +9,58 @@
  * src/app/admin/layout.tsx (zie onderaan en @custom-variant dark).
  */
 :root {
-  /* Ontwerptokens (namen gelijk aan de demo). */
-  --ink: #2f2441;
   /*
-   * Zachte inkt voor lopende tekst (herziening oktober 2026): donkerder dan de
-   * demo (#5d536a), zodat ook kleine tekst ruim leesbaar is: 9,3:1 op cream,
-   * 9,7:1 op wit en ≥ 8:1 op zand.
+   * Ontwerptokens, herzien december 2026 naar het nieuwe websiteontwerp
+   * (overdrachtspakket, bron/homepage.css): wit, inkt #212122, gedempt #494b50,
+   * lijn #dededc, papier #f8f8f5 en vier pastels (mint, blauw, roze, geel).
+   * Koppen in Georgia, lopende tekst in de systeemletter; knoppen zijn
+   * donkere pillen (#222) en de focusrand is paars (#5544a3).
+   * De oude namen (berry, coral, lilac, butter …) blijven bestaan, zodat alle
+   * componenten meteen de nieuwe kleuren krijgen.
    */
-  --ink-soft: #4a4058;
-  --cream: #fff9f3;
-  --paper: #fffdf9;
+  --ink: #212122;
+  /* Gedempte tekst (design: --muted): 8,9:1 op wit, 8,4:1 op papier. */
+  --ink-soft: #494b50;
+  --cream: #f8f8f5;
+  --paper: #ffffff;
   --white: #ffffff;
-  --berry: #6f2d59;
-  --coral: #ff8877;
-  --coral-soft: #ffe0da;
-  --peach: #ffd2ad;
-  --butter: #f6d879;
-  --sage: #b8d3ae;
-  --mint: #b9dfd9;
-  --sky: #b9d9ef;
-  --lilac: #d8a7c6;
-  --line: #eadfd6;
-  /*
-   * Warme neutrale tinten (herziening oktober 2026). Zand: rustige achtergrond
-   * van een sectie of paneel. Zand-diep: de vulling van een lege fotoplek.
-   * De pastels hierboven (peach … lilac) alleen nog spaarzaam als accent: hooguit
-   * één subtiel gebruik per pagina, op de homepage geen.
-   */
-  --sand: #f6efe7;
-  --sand-deep: #ebe1d5;
-  /* Dunne rand (1px) om elke foto, zodat lichte foto's niet in de achtergrond opgaan. */
-  --beeldrand: #d6bfae;
-  --shadow: 0 22px 55px rgba(64, 39, 55, 0.1);
-  --radius-lg: 28px;
-  --radius-md: 20px;
-  --radius-sm: 14px;
-  --container: 1180px;
-  --serif: var(--font-dm-serif), "DM Serif Display", Georgia, serif;
-  --sans: var(--font-manrope), "Manrope", Arial, sans-serif;
+  /* Hoofdkleur van knoppen en accenten op de publieke site: de donkere pil. */
+  --berry: #222222;
+  --coral: #f1bfda;
+  --coral-soft: #c5f1da;
+  --peach: #f1bfda;
+  --butter: #fff1a8;
+  --sage: #c5f1da;
+  --mint: #c5f1da;
+  --sky: #c5e0fa;
+  --lilac: #f1bfda;
+  --rose: #f1bfda;
+  --lemon: #fff1a8;
+  --line: #dededc;
+  /* Rustige achtergrond van een sectie of paneel (design: --paper). */
+  --sand: #f8f8f5;
+  --sand-deep: #ececea;
+  --beeldrand: #dededc;
+  --shadow: 0 12px 30px rgba(78, 72, 39, 0.08);
+  --radius-lg: 22px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  --container: 1230px;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Focusrand van het ontwerp. */
+  --focus: #5544a3;
 
-  /*
-   * Koraal als tekstkleur: #ff8877 haalt op de lichte achtergronden maar ~2,3:1.
-   * Voor het accentwoord in grote koppen en het eerste stapnummer gebruiken we
-   * deze donkerdere tint (≥ 3,4:1 op de hero-achtergrond, ≥ 3,7:1 op wit: AA voor grote tekst).
-   */
-  --coral-tekst: #dc5a48;
-  /* Stapnummers 2 en 3 (uit de demo; ≥ 3,8:1 op wit, alleen als grote tekst). */
-  --sage-tekst: #6f8a67;
-  --butter-tekst: #a27b00;
+  /* Accent in tekst (accentwoord in koppen, stapnummers): paars, ≥ 7:1 op wit. */
+  --coral-tekst: #5544a3;
+  --sage-tekst: #5544a3;
+  --butter-tekst: #5544a3;
 
-  /* Bestaande tokens van de app, gekoppeld aan het nieuwe palet. */
+  /* Bestaande tokens van de app (ook het beheer), gekoppeld aan het nieuwe palet. */
   --background: var(--paper);
   --foreground: var(--ink);
-  --accent: var(--berry);
-  --accent-zacht: var(--coral-soft);
+  --accent: #5544a3;
+  --accent-zacht: #ecebf7;
   --kaart: var(--white);
 }
 
@@ -90,6 +88,9 @@
   --color-mint: var(--mint);
   --color-sky: var(--sky);
   --color-lilac: var(--lilac);
+  --color-rose: var(--rose);
+  --color-lemon: var(--lemon);
+  --color-focus: var(--focus);
   --color-line: var(--line);
   --color-sand: var(--sand);
   --color-sand-deep: var(--sand-deep);
@@ -144,17 +145,22 @@
   }
 }
 
+/* Het beheer (licht): papier als achtergrond, witte kaarten erop (ontwerp: --paper). */
+:root:has([data-thema="beheer"]) {
+  --background: #f8f8f5;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:has([data-thema="beheer"]) {
-    --background: #161514;
-    --foreground: #efebe6;
-    --accent: #d79a83;
-    --accent-zacht: #3a2a24;
-    --kaart: #1e1d1b;
+    --background: #161617;
+    --foreground: #ededeb;
+    --accent: #b9b0f2;
+    --accent-zacht: #2a2740;
+    --kaart: #1f1f21;
     /* De getekende figuur (components/Lichaam.tsx) in het donkere beheer. */
-    --lichaam-vulling: #3a2a24;
-    --lichaam-lijn: #c9bdb2;
-    --lichaam-lint: #ff8877;
+    --lichaam-vulling: #2a2740;
+    --lichaam-lijn: #c9c6d8;
+    --lichaam-lint: #f1bfda;
     color-scheme: dark;
   }
 }
@@ -207,17 +213,18 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--sans);
-    /* Manrope is variabel: 450 leest steviger dan 400, nooit dunner (herziening oktober 2026). */
-    font-weight: 450;
-    line-height: 1.65;
+    font-weight: 400;
+    line-height: 1.6;
   }
 
   h1,
   h2 {
     font-family: var(--serif);
+    font-weight: 400;
+    letter-spacing: -0.04em;
   }
 
-  /* DM Serif Display heeft alleen gewicht 400: geen nagemaakte vetdruk. */
+  /* Koppen in Georgia gewicht 400: geen nagemaakte vetdruk. */
   h1,
   h2,
   h3,
@@ -225,9 +232,9 @@
     font-synthesis-weight: none;
   }
 
-  /* Zichtbare focus (berry) op alles wat bedienbaar is; componenten mogen dit verfijnen. */
+  /* Zichtbare focus (paars, zoals het ontwerp) op alles wat bedienbaar is; componenten mogen dit verfijnen. */
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 3px solid var(--focus);
     outline-offset: 3px;
   }
 }

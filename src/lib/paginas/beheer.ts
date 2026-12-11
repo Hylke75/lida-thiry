@@ -187,6 +187,15 @@ export function toonSiteKop(pad: string | null | undefined): boolean {
   return !ZONDER_KOP.some((p) => pad === p || pad.startsWith(`${p}/`));
 }
 
+/**
+ * Pagina's met een eigen kop, menu en voettekst in het ontwerp: de homepage
+ * (src/app/page.tsx). Daar staan de gewone kop, voettekst en het anker
+ * "Ga naar inhoud" van de layout niet, om dubbele navigatie te voorkomen.
+ */
+export function heeftEigenKop(pad: string | null | undefined): boolean {
+  return pad === "/";
+}
+
 // Volgorde ----------------------------------------------------------------------------
 
 /** Zet pagina `id` één plek omhoog of omlaag; geeft de nieuwe volgorde van de ids. */

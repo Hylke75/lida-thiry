@@ -21,33 +21,77 @@ test.describe("publieke pagina's", () => {
     expect(res?.status()).toBe(200);
     await controleerGeraamte(page);
     await expect(page).toHaveTitle(/Lida Thiry/);
-    // De knop rechtsboven (standaard naar de pagina over de figuurtest) staat altijd in de kop.
-    await expect(page.getByRole("banner").getByRole("link", { name: /Start de figuurtest/ }).first()).toHaveAttribute(
-      "href",
-      "/figuurtest",
-    );
-    // De blokken uit het ontwerp, in volgorde: hero, adviesroutes, herkenning, stappen, Over Lida.
-    const koppen = await page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
-    const verwacht = ["Kies wat jij nu nodig hebt", "Een volle kledingkast", "Zo werkt het", "Niet vertellen wat"];
-    const plekken = verwacht.map((k) => koppen.findIndex((t) => t.includes(k)));
-    expect(plekken.every((p) => p >= 0), koppen.join(" | ")).toBe(true);
-    expect([...plekken].sort((a, b) => a - b)).toEqual(plekken);
-    // De hero-knop en de eerste adviesroute gaan naar de figuurtest; de routes verwijzen naar bestaande routes.
-    await expect(page.locator("#top").getByRole("link", { name: /Start de figuurtest/ })).toHaveAttribute("href", "/figuurtest");
-    const routes = page.locator("#advies article a");
-    await expect(routes).toHaveCount(3);
-    // Persoonlijk advies: naar /afspraak als er iets te boeken is (dan staat Afspraak ook in het menu), anders naar contact.
-    const boekbaar = (await page.getByRole("navigation", { name: "Hoofdmenu" }).first().locator('a[href="/afspraak"]').count()) > 0;
-    expect(await routes.evaluateAll((a) => a.map((x) => x.getAttribute("href")))).toEqual([
-      "/figuurtest",
-      boekbaar ? "/afspraak" : "/contact",
-      "/cadeaubon",
+    // Eigen kop en voettekst van het ontwerp: geen dubbele navigatie.
+    await expect(page.getByRole("banner")).toHaveCount(1);
+    await expect(page.getByRole("contentinfo")).toHaveCount(1);
+    // De knop in de kop en de primaire knop in de intro gaan naar de figuurtest op de pagina.
+    await expect(page.getByRole("banner").getByRole("link", { name: /Bekijk de figuurtest/ })).toHaveAttribute("href", "#figuurtest");
+    await expect(page.locator(".hero").getByRole("link", { name: /Bekijk de figuurtest/ })).toHaveAttribute("href", "#figuurtest");
+    await expect(page.locator(".hero").getByRole("link", { name: "Bekijk een voorbeeldadvies" })).toHaveAttribute("href", "#voorbeeld");
+    // Zwevend hoofdmenu met de vier ankers.
+    const dock = page.getByRole("navigation", { name: "Hoofdmenu" });
+    expect(await dock.getByRole("link").evaluateAll((a) => a.map((x) => x.getAttribute("href")))).toEqual([
+      "#figuurtest",
+      "#persoonlijk",
+      "#artikelen",
+      "#lida",
     ]);
+    // De secties in de volgorde van het ontwerp.
+    for (const id of ["inhoud", "persoonlijk", "figuurtest", "voorbeeld", "artikelen", "werkwijze", "lida"]) {
+      await expect(page.locator(`#${id}`)).toHaveCount(1);
+    }
+    const koppen = await page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
+    expect(koppen).toEqual([
+      "Waar wil je mee beginnen?",
+      "Dit haal je uit de test.",
+      "Kleur, kleding & stijl",
+      "Zo werkt de figuurtest.",
+      "Goed om te weten.",
+      "Aangenaam,ik ben Lida.",
+    ]);
+    // Werkwijze: de koopstatus en de knop naar de testpagina.
+    await expect(page.locator("#werkwijze .status")).toContainText("figuurtest");
+    await expect(page.locator("#werkwijze").getByRole("link", { name: /Bekijk de testpagina/ })).toHaveAttribute("href", "/figuurtest");
+    await expect(page.getByRole("link", { name: /Bekijk alle artikelen/ })).toHaveAttribute("href", "/blog");
+  });
+
+  test("homepage: artikelfilter en veelgestelde vragen", async ({ page }) => {
+    await page.goto("/");
+    const filters = page.getByRole("group", { name: "Filter op onderwerp" });
+    await expect(filters).toBeVisible();
+    const zichtbaar = page.locator("#artikelen .tile:visible");
+    await expect(zichtbaar).toHaveCount(6);
+    for (const [naam, aantal] of [
+      ["Pasvorm", 2],
+      ["Kleur", 2],
+      ["Stijl", 2],
+      ["Alles", 6],
+    ] as const) {
+      const knop = filters.getByRole("button", { name: naam });
+      await knop.click();
+      await expect(knop).toHaveAttribute("aria-pressed", "true");
+      await expect(zichtbaar).toHaveCount(aantal);
+    }
+    // Met het toetsenbord.
+    await filters.getByRole("button", { name: "Kleur" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(zichtbaar).toHaveCount(2);
+    await expect(filters.getByRole("button", { name: "Alles" })).toHaveAttribute("aria-pressed", "false");
+    // De FAQ opent en sluit met het toetsenbord.
+    const vraag = page.locator("summary", { hasText: "Hoe lang duurt de test?" });
+    await vraag.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Reken op ongeveer 15 tot 20 minuten")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Reken op ongeveer 15 tot 20 minuten")).toBeHidden();
+    // Geen horizontaal scrollen op de kleinste breedte.
+    await page.setViewportSize({ width: 320, height: 700 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   test("ga naar inhoud en het mobiele menu", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
-    await page.goto("/");
+    await page.goto("/blog");
     await page.keyboard.press("Tab");
     const overslaan = page.getByRole("link", { name: "Ga naar inhoud" });
     await expect(overslaan).toBeFocused();
@@ -110,22 +154,12 @@ test.describe("publieke pagina's", () => {
   });
 
   test("voettekst linkt naar privacy en voorwaarden", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/blog");
     const voet = page.getByRole("contentinfo");
     await expect(voet.locator('a[href="/privacy"]').first()).toBeVisible();
     await expect(voet.locator('a[href="/voorwaarden"]').first()).toBeVisible();
     // De beheerlink staat standaard uit (Beheer → Website → Instellingen).
     await expect(voet.locator('a[href^="/admin"]')).toHaveCount(0);
-  });
-
-  test("ervaringen: zonder reviews een rustige plaatshouder, geen verzonnen citaten", async ({ page }) => {
-    // Alleen tegen de lege nep-database: een echte omgeving heeft (overgenomen) reviews.
-    test.skip(!process.env.E2E_LOKAAL, "Alleen lokaal: een echte omgeving heeft reviews.");
-    await page.goto("/");
-    const blok = page.getByRole("region", { name: /Meer rust in je kast/ });
-    await expect(blok).toBeVisible();
-    await expect(blok.getByText("[Ervaringen van klanten volgen]")).toBeVisible();
-    await expect(blok.locator("blockquote")).toHaveCount(0);
   });
 });
 

@@ -92,7 +92,7 @@ test("toegankelijkheid: contactformulier met foutmeldingen", async ({ page }) =>
 
 test("toegankelijkheid: mobiel menu open", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/");
+  await page.goto("/blog");
   await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("navigation", { name: "Hoofdmenu" })).toBeVisible();
   const { violations } = await analyseer(page);

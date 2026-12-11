@@ -55,7 +55,7 @@ test.describe("figuurtest (productpagina)", () => {
   });
 
   test("bereikbaar via het menu en de knop rechtsboven", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/blog");
     const kop = page.getByRole("banner");
     await expect(kop.locator('a[href="/figuurtest"]').first()).toBeAttached();
     await expect(page.getByRole("contentinfo").locator('a[href="/figuurtest"]').first()).toBeVisible();
@@ -76,7 +76,7 @@ test.describe("figuurtest (productpagina)", () => {
 
 test.describe("afspraak zonder afspraaksoorten", () => {
   test("geen doodlopende weg: menu, homepage en /afspraak", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/blog");
     const boekbaar = (await page.getByRole("navigation", { name: "Hoofdmenu" }).first().locator('a[href="/afspraak"]').count()) > 0;
     test.skip(boekbaar, "Op deze omgeving zijn afspraaksoorten actief.");
     await expect(page.getByRole("contentinfo").locator('a[href="/afspraak"]')).toHaveCount(0);

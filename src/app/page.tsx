@@ -1,137 +1,333 @@
-import { haalGoedgekeurdeReviews, haalReviewSamenvatting } from "@/lib/reviews/publiek";
-import { Fragment } from "react";
+import Link from "next/link";
+import type { ComponentProps } from "react";
+import { Opmaak } from "@/components/Opmaak";
+import { NieuwsbriefAanmelden } from "@/components/NieuwsbriefAanmelden";
+import { ArtikelFilter, type ArtikelTegel } from "@/components/homepage/ArtikelFilter";
+import { haalReviewSamenvatting } from "@/lib/reviews/publiek";
 import { leesPubliekeInstellingen, leesPubliekePrijs } from "@/lib/instellingen";
 import { leesSectie } from "@/lib/inhoud/lees";
-import {
-  WEBSITE_ADVIES,
-  WEBSITE_AFSLUITING,
-  WEBSITE_BLOG,
-  WEBSITE_DIENSTEN,
-  WEBSITE_ERVARINGEN,
-  WEBSITE_FIGUURTYPES,
-  WEBSITE_HERO,
-  WEBSITE_OVER,
-  WEBSITE_PROBLEEM,
-  WEBSITE_STAPPEN,
-  WEBSITE_VRAGEN,
-} from "@/lib/inhoud/groepen/website";
 import { NIEUWSBRIEF_AANMELDEN } from "@/lib/inhoud/groepen/nieuwsbrief";
-import { haalLaatste } from "@/lib/blog/publiek";
 import { leesWebsite } from "@/lib/website/lees";
 import { normaliseerIndeling } from "@/lib/website/homepage";
 import { siteUrl } from "@/lib/site";
 import { faqJsonLd, organisatieJsonLd, testProductJsonLd, veiligeJson, type ReviewSamenvatting } from "@/lib/seo/structuur";
-import { HOMEPAGE_WEERGAVE, MAX_ERVARINGEN, type HomepageGegevens } from "@/components/homepage/Blokken";
 import { formatteerBedrag } from "@/lib/prijs";
-import { haalActieveSoortenPubliek } from "@/lib/afspraken/data";
-import { eersteBestaandeLink, linkBestaat } from "@/lib/website/links";
-import { veiligeLink, zonderDoodlopendeAfspraak } from "@/lib/website/weergave";
+import { eersteBestaandeLink } from "@/lib/website/links";
+import "./homepage.css";
 
-// Statisch met ISR. Alles op de homepage komt uit de database en is voor elke
-// bezoeker gelijk: teksten, instellingen, reviews en de nieuwste
-// blogberichten. Die staan in de datacache met tags (lib/cache/tags.ts); opslaan
-// in het beheer vernieuwt de tags en daarmee deze pagina direct. Zonder wijziging
-// wordt de pagina elk uur opnieuw opgebouwd; staat het blogblok aan, dan hooguit
-// elke 2 minuten (Next neemt de kortste levensduur van de gegevens over), zodat
-// ingeplande berichten op tijd verschijnen. Geen cookies of zoekparameters
-// nodig, dus geen force-dynamic meer.
+// Statisch met ISR: de koopstatus (prijs), de nieuwsbriefteksten en de
+// instellingen komen uit de database (datacache met tags; opslaan in het beheer
+// vernieuwt de pagina direct). Zonder wijziging elk uur opnieuw opgebouwd.
 export const revalidate = 3600;
 
+/** Beelden uit het ontwerppakket, byte voor byte in public/lida-home. */
+const BEELD = "/lida-home";
+
+/** Veelgestelde vragen van het ontwerp; ook als gestructureerde gegevens voor zoekmachines. */
+const VRAGEN = {
+  duur: { vraag: "Hoe lang duurt de test?", antwoord: "Reken op ongeveer 15 tot 20 minuten, inclusief het opmeten en invullen." },
+  nodig: {
+    vraag: "Wat heb ik nodig?",
+    antwoord: "Een flexibel meetlint en dunne, aansluitende kleding. Met iemand erbij gaat het meten makkelijker.",
+  },
+  verschil: {
+    vraag: "Wat is het verschil met persoonlijk stijladvies?",
+    antwoord:
+      "De figuurtest geeft je advies op basis van je maten en antwoorden. Bij persoonlijk stijladvies bekijkt Lida ook je foto’s en werkt ze zelf je advies uit.",
+  },
+  gegevens: { vraag: "Waar vind ik informatie over mijn gegevens?", antwoord: "Zie de privacyverklaring van de figuurtest." },
+} as const;
+
+/** Een link naar een route van deze site gaat via next/link; ankers en externe adressen als gewone <a>. */
+function SiteLink({ href, ...rest }: ComponentProps<"a"> & { href: string }) {
+  return href.startsWith("/") ? <Link href={href} {...rest} /> : <a href={href} {...rest} />;
+}
+
 /**
- * De homepage. De blokken staan in components/homepage/Blokken.tsx; volgorde en
- * zichtbaarheid komen uit Beheer → Website → Homepage (standaard: de volgorde
- * van het ontwerp in docs/ontwerp). De hero staat altijd bovenaan.
+ * De homepage, volgens het ontwerp uit het overdrachtspakket (bron/index.html):
+ * kop, intro, drie advieskeuzes, figuurtest met voorbeeldadvies, artikelen met
+ * filter, werkwijze, veelgestelde vragen, Over Lida en voettekst, plus het
+ * zwevende hoofdmenu. De opmaak staat in ./homepage.css (alleen binnen .lt-home).
+ * De gewone kop en voettekst van de site staan hier niet (zie heeftEigenKop).
+ *
+ * Links naar de adviesdiensten, Over Lida en de artikelen gaan naar de pagina's
+ * op deze site; bestaat zo'n pagina (nog) niet, dan naar het adres uit het ontwerp.
+ * De koopstatus onder "Zo werkt de figuurtest" volgt de prijs in het beheer.
+ * De nieuwsbriefinschrijving (Beheer → Website → Homepage, blok Nieuwsbrief)
+ * staat onder de hoofdinhoud.
  */
 export default async function Home() {
   const site = await leesWebsite();
-  const indeling = normaliseerIndeling(site.homepageIndeling).filter((i) => i.zichtbaar);
-  const toontBlog = indeling.some((i) => i.blok === "blog");
-  const toontErvaringen = indeling.some((i) => i.blok === "ervaringen");
-  const toontDiensten = indeling.some((i) => i.blok === "diensten");
+  const toontNieuwsbrief = normaliseerIndeling(site.homepageIndeling).some((i) => i.blok === "nieuwsbrief" && i.zichtbaar);
 
-  // De homepage laadt geen gegevens van de lichaamstypes (tekeningen, advies per type): persoonlijk
-  // advies per type is voor klanten (achter de testlink). Een algemene uitleg per silhouet mag wel
-  // op de openbare site (bijv. de kennisbankpagina's), maar die staat in de teksten, niet in de typegegevens.
-  const [hero, diensten, probleem, stappen, figuurtypes, advies, over, ervaringen, vragen, afsluiting, nieuwsbrief, blog, blogberichten, reviews, afspraakSoorten] =
-    await Promise.all([
-      leesSectie(WEBSITE_HERO),
-      leesSectie(WEBSITE_DIENSTEN),
-      leesSectie(WEBSITE_PROBLEEM),
-      leesSectie(WEBSITE_STAPPEN),
-      leesSectie(WEBSITE_FIGUURTYPES),
-      leesSectie(WEBSITE_ADVIES),
-      leesSectie(WEBSITE_OVER),
-      leesSectie(WEBSITE_ERVARINGEN),
-      leesSectie(WEBSITE_VRAGEN),
-      leesSectie(WEBSITE_AFSLUITING),
-      leesSectie(NIEUWSBRIEF_AANMELDEN),
-      leesSectie(WEBSITE_BLOG),
-      toontBlog ? haalLaatste(3) : Promise.resolve([]),
-      toontErvaringen ? haalGoedgekeurdeReviews(MAX_ERVARINGEN) : Promise.resolve([]),
-      toontDiensten ? haalActieveSoortenPubliek().catch(() => []) : Promise.resolve([]),
-    ]);
-  let prijsLabel: string | null = null;
+  const [nieuwsbrief, kleuradvies, stijladvies, overLida] = await Promise.all([
+    leesSectie(NIEUWSBRIEF_AANMELDEN),
+    eersteBestaandeLink("/kleuradvies-op-afstand", "https://lidathiry.nl/kleuradvies-op-afstand/"),
+    eersteBestaandeLink("/stijladvies-op-afstand", "https://lidathiry.nl/stijladvies-op-afstand/"),
+    eersteBestaandeLink("/over-mij", "https://lidathiry.nl/lidathiry/"),
+  ]);
+  // Overgenomen artikelen van de oude site (de oude adressen verwijzen hierheen door).
+  const grijsHaar = "/blog/naar-een-ander-kleurenpalet-overgaan";
+  const jaslengte = "/blog/kort-middendeel-en-korte-bovenbenen";
+
   let prijsCent: number | null = null;
   let valuta = "EUR";
   try {
     const prijs = await leesPubliekePrijs();
     valuta = prijs.valuta;
     prijsCent = prijs.prijsCent;
-    if (prijsCent) prijsLabel = formatteerBedrag(prijsCent, valuta);
   } catch {
-    prijsLabel = null;
+    prijsCent = null;
   }
+  const status = prijsCent
+    ? `De figuurtest is te bestellen voor ${formatteerBedrag(prijsCent, valuta)}.`
+    : "De figuurtest is momenteel nog niet te bestellen.";
 
-  // "vanaf €…" voor de kaart Persoonlijk advies: de laagste prijs van de afspraaksoorten.
-  const afspraakPrijzen = afspraakSoorten.map((s) => s.prijs_cent).filter((c) => c > 0);
-  const afspraakVanaf = afspraakPrijzen.length ? `vanaf ${formatteerBedrag(Math.min(...afspraakPrijzen), valuta)}` : "";
-  // Niets te boeken (geen actieve afspraaksoort, of de database is weg)? Dan
-  // verwijst de kaart naar /afspraak naar contact (als die pagina bestaat) of heeft geen link.
-  const boekbaar = afspraakSoorten.length > 0;
-  let vervanging: { tekst: string; link: string } | null = null;
-  if (toontDiensten && !boekbaar) {
-    const link = veiligeLink(diensten.zonderAfspraakLink, "");
-    if (link && link !== "/afspraak" && (await linkBestaat(link))) vervanging = { tekst: diensten.zonderAfspraakLinkTekst, link };
-  }
-  const dienstenZichtbaar = { ...diensten, kaarten: zonderDoodlopendeAfspraak(diensten.kaarten, boekbaar, vervanging) };
-  // De knop bij Over Lida: de ingestelde pagina als die bestaat, anders contact.
-  const overLink = await eersteBestaandeLink(veiligeLink(over.knopLink, "/over-mij"), "/contact", "/afspraak");
+  const tegels: ArtikelTegel[] = [
+    { onderwerp: "pasvorm", href: "#figuurtest", beeld: `${BEELD}/figuurtest.webp`, label: "Welke kleding past bij jouw figuur?" },
+    { onderwerp: "kleur", href: kleuradvies, beeld: `${BEELD}/kleurstalen.webp`, label: "Welke tinten staan jou?" },
+    { onderwerp: "stijl", href: stijladvies, beeld: `${BEELD}/garderobe.webp`, label: "Een frisse blik op je kledingstijl" },
+    { onderwerp: "kleur", href: grijsHaar, beeld: `${BEELD}/grijs-haar.webp`, label: "Welke kleuren draag je bij grijs haar?" },
+    { onderwerp: "pasvorm", href: jaslengte, beeld: `${BEELD}/jaslengte.webp`, label: "Wat doet de lengte van je jasje?" },
+    { onderwerp: "stijl", href: "#voorbeeld", beeld: `${BEELD}/voorbeeldadvies.webp`, label: "Bekijk een voorbeeld van het kledingadvies" },
+  ];
 
-  const gegevens: HomepageGegevens = {
-    prijzen: { prijs: prijsLabel ?? "", afspraak_vanaf: afspraakVanaf },
-    ctaTekst: prijsLabel ? `${afsluiting.knop} — ${prijsLabel}` : afsluiting.knop,
-    overLink,
-    hero,
-    diensten: dienstenZichtbaar,
-    probleem,
-    stappen,
-    figuurtypes,
-    advies,
-    over,
-    ervaringen,
-    reviews,
-    vragen,
-    afsluiting,
-    nieuwsbrief,
-    blog,
-    blogberichten,
-  };
-
-  const jsonLd = await structuur({
-    site,
-    prijsCent,
-    valuta,
-    vragen: indeling.some((i) => i.blok === "vragen") ? vragen.vragen : [],
-  });
+  const jsonLd = await structuur({ site, prijsCent, valuta, vragen: Object.values(VRAGEN) });
 
   return (
-    // -mb-16: de voettekst heeft een marge voor gewone pagina's; de homepage eindigt met eigen ruimte.
-    <main className="-mb-16 flex w-full flex-1 flex-col">
+    <div className="lt-home">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: veiligeJson(jsonLd) }} />
-      {indeling.map(({ blok }) => (
-        <Fragment key={blok}>{HOMEPAGE_WEERGAVE[blok](gegevens)}</Fragment>
-      ))}
-    </main>
+      <a className="skip" href="#inhoud">
+        Ga naar inhoud
+      </a>
+      <header>
+        <div className="wrap nav">
+          <a className="brand" href="#inhoud">
+            Lida Thiry<small>Kleur- en kledingadvies</small>
+          </a>
+          <a className="button outline" href="#figuurtest">
+            Bekijk de figuurtest <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </header>
+      <nav className="dock" aria-label="Hoofdmenu">
+        <a href="#figuurtest">Figuurtest</a>
+        <a href="#persoonlijk">Advies</a>
+        <a href="#artikelen">Artikelen</a>
+        <a href="#lida">Over Lida</a>
+      </nav>
+      <main id="inhoud" tabIndex={-1}>
+        <section className="hero" aria-labelledby="testintro">
+          <div className="wrap hero-grid">
+            <div className="hero-copy">
+              <p className="eyebrow">Online figuurtest &amp; kledingadvies</p>
+              <h1 id="testintro">
+                Kleding die past <em>bij jouw figuur.</em>
+              </h1>
+              <p>
+                Welke broek, jas of jurk zit zoals jij het graag hebt? Ontdek welke pasvormen en lengtes bij jouw verhoudingen passen.
+                Met praktisch advies voor in je kledingkast én in de winkel.
+              </p>
+              <div className="actions">
+                <a className="button" href="#figuurtest">
+                  Bekijk de figuurtest <span aria-hidden="true">→</span>
+                </a>
+                <a href="#voorbeeld">Bekijk een voorbeeldadvies</a>
+              </div>
+              <ul className="facts">
+                <li>15–20 minuten</li>
+                <li>Vanuit huis</li>
+                <li>Kledingadvies als PDF</li>
+              </ul>
+            </div>
+            <figure className="photo">
+              <span className="orb mint" aria-hidden="true" />
+              <span className="orb blue" aria-hidden="true" />
+              <span className="orb rose" aria-hidden="true" />
+              <span className="orb yellow" aria-hidden="true" />
+              {/* Gewone <img>: de transparante WebP blijft byte voor byte gelijk (geen optimizer). */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${BEELD}/zilvergrijze-jas.webp`} alt="Een sculpturale zilvergrijze jas" width={600} height={800} fetchPriority="high" />
+            </figure>
+          </div>
+        </section>
+
+        <section className="routes" id="persoonlijk">
+          <div className="wrap">
+            <h2>Waar wil je mee beginnen?</h2>
+            <div className="cards">
+              <article className="card">
+                <h3>Wat past bij mijn figuur?</h3>
+                <p>Meet jezelf thuis op en krijg kledingadvies op basis van je maten en antwoorden.</p>
+                <a href="#figuurtest">Bekijk de online figuurtest →</a>
+              </article>
+              <article className="card">
+                <h3>Welke kleuren staan mij?</h3>
+                <p>Lida beoordeelt je foto’s en geeft kleuradvies met een kleurenkaart voor je garderobe.</p>
+                <SiteLink href={kleuradvies}>Bekijk persoonlijk kleuradvies →</SiteLink>
+              </article>
+              <article className="card">
+                <h3>Ik wil dat Lida meekijkt</h3>
+                <p>Vraag Lida om persoonlijk stijladvies op basis van je foto’s en lichaamsmaten.</p>
+                <SiteLink href={stijladvies}>Bekijk persoonlijk stijladvies →</SiteLink>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="wrap detail" id="figuurtest">
+          <div>
+            <p className="eyebrow">Online figuurtest</p>
+            <h2>Dit haal je uit de test.</h2>
+            <p>
+              Je ziet welke kledingmodellen, lijnen en lengtes aansluiten bij jouw figuur. Gebruik je advies om eerst eens met de kleding te
+              proberen die je al hebt.
+            </p>
+            <ul>
+              <li>Je figuurtype op basis van je maten en antwoorden</li>
+              <li>Tips over pasvormen en lengtes</li>
+              <li>Een PDF om te bewaren of mee te nemen tijdens het winkelen</li>
+            </ul>
+            <a className="button" href="#werkwijze">
+              Bekijk de werkwijze <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <figure className="sample" id="voorbeeld">
+            <div className="sheet">
+              <p className="eyebrow">Voorbeeldadvies</p>
+              <h3>Van maat naar pasvorm</h3>
+              <p>
+                <strong>Broek</strong>
+                <br />
+                Pas een rechte pijp en een wijder model. Kijk bij beide hoe de stof vanaf je heup valt.
+              </p>
+              <p>
+                <strong>Jasje</strong>
+                <br />
+                Vergelijk een kort jasje met een langer model over dezelfde broek. Kijk wat de lengte doet met je verhoudingen.
+              </p>
+              <p>
+                <strong>Thuis proberen</strong>
+                <br />
+                Maak twee foto’s van dezelfde outfit, telkens met een ander jasje. Zo zie je het verschil naast elkaar.
+              </p>
+            </div>
+            <figcaption>Illustratief voorbeeld van de opbouw. De tips in je eigen advies hangen af van je maten en antwoorden.</figcaption>
+          </figure>
+        </section>
+
+        <section className="gallery" id="artikelen" aria-labelledby="titel">
+          <div className="section-title">
+            <div className="wrap">
+              <h2 id="titel">Kleur, kleding &amp; stijl</h2>
+              <p>Ontdek wat bij je past, van de kleur van je trui tot de lengte van je jasje.</p>
+            </div>
+          </div>
+          <ArtikelFilter tegels={tegels} />
+          <div className="wrap">
+            <p className="gallery-link">
+              <Link className="arrow" href="/blog">
+                Bekijk alle artikelen →
+              </Link>
+            </p>
+          </div>
+        </section>
+
+        <section className="disclosure" id="werkwijze">
+          <div className="wrap">
+            <div>
+              <h2>Zo werkt de figuurtest.</h2>
+              <p className="status">{status}</p>
+              <div className="actions">
+                <Link className="button" href="/figuurtest">
+                  Bekijk de testpagina <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
+            <ol>
+              <li>
+                <strong>Leg een flexibel meetlint klaar.</strong> Draag dunne, aansluitende kleding. Iemand die even helpt met meten is handig.
+              </li>
+              <li>
+                <strong>Meet jezelf op en vul de vragen in.</strong> De test gebruikt je lengte, maten en antwoorden om je figuurtype te bepalen.
+              </li>
+              <li>
+                <strong>Bekijk je uitslag en bewaar je advies.</strong> Je ziet je figuurtype na het invullen en krijgt je kledingadvies per
+                e-mail.
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section className="wrap faq" aria-labelledby="vragen">
+          <h2 id="vragen">Goed om te weten.</h2>
+          <details>
+            <summary>{VRAGEN.duur.vraag}</summary>
+            <p>{VRAGEN.duur.antwoord}</p>
+          </details>
+          <details>
+            <summary>{VRAGEN.nodig.vraag}</summary>
+            <p>{VRAGEN.nodig.antwoord}</p>
+          </details>
+          <details>
+            <summary>{VRAGEN.verschil.vraag}</summary>
+            <p>
+              De figuurtest geeft je advies op basis van je maten en antwoorden. Bij <SiteLink href={stijladvies}>persoonlijk stijladvies</SiteLink>{" "}
+              bekijkt Lida ook je foto’s en werkt ze zelf je advies uit.
+            </p>
+          </details>
+          <details>
+            <summary>{VRAGEN.gegevens.vraag}</summary>
+            <p>
+              Zie de <Link href="/privacy">privacyverklaring</Link> van de figuurtest.
+            </p>
+          </details>
+        </section>
+
+        <section className="about" id="lida">
+          <div className="wrap">
+            <h2>
+              Aangenaam,
+              <br />
+              ik ben Lida.
+            </h2>
+            <div>
+              <p>
+                Ik geef al meer dan twintig jaar imago- en kledingadvies. Na mijn opleiding aan de Academie voor Beeldende Vorming gaf ik les in
+                beeldende vakken en kunstgeschiedenis. Daarna volgde ik de opleiding tot imageconsultant.
+              </p>
+              <p>
+                <SiteLink className="arrow" href={overLida}>
+                  Meer over Lida Thiry →
+                </SiteLink>
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {toontNieuwsbrief && (
+        <section id="nieuwsbrief" aria-label="Nieuwsbrief" className="lt-nieuwsbrief">
+          <div className="wrap">
+            <NieuwsbriefAanmelden weergave="paneel" teksten={nieuwsbrief} toestemming={<Opmaak tekst={nieuwsbrief.toestemming_tekst} />} />
+          </div>
+        </section>
+      )}
+
+      <footer className="foot">
+        <div className="wrap">
+          <a className="brand" href="#inhoud">
+            Lida Thiry<small>Kleur- en kledingadvies</small>
+          </a>
+          <nav aria-label="Voettekst">
+            <Link href="/cadeaubon">Cadeaubon</Link>
+            <Link href="/mijn-advies">Mijn advies</Link>
+            <Link href="/contact">Contact</Link>
+            <Link href="/privacy">Privacy</Link>
+          </nav>
+        </div>
+      </footer>
+    </div>
   );
 }
 
@@ -143,7 +339,7 @@ function echt(w: string | null | undefined): string | null {
 
 /**
  * Gestructureerde gegevens voor zoekmachines: de organisatie, de test als
- * product met prijs, en de veelgestelde vragen (alleen als dat blok zichtbaar is).
+ * product met prijs, en de veelgestelde vragen van de pagina.
  */
 async function structuur(o: {
   site: Awaited<ReturnType<typeof leesWebsite>>;

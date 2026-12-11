@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { isActief, toonSiteKop, type MenuItem } from "@/lib/paginas/beheer";
+import { heeftEigenKop, isActief, toonSiteKop, type MenuItem } from "@/lib/paginas/beheer";
 import { Knop } from "./Basis";
 import { CONTAINER } from "./stijl";
 import { Woordmerk, type LogoGegevens } from "./Woordmerk";
@@ -56,23 +56,23 @@ export function SiteHeaderWeergave({
     };
   }, [open]);
 
-  if (!toonSiteKop(pad)) return null;
+  if (!toonSiteKop(pad) || heeftEigenKop(pad)) return null;
   const huidig = (href: string) => (isActief(href, pad) ? ("page" as const) : undefined);
 
   return (
     <>
       <a
         href="#inhoud"
-        className="fixed top-4 left-[-9999px] z-[999] bg-ink px-4 py-3 font-bold text-white focus:left-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-berry"
+        className="fixed top-4 left-[-9999px] z-[999] bg-ink px-4 py-3 font-bold text-white focus:left-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         Ga naar inhoud
       </a>
       <header
         ref={kopRef}
-        className="relative top-0 z-50 border-b border-[rgba(234,223,214,.75)] bg-[rgba(255,253,249,.94)] backdrop-blur-[16px] tablet:sticky"
+        className="relative top-0 z-50 border-b border-[#f0f0ef] bg-[rgba(255,255,255,.94)] backdrop-blur-[14px] tablet:sticky"
       >
         <div
-          className={`${CONTAINER} grid min-h-[72px] grid-cols-[1fr_auto] items-center gap-7 tablet:min-h-[82px] tablet:grid-cols-[auto_auto_1fr] desktop:grid-cols-[auto_1fr_auto]`}
+          className={`${CONTAINER} grid min-h-[69px] grid-cols-[1fr_auto] items-center gap-7 tablet:min-h-[84px] tablet:grid-cols-[auto_auto_1fr] desktop:grid-cols-[auto_1fr_auto]`}
         >
           <Link
             href="/"
@@ -102,7 +102,7 @@ export function SiteHeaderWeergave({
               {items.map((i) => (
                 <li key={i.href}>
                   <Link href={i.href} aria-current={huidig(i.href)} className="group inline-flex min-h-11 items-center rounded-sm">
-                    <span className="relative after:absolute after:-bottom-[7px] after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:bg-coral after:transition-transform after:duration-200 after:content-[''] group-hover:after:scale-x-100 group-aria-[current=page]:after:scale-x-100">
+                    <span className="relative after:absolute after:-bottom-[7px] after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-200 after:content-[''] group-hover:after:scale-x-100 group-aria-[current=page]:after:scale-x-100">
                       {i.label}
                     </span>
                   </Link>

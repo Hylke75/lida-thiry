@@ -1,0 +1,598 @@
+/*
+ * Homepage (ontwerp "Lida Thiry — Kleding die bij je past", overdrachtspakket
+ * bron/homepage.css). De regels zijn één op één overgenomen en alleen geldig
+ * binnen de wrapper .lt-home (src/app/page.tsx):
+ *
+ * - :root en body → .lt-home; html { scroll-behavior } staat al in globals.css
+ *   (met dezelfde uitzondering voor reduced motion).
+ * - Regels op losse elementen (a, p, h1–h3, details, summary) gelden alleen in de
+ *   kop, het zwevende menu, de hoofdinhoud en de voettekst van het ontwerp
+ *   (:where() telt niet mee in de specificiteit, dus de cascade blijft gelijk).
+ *   Het nieuwsbriefblok daaronder houdt zijn eigen Tailwind-opmaak.
+ * - Alles staat in @layer components: boven Tailwinds preflight (base), onder
+ *   de utilities. De korte reset hieronder zet wat preflight weghaalt (marges
+ *   en opsommingstekens van lijsten, onderstreping van links) terug zoals in
+ *   het zelfstandige ontwerp.
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .lt-home {
+    color-scheme: light;
+    --ink: #212122;
+    --muted: #494b50;
+    --line: #dededc;
+    --paper: #f8f8f5;
+    --mint: #c5f1da;
+    --sky: #c5e0fa;
+    --rose: #f1bfda;
+    --lemon: #fff1a8;
+    flex: 1 0 auto;
+    width: 100%;
+    margin: 0;
+    background: #fff;
+    color: var(--ink);
+    font: 17px/1.6 system-ui, sans-serif;
+    font-weight: 400;
+    padding-bottom: 5.5rem;
+  }
+  .lt-home * {
+    box-sizing: border-box;
+  }
+
+  /* Wat preflight van de browserstijl weghaalt, terug zoals in het ontwerp. */
+  .lt-home :where(header, .dock, main, footer) :where(ul, ol) {
+    list-style: revert;
+    margin-block: 1em;
+  }
+  .lt-home :where(header, .dock, main, footer) :where(img) {
+    max-width: none;
+  }
+
+  .lt-home :where(header, .dock, main, footer) a,
+  .lt-home .skip {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .lt-home :where(header, .dock, main, footer) :is(a, button, summary):focus-visible,
+  .lt-home .skip:focus-visible {
+    outline: 3px solid #5544a3;
+    outline-offset: 4px;
+  }
+  .lt-home :where(header, .dock, main, footer) p {
+    margin: 0.75rem 0 0;
+  }
+  .lt-home :where(header, .dock, main, footer) :is(h1, h2, h3),
+  .lt-home .brand {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    line-height: 1.04;
+    margin: 0;
+    letter-spacing: -0.055em;
+    font-synthesis-weight: auto;
+  }
+  .lt-home :where(header, .dock, main, footer) h2 {
+    font-size: clamp(2.5rem, 5vw, 5rem);
+  }
+  .lt-home :where(header, .dock, main, footer) h3 {
+    font-size: clamp(1.7rem, 2.4vw, 2.5rem);
+  }
+  .lt-home .wrap {
+    width: min(1230px, calc(100% - 96px));
+    margin-inline: auto;
+  }
+  .lt-home .skip {
+    position: fixed;
+    left: 1rem;
+    top: -20rem;
+    z-index: 10;
+    background: #fff;
+    padding: 0.7rem;
+  }
+  .lt-home .skip:focus {
+    top: 1rem;
+  }
+
+  .lt-home header {
+    border-bottom: 1px solid #f0f0ef;
+  }
+  .lt-home .nav {
+    min-height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .lt-home .brand {
+    font-size: clamp(1.6rem, 2.4vw, 2.4rem);
+    text-decoration: none;
+  }
+  .lt-home .brand small {
+    display: block;
+    font: 600 0.72rem/1.35 system-ui;
+    letter-spacing: 0.04em;
+    margin-top: 0.3rem;
+  }
+  .lt-home .dock {
+    position: fixed;
+    z-index: 5;
+    bottom: max(15px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.12rem;
+    padding: 0.32rem;
+    background: #242527ee;
+    border: 1px solid #fff4;
+    color: #fff;
+    border-radius: 99px;
+    box-shadow: 0 10px 36px #272a2a3d;
+    backdrop-filter: blur(14px);
+    width: max-content;
+  }
+  .lt-home .dock a {
+    font-size: 0.87rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    padding: 0.55rem 0.8rem;
+    border-radius: 99px;
+  }
+  .lt-home .dock a:hover {
+    background: #ffffff25;
+  }
+  .lt-home .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.65rem 1.15rem;
+    border-radius: 99px;
+    background: #222;
+    color: #fff;
+    border: 1px solid #222;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 620;
+  }
+  .lt-home .button:hover {
+    background: #414141;
+  }
+  .lt-home .button.outline {
+    color: #222;
+    background: #fff;
+    border-color: #aaa;
+  }
+
+  .lt-home .hero {
+    position: relative;
+    overflow: hidden;
+  }
+  .lt-home .hero-grid {
+    display: grid;
+    grid-template-columns: 1.11fr 0.89fr;
+    min-height: 630px;
+    align-items: center;
+    padding: clamp(2rem, 4vw, 4rem) 0;
+    isolation: isolate;
+  }
+  .lt-home .hero-copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+  }
+  .lt-home .hero-copy > p:not(.eyebrow) {
+    max-width: 31rem;
+    color: var(--muted);
+    font-size: 1.08rem;
+  }
+  .lt-home .eyebrow {
+    margin: 0 0 1rem;
+    font-size: 0.74rem;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+  .lt-home .hero h1 {
+    font-size: clamp(3.6rem, 7.1vw, 8rem);
+    line-height: 0.91;
+  }
+  .lt-home .hero h1 em {
+    display: block;
+    font-weight: 400;
+  }
+  .lt-home .actions {
+    display: flex;
+    gap: 0.65rem 1.35rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 1.45rem;
+  }
+  .lt-home .actions > a:not(.button) {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .lt-home .facts {
+    display: flex;
+    gap: 0.4rem 1.25rem;
+    flex-wrap: wrap;
+    margin: 1.3rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .lt-home .facts li::before {
+    content: "·";
+    font-weight: bold;
+    margin-right: 0.45rem;
+  }
+
+  .lt-home .photo {
+    margin: 0;
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    min-height: 490px;
+    display: grid;
+    place-items: center;
+  }
+  .lt-home .photo img {
+    width: 85%;
+    max-width: 470px;
+    height: 490px;
+    object-fit: contain;
+    filter: drop-shadow(3px 14px 15px #26252b27);
+    animation: lt-home-appear 0.75s ease-out both;
+  }
+  .lt-home .orb {
+    position: absolute;
+    z-index: -1;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .lt-home .orb.mint {
+    background: var(--mint);
+    width: 36%;
+    top: 5%;
+    left: 0;
+  }
+  .lt-home .orb.blue {
+    background: var(--sky);
+    width: 45%;
+    top: 40%;
+    left: 4%;
+  }
+  .lt-home .orb.rose {
+    background: var(--rose);
+    width: 31%;
+    right: 2%;
+    top: 5%;
+  }
+  .lt-home .orb.yellow {
+    background: var(--lemon);
+    width: 51%;
+    right: -2%;
+    bottom: 3%;
+  }
+
+  .lt-home .routes {
+    background: var(--paper);
+    padding: 4rem 0;
+  }
+  .lt-home .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.7rem;
+  }
+  .lt-home .card {
+    padding: 1.6rem;
+    min-height: 218px;
+    border-radius: 1.2rem;
+    background: var(--mint);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .lt-home .card:nth-child(2) {
+    background: var(--sky);
+  }
+  .lt-home .card:nth-child(3) {
+    background: var(--rose);
+  }
+  .lt-home .card p {
+    margin-bottom: 1rem;
+  }
+  .lt-home .card a,
+  .lt-home .arrow {
+    font-weight: 650;
+    margin-top: auto;
+  }
+  .lt-home .detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    padding: 5.2rem 0;
+    align-items: center;
+  }
+  .lt-home .detail ul {
+    padding-left: 1.25rem;
+    margin-bottom: 1.35rem;
+  }
+  .lt-home .sample {
+    margin: 0;
+    background: var(--lemon);
+    padding: clamp(1.1rem, 3vw, 2.6rem);
+    border-radius: 1.4rem;
+  }
+  .lt-home .sheet {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    padding: 1.4rem;
+    box-shadow: 0 12px 30px #4e482714;
+  }
+  .lt-home .sheet p {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.65rem;
+  }
+  .lt-home .sample figcaption {
+    font-size: 0.84rem;
+    margin-top: 0.8rem;
+    color: var(--muted);
+  }
+
+  .lt-home .gallery {
+    background: #f8f9fb;
+    padding: 4.5rem 0;
+  }
+  .lt-home .section-title p {
+    color: var(--muted);
+  }
+  .lt-home .filters[hidden] {
+    display: none;
+  }
+  .lt-home .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 1.4rem 0;
+  }
+  .lt-home .filters button {
+    font: 600 0.9rem/1.2 system-ui;
+    background: #fff;
+    border: 1px solid #aaa;
+    color: #222;
+    border-radius: 99px;
+    padding: 0.55rem 0.95rem;
+    cursor: pointer;
+    min-height: 43px;
+  }
+  .lt-home .filters button[aria-pressed="true"] {
+    background: #222;
+    border-color: #222;
+    color: #fff;
+  }
+  .lt-home .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .lt-home .tile {
+    display: flex;
+    flex-direction: column;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #fff;
+    text-decoration: none;
+  }
+  .lt-home .tile[hidden] {
+    display: none;
+  }
+  .lt-home .tile img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.8;
+    object-fit: cover;
+  }
+  .lt-home .tile-copy {
+    flex: 1;
+    padding: 1rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 0.6rem;
+  }
+  .lt-home .tile-topic {
+    grid-column: 1/-1;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.09em;
+  }
+  .lt-home .tile-label {
+    font-size: 1.1rem;
+    line-height: 1.28;
+    font-weight: 620;
+  }
+  .lt-home .tile:hover .tile-label {
+    text-decoration: underline;
+  }
+  .lt-home .gallery-link {
+    margin-top: 1.25rem;
+  }
+
+  .lt-home .disclosure,
+  .lt-home .about {
+    padding: 3.75rem 0;
+  }
+  .lt-home .disclosure .wrap,
+  .lt-home .about .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.12fr;
+    gap: 2rem;
+  }
+  .lt-home .disclosure {
+    background: var(--paper);
+  }
+  .lt-home .disclosure ol {
+    margin: 0;
+    padding-left: 1.5rem;
+  }
+  .lt-home .disclosure li {
+    padding: 0.32rem 0 0.75rem 0.35rem;
+  }
+  .lt-home .status {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .lt-home .faq {
+    max-width: 850px;
+    padding: 4.5rem 0;
+  }
+  .lt-home .faq h2 {
+    margin-bottom: 1.35rem;
+  }
+  .lt-home :where(header, .dock, main, footer) details {
+    border-top: 1px solid var(--line);
+    padding: 0.8rem 0;
+  }
+  .lt-home :where(header, .dock, main, footer) details:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .lt-home :where(header, .dock, main, footer) summary {
+    cursor: pointer;
+    min-height: 44px;
+    padding: 0.34rem 0;
+    font-weight: 620;
+  }
+  .lt-home :where(header, .dock, main, footer) details p {
+    color: var(--muted);
+    margin: 0 1.5rem 0.65rem 0;
+  }
+  .lt-home .about {
+    background: var(--mint);
+  }
+  .lt-home .foot {
+    padding: 2rem 0;
+  }
+  .lt-home .foot .wrap,
+  .lt-home .foot nav {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .lt-home .foot nav {
+    justify-content: flex-start;
+    font-size: 0.92rem;
+  }
+
+  /* Nieuwsbrief (bestaande functie, onder de hoofdinhoud; niet in het ontwerp). */
+  .lt-home .lt-nieuwsbrief {
+    padding: 3.75rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 980px) {
+    .lt-home .wrap {
+      width: calc(100% - 56px);
+    }
+    .lt-home .hero-grid {
+      min-height: 520px;
+    }
+    .lt-home .photo {
+      min-height: 360px;
+    }
+    .lt-home .photo img {
+      height: 360px;
+    }
+    .lt-home .cards,
+    .lt-home .tiles {
+      gap: 0.7rem;
+    }
+  }
+  @media (max-width: 730px) {
+    .lt-home .wrap {
+      width: calc(100% - 36px);
+    }
+    .lt-home .nav {
+      min-height: 69px;
+    }
+    .lt-home .nav .button {
+      font-size: 0.82rem;
+      padding: 0.48rem 0.7rem;
+      min-height: 40px;
+    }
+    .lt-home .hero-grid,
+    .lt-home .detail,
+    .lt-home .disclosure .wrap,
+    .lt-home .about .wrap,
+    .lt-home .cards {
+      grid-template-columns: 1fr;
+    }
+    .lt-home .hero-grid {
+      padding: 2.6rem 0 1.2rem;
+    }
+    .lt-home .hero h1 {
+      font-size: clamp(3.25rem, 10vw, 5.6rem);
+    }
+    .lt-home .photo,
+    .lt-home .photo img {
+      min-height: 0;
+      height: 325px;
+    }
+    .lt-home .photo {
+      margin: 0.7rem auto 0;
+      width: min(100%, 390px);
+    }
+    .lt-home .detail,
+    .lt-home .routes,
+    .lt-home .gallery,
+    .lt-home .faq {
+      padding-block: 3rem;
+    }
+    .lt-home .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lt-home .dock {
+      width: max-content;
+      max-width: calc(100% - 18px);
+      justify-content: center;
+    }
+    .lt-home .dock a {
+      font-size: 0.73rem;
+      padding: 0.61rem 0.46rem;
+    }
+  }
+  @media (max-width: 425px) {
+    .lt-home .tiles {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lt-home .photo img {
+      animation: none;
+    }
+  }
+}
+
+@keyframes lt-home-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
