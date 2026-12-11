@@ -14,6 +14,8 @@ import { opmaakNaarMailTekst } from "../inhoud/opmaak";
 import { beschrijfDoelgroep, normaliseerDoelgroep } from "../nieuwsbrief/doelgroep";
 import { analyseerImport } from "../nieuwsbrief/csv";
 import { CAMPAGNE_SJABLONEN, vindCampagneSjabloon } from "../nieuwsbrief/campagne-sjablonen";
+import { ontleedInteresses, tagsNaVoorkeuren } from "../nieuwsbrief/contactregels";
+import { beschrijfMoment } from "../nieuwsbrief/sjablonen";
 
 const basis = {
   preheader: "",
@@ -139,5 +141,41 @@ describe("campagnesjablonen", () => {
       expect(blokken.map((b) => b.id)).toEqual(ruw.map((b) => b.id));
     }
     expect(vindCampagneSjabloon("bestaat-niet").sleutel).toBe("leeg");
+  });
+});
+
+describe("voorkeurencentrum (onderwerpen)", () => {
+  it("leest onderwerpen per regel, met of zonder eigen tag", () => {
+    expect(ontleedInteresses("Kleuradvies\n\nkleur = Kleur en kleuradvies\n kleuradvies \n")).toEqual([
+      { tag: "kleuradvies", label: "Kleuradvies" },
+      { tag: "kleur", label: "Kleur en kleuradvies" },
+    ]);
+    expect(ontleedInteresses(null)).toEqual([]);
+  });
+
+  it("verandert alleen onderwerp-tags", () => {
+    const interesses = ontleedInteresses("kleur = Kleur\nstijl = Stijl");
+    expect(tagsNaVoorkeuren(["vip", "kleur"], interesses, ["stijl", "onbekend"])).toEqual(["vip", "stijl"]);
+    expect(tagsNaVoorkeuren(["vip", "kleur"], interesses, [])).toEqual(["vip"]);
+  });
+
+  it("de afmeldlink kan 'voorkeuren aanpassen' heten", () => {
+    const r = renderNieuwsbrief({ ...basis, onderwerp: "x", blokken: [{ id: "t", soort: "tekst", tekst: "Hoi" }], afmeldLabel: "Afmelden of voorkeuren aanpassen" });
+    expect(r.html).toContain(">Afmelden of voorkeuren aanpassen</a>");
+    expect(r.tekst).toContain("Afmelden of voorkeuren aanpassen: https://site.nl/nieuwsbrief/afmelden/abc");
+  });
+});
+
+describe("activiteit en tag-trigger", () => {
+  it("normaliseert activiteit met een toegestane periode", () => {
+    expect(normaliseerDoelgroep({ activiteit: "inactief", activiteitDagen: 180 })).toEqual({ activiteit: "inactief", activiteitDagen: 180 });
+    expect(normaliseerDoelgroep({ activiteit: "actief", activiteitDagen: 7 })).toEqual({ activiteit: "actief", activiteitDagen: 90 });
+    expect(normaliseerDoelgroep({ activiteit: "x" })).toEqual({});
+    expect(beschrijfDoelgroep({ activiteit: "inactief", activiteitDagen: 180 })).toContain("laatste 180 dagen geen mail openden");
+  });
+
+  it("beschrijft het moment van een tag-trigger", () => {
+    expect(beschrijfMoment("tag", 0, "workshop")).toBe("Direct nadat het contact de tag ‘workshop’ krijgt");
+    expect(beschrijfMoment("tag", 2, "")).toBe("2 dagen nadat het contact een tag (kies welke) krijgt");
   });
 });

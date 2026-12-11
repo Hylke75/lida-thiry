@@ -411,6 +411,27 @@ export function MailEditor({
                     ))}
                   </select>
                 </div>
+                {inhoud.trigger === "tag" && (
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="trigger-tag" className="text-sm font-medium">
+                      Welke tag
+                      <UitlegIcoon tekst="De mail gaat weg zodra een aangemeld contact deze tag krijgt, bijvoorbeeld via een aanmeldformulier, een import of het adresboek." />
+                    </label>
+                    <input
+                      id="trigger-tag"
+                      list="trigger-tags"
+                      value={inhoud.trigger_tag}
+                      maxLength={40}
+                      onChange={(e) => zet({ trigger_tag: e.target.value })}
+                      className={`${invoerBreed} max-w-64`}
+                    />
+                    <datalist id="trigger-tags">
+                      {tags.map((t) => (
+                        <option key={t} value={t} />
+                      ))}
+                    </datalist>
+                  </div>
+                )}
                 <div className="flex flex-col gap-1">
                   <label htmlFor="vertraging" className="text-sm font-medium">
                     Aantal dagen wachten
@@ -426,7 +447,7 @@ export function MailEditor({
                     onChange={(e) => zet({ vertraging_dagen: Math.min(365, Math.max(0, Math.floor(Number(e.target.value) || 0))) })}
                     className={`${invoerBreed} max-w-32`}
                   />
-                  <p className={`text-xs ${tekstZacht}`}>0 = zo snel mogelijk. {beschrijfMoment(inhoud.trigger, inhoud.vertraging_dagen)}.</p>
+                  <p className={`text-xs ${tekstZacht}`}>0 = zo snel mogelijk. {beschrijfMoment(inhoud.trigger, inhoud.vertraging_dagen, inhoud.trigger_tag)}.</p>
                 </div>
                 <p className={`rounded-lg bg-black/[0.03] px-4 py-3 text-xs leading-relaxed dark:bg-white/5 ${tekstZacht}`}>
                   Deze mail gaat naar iedereen die aangemeld is voor de nieuwsbrief; je kunt hier geen doelgroep kiezen.

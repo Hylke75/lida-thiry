@@ -117,6 +117,12 @@ export const INSTELLING_VELDEN: Record<string, InstellingVeld> = {
     min: 1,
     max: 100000,
   },
+  nb_interesses: {
+    label: "Nieuwsbrief: onderwerpen om uit te kiezen",
+    uitleg:
+      "Onderwerpen die abonnees zelf kunnen aan- en uitzetten op de afmeldpagina (zoals ‘groepen’ in Mailchimp). Eén per regel, bijvoorbeeld ‘Kleuradvies’ of ‘kleur = Kleur en kleuradvies’. Elk onderwerp is een tag: kies die tag als doelgroep van een campagne. Leeg = geen keuze.",
+    soort: "tekstvak",
+  },
   nb_meten: {
     label: "Nieuwsbrief: opens en kliks meten",
     uitleg: "Meet wie een nieuwsbrief opent en op welke links geklikt wordt. Vermeld dit in je privacyverklaring.",

@@ -7,7 +7,9 @@ import { NIEUWSBRIEF_AFMELDEN } from "@/lib/inhoud/groepen/nieuwsbrief";
 import { contactViaToken } from "@/lib/nieuwsbrief/beheer";
 import { TOKEN_PATROON, UUID_PATROON } from "@/lib/nieuwsbrief/links";
 import { Kader } from "../../Kader";
-import { afmelden, opnieuwAanmelden } from "./acties";
+import { afmelden, bewaarVoorkeuren, opnieuwAanmelden } from "./acties";
+import { leesInstellingen } from "@/lib/instellingen";
+import { ontleedInteresses } from "@/lib/nieuwsbrief/contactregels";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +31,13 @@ export default async function AfmeldPagina({
   params: Promise<{ token: string }>;
   searchParams: Promise<{ v?: string; stap?: string }>;
 }) {
-  const [{ token }, { v, stap }, t] = await Promise.all([params, searchParams, leesSectie(NIEUWSBRIEF_AFMELDEN)]);
+  const [{ token }, { v, stap }, t, instellingen] = await Promise.all([
+    params,
+    searchParams,
+    leesSectie(NIEUWSBRIEF_AFMELDEN),
+    leesInstellingen().catch(() => ({}) as Record<string, string | null>),
+  ]);
+  const interesses = ontleedInteresses(instellingen.nb_interesses);
   const contact = TOKEN_PATROON.test(token) ? await contactViaToken(token).catch(() => null) : null;
   if (!contact) return <Kader titel={t.ongeldig_titel} tekst={t.ongeldig_tekst} />;
 
@@ -47,6 +55,27 @@ export default async function AfmeldPagina({
     return (
       <Kader titel={t.vraag_titel} tekst={t.vraag_tekst}>
         {fout}
+        {stap === "voorkeuren" && (
+          <p role="status" className="m-0 text-[15px] text-ink-soft">
+            Je voorkeuren zijn opgeslagen.
+          </p>
+        )}
+        {contact.status === "aangemeld" && interesses.length > 0 && (
+          <form action={bewaarVoorkeuren} className="mb-4 flex w-full flex-col items-center gap-4 border-b border-line pb-7">
+            <input type="hidden" name="token" value={token} />
+            <p className="m-0 text-[15px] text-ink-soft">Liever alleen mails over wat jou interesseert? Kies je onderwerpen:</p>
+            <fieldset className="m-0 flex flex-col items-start gap-2 border-0 p-0">
+              <legend className="sr-only">Onderwerpen</legend>
+              {interesses.map((i) => (
+                <label key={i.tag} className="flex items-center gap-2 text-[15px]">
+                  <input type="checkbox" name="interesse" value={i.tag} defaultChecked={contact.tags.includes(i.tag)} className="accent-[var(--accent)]" />
+                  {i.label}
+                </label>
+              ))}
+            </fieldset>
+            <button className={tweedeKnop}>Voorkeuren opslaan</button>
+          </form>
+        )}
         <form action={afmelden}>
           <input type="hidden" name="token" value={token} />
           {v && UUID_PATROON.test(v) && <input type="hidden" name="v" value={v} />}

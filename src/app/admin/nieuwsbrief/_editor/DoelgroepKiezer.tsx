@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BRONNEN, BRON_LABEL, beschrijfDoelgroep, type Bron, type Doelgroep } from "@/lib/nieuwsbrief/doelgroep";
+import { ACTIVITEIT_DAGEN, BRONNEN, BRON_LABEL, beschrijfDoelgroep, type Bron, type Doelgroep } from "@/lib/nieuwsbrief/doelgroep";
 import { formulierKeuzes } from "../formulieren/acties";
 import type { TypeKeuze } from "./regels";
 import { tekstZacht } from "@/components/admin/stijl";
@@ -25,6 +25,10 @@ function schoon(d: Doelgroep): Doelgroep {
   if (d.besteld) uit.besteld = d.besteld;
   if (d.formulieren?.length) uit.formulieren = d.formulieren;
   if (d.nietGeopendVan) uit.nietGeopendVan = d.nietGeopendVan;
+  if (d.activiteit) {
+    uit.activiteit = d.activiteit;
+    uit.activiteitDagen = d.activiteitDagen ?? 90;
+  }
   return uit;
 }
 
@@ -234,6 +238,50 @@ export function DoelgroepKiezer({
               {label}
             </label>
           ))}
+        </div>
+      </Groep>
+
+      <Groep
+        titel="Activiteit"
+        hulp="Stuur de mail alleen naar mensen die je mails de laatste tijd openden, of juist naar wie dat niet deed (bijvoorbeeld om ze terug te winnen of om je lijst op te schonen)."
+        uitleg="Op basis van geopende en aangeklikte nieuwsbrieven. Nieuwe contacten tellen niet als ‘niet actief’."
+      >
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          {(
+            [
+              [undefined, "Maakt niet uit"],
+              ["actief", "Opende een mail"],
+              ["inactief", "Opende geen mail"],
+            ] as const
+          ).map(([w, label]) => (
+            <label key={label} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="activiteit"
+                checked={doelgroep.activiteit === w}
+                onChange={() => zet({ activiteit: w, activiteitDagen: w ? (doelgroep.activiteitDagen ?? 90) : undefined })}
+                className="accent-[var(--accent)]"
+              />
+              {label}
+            </label>
+          ))}
+          {doelgroep.activiteit && (
+            <label className="flex items-center gap-2">
+              in de laatste
+              <select
+                value={doelgroep.activiteitDagen ?? 90}
+                onChange={(e) => zet({ activiteitDagen: Number(e.target.value) })}
+                className="rounded-md border border-black/15 bg-transparent px-2 py-1 text-sm dark:border-white/20"
+                aria-label="Periode"
+              >
+                {ACTIVITEIT_DAGEN.map((d) => (
+                  <option key={d} value={d}>
+                    {d} dagen
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       </Groep>
 

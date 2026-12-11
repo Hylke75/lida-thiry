@@ -62,6 +62,7 @@ export function alsInhoud(c: Campagne): MailInhoud {
     blokken: valideerBlokken(c.blokken).blokken,
     doelgroep: normaliseerDoelgroep(c.doelgroep),
     trigger: c.trigger,
+    trigger_tag: c.trigger_tag ?? "",
     vertraging_dagen: c.vertraging_dagen,
     ab: c.soort === "campagne" ? abUitCampagne(c) : null,
   };
