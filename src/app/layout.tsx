@@ -4,6 +4,7 @@ import { FoutRapporteur } from "@/components/FoutRapporteur";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { InhoudAnker } from "@/components/site/InhoudAnker";
+import { SnelMenu } from "@/components/site/SnelMenu";
 import { siteUrl } from "@/lib/site";
 import { leesWebsite } from "@/lib/website/lees";
 import { bouwSiteMetadata } from "@/lib/website/metadata";
@@ -37,6 +38,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         {/* Niet in het beheer (dat heeft een eigen navigatie). */}
         <SiteFooter />
+        {/* Zwevend menu van het ontwerp (niet op de homepage: die heeft een eigen; niet in het beheer). */}
+        <SnelMenu />
         {/* Anoniem en zonder cookies; uit in het beheer (zie Bezoekersstatistiek). */}
         <Bezoekersstatistiek />
         {/* Browserfouten naar de eigen foutlog (Beheer → Instellingen → Fouten). */}
