@@ -55,7 +55,7 @@ export function CategorieKeuze({
 
   return (
     <div className="flex flex-col gap-3">
-      <fieldset id={id} className="grid max-h-64 gap-1 overflow-y-auto rounded-md border border-black/10 p-3 sm:grid-cols-2 dark:border-white/15">
+      <fieldset id={id} className="grid max-h-64 gap-1 overflow-y-auto rounded-md border border-line p-3 sm:grid-cols-2 dark:border-white/15">
         <legend className="sr-only">Categorieën</legend>
         {hoofden.map((h) => (
           <div key={h.naam} className="flex flex-col gap-1">

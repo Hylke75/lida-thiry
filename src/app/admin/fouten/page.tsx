@@ -137,7 +137,7 @@ export default async function FoutenPagina({
               className={`flex items-baseline gap-2 rounded-lg border px-3 py-2 ${
                 actief
                   ? "border-accent/50 bg-accent-zacht"
-                  : "border-black/10 bg-kaart hover:border-accent/30 dark:border-white/15"
+                  : "border-line bg-kaart hover:border-accent/30 dark:border-white/15"
               }`}
             >
               <span className="text-black/70 dark:text-white/70">{t.label}</span>
@@ -195,7 +195,7 @@ export default async function FoutenPagina({
               : "Geen open fouten. Mooi zo."}
         </p>
       ) : (
-        <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-black/10 bg-kaart dark:divide-white/10 dark:border-white/15">
+        <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-line bg-kaart dark:divide-white/10 dark:border-white/15">
           {fouten.map((f) => (
             <li key={f.id} className="flex items-start gap-3 px-3 py-3 text-sm">
               <Link href={`${PAD}/${f.id}`} prefetch={false} className="flex min-w-0 flex-1 flex-col gap-1 hover:underline">

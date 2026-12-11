@@ -8,7 +8,7 @@ import { googleAdres, kortAf } from "./regels";
 /** Zo ongeveer toont Google het bericht of de pagina in de zoekresultaten. */
 function GoogleVoorbeeld({ titel, url, omschrijving }: { titel: string; url: string; omschrijving: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-black/10 bg-white p-4 font-sans dark:border-white/15">
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-line bg-white p-4 font-sans dark:border-white/15">
       <p className="truncate text-xs text-[#4d5156]">{googleAdres(url)}</p>
       <p className="break-words text-lg leading-snug text-[#1a0dab]">{kortAf(titel || "(geen titel)", 60)}</p>
       <p className="break-words text-sm leading-snug text-[#4d5156]">{kortAf(omschrijving || "(geen omschrijving)", 158)}</p>

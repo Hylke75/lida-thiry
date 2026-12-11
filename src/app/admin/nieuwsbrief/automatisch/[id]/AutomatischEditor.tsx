@@ -58,7 +58,7 @@ function AanUit({ id, staat }: { id: string; staat: EditorStaat }) {
         </button>
       </div>
       {!staat.actief && staat.problemen.length > 0 && (
-        <div className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="rounded-lg bg-lemon px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
           <p className="font-medium">Nog niet klaar om aan te zetten:</p>
           <ul className="mt-1 list-disc pl-5">
             {staat.problemen.map((p) => (

@@ -178,7 +178,7 @@ export default async function LogboekPagina({
             {totaal.toLocaleString("nl-NL")} {totaal === 1 ? "regel" : "regels"}
             {paginas > 1 ? ` · pagina ${filter.pagina} van ${paginas}` : ""}
           </p>
-          <ul className="flex flex-col divide-y divide-black/5 rounded-2xl border border-black/10 bg-kaart px-4 dark:divide-white/10 dark:border-white/15">
+          <ul className="flex flex-col divide-y divide-black/5 rounded-2xl border border-line bg-kaart px-4 dark:divide-white/10 dark:border-white/15">
             {uitkomst.rijen.map((r) => (
               <Regel key={r.id} r={r} />
             ))}

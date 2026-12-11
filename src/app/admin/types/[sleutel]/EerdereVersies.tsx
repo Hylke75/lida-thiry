@@ -75,7 +75,7 @@ export function EerdereVersies({ sleutel, veld, kop }: { sleutel: string; veld: 
       >
         Eerdere versies
       </summary>
-      <div className="absolute right-0 z-30 mt-2 flex w-[min(32rem,85vw)] flex-col gap-3 rounded-xl border border-black/10 bg-kaart p-4 shadow-lg dark:border-white/15">
+      <div className="absolute right-0 z-30 mt-2 flex w-[min(32rem,85vw)] flex-col gap-3 rounded-xl border border-line bg-kaart p-4 shadow-lg dark:border-white/15">
         <p className="text-sm font-medium">
           Eerdere versies van &lsquo;{kop}&rsquo;
           <UitlegIcoon tekst="Elke keer dat dit stuk verandert (opslaan, kopiëren, leegmaken), bewaren we hoe het ervoor was. De laatste 10 blijven bewaard." />
@@ -93,7 +93,7 @@ export function EerdereVersies({ sleutel, veld, kop }: { sleutel: string; veld: 
         ) : (
           <ol className={`flex max-h-[26rem] flex-col gap-2 overflow-y-auto ${laden ? "opacity-60" : ""}`}>
             {versies.map((v) => (
-              <li key={v.id} className="flex flex-col gap-1.5 rounded-lg border border-black/10 p-3 dark:border-white/15">
+              <li key={v.id} className="flex flex-col gap-1.5 rounded-lg border border-line p-3 dark:border-white/15">
                 <p className={`text-xs ${tekstZacht}`}>
                   <strong className="font-medium text-foreground">{toonDatumTijd(v.op)}</strong> · {OORZAAK_TEKST[v.oorzaak]}
                   {v.gemaakt_door ? ` · door ${v.gemaakt_door}` : ""}

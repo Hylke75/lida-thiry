@@ -36,7 +36,7 @@ export function BlokMenu({
       >
         ＋ Blok invoegen
       </summary>
-      <div className="absolute left-0 z-30 mt-1 flex max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] flex-col gap-0.5 overflow-y-auto rounded-xl border border-black/10 bg-kaart p-1.5 text-sm shadow-lg dark:border-white/15">
+      <div className="absolute left-0 z-30 mt-1 flex max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] flex-col gap-0.5 overflow-y-auto rounded-xl border border-line bg-kaart p-1.5 text-sm shadow-lg dark:border-white/15">
         {Object.entries(PAGINA_BLOKKEN)
           .filter(([naam]) => naam !== "reviews")
           .map(([naam, uitleg]) => (
@@ -81,7 +81,7 @@ function ReviewsInstellen({ reviews, onKies }: { reviews: ReviewKeuze[]; onKies:
   const kanInvoegen = keuze !== "gekozen" || gekozen.length > 0;
 
   return (
-    <fieldset className="mt-1 flex flex-col gap-2 rounded-lg border border-black/10 p-2.5 dark:border-white/15">
+    <fieldset className="mt-1 flex flex-col gap-2 rounded-lg border border-line p-2.5 dark:border-white/15">
       <legend className={`px-1 text-xs font-medium uppercase tracking-wide ${tekstZacht}`}>Reviews van klanten</legend>
       <label className="flex items-center justify-between gap-2 text-xs" data-uitleg="Hoeveel reviews er op deze plek in de pagina komen.">
         Aantal reviews
@@ -164,7 +164,7 @@ function BlogCategorieInstellen({ categorieen, onKies }: { categorieen: BlogCate
   const naam = slug ? blogCategorieBlokNaam(slug, aantal) : "";
 
   return (
-    <fieldset className="mt-1 flex flex-col gap-2 rounded-lg border border-black/10 p-2.5 dark:border-white/15">
+    <fieldset className="mt-1 flex flex-col gap-2 rounded-lg border border-line p-2.5 dark:border-white/15">
       <legend className={`px-1 text-xs font-medium uppercase tracking-wide ${tekstZacht}`}>Blogartikelen uit een categorie</legend>
       <p className={`text-xs ${tekstZacht}`}>
         De nieuwste artikelen uit één categorie als kaarten, met een link naar alle artikelen over dat onderwerp. Zijn er (nog) geen artikelen, dan

@@ -13,7 +13,7 @@ export function WieMagWat() {
       <table className="w-full min-w-[34rem] border-collapse text-sm">
         <caption className="sr-only">Wie mag wat: per onderdeel welke rol het mag</caption>
         <thead>
-          <tr className="border-b border-black/10 dark:border-white/15">
+          <tr className="border-b border-line dark:border-white/15">
             <th scope="col" className="py-2 pr-3 text-left font-medium">
               Onderdeel
             </th>

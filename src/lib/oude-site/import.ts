@@ -477,11 +477,6 @@ async function maakPagina(x: { pad: string; slug: string; item: OudItem }, r: Pa
   });
 }
 
-/** Eén pagina overnemen (zie importeerOudePaginas). */
-export async function importeerOudePagina(url: string, opties: ImportOpties): Promise<PaginaRapport> {
-  return (await importeerOudePaginas([url], opties))[0];
-}
-
 // Reviews -----------------------------------------------------------------------------
 
 export interface ReviewsRapport {

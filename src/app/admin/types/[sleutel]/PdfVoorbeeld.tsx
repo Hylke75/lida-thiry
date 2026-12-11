@@ -149,10 +149,10 @@ export function PdfVoorbeeld({
       key={`${versie}-${veld ?? ""}-${groot ? "groot" : "klein"}`}
       src={`${src}${pdfHash(veld)}`}
       title={`Voorbeeld-PDF van ${sleutel}`}
-      className="min-h-0 w-full flex-1 rounded-lg border border-black/10 bg-white dark:border-white/15"
+      className="min-h-0 w-full flex-1 rounded-lg border border-line bg-white dark:border-white/15"
     />
   ) : (
-    <div className="min-h-0 w-full flex-1 rounded-lg border border-black/10 bg-white dark:border-white/15" />
+    <div className="min-h-0 w-full flex-1 rounded-lg border border-line bg-white dark:border-white/15" />
   );
 
   if (groot) {
@@ -181,7 +181,7 @@ export function PdfVoorbeeld({
 
   if (compact) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-black/10 px-4 py-3 dark:border-white/15">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-4 py-3 dark:border-white/15">
         {kop}
         {knoppen}
       </div>

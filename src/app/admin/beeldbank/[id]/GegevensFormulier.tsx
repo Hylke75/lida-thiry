@@ -175,7 +175,7 @@ export function GegevensFormulier({
       </div>
 
       {status.fouten.length > 0 && (
-        <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
+        <div role="alert" className="rounded-lg bg-rose px-4 py-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
           <span className="block font-medium">Niet opgeslagen:</span>
           {status.fouten.map((f) => (
             <span key={f} className="block">

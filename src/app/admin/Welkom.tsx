@@ -113,7 +113,7 @@ export async function Welkom({ children }: { children?: ReactNode }) {
           <Link
             key={s.href}
             href={s.href}
-            className="group flex items-center gap-3 rounded-2xl border border-black/10 bg-kaart p-4 transition-colors hover:border-accent/40 dark:border-white/15"
+            className="group flex items-center gap-3 rounded-2xl border border-line bg-kaart p-4 transition-colors hover:border-accent/40 dark:border-white/15"
           >
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="font-medium">{s.titel}</span>

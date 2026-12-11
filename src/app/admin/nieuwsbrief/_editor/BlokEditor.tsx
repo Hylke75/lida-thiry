@@ -75,7 +75,7 @@ function BlokVelden({ blok, onChange }: { blok: Blok; onChange: (b: Blok) => voi
         <div className="flex flex-col gap-3">
           {blok.url && /^https:\/\//i.test(blok.url) && (
             // eslint-disable-next-line @next/next/no-img-element -- willekeurige externe URL, alleen als voorbeeld
-            <img src={blok.url} alt={blok.alt} className="max-h-40 w-auto max-w-full self-start rounded-lg border border-black/10 object-contain dark:border-white/15" />
+            <img src={blok.url} alt={blok.alt} className="max-h-40 w-auto max-w-full self-start rounded-lg border border-line object-contain dark:border-white/15" />
           )}
           <div className="flex flex-wrap items-start gap-2">
             <AfbeeldingUpload heeftAfbeelding={Boolean(blok.url)} onUrl={(url) => onChange({ ...blok, url })} />
@@ -193,7 +193,7 @@ export function BlokEditor({ blokken, onChange }: { blokken: Blok[]; onChange: (
         </p>
       )}
       {blokken.map((b, i) => (
-        <fieldset key={b.id} className="flex min-w-0 flex-col gap-3 rounded-xl border border-black/10 p-3 sm:p-4 dark:border-white/15">
+        <fieldset key={b.id} className="flex min-w-0 flex-col gap-3 rounded-xl border border-line p-3 sm:p-4 dark:border-white/15">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <legend className="text-xs font-medium uppercase tracking-wide text-foreground/70">
               {i + 1}. {SOORT_LABEL[b.soort]}

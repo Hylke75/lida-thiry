@@ -68,7 +68,7 @@ export function Rondleiding({ toegestaan, alGezien = false }: { toegestaan: read
   return (
     <div
       ref={vlak}
-      className={`flex flex-col overflow-hidden rounded-3xl border border-black/10 bg-kaart shadow-[var(--shadow)] dark:border-white/15 ${
+      className={`flex flex-col overflow-hidden rounded-3xl border border-line bg-kaart shadow-[var(--shadow)] dark:border-white/15 ${
         vol ? "h-screen justify-center rounded-none border-0 p-[4vw]" : ""
       }`}
     >
@@ -121,7 +121,7 @@ export function Rondleiding({ toegestaan, alGezien = false }: { toegestaan: read
       {/* Bediening */}
       <nav
         aria-label="Dia's"
-        className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 px-6 py-4 dark:border-white/15"
+        className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-6 py-4 dark:border-white/15"
       >
         <button
           type="button"
@@ -182,7 +182,7 @@ function Kaartje({ children, className = "" }: { children: ReactNode; className?
   // Een eigen achtergrond (bg-…) in className gaat voor de standaard.
   const vlak = /(^|\s)bg-/.test(className) ? "" : "bg-background";
   return (
-    <div className={`rounded-2xl border border-black/10 p-4 shadow-sm dark:border-white/15 ${vlak} ${className}`}>
+    <div className={`rounded-2xl border border-line p-4 shadow-sm dark:border-white/15 ${vlak} ${className}`}>
       {children}
     </div>
   );
@@ -404,7 +404,7 @@ function Plaatje({ beeld }: { beeld: DiaBeeld }) {
     case "website":
       return (
         <Kaartje className={`${lijst} flex flex-col gap-3 p-0`}>
-          <div className="flex items-center gap-1.5 border-b border-black/10 px-4 py-2.5 dark:border-white/15">
+          <div className="flex items-center gap-1.5 border-b border-line px-4 py-2.5 dark:border-white/15">
             <span className="size-2.5 rounded-full bg-[#ff8877]" />
             <span className="size-2.5 rounded-full bg-[#f6d879]" />
             <span className="size-2.5 rounded-full bg-[#b8d3ae]" />

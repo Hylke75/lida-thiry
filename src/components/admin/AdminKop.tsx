@@ -24,7 +24,7 @@ type Props = {
  * in de `<main>` (een flex-kolom met gap), net als de rest van de pagina-inhoud.
  */
 export function AdminKop({ titel, beschrijving, acties, naastTitel, terug, titelKlasse, children }: Props) {
-  const h1 = <h1 className={`min-w-0 break-words text-2xl font-semibold tracking-tight ${titelKlasse ?? ""}`}>{titel}</h1>;
+  const h1 = <h1 className={`min-w-0 break-words font-serif text-[clamp(1.9rem,3vw,2.6rem)] font-normal leading-[1.05] tracking-[-0.045em] ${titelKlasse ?? ""}`}>{titel}</h1>;
   return (
     <>
       {terug && (

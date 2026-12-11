@@ -137,7 +137,7 @@ function LijstInvoer({
       {items.map((item, i) => (
         <fieldset
           key={item._id}
-          className="flex flex-col gap-3 rounded-xl border border-black/10 p-4 dark:border-white/15"
+          className="flex flex-col gap-3 rounded-xl border border-line p-4 dark:border-white/15"
         >
           <div className="flex items-center justify-between gap-2">
             <legend className="text-xs font-medium uppercase tracking-wide text-foreground/70">

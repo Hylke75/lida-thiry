@@ -64,7 +64,7 @@ function Cijfer({
   hulp: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-black/10 p-3 dark:border-white/15">
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-line p-3 dark:border-white/15">
       <dt className={`text-xs ${tekstZacht}`}>
         {label}
         <UitlegIcoon tekst={hulp} />

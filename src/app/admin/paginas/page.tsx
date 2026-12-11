@@ -237,7 +237,7 @@ export default async function PaginasOverzicht({ searchParams }: { searchParams:
           </div>
           <ul className="grid gap-3 sm:grid-cols-2">
             {startpaginas.map((s) => (
-              <li key={s.sleutel} className="flex flex-col gap-2 rounded-xl border border-black/10 p-4 dark:border-white/15">
+              <li key={s.sleutel} className="flex flex-col gap-2 rounded-xl border border-line p-4 dark:border-white/15">
                 <p className="font-medium">{s.pagina.titel}</p>
                 <p className={`flex-1 text-sm ${tekstZacht}`}>{s.omschrijving}</p>
                 <form action={maakStartpagina}>

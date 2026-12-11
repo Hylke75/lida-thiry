@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { Opmaak } from "@/components/Opmaak";
@@ -10,7 +11,7 @@ import { NIEUWSBRIEF_AANMELDEN } from "@/lib/inhoud/groepen/nieuwsbrief";
 import { leesWebsite } from "@/lib/website/lees";
 import { normaliseerIndeling } from "@/lib/website/homepage";
 import { siteUrl } from "@/lib/site";
-import { faqJsonLd, organisatieJsonLd, testProductJsonLd, veiligeJson, type ReviewSamenvatting } from "@/lib/seo/structuur";
+import { alsGraaf, faqJsonLd, organisatieJsonLd, testProductJsonLd, veiligeJson, type ReviewSamenvatting } from "@/lib/seo/structuur";
 import { formatteerBedrag } from "@/lib/prijs";
 import { eersteBestaandeLink } from "@/lib/website/links";
 import { haalLaatste } from "@/lib/blog/publiek";
@@ -110,7 +111,7 @@ export default async function Home() {
 
   return (
     <div className="lt-home">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: veiligeJson(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: veiligeJson(alsGraaf(jsonLd)) }} />
       <nav className="dock" aria-label="Op deze pagina">
         <a href="#figuurtest">Figuurtest</a>
         <a href="#persoonlijk">Advies</a>
@@ -146,9 +147,17 @@ export default async function Home() {
               <span className="orb blue" aria-hidden="true" />
               <span className="orb rose" aria-hidden="true" />
               <span className="orb yellow" aria-hidden="true" />
-              {/* Gewone <img>: de transparante WebP blijft byte voor byte gelijk (geen optimizer). */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${BEELD}/zilvergrijze-jas.webp`} alt="Een sculpturale zilvergrijze jas" width={600} height={800} fetchPriority="high" />
+              {/* Via next/image: per scherm een passende maat (WebP met transparantie blijft behouden). De jas
+                  staat in een vak van 490px (mobiel 325px) hoog: ca. 330px (mobiel 220px) breed. */}
+              <Image
+                src={`${BEELD}/zilvergrijze-jas.webp`}
+                alt="Een sculpturale zilvergrijze jas"
+                width={634}
+                height={950}
+                sizes="(min-width: 731px) 330px, 220px"
+                loading="eager"
+                fetchPriority="high"
+              />
             </figure>
           </div>
         </section>

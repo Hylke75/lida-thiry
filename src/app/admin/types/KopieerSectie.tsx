@@ -104,7 +104,7 @@ export function KopieerSectie({
 
   return (
     <details
-      className="group rounded-xl border border-black/10 dark:border-white/15"
+      className="group rounded-xl border border-line dark:border-white/15"
       onToggle={(e) => {
         if (e.currentTarget.open && !gevuld && !laden) haalGevuld();
       }}
@@ -115,7 +115,7 @@ export function KopieerSectie({
       >
         Kopieer naar andere hand-outs…
       </summary>
-      <div className="flex flex-col gap-3 border-t border-black/10 p-4 dark:border-white/15">
+      <div className="flex flex-col gap-3 border-t border-line p-4 dark:border-white/15">
         <p className="text-sm text-foreground/70">
           Vink de hand-outs aan die bij &lsquo;{kop}&rsquo; dezelfde tekst moeten krijgen. Wat daar nu staat,{" "}
           <strong>wordt vervangen</strong>. Daarna kun je het per hand-out nog aanpassen.

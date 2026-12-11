@@ -32,7 +32,7 @@ export function BeeldTegel({
     beeld_id: b.beeld_id,
   };
   return (
-    <div className="flex w-40 flex-col gap-1.5 rounded-xl border border-black/10 bg-background p-2 dark:border-white/15">
+    <div className="flex w-40 flex-col gap-1.5 rounded-xl border border-line bg-background p-2 dark:border-white/15">
       <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-white">
         {b.url ? (
           <img

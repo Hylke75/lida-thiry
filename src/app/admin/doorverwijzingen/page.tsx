@@ -124,7 +124,7 @@ export default async function DoorverwijzingenPage({ searchParams }: { searchPar
               return (
                 <li
                   key={r.id}
-                  className="flex flex-col gap-2 rounded-lg border border-black/10 bg-kaart px-4 py-3 text-sm dark:border-white/15 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 rounded-lg border border-line bg-kaart px-4 py-3 text-sm dark:border-white/15 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <span className="flex min-w-0 flex-col gap-1">
                     <span className="flex flex-wrap items-baseline gap-x-2 font-mono">

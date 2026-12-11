@@ -136,7 +136,7 @@ export function BlogEditor({
 
           <div className={`${tekst.voorbeeldKolom} min-w-0 flex-col gap-2 lg:sticky lg:top-20`}>
             <p className={`hidden text-xs lg:block ${tekstZacht}`}>Voorbeeld (werkt direct bij)</p>
-            <div className="max-h-none min-w-0 overflow-y-auto rounded-2xl border border-black/10 bg-background p-4 sm:p-6 lg:max-h-[75vh] dark:border-white/15">
+            <div className="max-h-none min-w-0 overflow-y-auto rounded-2xl border border-line bg-background p-4 sm:p-6 lg:max-h-[75vh] dark:border-white/15">
               <h1 className="mb-4 break-words text-2xl font-semibold tracking-tight sm:text-3xl">{v.titel || "(nog geen titel)"}</h1>
               {v.inhoud.trim() ? <ArtikelTekst inhoud={v.inhoud} /> : <p className={`text-sm ${tekstZacht}`}>Nog geen tekst.</p>}
             </div>

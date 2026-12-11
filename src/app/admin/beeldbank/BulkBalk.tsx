@@ -146,7 +146,7 @@ export function BulkBalk({ ongebruikteIds = [] }: { ongebruikteIds?: string[] })
       </div>
 
       {ongebruikteIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 border-t border-black/10 pt-3 text-sm dark:border-white/15">
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3 text-sm dark:border-white/15">
           {ongebruikteIds.map((id) => (
             <input key={id} type="hidden" name="alleId" value={id} />
           ))}

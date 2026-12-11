@@ -56,7 +56,7 @@ function Cel({ h }: { h: HandoutStatus | undefined }) {
   if (!h) return <div className="rounded-xl border border-dashed border-black/15 p-3 text-xs text-foreground/60 dark:border-white/20">Ontbreekt</div>;
   const href = `/admin/types/${encodeURIComponent(h.sleutel)}`;
   return (
-    <div className="flex h-full flex-col gap-2 rounded-xl border border-black/10 bg-kaart p-3 dark:border-white/15">
+    <div className="flex h-full flex-col gap-2 rounded-xl border border-line bg-kaart p-3 dark:border-white/15">
       <Link href={href} className="font-serif text-xl leading-none text-accent hover:underline">
         {h.sleutel}
       </Link>

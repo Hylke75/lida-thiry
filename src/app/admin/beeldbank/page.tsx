@@ -81,11 +81,11 @@ async function leesAlleBeelden(): Promise<Rij[]> {
 function Teller({ label, waarde, href, uitleg }: { label: string; waarde: number; href?: string; uitleg: string }) {
   const inhoud = (
     <>
-      <span className="text-2xl font-semibold tabular-nums">{waarde}</span>
+      <span className="font-serif text-3xl tracking-[-0.04em] tabular-nums">{waarde}</span>
       <span className="text-xs text-foreground/70">{label}</span>
     </>
   );
-  const klasse = "flex flex-col rounded-xl border border-black/10 bg-kaart px-4 py-3 dark:border-white/15";
+  const klasse = "flex flex-col rounded-xl border border-line bg-kaart px-4 py-3 dark:border-white/15";
   return href ? (
     <Link href={href} className={`${klasse} hover:border-accent`} data-uitleg={uitleg}>
       {inhoud}
@@ -242,7 +242,7 @@ export default async function BeeldbankPagina({
       )}
 
       {telling.zonderAfmetingen > 0 && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-lemon p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between">
           <p>
             <span className="font-medium">Van {telling.zonderAfmetingen} beelden zijn de afmetingen nog niet bepaald.</span>{" "}
             Daardoor weten we nog niet of ze groot genoeg zijn. Klik op de knop; elke klik verwerkt maximaal 150
@@ -269,7 +269,7 @@ export default async function BeeldbankPagina({
       )}
 
       {telling.teKlein > 0 && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-rose p-4 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200 sm:flex-row sm:items-center sm:justify-between">
           <p>
             <span className="font-medium">
               {telling.teKlein} {telling.teKlein === 1 ? "beeld is" : "beelden zijn"} te klein voor een scherpe PDF
@@ -499,7 +499,7 @@ export default async function BeeldbankPagina({
                 <Link
                   href={`/admin/beeldbank/${b.id}`}
                   data-uitleg="Klik om deze foto te bekijken, te vervangen of de gegevens aan te passen."
-                  className="flex h-full flex-col overflow-hidden rounded-xl border border-black/10 bg-kaart hover:border-accent dark:border-white/15"
+                  className="flex h-full flex-col overflow-hidden rounded-xl border border-line bg-kaart hover:border-accent dark:border-white/15"
                 >
                   <div className="flex aspect-square items-center justify-center bg-white p-2">
                     {url ? (

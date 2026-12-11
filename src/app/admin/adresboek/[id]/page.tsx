@@ -269,7 +269,7 @@ export default async function RelatiePagina({
         )}
       </section>
 
-      <section className="flex flex-col gap-3 rounded-xl border border-black/10 p-5 dark:border-white/15">
+      <section className="flex flex-col gap-3 rounded-xl border border-line p-5 dark:border-white/15">
         <h2 className="text-lg font-semibold">
           Privacy (AVG)
           <UitlegIcoon tekst="Wil iemand weten wat je over haar bewaart, of wil ze gewist worden? Dat doe je hier." />
@@ -287,7 +287,7 @@ export default async function RelatiePagina({
             Gegevens downloaden (JSON)
           </a>
         </div>
-        <form action={vergeetActie} className="flex flex-col gap-2 border-t border-black/10 pt-3 text-sm dark:border-white/15">
+        <form action={vergeetActie} className="flex flex-col gap-2 border-t border-line pt-3 text-sm dark:border-white/15">
           <input type="hidden" name="id" value={r.id} />
           <p className={tekstZacht}>
             Bij een verzoek om vergeten te worden verwijder je de relatie uit het adresboek. Kies wat er nog meer weg moet.

@@ -13,6 +13,22 @@ export function veiligeJson(waarde: unknown): string {
 
 const CONTEXT = "https://schema.org";
 
+/**
+ * Meerdere JSON-LD-objecten in één script: als één `@graph` met `@context` bovenaan. Een losse lijst
+ * (`[{…}, {…}]`) is geldig JSON-LD, maar sommige lezers (o.a. Safari) verwachten `@context` op het
+ * hoogste niveau en geven anders een scriptfout.
+ */
+export function alsGraaf(objecten: readonly Record<string, unknown>[]): Record<string, unknown> {
+  return {
+    "@context": CONTEXT,
+    "@graph": objecten.map((o) => {
+      const { "@context": _context, ...rest } = o;
+      void _context;
+      return rest;
+    }),
+  };
+}
+
 /** Basis-URL zonder slash aan het eind. */
 function zonderSlash(url: string): string {
   return url.replace(/\/+$/, "");

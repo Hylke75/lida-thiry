@@ -206,7 +206,7 @@ async function Lijst({
               <li key={r.id}>
                 <Link
                   href={`${PAD}/${r.id}`}
-                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-black/10 bg-kaart px-4 py-3 text-sm hover:border-accent/50 dark:border-white/15"
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-line bg-kaart px-4 py-3 text-sm hover:border-accent/50 dark:border-white/15"
                 >
                   <span className="flex min-w-0 items-baseline gap-3">
                     <span className="font-semibold tabular-nums">

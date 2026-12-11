@@ -227,6 +227,12 @@
     letter-spacing: -0.04em;
   }
 
+  /* Kleine tussenkopjes in het beheer (kaarttitels): gewone letter, geen krappe Georgia. */
+  [data-thema="beheer"] :where(h2.text-xs, h2.text-sm, h2.text-base) {
+    font-family: var(--sans);
+    letter-spacing: normal;
+  }
+
   /* Koppen in Georgia gewicht 400: geen nagemaakte vetdruk. */
   h1,
   h2,

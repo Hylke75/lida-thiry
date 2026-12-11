@@ -78,7 +78,7 @@ export function FotoInvoegen({
   onAnnuleer: () => void;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-black/10 bg-black/[0.02] p-3 dark:border-white/15 dark:bg-white/5">
+    <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-black/[0.02] p-3 dark:border-white/15 dark:bg-white/5">
       <Veld
         label="Korte omschrijving van de foto"
         htmlFor="foto-alt"

@@ -124,7 +124,7 @@ export default async function MediaBibliotheek({ searchParams }: { searchParams:
                 <li key={m.id}>
                   <Link
                     href={`/admin/media/${m.id}`}
-                    className="group flex h-full flex-col overflow-hidden rounded-xl border border-black/10 bg-kaart hover:border-accent/60 dark:border-white/15"
+                    className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-kaart hover:border-accent/60 dark:border-white/15"
                   >
                     <span className="relative flex aspect-square w-full items-center justify-center bg-[repeating-conic-gradient(#0000000d_0%_25%,transparent_0%_50%)] bg-[length:16px_16px]">
                       {/* Miniatuur via next/image (SVG/ICO als gewone <img>, zie components/Afbeelding.tsx). */}

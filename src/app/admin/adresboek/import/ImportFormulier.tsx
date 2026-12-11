@@ -53,7 +53,7 @@ function Getal({ getal, label, nadruk }: { getal: number; label: string; nadruk?
   const kleur =
     nadruk === "goed" ? "text-emerald-700 dark:text-emerald-300" : nadruk === "let op" && getal > 0 ? "text-red-700 dark:text-red-300" : "";
   return (
-    <div className="flex flex-col rounded-lg border border-black/10 bg-kaart px-3 py-2 dark:border-white/15">
+    <div className="flex flex-col rounded-lg border border-line bg-kaart px-3 py-2 dark:border-white/15">
       <span className={`text-xl font-semibold tabular-nums ${kleur}`}>{getal}</span>
       <span className={`text-xs ${tekstZacht}`}>{label}</span>
     </div>
@@ -192,7 +192,7 @@ export function ImportFormulier({ tags }: { tags: string[] }) {
             <p className={`text-xs ${tekstZacht}`}>
               Voorbeeld van de eerste {Math.min(10, analyse.rijen.length)} van {analyse.rijen.length} geldige rijen
             </p>
-            <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-black/10 bg-kaart text-sm dark:divide-white/10 dark:border-white/15">
+            <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-line bg-kaart text-sm dark:divide-white/10 dark:border-white/15">
               {analyse.rijen.slice(0, 10).map((r) => {
                 const g = r.gegevens;
                 return (

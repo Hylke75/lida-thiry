@@ -24,7 +24,7 @@ export function OpslaanBalk({
   onOpslaan: () => void;
 }) {
   return (
-    <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-2 border-b border-black/10 bg-background/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8 dark:border-white/15">
+    <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-background/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8 dark:border-white/15">
       <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
         {status}
         <span className={gewijzigd ? "font-medium text-amber-700 dark:text-amber-300" : tekstZacht}>{gewijzigd ? "● Niet opgeslagen" : "Alles opgeslagen"}</span>

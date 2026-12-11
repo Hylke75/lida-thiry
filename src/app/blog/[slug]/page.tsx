@@ -11,7 +11,7 @@ import { blogHref, formatteerDatum } from "@/lib/blog/lijst";
 import { deelLinks } from "@/lib/blog/delen";
 import { blogPostingJsonLd } from "@/lib/blog/structuur";
 import { deelMetadata } from "@/lib/seo/delen";
-import { kruimelpadJsonLd, veiligeJson } from "@/lib/seo/structuur";
+import { alsGraaf, kruimelpadJsonLd, veiligeJson } from "@/lib/seo/structuur";
 import { leesBedrijfsnaam, leesWebsite } from "@/lib/website/lees";
 import { rssTitel } from "@/lib/website/seo";
 import { leesSectie } from "@/lib/inhoud/lees";
@@ -136,7 +136,7 @@ export default async function BlogBerichtPagina({ params }: { params: Params }) 
 
   return (
     <main className="lt-artikel">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: veiligeJson([jsonLd, breadcrumbs]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: veiligeJson(alsGraaf([jsonLd, breadcrumbs])) }} />
 
       <article aria-labelledby="titel">
         <div className="article-hero">

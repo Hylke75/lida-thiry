@@ -125,7 +125,7 @@ export function MediaUploader({
           </p>
           <ul className="flex flex-col gap-2">
             {regels.map((r) => (
-              <li key={r.sleutel} className="flex min-w-0 flex-col gap-1 rounded-lg border border-black/10 px-3 py-2 text-sm dark:border-white/15">
+              <li key={r.sleutel} className="flex min-w-0 flex-col gap-1 rounded-lg border border-line px-3 py-2 text-sm dark:border-white/15">
                 <div className="flex min-w-0 items-center justify-between gap-2">
                   <span className="truncate">{r.naam}</span>
                   <span

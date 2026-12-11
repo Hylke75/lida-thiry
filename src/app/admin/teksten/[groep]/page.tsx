@@ -45,7 +45,7 @@ export default async function GroepPagina({ params }: { params: Promise<{ groep:
               key={s.sleutel}
               href={`#${s.sleutel.replace(/\./g, "-")}`}
               data-uitleg="Spring naar dit blok verderop op deze pagina."
-              className="rounded-full border border-black/10 px-3 py-1 text-black/70 hover:border-accent/40 dark:border-white/15 dark:text-white/70"
+              className="rounded-full border border-line px-3 py-1 text-black/70 hover:border-accent/40 dark:border-white/15 dark:text-white/70"
             >
               {s.titel}
             </a>

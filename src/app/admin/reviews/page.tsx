@@ -165,23 +165,23 @@ export default async function ReviewsPagina({
       {(fout || lijst.error) && <Melding soort="fout">{fout ?? databaseFoutTekst("De reviews laden", lijst.error)}</Melding>}
 
       <section className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
+        <div className="rounded-lg border border-line bg-kaart p-4 dark:border-white/15">
           <p className="text-sm text-foreground/70">
             Op de website <UitlegIcoon tekst="Het gemiddelde aantal sterren dat bezoekers op de website zien." />
           </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
+          <p className="mt-1 font-serif text-3xl tracking-[-0.04em] tabular-nums">
             {opSite.aantal ? `${cijfer(opSite.gemiddelde)} / 5` : "–"}
           </p>
           <p className="text-sm text-foreground/70">
             {opSite.aantal} goedgekeurde review{opSite.aantal === 1 ? "" : "s"} met toestemming
           </p>
         </div>
-        <div className="rounded-lg border border-black/10 bg-kaart p-4 dark:border-white/15">
+        <div className="rounded-lg border border-line bg-kaart p-4 dark:border-white/15">
           <p className="text-sm text-foreground/70">
             Alle ingevulde reviews{" "}
             <UitlegIcoon tekst="Het gemiddelde van alle reviews, ook die niet op de website staan. Alleen jij ziet dit." />
           </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">
+          <p className="mt-1 font-serif text-3xl tracking-[-0.04em] tabular-nums">
             {totaal.aantal ? `${cijfer(totaal.gemiddelde)} / 5` : "–"}
           </p>
           <p className="text-sm text-foreground/70">
@@ -203,7 +203,7 @@ export default async function ReviewsPagina({
               className={`flex items-baseline gap-2 rounded-lg border px-3 py-2 ${
                 actief
                   ? "border-accent/50 bg-accent-zacht"
-                  : "border-black/10 bg-kaart hover:border-accent/30 dark:border-white/15"
+                  : "border-line bg-kaart hover:border-accent/30 dark:border-white/15"
               }`}
             >
               <span className="text-black/70 dark:text-white/70">{REVIEW_STATUS_LABEL[s]}</span>
@@ -229,7 +229,7 @@ export default async function ReviewsPagina({
               Geen openstaande uitnodigingen. Hieronder kun je zelf een klant uitnodigen.
             </p>
           ) : (
-            <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-black/10 bg-kaart dark:divide-white/10 dark:border-white/15">
+            <ul className="flex flex-col divide-y divide-black/5 rounded-lg border border-line bg-kaart dark:divide-white/10 dark:border-white/15">
               {getoond.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center gap-3 px-3 py-3 text-sm">
                   <span className="flex min-w-0 flex-1 flex-col">
@@ -348,7 +348,7 @@ export default async function ReviewsPagina({
           {getoond.map((r) => (
             <li
               key={r.id}
-              className="flex flex-col gap-3 rounded-lg border border-black/10 bg-kaart p-4 text-sm dark:border-white/15"
+              className="flex flex-col gap-3 rounded-lg border border-line bg-kaart p-4 text-sm dark:border-white/15"
             >
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 {r.sterren != null && <Sterren aantal={r.sterren} />}
@@ -430,7 +430,7 @@ export default async function ReviewsPagina({
                 )}
               </div>
 
-              <details className="rounded-lg border border-black/10 px-3 py-2 dark:border-white/15">
+              <details className="rounded-lg border border-line px-3 py-2 dark:border-white/15">
                 <summary
                   className="cursor-pointer text-black/70 dark:text-white/70"
                   data-uitleg="Klik om een typefout in de naam of tekst te verbeteren."

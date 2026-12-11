@@ -170,7 +170,7 @@ export default async function BerichtPagina({
             )}
           </Gegeven>
         </dl>
-        <div className="whitespace-pre-wrap break-words border-t border-black/10 pt-4 leading-relaxed dark:border-white/15">
+        <div className="whitespace-pre-wrap break-words border-t border-line pt-4 leading-relaxed dark:border-white/15">
           {bericht.bericht}
         </div>
       </section>

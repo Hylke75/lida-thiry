@@ -18,9 +18,9 @@ const datumTijd = new Intl.DateTimeFormat("nl-NL", {
 function Regel({ r }: { r: DiffRegel }) {
   const stijl =
     r.soort === "erbij"
-      ? "bg-emerald-50 text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-100"
+      ? "bg-mint text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-100"
       : r.soort === "weg"
-        ? "bg-red-50 text-red-950 dark:bg-red-950/40 dark:text-red-100"
+        ? "bg-rose text-red-950 dark:bg-red-950/40 dark:text-red-100"
         : "";
   const markeer = r.soort === "erbij" ? "bg-emerald-200 dark:bg-emerald-800" : "bg-red-200 dark:bg-red-800";
   return (
@@ -52,11 +52,11 @@ function Vergelijking({ regels }: { regels: DiffRegel[] }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <p className={`text-xs ${tekstZacht}`}>
-        <span className="rounded bg-red-50 px-1 text-red-900 dark:bg-red-950/40 dark:text-red-200">− rood</span> = staat er nu (verdwijnt bij terugzetten),{" "}
-        <span className="rounded bg-emerald-50 px-1 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">+ groen</span> = in deze versie. {weg}{" "}
+        <span className="rounded bg-rose px-1 text-red-900 dark:bg-red-950/40 dark:text-red-200">− rood</span> = staat er nu (verdwijnt bij terugzetten),{" "}
+        <span className="rounded bg-mint px-1 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">+ groen</span> = in deze versie. {weg}{" "}
         regel(s) weg, {erbij} regel(s) erbij.
       </p>
-      <div className="max-h-[50vh] min-w-0 overflow-auto rounded-lg border border-black/10 py-1 font-mono text-xs leading-relaxed dark:border-white/15">
+      <div className="max-h-[50vh] min-w-0 overflow-auto rounded-lg border border-line py-1 font-mono text-xs leading-relaxed dark:border-white/15">
         {compacteer(regels).map((r, i) =>
           r.soort === "overslag" ? (
             <div key={i} className={`px-2 py-0.5 text-center italic ${tekstZacht}`}>
@@ -210,7 +210,7 @@ export function Geschiedenis({
             ) : (
               <ul className="flex min-w-0 flex-col gap-2">
                 {versies.map((v) => (
-                  <li key={v.id} className="flex min-w-0 flex-col gap-3 rounded-xl border border-black/10 p-3 dark:border-white/15">
+                  <li key={v.id} className="flex min-w-0 flex-col gap-3 rounded-xl border border-line p-3 dark:border-white/15">
                     <button type="button" onClick={() => void kies(v.id)} aria-expanded={gekozen === v.id}
                       className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-left"
                       data-uitleg="Klik om te zien wat er anders is dan nu."

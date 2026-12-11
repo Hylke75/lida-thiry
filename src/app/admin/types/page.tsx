@@ -144,7 +144,7 @@ export default async function TypesPagina({
     `rounded-full px-3 py-1.5 text-sm ${
       actief
         ? "bg-accent-zacht font-medium text-accent"
-        : "border border-black/10 text-foreground/70 hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5"
+        : "border border-line text-foreground/70 hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/5"
     }`;
 
   /** Kolomkop waarop je klikt om de lijst te sorteren; nog eens klikken draait de volgorde om. */
@@ -305,9 +305,9 @@ export default async function TypesPagina({
           .
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-black/10 bg-kaart dark:border-white/15">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-kaart dark:border-white/15">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-black/10 text-xs uppercase tracking-wide text-foreground/70 dark:border-white/15">
+            <thead className="border-b border-line text-xs uppercase tracking-wide text-foreground/70 dark:border-white/15">
               <tr>
                 {kop("type", "Type", "De code van de hand-out. Het getal is de lengte en maat, de letter is het figuur.")}
                 {kop("titel", "Titel", "De naam van de hand-out. De klant ziet die als kop bij haar uitslag.")}
@@ -328,7 +328,7 @@ export default async function TypesPagina({
                   <tr
                     key={t.sleutel}
                     className={`hover:bg-black/[0.03] dark:hover:bg-white/[0.04] ${
-                      nieuweCategorie && i > 0 ? "border-t-2 border-black/10 dark:border-white/15" : "border-t border-black/5 dark:border-white/10"
+                      nieuweCategorie && i > 0 ? "border-t-2 border-line dark:border-white/15" : "border-t border-black/5 dark:border-white/10"
                     }`}
                   >
                     <td className="px-4 py-2.5">
@@ -345,12 +345,12 @@ export default async function TypesPagina({
                       </Link>
                       <span className="mt-1 flex flex-wrap gap-1">
                         {tel.secties === 0 && (
-                          <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-800 dark:bg-red-950/40 dark:text-red-300">
+                          <span className="rounded-full bg-rose px-2 py-0.5 text-xs text-red-800 dark:bg-red-950/40 dark:text-red-300">
                             Geen velden
                           </span>
                         )}
                         {tel.secties > 0 && tel.beelden === 0 && (
-                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                          <span className="rounded-full bg-lemon px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
                             Geen beelden
                           </span>
                         )}

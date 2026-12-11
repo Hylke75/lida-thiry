@@ -132,7 +132,7 @@ export default async function AdresboekPagina({
             aria-current={t.actief ? "true" : undefined}
             data-uitleg="Klik om alleen deze groep mensen te zien."
             className={`flex flex-col rounded-lg border px-3 py-2 ${
-              t.actief ? "border-accent/50 bg-accent-zacht" : "border-black/10 bg-kaart hover:border-accent/30 dark:border-white/15"
+              t.actief ? "border-accent/50 bg-accent-zacht" : "border-line bg-kaart hover:border-accent/30 dark:border-white/15"
             }`}
           >
             <span className="text-xl font-semibold tabular-nums">{t.getal}</span>
@@ -202,7 +202,7 @@ export default async function AdresboekPagina({
       <form action={bulkActie} className="flex flex-col gap-3">
         <input type="hidden" name="terug" value={huidig} />
         {zichtbaar.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-black/10 bg-kaart p-3 text-sm dark:border-white/15">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-kaart p-3 text-sm dark:border-white/15">
             <label className="flex items-center gap-2">
               <SelecteerAlles />
               <span>Alles op deze pagina</span>
@@ -283,10 +283,10 @@ export default async function AdresboekPagina({
             )}
           </p>
         ) : (
-          <div className="rounded-lg border border-black/10 bg-kaart dark:border-white/15">
+          <div className="rounded-lg border border-line bg-kaart dark:border-white/15">
             <div
               aria-hidden
-              className={`hidden gap-3 border-b border-black/10 px-3 py-2 text-xs uppercase tracking-wide md:grid md:grid-cols-[1rem_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.2fr)] dark:border-white/15 ${tekstZacht}`}
+              className={`hidden gap-3 border-b border-line px-3 py-2 text-xs uppercase tracking-wide md:grid md:grid-cols-[1rem_minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.2fr)] dark:border-white/15 ${tekstZacht}`}
             >
               <span />
               <span>Naam</span>

@@ -15,20 +15,6 @@ import { REVIEW_TOKEN_PATROON, reviewSamenvatting, type PubliekeReview } from ".
  */
 const PUBLIEK_ZONDER_STERREN = "sterren.not.is.null,bron.eq.oude-website";
 
-const leesGoedgekeurd = publiekGecached("reviews", ["reviews"], async (max: number): Promise<PubliekeReview[]> => {
-  const { data, error } = await publiekClient()
-    .from("beoordelingen")
-    .select("id, naam, sterren, tekst, ingevuld_op")
-    .eq("status", "goedgekeurd")
-    .eq("toestemming_publicatie", true)
-    .not("tekst", "is", null)
-    .or(PUBLIEK_ZONDER_STERREN)
-    .order("ingevuld_op", { ascending: false, nullsFirst: false })
-    .limit(max);
-  if (error) throw error;
-  return (data ?? []).map(naarPubliek);
-});
-
 function naarPubliek(r: Record<string, unknown>): PubliekeReview {
   return {
     id: r.id as string,
@@ -70,19 +56,6 @@ export async function haalReviewsVoorBlokken(): Promise<BlokReviewPubliek[]> {
     return await leesVoorBlokken();
   } catch (e) {
     console.error("Reviews voor blokken laden mislukt", e);
-    return [];
-  }
-}
-
-/**
- * Goedgekeurde reviews met toestemming voor publicatie, nieuwste eerst.
- * Geeft een lege lijst als de database niet bereikbaar is.
- */
-export async function haalGoedgekeurdeReviews(max = 6): Promise<PubliekeReview[]> {
-  try {
-    return await leesGoedgekeurd(max);
-  } catch (e) {
-    console.error("Reviews laden mislukt", e);
     return [];
   }
 }

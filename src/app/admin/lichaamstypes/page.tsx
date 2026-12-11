@@ -145,7 +145,7 @@ export default async function LichaamstypesPagina({
           types={types.map((t) => ({ code: t.code, naam: t.naam, actief: t.actief }))}
         />
 
-        <div className="mt-2 flex flex-col gap-3 border-t border-black/10 pt-4 dark:border-white/15">
+        <div className="mt-2 flex flex-col gap-3 border-t border-line pt-4 dark:border-white/15">
           <h3 className="font-semibold">
             Extra figuurtypes I en O (voorlopig)
             <UitlegIcoon tekst="Een extra stap in de test voor het I- en O-figuur. Staat standaard uit." />

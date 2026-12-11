@@ -69,10 +69,10 @@ function Ruimte({ veld, tekst, kop, inhoud }: { veld: string; tekst: string; kop
   if (!r) return null;
   const kleur =
     r.status === "te_lang"
-      ? "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+      ? "border-red-300 bg-rose text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
       : r.status === "krap"
-        ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
-        : "border-black/10 text-foreground/70 dark:border-white/15";
+        ? "border-amber-300 bg-lemon text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+        : "border-line text-foreground/70 dark:border-white/15";
   return (
     <p className={`rounded-lg border px-3 py-1.5 text-xs ${kleur}`} aria-live="polite">
       {r.status === "te_lang" ? "⚠ " : ""}
@@ -153,7 +153,7 @@ export function TekstMetVoorbeeld({
         </p>
         <div
           aria-label={`Voorbeeld van ${kop}`}
-          className="rounded-lg border border-black/10 bg-white p-5 text-[13px] leading-snug text-black shadow-sm"
+          className="rounded-lg border border-line bg-white p-5 text-[13px] leading-snug text-black shadow-sm"
           style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
         >
           {(!soort || KOP_IN_PDF.has(soort)) && <p className="mb-2 font-bold">{kop}</p>}

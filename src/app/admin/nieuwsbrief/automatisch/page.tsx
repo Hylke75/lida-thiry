@@ -143,7 +143,7 @@ export default async function AutomatischOverzicht({ searchParams }: { searchPar
         <p className={`text-sm ${tekstZacht}`}>Kies een voorbeeld om mee te beginnen. Je kunt alles daarna aanpassen; de mail staat pas aan als jij hem aanzet.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {SJABLONEN.map((s) => (
-            <form key={s.sleutel} action={maakAutomatisering} className="flex flex-col gap-2 rounded-xl border border-black/10 p-4 dark:border-white/15">
+            <form key={s.sleutel} action={maakAutomatisering} className="flex flex-col gap-2 rounded-xl border border-line p-4 dark:border-white/15">
               <input type="hidden" name="sjabloon" value={s.sleutel} />
               <p className="font-medium">{s.titel}</p>
               <p className={`flex-1 text-sm ${tekstZacht}`}>{s.uitleg}</p>
