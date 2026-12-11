@@ -277,9 +277,9 @@ function ZijbalkGroep({ g, actief }: { g: NavGroep; actief: string | undefined }
         aria-current={open ? (enkel || actief === g.links[0].href ? "page" : "true") : undefined}
         data-uitleg={groepUitleg(g)}
         data-uitleg-kant="rechts"
-        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition-colors ${
+        className={`flex items-center gap-3 rounded-full px-3 py-2.5 text-[15px] transition-colors ${
           open
-            ? "bg-accent font-medium text-background"
+            ? "bg-[#222] font-medium text-white dark:bg-white dark:text-[#161617]"
             : "text-foreground/80 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/5"
         }`}
       >

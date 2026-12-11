@@ -10,7 +10,7 @@ import { leesSiteNavigatie } from "./navigatie";
 import { CONTAINER } from "./stijl";
 import { Woordmerk } from "./Woordmerk";
 
-const META_LINK = "inline-flex min-h-11 items-center underline-offset-4 hover:text-berry hover:underline";
+const META_LINK = "inline-flex min-h-11 items-center underline-offset-4 hover:text-ink-soft hover:underline";
 
 /**
  * Voettekst van de publieke site (docs/ontwerp: .site-footer): woordmerk, de
@@ -31,7 +31,7 @@ export async function SiteFooter() {
   const { telefoon } = nav.site;
   return (
     <AlleenPubliek>
-      <footer className="mt-16 border-t border-line bg-cream py-[48px]">
+      <footer className="mt-16 border-t border-line bg-white py-8">
         <div
           className={`${CONTAINER} grid grid-cols-1 items-center justify-items-center gap-8 text-center desktop:grid-cols-[auto_1fr_auto] desktop:justify-items-stretch desktop:text-left`}
         >
@@ -43,7 +43,7 @@ export async function SiteFooter() {
             <ul className="flex flex-wrap justify-center gap-x-6 text-[15px] font-semibold text-ink">
               {links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-berry hover:underline">
+                  <Link href={l.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-ink-soft hover:underline">
                     {l.label}
                   </Link>
                 </li>

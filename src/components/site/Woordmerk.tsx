@@ -8,9 +8,8 @@ export interface LogoGegevens {
 }
 
 /**
- * Het typografische woordmerk (handboek §3, herziening oktober 2026): de naam in
- * DM Serif Display (gewone kast, zoals de koppen) met daaronder een kleine,
- * verfijnde regel in kapitalen met ruime spatiëring. Staat er een logo in
+ * Het typografische woordmerk (ontwerp december 2026, .brand): de naam in
+ * Georgia, strak gespatieerd, met daaronder een kleine regel in de systeemletter. Staat er een logo in
  * Beheer → Website → Instellingen, dan staat dat logo er in plaats van.
  */
 export function Woordmerk({
@@ -37,10 +36,8 @@ export function Woordmerk({
   }
   return (
     <span className="inline-flex flex-col leading-none text-ink">
-      <span className="font-serif text-[25px] leading-none font-normal tracking-[-0.005em] tablet:text-[28px]">{naam}</span>
-      {subregel && (
-        <span className="mt-[6px] text-[10px] leading-none font-semibold tracking-[0.2em] text-ink-soft uppercase">{subregel}</span>
-      )}
+      <span className="font-serif text-[clamp(1.6rem,2.4vw,2.4rem)] leading-[1.04] font-normal tracking-[-0.055em]">{naam}</span>
+      {subregel && <span className="mt-[0.3rem] font-sans text-[0.72rem] leading-[1.35] font-semibold tracking-[0.04em]">{subregel}</span>}
     </span>
   );
 }
