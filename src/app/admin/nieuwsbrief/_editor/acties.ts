@@ -97,7 +97,8 @@ export async function slaMailOp(id: string, ruw: unknown): Promise<OpslaanResult
         preheader: inhoud.preheader,
         blokken: inhoud.blokken,
         trigger: inhoud.trigger,
-        trigger_tag: inhoud.trigger === "tag" ? inhoud.trigger_tag : null,
+        // Alleen meesturen bij de tag-trigger: zo werkt opslaan ook vóór de migratie met deze kolom.
+        ...(inhoud.trigger === "tag" ? { trigger_tag: inhoud.trigger_tag } : {}),
         vertraging_dagen: inhoud.vertraging_dagen,
         actief,
       })

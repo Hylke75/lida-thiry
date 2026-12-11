@@ -30,7 +30,7 @@ interface Rij {
   naam: string;
   onderwerp: string;
   trigger: Trigger | null;
-  trigger_tag: string | null;
+  trigger_tag?: string | null;
   vertraging_dagen: number;
   actief: boolean;
 }
@@ -40,7 +40,7 @@ export default async function AutomatischOverzicht({ searchParams }: { searchPar
   const { fout, verwijderd } = await searchParams;
   const { data, error } = await adminClient()
     .from("nb_campagnes")
-    .select("id, naam, onderwerp, trigger, trigger_tag, vertraging_dagen, actief")
+    .select("*")
     .eq("soort", "automatisch")
     .order("aangemaakt_op");
   const autos = (data ?? []) as Rij[];

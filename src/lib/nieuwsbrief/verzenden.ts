@@ -46,8 +46,8 @@ export interface Campagne {
   gestart_op: string | null;
   verzonden_op: string | null;
   trigger: "aanmelding" | "advies" | "tag" | null;
-  /** Bij trigger "tag": de tag die de automatische mail start. */
-  trigger_tag: string | null;
+  /** Bij trigger "tag": de tag die de automatische mail start (ontbreekt vóór migratie nieuwsbrief_tag_trigger). */
+  trigger_tag?: string | null;
   vertraging_dagen: number;
   actief: boolean;
   /** Sinds wanneer de automatisering aanstaat (gezet door de database). */
@@ -63,7 +63,8 @@ export interface Campagne {
 }
 
 const CAMPAGNE_VELDEN =
-  "id, soort, naam, onderwerp, preheader, blokken, doelgroep, status, ingepland_op, gestart_op, verzonden_op, trigger, trigger_tag, vertraging_dagen, actief, actief_sinds, aangemaakt_op, bijgewerkt_op, onderwerp_b, ab_percentage, ab_winnaar";
+  // "*": werkt ook zolang de kolom trigger_tag (migratie nieuwsbrief_tag_trigger) er nog niet is.
+  "*";
 
 interface Huisstijl {
   afzender: { naam: string; adres: string | null };
