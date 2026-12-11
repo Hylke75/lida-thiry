@@ -59,8 +59,9 @@
   /* Bestaande tokens van de app (ook het beheer), gekoppeld aan het nieuwe palet. */
   --background: var(--paper);
   --foreground: var(--ink);
-  --accent: #5544a3;
-  --accent-zacht: #ecebf7;
+  /* Accent (beheer en formulieren): de donkere pil met mint als zachte markering, zoals het ontwerp. */
+  --accent: #222222;
+  --accent-zacht: #c5f1da;
   --kaart: var(--white);
 }
 
@@ -100,15 +101,17 @@
   --font-serif: var(--serif);
 
   /*
-   * De demo gebruikt --radius-lg/md/sm (28/20/14px). Tailwind heeft eigen
-   * variabelen met die namen (rounded-lg = 0,5rem, veel gebruikt in het beheer).
-   * Door Tailwinds waarden hier "inline" te zetten verwijzen de utilities niet
-   * naar de variabele en blijven rounded-sm/md/lg ongewijzigd. De ontwerpradii
+   * De ontwerptokens heten --radius-lg/md/sm. Tailwind heeft eigen variabelen
+   * met die namen (rounded-lg, veel gebruikt in het beheer). Door de waarden
+   * hier "inline" te zetten verwijzen de utilities niet naar de variabele. De ontwerpradii
    * zijn er als rounded-ontwerp-lg/md/sm.
    */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
+  /* Iets ronder dan Tailwinds standaard, zoals de kaarten in het ontwerp (december 2026). */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.2rem;
   --radius-ontwerp-lg: var(--radius-lg);
   --radius-ontwerp-md: var(--radius-md);
   --radius-ontwerp-sm: var(--radius-sm);
@@ -154,8 +157,8 @@
   :root:has([data-thema="beheer"]) {
     --background: #161617;
     --foreground: #ededeb;
-    --accent: #b9b0f2;
-    --accent-zacht: #2a2740;
+    --accent: #ededeb;
+    --accent-zacht: #23362c;
     --kaart: #1f1f21;
     /* De getekende figuur (components/Lichaam.tsx) in het donkere beheer. */
     --lichaam-vulling: #2a2740;

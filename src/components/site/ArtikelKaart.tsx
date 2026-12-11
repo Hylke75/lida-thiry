@@ -3,55 +3,54 @@ import { berichtBeeld, BerichtMeta } from "@/components/blog/BlogKaart";
 import type { BlogBericht } from "@/lib/blog/regels";
 import { BeeldPlek } from "./BeeldPlek";
 import { Pijl, TekstLink } from "./Basis";
-import { H3, KLEINE_LINK } from "./stijl";
+import { H3 } from "./stijl";
 
-// De artikelkaart uit het ontwerp (.article-card): foto 1,35:1 (lege plek: effen zand), categorie in
-// kapitalen (berry), seriftitel en "Lees verder →". Bewust zonder extra
-// metadata (handboek: "geen overmatige metadata").
+// De artikelkaart als tegel uit het ontwerp (homepage .tile): foto 1,8:1, het
+// onderwerp in kleine kapitalen (gedempt), de titel in de systeemletter met een
+// pijl ernaast. De hele kaart is één link (titel als kop erin). Bewust zonder
+// extra metadata.
 
-/** Categorie boven de titel (.article-card span). */
-const CATEGORIE = "m-0 text-[12px] leading-[1.65] font-extrabold tracking-[0.12em] text-berry uppercase";
+/** Onderwerp boven de titel (.tile-topic). */
+const CATEGORIE = "m-0 col-span-2 text-[0.72rem] leading-[1.6] font-bold tracking-[0.09em] text-ink-soft uppercase";
 
-const HOVER_TITEL = "hover:text-berry hover:underline hover:decoration-1 hover:underline-offset-4";
+const HOVER_TITEL = "hover:underline hover:decoration-1 hover:underline-offset-4";
 
 export function ArtikelKaart({
   bericht,
   kop = "h3",
   leesVerder = "Lees verder",
-  sizes = "(min-width: 981px) 380px, 100vw",
+  sizes = "(min-width: 981px) 400px, 100vw",
   compact = false,
 }: {
   bericht: Pick<BlogBericht, "slug" | "titel" | "categorie" | "omslag_url" | "omslag_alt" | "inhoud">;
   kop?: "h2" | "h3";
+  /** Toegankelijke aanvulling op de link (de zichtbare pijl staat er altijd). */
   leesVerder?: string;
   /** Getoonde breedte van de foto (next/image `sizes`). */
   sizes?: string;
-  /** Kleinere titel en marge (smalle kolommen, bijv. binnen een pagina). */
+  /** Kleinere titel (smalle kolommen, bijv. binnen een pagina). */
   compact?: boolean;
 }) {
   const Kop = kop;
   const beeld = berichtBeeld(bericht);
   const href = `/blog/${bericht.slug}`;
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[8px] border border-line bg-white">
-      <BeeldPlek
-        src={beeld?.url}
-        alt=""
-        sizes={sizes}
-        className="aspect-[1.35/1]"
-        beeldKlasse="transition-transform duration-500 motion-safe:group-hover:scale-[1.035]"
-      />
-      <div className={`flex flex-1 flex-col items-start ${compact ? "p-5" : "p-6"}`}>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1rem] border border-line bg-white">
+      <BeeldPlek src={beeld?.url} alt="" sizes={sizes} className="aspect-[1.8/1] rounded-none" beeldKlasse="" />
+      <div className="grid flex-1 grid-cols-[1fr_auto] content-start gap-x-[0.6rem] gap-y-1 p-4">
         {bericht.categorie && <p className={CATEGORIE}>{bericht.categorie}</p>}
-        <Kop className={`${H3} mt-[10px] mb-5 text-balance break-words hyphens-auto ${compact ? "text-[22px]" : "text-[25px]"}`}>
-          <Link href={href} className={HOVER_TITEL}>
+        <Kop
+          className={`m-0 font-sans leading-[1.28] font-[620] tracking-normal text-ink text-balance break-words hyphens-auto ${compact ? "text-[1.02rem]" : "text-[1.1rem]"}`}
+        >
+          {/* De link dekt de hele kaart (::after), zodat de foto ook klikbaar is. */}
+          <Link href={href} className="after:absolute after:inset-0 after:content-[''] group-hover:underline">
             {bericht.titel}
+            <span className="sr-only"> — {leesVerder}</span>
           </Link>
         </Kop>
-        {/* Dubbel met de titellink: alleen voor de muis, niet in de tabvolgorde. */}
-        <Link href={href} tabIndex={-1} aria-hidden="true" className={`${KLEINE_LINK} mt-auto`}>
-          {leesVerder} <Pijl />
-        </Link>
+        <span aria-hidden="true" className="self-end">
+          <Pijl />
+        </span>
       </div>
     </article>
   );
@@ -98,7 +97,7 @@ export function ArtikelUitgelicht({
   const beeld = berichtBeeld(bericht);
   const href = `/blog/${bericht.slug}`;
   return (
-    <article className="group grid overflow-hidden rounded-[8px] border border-line bg-white desktop:grid-cols-[1.15fr_1fr]">
+    <article className="group grid overflow-hidden rounded-[1.2rem] border border-line bg-white desktop:grid-cols-[1.15fr_1fr]">
       <BeeldPlek
         src={beeld?.url}
         alt=""
@@ -109,7 +108,7 @@ export function ArtikelUitgelicht({
       />
       <div className="flex flex-col items-start justify-center p-6 tablet:p-10 desktop:p-12">
         <p className={`${CATEGORIE} flex flex-wrap items-center gap-x-3 gap-y-1`}>
-          <span className="rounded-full border border-berry/40 px-3 py-0.5 text-berry">{label}</span>
+          <span className="rounded-full bg-mint px-3 py-0.5 text-ink">{label}</span>
           {bericht.categorie && <span>{bericht.categorie}</span>}
         </p>
         <h2 className={`${H3} mt-4 mb-4 text-[30px] text-balance break-words hyphens-auto tablet:text-[40px]`}>

@@ -21,15 +21,15 @@ test.describe("publieke pagina's", () => {
     expect(res?.status()).toBe(200);
     await controleerGeraamte(page);
     await expect(page).toHaveTitle(/Lida Thiry/);
-    // Eigen kop en voettekst van het ontwerp: geen dubbele navigatie.
+    // De gewone kop met het menu bovenaan, de voettekst van het ontwerp: geen dubbele navigatie.
     await expect(page.getByRole("banner")).toHaveCount(1);
     await expect(page.getByRole("contentinfo")).toHaveCount(1);
-    // De knop in de kop en de primaire knop in de intro gaan naar de figuurtest op de pagina.
-    await expect(page.getByRole("banner").getByRole("link", { name: /Bekijk de figuurtest/ })).toHaveAttribute("href", "#figuurtest");
+    await expect(page.getByRole("banner").locator('a[href="/figuurtest"]').first()).toBeAttached();
+    // De primaire knop in de intro gaat naar de figuurtest op de pagina.
     await expect(page.locator(".hero").getByRole("link", { name: /Bekijk de figuurtest/ })).toHaveAttribute("href", "#figuurtest");
     await expect(page.locator(".hero").getByRole("link", { name: "Bekijk een voorbeeldadvies" })).toHaveAttribute("href", "#voorbeeld");
-    // Zwevend hoofdmenu met de vier ankers.
-    const dock = page.getByRole("navigation", { name: "Hoofdmenu" });
+    // Zwevend menu met de vier ankers.
+    const dock = page.getByRole("navigation", { name: "Op deze pagina" });
     expect(await dock.getByRole("link").evaluateAll((a) => a.map((x) => x.getAttribute("href")))).toEqual([
       "#figuurtest",
       "#persoonlijk",
@@ -59,23 +59,29 @@ test.describe("publieke pagina's", () => {
     await page.goto("/");
     const filters = page.getByRole("group", { name: "Filter op onderwerp" });
     await expect(filters).toBeVisible();
+    // De tegels zijn de nieuwste blogberichten (twee per onderwerp) of, zonder berichten, die uit het ontwerp.
+    const tegels = page.locator("#artikelen .tile");
     const zichtbaar = page.locator("#artikelen .tile:visible");
-    await expect(zichtbaar).toHaveCount(6);
-    for (const [naam, aantal] of [
-      ["Pasvorm", 2],
-      ["Kleur", 2],
-      ["Stijl", 2],
-      ["Alles", 6],
-    ] as const) {
+    const onderwerpen = await tegels.evaluateAll((t) => t.map((x) => x.getAttribute("data-topic")));
+    expect(onderwerpen.length).toBeGreaterThanOrEqual(3);
+    await expect(zichtbaar).toHaveCount(onderwerpen.length);
+    const knoppen = { Pasvorm: "pasvorm", Kleur: "kleur", Stijl: "stijl" } as const;
+    for (const [naam, onderwerp] of Object.entries(knoppen)) {
+      const aantal = onderwerpen.filter((o) => o === onderwerp).length;
+      if (!aantal) continue;
+      expect(aantal).toBeLessThanOrEqual(2);
       const knop = filters.getByRole("button", { name: naam });
       await knop.click();
       await expect(knop).toHaveAttribute("aria-pressed", "true");
       await expect(zichtbaar).toHaveCount(aantal);
     }
+    await filters.getByRole("button", { name: "Alles" }).click();
+    await expect(zichtbaar).toHaveCount(onderwerpen.length);
     // Met het toetsenbord.
-    await filters.getByRole("button", { name: "Kleur" }).focus();
+    const eerste = Object.entries(knoppen).find(([, o]) => onderwerpen.includes(o))!;
+    await filters.getByRole("button", { name: eerste[0] }).focus();
     await page.keyboard.press("Enter");
-    await expect(zichtbaar).toHaveCount(2);
+    await expect(zichtbaar).toHaveCount(onderwerpen.filter((o) => o === eerste[1]).length);
     await expect(filters.getByRole("button", { name: "Alles" })).toHaveAttribute("aria-pressed", "false");
     // De FAQ opent en sluit met het toetsenbord.
     const vraag = page.locator("summary", { hasText: "Hoe lang duurt de test?" });

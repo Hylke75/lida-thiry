@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-
-export type Onderwerp = "pasvorm" | "kleur" | "stijl";
+import { ONDERWERP_NAMEN, type Onderwerp } from "@/lib/blog/onderwerp";
+import { Afbeelding } from "@/components/Afbeelding";
 
 export interface ArtikelTegel {
   onderwerp: Onderwerp;
   label: string;
   href: string;
-  /** Pad in /public (byte voor byte uit het ontwerppakket). */
+  /** Omslag van het blogbericht, of een beeld uit het ontwerppakket in /public. */
   beeld: string;
 }
 
@@ -20,11 +20,10 @@ const KNOPPEN: readonly { filter: "all" | Onderwerp; label: string }[] = [
   { filter: "stijl", label: "Stijl" },
 ];
 
-const NAMEN: Record<Onderwerp, string> = { pasvorm: "Pasvorm", kleur: "Kleur", stijl: "Stijl" };
-
 /**
  * De artikeltegels met onderwerpfilter van de homepage (ontwerp: bron/homepage.js).
- * Zonder JavaScript staan alle zes tegels er en blijft de filterbalk verborgen;
+ * Knoppen voor een onderwerp zonder tegels staan er niet.
+ * Zonder JavaScript staan alle tegels er en blijft de filterbalk verborgen;
  * na het laden verschijnt de balk. De gekozen knop krijgt aria-pressed="true",
  * tegels van een ander onderwerp krijgen `hidden`.
  */
@@ -39,7 +38,7 @@ export function ArtikelFilter({ tegels }: { tegels: readonly ArtikelTegel[] }) {
     <>
       <div className="filterbar">
         <div className="wrap filters" role="group" aria-label="Filter op onderwerp" hidden={!klaar}>
-          {KNOPPEN.map((k) => (
+          {KNOPPEN.filter((k) => k.filter === "all" || tegels.some((t) => t.onderwerp === k.filter)).map((k) => (
             <button key={k.filter} type="button" data-filter={k.filter} aria-pressed={onderwerp === k.filter} onClick={() => setOnderwerp(k.filter)}>
               {k.label}
             </button>
@@ -52,11 +51,10 @@ export function ArtikelFilter({ tegels }: { tegels: readonly ArtikelTegel[] }) {
             const verborgen = onderwerp !== "all" && t.onderwerp !== onderwerp;
             const inhoud = (
               <>
-                {/* Gewone <img>: de beelden zijn al klein (WebP, 640×420) en blijven byte voor byte gelijk. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.beeld} alt="" width={640} height={420} loading="lazy" decoding="async" />
+                {/* Decoratief: de titel staat in dezelfde link. Omslagen uit de opslag via next/image. */}
+                <Afbeelding src={t.beeld} alt="" breedte={1400} hoogte={1050} sizes="(min-width: 981px) 400px, (min-width: 426px) 50vw, 100vw" />
                 <span className="tile-copy">
-                  <span className="tile-topic">{NAMEN[t.onderwerp]}</span>
+                  <span className="tile-topic">{ONDERWERP_NAMEN[t.onderwerp]}</span>
                   <span className="tile-label">{t.label}</span>
                   <span className="tile-arrow" aria-hidden="true">
                     →

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { heeftEigenKop, isActief, toonSiteKop, type MenuItem } from "@/lib/paginas/beheer";
+import { isActief, toonSiteKop, type MenuItem } from "@/lib/paginas/beheer";
 import { Knop } from "./Basis";
 import { CONTAINER } from "./stijl";
 import { Woordmerk, type LogoGegevens } from "./Woordmerk";
@@ -56,7 +56,7 @@ export function SiteHeaderWeergave({
     };
   }, [open]);
 
-  if (!toonSiteKop(pad) || heeftEigenKop(pad)) return null;
+  if (!toonSiteKop(pad)) return null;
   const huidig = (href: string) => (isActief(href, pad) ? ("page" as const) : undefined);
 
   return (
@@ -110,16 +110,16 @@ export function SiteHeaderWeergave({
               ))}
               {/* Op de telefoon staat de knop rechtsboven niet in de kop, maar hier. */}
               <li className="mt-2 tablet:hidden">
-                <Knop href={knop.href} klein aria-current={huidig(knop.href)}>
-                  {knop.tekst}
+                <Knop href={knop.href} klein variant="outline" pijl={false} aria-current={huidig(knop.href)}>
+                  {knop.tekst} <span aria-hidden="true">↗</span>
                 </Knop>
               </li>
             </ul>
           </nav>
 
           <div className="hidden justify-self-end tablet:block">
-            <Knop href={knop.href} klein aria-current={huidig(knop.href)}>
-              {knop.tekst}
+            <Knop href={knop.href} klein variant="outline" pijl={false} aria-current={huidig(knop.href)}>
+              {knop.tekst} <span aria-hidden="true">↗</span>
             </Knop>
           </div>
         </div>
