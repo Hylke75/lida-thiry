@@ -13,7 +13,8 @@
   color: var(--foreground);
   /* Herziening oktober 2026: lopende tekst 17–18 px. */
   font-size: 17px;
-  line-height: 1.7;
+  /* Ontwerp december 2026 (artikelpagina): ruime regelafstand. */
+  line-height: 1.78;
   overflow-wrap: anywhere;
 }
 
@@ -44,28 +45,26 @@
   }
 }
 
+/* Koppen zoals het artikelontwerp: Georgia, groot en strak gespatieerd. */
 .proza > h2 {
-  margin-top: 48px;
+  margin-top: 2.6rem;
   font-family: var(--serif);
-  font-size: 32px;
+  font-size: clamp(2rem, 3.55vw, 3.65rem);
   font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
   font-synthesis-weight: none;
-}
-
-@media (min-width: 641px) {
-  .proza > h2 {
-    font-size: 38px;
-  }
+  scroll-margin-top: 6rem;
 }
 
 .proza > h3 {
   margin-top: 32px;
   font-family: var(--serif);
-  font-size: 25px;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
   font-weight: 400;
-  line-height: 1.15;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  scroll-margin-top: 6rem;
   font-synthesis-weight: none;
 }
 
@@ -103,28 +102,16 @@
   font-weight: 800;
 }
 
-/* Lijsten: dunne koraalkleurige vinkjes (zoals op de homepage). */
+/* Lijsten: gewone opsommingstekens. */
 .proza > ul {
-  display: grid;
-  gap: 12px;
-  padding: 0;
-  list-style: none;
+  padding-left: 1.3rem;
+  list-style: disc;
 }
 
+/* Gewone opsommingstekens, zoals het artikelontwerp (december 2026). */
 .proza > ul > li {
-  position: relative;
-  padding-left: 32px;
-}
-
-.proza > ul > li::before {
-  content: "";
-  position: absolute;
-  top: 0.25em;
-  left: 0;
-  width: 19px;
-  height: 19px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23dc5a48' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5'/%3E%3C/svg%3E")
-    center / 19px no-repeat;
+  margin: 0.5rem 0;
+  padding-left: 0.2rem;
 }
 
 /* Genummerde lijst: gewone cijfers (het start-nummer telt mee), in koraal. */
@@ -179,21 +166,8 @@
 }
 
 /* Juridische teksten: gewone opsommingstekens (koraal) in plaats van vinkjes. */
-.juridisch > ul {
-  gap: 8px;
-}
-
 .juridisch > ul > li {
-  padding-left: 22px;
-}
-
-.juridisch > ul > li::before {
-  top: 0.62em;
-  left: 4px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--coral);
+  margin: 0.3rem 0;
 }
 
 .juridisch > h2 {
